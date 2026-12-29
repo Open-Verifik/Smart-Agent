@@ -2538,6 +2538,101 @@
             "pendingReviews": "{{count}} 条人工审核",
             "openTickets": "{{count}} 个待处理工单",
             "lowCredits": "余额偏低: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+            },
+            "waiting": {
+                "one": "有 1 人在等你处理",
+                "many": "有 {{count}} 人在等你处理",
+                "longest": "等待最久：{{time}}。",
+                "time": "已等待 {{time}}。",
+                "review": "审核 {{name}}",
+                "seeAll": "查看全部 {{count}} 人"
+            },
+            "clear": {
+                "title": "没有人在等你处理",
+                "lead": "所有注册都有结果了",
+                "body": "如果有注册需要人工查看，会显示在这里。",
+                "action": "查看最近的注册"
+            },
+            "first": {
+                "title": "你想先核验什么？",
+                "person": "个人",
+                "personBody": "在官方来源中查询证件号码并查看结果。",
+                "document": "证件",
+                "documentBody": "拍一张身份证件或驾照的照片，即可得到录入好的数据。",
+                "signUps": "注册的用户",
+                "signUpsBody": "发送链接，对方出示证件和面部，你就能看到谁通过了。"
+            },
+            "recent": {
+                "title": "继续上次的工作",
+                "project": "SmartEnroll 项目，{{when}}",
+                "report": "报告，{{when}}",
+                "chat": "聊天，{{when}}",
+                "empty": "你的项目、报告和聊天会显示在这里。"
+            },
+            "month": {
+                "title": "{{month}}至今",
+                "total": "已执行的查询",
+                "found": "已找到",
+                "notFound": "未找到或失败",
+                "credits": "剩余额度",
+                "showCharts": "显示地球仪和图表",
+                "hideCharts": "隐藏地球仪和图表",
+                "report": "用量报告"
+            },
+            "start": {
+                "title": "开始新任务",
+                "person": "核验个人",
+                "vehicle": "核验车辆",
+                "document": "扫描证件",
+                "project": "新建项目",
+                "all": "所有工具",
+                "hideAll": "隐藏工具",
+                "go": "开始"
+            },
+            "steps": {
+                "title": "边学边赚额度",
+                "reward": "${{amount}} 额度",
+                "done": "入门步骤：已完成 {{done}}/{{total}}。",
+                "waiting": "${{amount}} 额度等待批准。",
+                "goOn": "继续"
+            },
+            "developers": {
+                "title": "面向开发者",
+                "token": "获取令牌",
+                "tokenBody": "从你的代码中调用 Verifik",
+                "try": "试用 API",
+                "tryBody": "在浏览器中，无需代码",
+                "docs": "阅读文档"
+            },
+            "offer": {
+                "until": "截至 {{date}}。"
+            },
+            "tickets": {
+                "title": "支持：",
+                "open": "{{count}} 个未解决的工单。"
+            },
+            "news": {
+                "smartAccessTitle": "SmartAccess 新消息：",
+                "smartAccess": "每月 {{people}} 人免费登录。",
+                "humanIdTitle": "HumanID：",
+                "humanId": "用一张自拍证明对方是真人。",
+                "billingTitle": "新价格：",
+                "billing": "一个订阅涵盖全部功能，生物识别价格更低。",
+                "more": "查看更多"
+            },
+            "open": "打开",
+            "hide": "隐藏"
         }
     },
     "humanAuthnProjects": {

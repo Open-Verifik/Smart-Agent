@@ -2841,6 +2841,101 @@
             "pendingReviews": "{{count}} manual review(s)",
             "openTickets": "{{count}} open ticket(s)",
             "lowCredits": "Low balance: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "two",
+                "3": "three",
+                "4": "four",
+                "5": "five",
+                "6": "six",
+                "7": "seven",
+                "8": "eight",
+                "9": "nine"
+            },
+            "waiting": {
+                "one": "One person is waiting for you",
+                "many": "{{count}} people are waiting for you",
+                "longest": "Waiting the longest: {{time}}.",
+                "time": "Waiting for {{time}}.",
+                "review": "Review {{name}}",
+                "seeAll": "See all {{count}}"
+            },
+            "clear": {
+                "title": "Nobody is waiting for you",
+                "lead": "Every sign-up has an answer",
+                "body": "If one needs a person to look at it, it will show up here.",
+                "action": "See the latest sign-ups"
+            },
+            "first": {
+                "title": "What do you want to check first?",
+                "person": "A person",
+                "personBody": "Look up an ID number in an official source and see the answer.",
+                "document": "A document",
+                "documentBody": "Take a photo of an ID or a license and get the data typed out for you.",
+                "signUps": "People signing up",
+                "signUpsBody": "Send a link. People show their ID and face, and you see who passed."
+            },
+            "recent": {
+                "title": "Pick up where you left off",
+                "project": "SmartEnroll project, {{when}}",
+                "report": "Report, {{when}}",
+                "chat": "Chat, {{when}}",
+                "empty": "Your projects, reports and chats will show up here."
+            },
+            "month": {
+                "title": "{{month}} so far",
+                "total": "Checks run",
+                "found": "Found",
+                "notFound": "Not found or failed",
+                "credits": "Credits left",
+                "showCharts": "Show the globe and charts",
+                "hideCharts": "Hide the globe and charts",
+                "report": "Usage report"
+            },
+            "start": {
+                "title": "Start something",
+                "person": "Check a person",
+                "vehicle": "Check a vehicle",
+                "document": "Scan a document",
+                "project": "New project",
+                "all": "All tools",
+                "hideAll": "Hide all tools",
+                "go": "Start"
+            },
+            "steps": {
+                "title": "Earn credits while you learn",
+                "reward": "${{amount}} in credits",
+                "done": "First steps: {{done}} of {{total}} done.",
+                "waiting": "${{amount}} in credits is waiting for approval.",
+                "goOn": "Go on"
+            },
+            "developers": {
+                "title": "For developers",
+                "token": "Get a token",
+                "tokenBody": "To call Verifik from your code",
+                "try": "Try the API",
+                "tryBody": "In the browser, without code",
+                "docs": "Read the docs"
+            },
+            "offer": {
+                "until": "Until {{date}}."
+            },
+            "tickets": {
+                "title": "Support:",
+                "open": "{{count}} open ticket(s)."
+            },
+            "news": {
+                "smartAccessTitle": "New in SmartAccess:",
+                "smartAccess": "{{people}} people sign in free every month.",
+                "humanIdTitle": "HumanID:",
+                "humanId": "prove that someone is a real person with a selfie.",
+                "billingTitle": "New prices:",
+                "billing": "one subscription for everything, and lower biometric prices.",
+                "more": "See more"
+            },
+            "open": "Open",
+            "hide": "Hide"
         }
     },
     "humanAuthnProjects": {

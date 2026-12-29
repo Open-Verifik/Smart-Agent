@@ -2841,6 +2841,101 @@
             "pendingReviews": "{{count}} revisión(es) manual(es)",
             "openTickets": "{{count}} ticket(s) abierto(s)",
             "lowCredits": "Saldo bajo: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "dos",
+                "3": "tres",
+                "4": "cuatro",
+                "5": "cinco",
+                "6": "seis",
+                "7": "siete",
+                "8": "ocho",
+                "9": "nueve"
+            },
+            "waiting": {
+                "one": "Una persona te espera",
+                "many": "{{count}} personas te esperan",
+                "longest": "Quien más espera lleva {{time}}.",
+                "time": "Lleva {{time}} esperando.",
+                "review": "Revisar a {{name}}",
+                "seeAll": "Ver las {{count}}"
+            },
+            "clear": {
+                "title": "Nadie te espera",
+                "lead": "Todos los registros tienen respuesta",
+                "body": "Si alguno necesita que una persona lo mire, aparecerá aquí.",
+                "action": "Ver los últimos registros"
+            },
+            "first": {
+                "title": "¿Qué quieres verificar primero?",
+                "person": "Una persona",
+                "personBody": "Busca un número de documento en una fuente oficial y mira la respuesta.",
+                "document": "Un documento",
+                "documentBody": "Toma una foto de un documento o una licencia y recibe los datos ya escritos.",
+                "signUps": "Personas que se registran",
+                "signUpsBody": "Envía un enlace. Las personas muestran su documento y su rostro, y tú ves quién pasó."
+            },
+            "recent": {
+                "title": "Sigue donde quedaste",
+                "project": "Proyecto de SmartEnroll, {{when}}",
+                "report": "Reporte, {{when}}",
+                "chat": "Chat, {{when}}",
+                "empty": "Tus proyectos, reportes y chats aparecerán aquí."
+            },
+            "month": {
+                "title": "Lo que va de {{month}}",
+                "total": "Consultas hechas",
+                "found": "Encontradas",
+                "notFound": "No encontradas o fallidas",
+                "credits": "Créditos disponibles",
+                "showCharts": "Mostrar el globo y las gráficas",
+                "hideCharts": "Ocultar el globo y las gráficas",
+                "report": "Reporte de uso"
+            },
+            "start": {
+                "title": "Empieza algo",
+                "person": "Verificar una persona",
+                "vehicle": "Verificar un vehículo",
+                "document": "Escanear un documento",
+                "project": "Nuevo proyecto",
+                "all": "Todas las herramientas",
+                "hideAll": "Ocultar las herramientas",
+                "go": "Empezar"
+            },
+            "steps": {
+                "title": "Gana créditos mientras aprendes",
+                "reward": "${{amount}} en créditos",
+                "done": "Primeros pasos: {{done}} de {{total}} listos.",
+                "waiting": "${{amount}} en créditos esperan aprobación.",
+                "goOn": "Seguir"
+            },
+            "developers": {
+                "title": "Para desarrolladores",
+                "token": "Obtén un token",
+                "tokenBody": "Para llamar a Verifik desde tu código",
+                "try": "Prueba la API",
+                "tryBody": "En el navegador, sin código",
+                "docs": "Lee la documentación"
+            },
+            "offer": {
+                "until": "Hasta el {{date}}."
+            },
+            "tickets": {
+                "title": "Soporte:",
+                "open": "{{count}} ticket(s) abierto(s)."
+            },
+            "news": {
+                "smartAccessTitle": "Nuevo en SmartAccess:",
+                "smartAccess": "{{people}} personas inician sesión gratis cada mes.",
+                "humanIdTitle": "HumanID:",
+                "humanId": "comprueba que alguien es una persona real con una selfie.",
+                "billingTitle": "Precios nuevos:",
+                "billing": "una sola suscripción para todo y biometría más barata.",
+                "more": "Ver más"
+            },
+            "open": "Abrir",
+            "hide": "Ocultar"
         }
     },
     "humanAuthnProjects": {

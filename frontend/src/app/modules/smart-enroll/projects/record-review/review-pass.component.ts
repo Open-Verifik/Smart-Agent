@@ -5,13 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import type { RecordReview, ReviewOutcome } from './record-review.util';
 import type { ReviewPhotoOpened } from './review-question.component';
-
-/** Twelve soft points, the seal of the Verifik passes. */
-const SEAL_PATH = `${Array.from({ length: 24 }, (_, i) => {
-    const angle = (i * Math.PI) / 12;
-    const radius = i % 2 ? 20 : 23;
-    return `${i ? 'L' : 'M'}${(24 + radius * Math.cos(angle)).toFixed(1)} ${(24 + radius * Math.sin(angle)).toFixed(1)}`;
-}).join('')}Z`;
+import { SEAL_PATH } from './seal-path';
 
 /** The person's pass: a seal for each check that passed and a dashed circle for the one that waits. */
 @Component({

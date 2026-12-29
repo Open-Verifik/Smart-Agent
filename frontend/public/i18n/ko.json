@@ -2538,6 +2538,101 @@
             "pendingReviews": "수동 검토 {{count}}건",
             "openTickets": "열린 티켓 {{count}}건",
             "lowCredits": "잔액 부족: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+            },
+            "waiting": {
+                "one": "1명이 확인을 기다리고 있습니다",
+                "many": "{{count}}명이 확인을 기다리고 있습니다",
+                "longest": "가장 오래 기다린 시간: {{time}}",
+                "time": "기다린 시간: {{time}}",
+                "review": "{{name}} 님 확인",
+                "seeAll": "{{count}}명 모두 보기"
+            },
+            "clear": {
+                "title": "기다리는 사람이 없습니다",
+                "lead": "모든 가입에 결과가 있습니다",
+                "body": "사람이 확인해야 하는 가입은 여기에 표시됩니다.",
+                "action": "최근 가입 보기"
+            },
+            "first": {
+                "title": "무엇을 먼저 확인할까요?",
+                "person": "사람",
+                "personBody": "공식 출처에서 신분증 번호를 조회하고 결과를 확인하세요.",
+                "document": "문서",
+                "documentBody": "신분증이나 면허증을 촬영하면 내용이 자동으로 입력됩니다.",
+                "signUps": "가입하는 사람들",
+                "signUpsBody": "링크를 보내면 상대방이 신분증과 얼굴을 보여 주고, 누가 통과했는지 알 수 있습니다."
+            },
+            "recent": {
+                "title": "하던 일 이어서 하기",
+                "project": "SmartEnroll 프로젝트, {{when}}",
+                "report": "보고서, {{when}}",
+                "chat": "채팅, {{when}}",
+                "empty": "프로젝트, 보고서, 채팅이 여기에 표시됩니다."
+            },
+            "month": {
+                "title": "{{month}} 현황",
+                "total": "실행한 조회",
+                "found": "찾음",
+                "notFound": "찾지 못함 또는 실패",
+                "credits": "남은 크레딧",
+                "showCharts": "지구본과 차트 보기",
+                "hideCharts": "지구본과 차트 숨기기",
+                "report": "사용량 보고서"
+            },
+            "start": {
+                "title": "새로 시작하기",
+                "person": "사람 확인",
+                "vehicle": "차량 확인",
+                "document": "문서 스캔",
+                "project": "새 프로젝트",
+                "all": "모든 도구",
+                "hideAll": "도구 숨기기",
+                "go": "시작"
+            },
+            "steps": {
+                "title": "배우면서 크레딧 받기",
+                "reward": "${{amount}} 크레딧",
+                "done": "첫 단계: {{total}}개 중 {{done}}개 완료.",
+                "waiting": "${{amount}} 크레딧이 승인을 기다리고 있습니다.",
+                "goOn": "계속하기"
+            },
+            "developers": {
+                "title": "개발자용",
+                "token": "토큰 받기",
+                "tokenBody": "코드에서 Verifik을 호출하려면",
+                "try": "API 사용해 보기",
+                "tryBody": "브라우저에서 코드 없이",
+                "docs": "문서 읽기"
+            },
+            "offer": {
+                "until": "{{date}}까지."
+            },
+            "tickets": {
+                "title": "지원:",
+                "open": "열린 티켓 {{count}}개."
+            },
+            "news": {
+                "smartAccessTitle": "SmartAccess 새 소식:",
+                "smartAccess": "매월 {{people}}명이 무료로 로그인합니다.",
+                "humanIdTitle": "HumanID:",
+                "humanId": "셀카로 실제 사람임을 증명하세요.",
+                "billingTitle": "새 요금:",
+                "billing": "하나의 구독으로 모두 이용하고 생체 인증은 더 저렴하게.",
+                "more": "더 보기"
+            },
+            "open": "열기",
+            "hide": "숨기기"
         }
     },
     "humanAuthnProjects": {

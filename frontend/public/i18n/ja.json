@@ -2538,6 +2538,101 @@
             "pendingReviews": "手動確認 {{count}} 件",
             "openTickets": "未解決チケット {{count}} 件",
             "lowCredits": "残高低下: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+            },
+            "waiting": {
+                "one": "1人があなたの確認を待っています",
+                "many": "{{count}}人があなたの確認を待っています",
+                "longest": "最も長い待ち時間：{{time}}",
+                "time": "待ち時間：{{time}}",
+                "review": "{{name}}さんを確認",
+                "seeAll": "{{count}}人をすべて見る"
+            },
+            "clear": {
+                "title": "確認待ちの人はいません",
+                "lead": "すべての登録に結果が出ています",
+                "body": "人による確認が必要な登録は、ここに表示されます。",
+                "action": "最新の登録を見る"
+            },
+            "first": {
+                "title": "まず何を確認しますか？",
+                "person": "人",
+                "personBody": "身分証番号を公的な情報源で調べ、結果を確認できます。",
+                "document": "書類",
+                "documentBody": "身分証や免許証を撮影すると、内容が文字データになります。",
+                "signUps": "登録する人",
+                "signUpsBody": "リンクを送ると、相手が身分証と顔を提示し、合格した人がわかります。"
+            },
+            "recent": {
+                "title": "前回の続きから",
+                "project": "SmartEnroll プロジェクト・{{when}}",
+                "report": "レポート・{{when}}",
+                "chat": "チャット・{{when}}",
+                "empty": "プロジェクト、レポート、チャットがここに表示されます。"
+            },
+            "month": {
+                "title": "{{month}}の利用状況",
+                "total": "実行した確認",
+                "found": "見つかった件数",
+                "notFound": "見つからない・失敗",
+                "credits": "残りのクレジット",
+                "showCharts": "地球儀とグラフを表示",
+                "hideCharts": "地球儀とグラフを隠す",
+                "report": "利用レポート"
+            },
+            "start": {
+                "title": "新しく始める",
+                "person": "人を確認",
+                "vehicle": "車両を確認",
+                "document": "書類をスキャン",
+                "project": "新しいプロジェクト",
+                "all": "すべてのツール",
+                "hideAll": "ツールを隠す",
+                "go": "始める"
+            },
+            "steps": {
+                "title": "学びながらクレジットを獲得",
+                "reward": "${{amount}}分のクレジット",
+                "done": "最初のステップ：{{total}}件中{{done}}件完了。",
+                "waiting": "${{amount}}分のクレジットが承認待ちです。",
+                "goOn": "続ける"
+            },
+            "developers": {
+                "title": "開発者向け",
+                "token": "トークンを取得",
+                "tokenBody": "コードから Verifik を呼び出すため",
+                "try": "API を試す",
+                "tryBody": "ブラウザで、コードなしで",
+                "docs": "ドキュメントを読む"
+            },
+            "offer": {
+                "until": "{{date}}まで。"
+            },
+            "tickets": {
+                "title": "サポート：",
+                "open": "未解決のチケット {{count}}件。"
+            },
+            "news": {
+                "smartAccessTitle": "SmartAccess の新着：",
+                "smartAccess": "毎月{{people}}人まで無料でサインインできます。",
+                "humanIdTitle": "HumanID：",
+                "humanId": "セルフィーで本物の人であることを証明できます。",
+                "billingTitle": "新しい料金：",
+                "billing": "すべてを1つのサブスクリプションで。生体認証も安くなりました。",
+                "more": "詳しく見る"
+            },
+            "open": "開く",
+            "hide": "隠す"
         }
     },
     "humanAuthnProjects": {
