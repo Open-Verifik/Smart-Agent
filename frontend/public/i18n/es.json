@@ -4473,6 +4473,11 @@
         "totalRequests": "{{count}} solicitudes",
         "noRequests": "Aún no hay solicitudes de biometría"
     },
+    "designSwitch": {
+        "label": "Diseño de esta página",
+        "today": "Actual",
+        "new": "Nuevo diseño"
+    },
     "smartEnrollProjects": {
         "title": "Proyectos",
         "subtitle": "Consulta tus proyectos Smart Enroll y abre los registros de inscripción.",
@@ -5263,7 +5268,8 @@
                 "backgroundNotRun": "La verificación de antecedentes no tiene resultado, por eso el registro no pudo completarse solo.",
                 "backgroundIncomplete": "Solo respondieron {{answered}} de {{total}} fuentes de antecedentes, por eso el registro no pudo completarse solo.",
                 "backgroundRecordsFound": "La verificación de antecedentes encontró registros.",
-                "notRecorded": "Este registro no guardó ningún motivo. Revisa cada paso antes de decidir."
+                "notRecorded": "Este registro no guardó ningún motivo. Revisa cada paso antes de decidir.",
+                "listHit": "El nombre podría estar en una lista internacional. Esas listas se consultan solo por nombre, así que puede ser otra persona."
             },
             "overrideStatus": "Cambiar estado",
             "triage": {
@@ -6448,6 +6454,131 @@
                 "backgroundHit": "Alerta antecedentes",
                 "manualReview": "Revisión manual",
                 "redFlags": "{{count}} alerta(s)"
+            }
+        },
+        "review": {
+            "undo": "Deshacer",
+            "approve": "Aprobar",
+            "decline": "Rechazar",
+            "askNewPhoto": "Pedir una foto nueva",
+            "undoHint": "Puedes deshacer durante 10 segundos",
+            "approvedHere": "Aprobaste este registro",
+            "declinedHere": "Rechazaste este registro",
+            "sent": "Enviado {{when}}",
+            "sealsCount": "{{done}} de {{total}} sellos están en su lugar.",
+            "faceMatches": "La cara coincide con la foto del documento ({{score}}%).",
+            "seeBackground": "Ver qué respondió cada fuente",
+            "onlyOne": "Solo esto necesita una revisión. Todo lo demás pasó.",
+            "also": "Mira también esto:",
+            "noReason": "No se guardó un motivo. Mira todas las verificaciones antes de decidir.",
+            "field": "Dato",
+            "typed": "Escrito en el formulario",
+            "read": "Leído del documento",
+            "typedShort": "Formulario",
+            "readShort": "Documento",
+            "notAsked": "No se pidió",
+            "notRead": "No se leyó",
+            "registry": "El registro oficial dice",
+            "fields": {
+                "name": "Nombre",
+                "documentNumber": "Número de documento",
+                "dateOfBirth": "Fecha de nacimiento"
+            },
+            "seal": {
+                "email": "Correo",
+                "phone": "Teléfono",
+                "document": "ID",
+                "face": "Cara",
+                "name": "Nombre",
+                "background": "Antecedentes",
+                "passed": "Pasó",
+                "open": "Necesita revisión"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Foto del documento",
+                "front": "Frente del documento",
+                "back": "Reverso del documento",
+                "enlargeSelfie": "Ampliar la selfie",
+                "selfieNotStored": "La selfie ya no está aquí: este proyecto no la guarda por mucho tiempo.",
+                "documentNotStored": "La foto del documento ya no está aquí: este proyecto no la guarda por mucho tiempo."
+            },
+            "toast": {
+                "approved": "Aprobaste a {{name}}",
+                "declined": "Rechazaste a {{name}}",
+                "failed": "La decisión sobre {{name}} no se guardó. El registro sigue esperando.",
+                "open": "Abrir",
+                "close": "Cerrar"
+            },
+            "headline": {
+                "listHit": "El nombre podría estar en una lista internacional",
+                "backgroundRecordsFound": "La verificación de antecedentes encontró registros",
+                "livenessFailed": "No es seguro que una persona real se tomara la selfie",
+                "faceCompareFailed": "La selfie no se parece a la foto del documento",
+                "typedNameMismatch": "El nombre del formulario no es el del documento",
+                "nameDiffers": "El nombre del formulario no es igual al del documento",
+                "namesMismatch": "El nombre no coincide con el registro oficial",
+                "compareNoDocumentFace": "No se pudo leer la cara del documento",
+                "compareNotRun": "La selfie no se comparó con el documento",
+                "documentUnverified": "El documento no se pudo verificar automáticamente",
+                "documentCategoryUnknown": "No sabemos qué tipo de documento es",
+                "validationTimeout": "La verificación del documento tardó demasiado y se detuvo",
+                "generic": "El documento necesita una revisión",
+                "documentCopy": "La foto del documento podría ser de una copia o una pantalla",
+                "backgroundIncomplete": "La verificación de antecedentes no está completa",
+                "backgroundNotRun": "La verificación de antecedentes no tiene resultado",
+                "numberDiffers": "El número del formulario no es el del documento",
+                "birthDiffers": "La fecha de nacimiento del formulario no es la del documento",
+                "manualReviewRequested": "Alguien pidió que decida una persona",
+                "staleThreshold": "La coincidencia de cara usó un mínimo anterior",
+                "notRecorded": "Este registro espera tu decisión"
+            },
+            "reason": {
+                "listHit": "Posible coincidencia por nombre en una lista internacional",
+                "backgroundRecordsFound": "La verificación de antecedentes encontró registros",
+                "livenessFailed": "Prueba de persona real {{score}}%, necesita {{threshold}}%",
+                "faceCompareFailed": "Coincidencia de cara {{score}}%, necesita {{threshold}}%",
+                "typedNameMismatch": "El nombre del formulario es de otra persona",
+                "nameDiffers": "El nombre del formulario no es igual al del documento",
+                "namesMismatch": "Coincidencia de nombre {{score}}%, necesita 80%",
+                "compareNoDocumentFace": "No se pudo leer una cara en el documento",
+                "compareNotRun": "Las caras nunca se compararon",
+                "documentUnverified": "El documento no se pudo verificar automáticamente",
+                "documentCategoryUnknown": "El tipo de documento es desconocido",
+                "validationTimeout": "La verificación del documento tardó demasiado y se detuvo",
+                "generic": "Motivo guardado: {{reason}}",
+                "documentCopy": "La foto del documento podría ser de una copia o una pantalla",
+                "backgroundIncomplete": "Respondieron {{answered}} de {{total}} fuentes de antecedentes",
+                "backgroundNotRun": "La verificación de antecedentes no tiene resultado",
+                "numberDiffers": "El número de documento es diferente",
+                "birthDiffers": "La fecha de nacimiento es diferente",
+                "manualReviewRequested": "Se pidió una revisión manual",
+                "staleThreshold": "El mínimo de cara era {{stored}}%, ahora es {{configured}}%",
+                "notRecorded": "No se guardó un motivo con este registro"
+            },
+            "newPhoto": {
+                "title": "Pide una foto nueva",
+                "explain": "{{name}} recibe un enlace que funciona durante 48 horas. Las fotos que pidas de nuevo se quitan de este registro.",
+                "document": {
+                    "title": "Documento y selfie",
+                    "text": "La persona toma las dos de nuevo, porque la selfie se compara con el documento."
+                },
+                "liveness": {
+                    "title": "Solo la selfie",
+                    "text": "La foto del documento se queda como está."
+                },
+                "sendEmail": "Enviar el enlace a {{email}}",
+                "sending": "Enviando…",
+                "copyLink": "Copiar el enlace y enviarlo yo",
+                "cancel": "Cancelar",
+                "close": "Cerrar",
+                "failed": "No cambió nada. No se pudo pedir la foto nueva. Inténtalo de nuevo.",
+                "linkFailed": "El registro está abierto para fotos nuevas, pero el enlace no se envió. Inténtalo de nuevo o cópialo.",
+                "copyByHand": "Copia este enlace a mano: el navegador no nos dejó hacerlo.",
+                "done": {
+                    "email": "Le pedimos fotos nuevas a {{name}} por correo",
+                    "link": "El enlace para {{name}} está copiado. Envíalo para pedir las fotos nuevas."
+                }
             }
         }
     },
@@ -15303,7 +15434,8 @@
             "backgroundNotRun": "Antecedentes sin resultado",
             "backgroundIncomplete": "Antecedentes: respondieron {{answered}} de {{total}}",
             "backgroundRecordsFound": "Antecedentes con registros",
-            "notRecorded": "Sin motivo guardado"
+            "notRecorded": "Sin motivo guardado",
+            "listHit": "Posible coincidencia en una lista internacional"
         }
     },
     "pricingPage": {

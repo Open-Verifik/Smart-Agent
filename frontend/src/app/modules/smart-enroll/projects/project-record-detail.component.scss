@@ -7,6 +7,29 @@
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
+/* New design on one column: the pass goes right under the question, before the tabs. */
+@media (max-width: 1279px) {
+    .record-workspace--review {
+        .record-workspace__main,
+        .record-workspace__rail {
+            display: contents !important;
+
+            > * {
+                min-width: 0;
+                order: 3;
+            }
+        }
+
+        .record-workspace__question.record-workspace__question {
+            order: 1;
+        }
+
+        .record-workspace__pass.record-workspace__pass {
+            order: 2;
+        }
+    }
+}
+
 .record-detail-panel__header {
     @apply flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-3.5 dark:border-zinc-800 md:px-6;
 }

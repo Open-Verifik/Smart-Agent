@@ -1,6 +1,7 @@
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,6 +19,8 @@ import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
@@ -105,6 +108,12 @@ import {
     type RecordDetailTabId,
     type RecordVerdict,
 } from './project-record-detail.util';
+import { NewPhotoDialogComponent, type NewPhotoDialogData, type NewPhotoDialogResult } from './record-review/new-photo-dialog.component';
+import { buildRecordReview } from './record-review/record-review.util';
+import { ReviewDecisionActionsComponent } from './record-review/review-decision-actions.component';
+import { ReviewDecisionService, type ReviewDecisionStatus } from './record-review/review-decision.service';
+import { ReviewPassComponent } from './record-review/review-pass.component';
+import { ReviewQuestionComponent, type ReviewPhotos } from './record-review/review-question.component';
 import { resolveStatusTone, type StatusTone } from './project-records/project-records.util';
 import { APP_REGISTRATION_DETAIL_POPULATES, SmartEnrollProjectsService } from './smart-enroll-projects.service';
 import type {
@@ -253,6 +262,10 @@ const RESUME_DOCUMENT_OCR_EXCLUDE = new Set<string>([
         MatTooltipModule,
         NgxPrintDirective,
         BarcodeValidationPanelComponent,
+        DesignSwitchComponent,
+        ReviewDecisionActionsComponent,
+        ReviewPassComponent,
+        ReviewQuestionComponent,
         TranslocoModule,
         WebhookEventsComponent,
         HasStaffPermissionDirective,
@@ -271,6 +284,9 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     private _snackBar = inject(MatSnackBar);
     private _retention = inject(DataRetentionService);
     private _clipboard = inject(Clipboard);
+    private _decisions = inject(ReviewDecisionService);
+    private _screenDesign = inject(ScreenDesignService);
+    private readonly _lang = toSignal(this._transloco.langChanges$, { initialValue: this._transloco.getActiveLang() });
 
     private readonly _resendForbiddenStatuses = new Set(['COMPLETED_WITHOUT_KYC', 'COMPLETED', 'FAILED']);
     readonly printSectionId = 'enrollment-print-section';
@@ -329,9 +345,51 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     devView = signal(false);
     nameActionLoading = signal(false);
     compareActionLoading = signal(false);
+    private _savedSub: Subscription | null = null;
+
+    /** A sign-up that waits for a person. Inside a SmartBusiness file the old page stays. */
+    readonly awaitsDecision = computed(
+        () =>
+            !this.loading() &&
+            !this.errorKey() &&
+            !this.partOfBusiness() &&
+            this.record()?.status === 'NEEDS_MANUAL_VERIFICATION'
+    );
+    readonly partOfBusiness = signal(false);
+    /** The question and the pass take the place of the evidence and verdict cards. */
+    readonly newDesign = computed(() => this.awaitsDecision() && !this.devView() && this._screenDesign.isNew());
+    readonly review = computed(() => {
+        const r = this.record();
+        const lang = this._lang();
+        return r
+            ? buildRecordReview(r, (iso) => DateTime.fromISO(iso).setLocale(lang).toLocaleString(DateTime.DATE_MED))
+            : null;
+    });
+
+    readonly reviewPhotos = computed<ReviewPhotos>(() => {
+        const r = this.record();
+        return {
+            selfie: this.enrollmentSelfieSrc(r),
+            portrait: this.documentFaceSrc(r),
+            front: this.documentFrontSrc(r),
+            back: this.documentBackSrc(r),
+            documentNotStored: this.isRecordDocNoStorage(r) || this.isRecordDocPurged(r),
+            selfieNotStored: this.isRecordFaceNoStorage(r) || this.isRecordFacePurged(r),
+        };
+    });
+
+    constructor() {
+        // The Help button floats where the decision bar is, so it makes room while the bar is there.
+        effect(() => document.body.classList.toggle('has-decision-bar', this.newDesign()));
+    }
 
     ngOnInit(): void {
+        this._savedSub = this._decisions.saved$.subscribe(({ recordId }) => {
+            if (recordId === this.recordId) this._refreshAfterDecision(recordId);
+        });
+
         if (this.embeddedProjectId || this.embeddedRecordId) {
+            this.partOfBusiness.set(true);
             this.projectId = this.embeddedProjectId;
             this.businessRecordId = this.businessRecordId || this._route.snapshot.paramMap.get('businessRecordId') || '';
             this.recordId = this.embeddedRecordId;
@@ -344,6 +402,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
                 const nextProjectId = params.get('projectId') || '';
                 const nextRecordId = params.get('appRegistrationId') || params.get('recordId') || '';
                 this.businessRecordId = params.get('businessRecordId') || this.businessRecordId || '';
+                this.partOfBusiness.set(!!this.businessRecordId);
                 const inQueue = queryParams.get('from') === 'review-queue';
                 this.fromReviewQueue.set(inQueue);
                 if (inQueue) {
@@ -412,7 +471,82 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         this._sub?.unsubscribe();
         this._routeSub?.unsubscribe();
+        this._savedSub?.unsubscribe();
         this._observer?.disconnect();
+        document.body.classList.remove('has-decision-bar');
+    }
+
+    /** Waits for the undo, and in the queue moves on to the next sign-up at once. */
+    decide(status: ReviewDecisionStatus): void {
+        const r = this.record();
+        if (!r?._id) return;
+
+        const inQueue = this.fromReviewQueue();
+        const queueBefore = this.queueItems();
+        const commands = ['/smart-enroll/projects', this.projectId, 'records', r._id];
+
+        this._decisions.decide({
+            recordId: r._id,
+            name: this.displayName(r),
+            status,
+            reopen: () => {
+                if (inQueue) this._saveQueueSnapshot(queueBefore);
+                void this._router.navigate(commands, inQueue ? { queryParams: { from: 'review-queue' } } : {});
+            },
+        });
+
+        if (inQueue) this._advanceQueueAfterResolve(r._id);
+    }
+
+    askNewPhoto(): void {
+        const r = this.record();
+        if (!r?._id) return;
+
+        const faceOpen = this.stepState('compare') === 'error' || this.manualReasons().some(({ key }) => key.endsWith('livenessFailed'));
+        const info = (r.informationValidation ?? {}) as { email?: string };
+
+        this._dialog
+            .open<NewPhotoDialogComponent, NewPhotoDialogData, NewPhotoDialogResult>(NewPhotoDialogComponent, {
+                width: '520px',
+                maxWidth: '92vw',
+                data: {
+                    recordId: r._id,
+                    name: this.displayName(r),
+                    email: r.email || info.email || '',
+                    suggested: faceOpen ? 'liveness' : 'document',
+                    hasSelfie: !!r.biometricValidation || !!r.failedBiometricValidations?.length,
+                },
+            })
+            .afterClosed()
+            .subscribe((result) => {
+                if (!result) return;
+                if (result.sent) {
+                    this._snackBar.open(
+                        this._transloco.translate(`smartEnrollProjects.review.newPhoto.done.${result.sent}`, {
+                            name: this.displayName(r),
+                        }),
+                        'OK',
+                        { duration: 6000 }
+                    );
+                }
+                if (result.sent && this.fromReviewQueue()) this._advanceQueueAfterResolve(r._id);
+                else this._refreshAfterDecision(r._id);
+            });
+    }
+
+    /** The record as the server has it now. If it can't be read, the page asks to load it again. */
+    private _refreshAfterDecision(id: string): void {
+        this._projectsService.getAppRegistration(id).subscribe({
+            next: (record) => {
+                if (!record || this.recordId !== id) return;
+                this.record.set(record);
+                this._initOcr(record);
+                this._cdr.markForCheck();
+            },
+            error: () => {
+                if (this.recordId === id) this.errorKey.set('smartEnrollProjects.recordDetail.loadError');
+            },
+        });
     }
 
     queuePosition(): number {
@@ -457,16 +591,20 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         }
     }
 
+    private _saveQueueSnapshot(items: Array<{ projectId: string; recordId: string; title: string }>): void {
+        try {
+            sessionStorage.setItem(this._queueStorageKey, JSON.stringify(items));
+        } catch {
+            // Ignore storage errors
+        }
+    }
+
     private _advanceQueueAfterResolve(resolvedRecordId: string): void {
         const list = this.queueItems();
         const idx = list.findIndex((item) => item.recordId === resolvedRecordId);
         const remaining = list.filter((item) => item.recordId !== resolvedRecordId);
         this.queueItems.set(remaining);
-        try {
-            sessionStorage.setItem(this._queueStorageKey, JSON.stringify(remaining));
-        } catch {
-            // Ignore storage errors
-        }
+        this._saveQueueSnapshot(remaining);
         const nextItem = idx >= 0 ? remaining[idx] || remaining[idx - 1] || null : remaining[0] || null;
         if (nextItem) {
             this.goToQueueItem(nextItem);
@@ -835,6 +973,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     openResolveDialog(preselected?: ResolvableAppRegistrationStatus): void {
         const r = this.record();
         if (!r?._id) return;
+        this._decisions.cancel(r._id);
 
         this._dialog
             .open(ResolveStatusDialogComponent, {

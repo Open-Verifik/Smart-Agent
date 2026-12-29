@@ -1,0 +1,99 @@
+:host {
+    --ink: #0b0b0c;
+    --soft: #5a5d66;
+    --line: #d5d6da;
+    --bar: #fff;
+    --bar-line: #e6e6e8;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 18px 20px 20px;
+    color: var(--ink);
+}
+
+:host-context(.dark) {
+    --ink: #fafafa;
+    --soft: #a1a1aa;
+    --line: #3f3f46;
+    --bar: #09090b;
+    --bar-line: #2a2a2e;
+}
+
+.btn {
+    min-height: 46px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+
+    &:hover {
+        border-color: var(--ink);
+    }
+
+    &:focus-visible {
+        outline: 3px solid #2440ff;
+        outline-offset: 2px;
+    }
+}
+
+.btn--main {
+    border-color: #2440ff;
+    background: #2440ff;
+    color: #fff;
+
+    &:hover {
+        border-color: #1a30c9;
+        background: #1a30c9;
+    }
+
+    &:focus-visible {
+        outline-color: var(--ink);
+    }
+}
+
+.btn--wide,
+.hint,
+.decided {
+    grid-column: 1 / -1;
+}
+
+.hint {
+    color: var(--soft);
+    font-size: 13px;
+    text-align: center;
+}
+
+.decided {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+:host(.bar) {
+    display: none;
+}
+
+/* Below this width the pass goes under the question, so the decision moves to the bar. */
+@media (max-width: 1279px) {
+    :host(.bar) {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        display: grid;
+        padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--bar-line);
+        background: var(--bar);
+    }
+
+    :host(:not(.bar)) .decide,
+    :host(:not(.bar)) .hint {
+        display: none;
+    }
+}
+
+@media print {
+    :host {
+        display: none !important;
+    }
+}
