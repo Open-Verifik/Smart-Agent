@@ -13731,7 +13731,10 @@
             "asking": "照会中…",
             "allAnswered": "すべての確認に応答がありました。",
             "stillNoAnswer": "まだ応答のない確認があります。後でもう一度お試しください。",
-            "askAgainFailed": "再照会できませんでした。しばらくしてからお試しください。"
+            "askAgainFailed": "再照会できませんでした。しばらくしてからお試しください。",
+            "papersAsked": "会社にメールで依頼しました。",
+            "papersAskedNoEmail": "依頼はファイルに登録しましたが、メールは送信できませんでした。会社に直接お知らせください。",
+            "papersNotAsked": "書類を依頼できず、会社には何も届いていません。もう一度お試しください。"
         },
         "setup": {
             "newProjectBreadcrumb": "新規 KYB プロジェクト",
@@ -14206,6 +14209,294 @@
                 "finishAndSubmitBtn": "KYB 審査ファイルを提出する",
                 "continueBtn": "次へ進む",
                 "windowTitle": "KYB ライブプレビュー"
+            }
+        },
+        "review": {
+            "back": "会社一覧",
+            "noName": "名称未入力の会社",
+            "state": {
+                "filling": "入力中",
+                "waiting": "あなたの判断待ち",
+                "asked": "会社の対応待ち",
+                "approved": "承認済み",
+                "declined": "非承認"
+            },
+            "summary": {
+                "filling": "会社はまだファイルを送信していません。現時点の内容は次のとおりです。",
+                "asked": "会社に書類を依頼しました。届く前に判断することもできます。",
+                "clean": "確認した項目はすべて問題ありませんでした。あとはあなたの判断だけです。",
+                "one": "判断の前に確認していただきたい点が1つあります。",
+                "many": "判断の前に確認していただきたい点が{{count}}つあります。",
+                "approved": "この会社は承認済みです。根拠資料はここに残ります。",
+                "declined": "この会社は承認されていません。根拠資料はここに残ります。"
+            },
+            "lookTitle": "まずここを確認",
+            "lookedTitle": "確認が必要だった点",
+            "passedTitle": "問題なかった項目",
+            "lookAt": "見る",
+            "askAgain": "もう一度問い合わせる",
+            "asking": "問い合わせ中…",
+            "askAgainHint": "回答のない項目だけを再度問い合わせ、回答があった分だけ課金されます。",
+            "find": {
+                "nothingAsked": {
+                    "title": "登記簿も制裁リストも照会されていません",
+                    "text": "これは「問題なし」という結果ではありません。承認する前にご自身で会社を確認してください。"
+                },
+                "registryNotAsked": {
+                    "title": "公的登記簿は照会されていません",
+                    "text": "承認する前に会社が実在することを確認してください。"
+                },
+                "registryNotCovered": {
+                    "title": "この国の登記簿は照会できません",
+                    "text": "承認する前に会社が実在することを確認してください。"
+                },
+                "registrySilent": {
+                    "title": "公的登記簿から回答がありませんでした",
+                    "text": "会社が登録されているかはまだわかりません。"
+                },
+                "registryUnknown": {
+                    "title": "公的登記簿にこの会社が見つかりません",
+                    "text": "税番号の入力ミスか、設立直後の会社かもしれません。"
+                },
+                "registryInactive": {
+                    "title": "登記簿ではこの会社は活動中ではありません",
+                    "text": "登録はありますが、営業していません。"
+                },
+                "registryName": {
+                    "title": "登記簿の名称が異なります",
+                    "text": "この税番号は別の名称の会社のものです。"
+                },
+                "listHit": {
+                    "title": "{{name}}が制裁リストに載っている可能性があります",
+                    "text": "同名の別人の可能性もあります。詳細を比べてください。"
+                },
+                "listHitUnnamed": {
+                    "title": "制裁リストに一致の可能性があります",
+                    "text": "同名の別人の可能性もあります。詳細を比べてください。"
+                },
+                "listsNotAsked": {
+                    "title": "制裁リストは照会されていません",
+                    "text": "これは「問題なし」という結果ではありません。ご自身で名前を確認してください。"
+                },
+                "listsSilent": {
+                    "title": "一部の制裁リストから回答がありませんでした",
+                    "text": "{{names}}について「問題なし」とは言えません。"
+                },
+                "saysShare": {
+                    "title": "{{name}}は持分を{{stated}}%と回答しました",
+                    "text": "会社の申告は{{share}}%です。"
+                },
+                "saysNotOwner": {
+                    "title": "{{name}}は所有者ではないと回答しました",
+                    "text": "誰が所有者なのか会社に確認してください。"
+                },
+                "saysStranger": {
+                    "title": "{{name}}宛のリンクが別の人に届きました",
+                    "text": "会社が入力したメールか電話番号が間違っているかもしれません。"
+                },
+                "saysFraud": {
+                    "title": "{{name}}はこの会社に心当たりがないと回答しました",
+                    "text": "不正の可能性があると報告されています。判断する前に本人に確認してください。"
+                },
+                "personFailed": {
+                    "title": "{{name}}は身分証と顔の確認を通過しませんでした",
+                    "text": "確認結果を開いて内容を見てください。"
+                },
+                "personToReview": {
+                    "title": "{{name}}の本人確認は人による確認が必要です",
+                    "text": "写真と身分証を比べてください。"
+                },
+                "peoplePending": {
+                    "title": "まだ完了していない人がいます",
+                    "text": "身分証と顔の確認が未完了：{{names}}"
+                },
+                "signer": {
+                    "title": "{{name}}は代表者として記載されていません",
+                    "text": "登記簿または書類には別の人が記載されています。"
+                },
+                "address": {
+                    "title": "住所が一致しません",
+                    "text": "会社の申告は{{company}}、別の情報では{{other}}です。"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}は却下されました",
+                    "text": "会社に別の書類を依頼してください。"
+                },
+                "paperWithout": {
+                    "title": "会社にない書類：{{paper}}",
+                    "text": "理由：{{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "会社にない書類：{{paper}}",
+                    "text": "理由は書かれていません。"
+                },
+                "noPapers": {
+                    "title": "書類が届いていません",
+                    "text": "入力内容と照らし合わせるものがありません。"
+                }
+            },
+            "passed": {
+                "company": {
+                    "title": "会社",
+                    "text": "公的登記簿で確認できました。"
+                },
+                "lists": {
+                    "title": "制裁リスト",
+                    "text": "一致なし。"
+                },
+                "owners": {
+                    "title": "所有者",
+                    "text": "確認済み：{{count}}/{{count}}"
+                },
+                "signer": {
+                    "title": "代表者",
+                    "text": "{{name}}は身分証と顔の確認を通過しました。"
+                }
+            },
+            "compare": {
+                "title": "情報源ごとの内容",
+                "text": "違いは隠さず表示します。",
+                "fact": "項目",
+                "registry": "登記簿",
+                "paper": "書類",
+                "company": "会社",
+                "result": "結果",
+                "name": "正式名称",
+                "taxNumber": "税番号",
+                "address": "住所",
+                "founded": "設立日",
+                "signs": "署名できる人",
+                "nothing": "記載なし",
+                "same": "一致",
+                "different": "相違"
+            },
+            "details": {
+                "tradeName": "商号",
+                "email": "メール",
+                "phone": "電話",
+                "website": "ウェブサイト",
+                "fileId": "ファイル番号"
+            },
+            "owners": {
+                "title": "所有者と署名者",
+                "owner": "所有者",
+                "signer": "会社を代表して署名",
+                "signs": "会社を代表して署名",
+                "identity": "身分証と顔",
+                "identityIs": {
+                    "ok": "通過",
+                    "look": "要確認",
+                    "bad": "不合格",
+                    "none": "未完了"
+                },
+                "lists": "制裁リスト",
+                "listsAre": {
+                    "ok": "一致なし",
+                    "look": "回答なし",
+                    "bad": "一致の可能性",
+                    "none": "未照会"
+                },
+                "failedTries": "以前の不合格回数：{{count}}",
+                "confirmed": "本人のリンクから持分を確認済み。",
+                "open": "確認結果を見る",
+                "resend": "リンクを再送する",
+                "copy": "リンクをコピー",
+                "none": "まだ誰も追加されていません。"
+            },
+            "papers": {
+                "title": "書類",
+                "open": "開く",
+                "read": "読み取った内容",
+                "rejected": "却下",
+                "none": "書類が届いていません。"
+            },
+            "sources": {
+                "title": "照会先",
+                "text": "照会した日時と回答。",
+                "none": "この会社についての照会はありません。",
+                "source": "照会先",
+                "about": "対象",
+                "asked": "照会日時",
+                "answer": "回答",
+                "noDate": "日時の記録なし",
+                "registry": "公的登記簿",
+                "registryIs": {
+                    "ok": "確認済み",
+                    "look": "確認できず",
+                    "none": "回答なし"
+                },
+                "list": {
+                    "ok": "一致なし",
+                    "bad": "一致の可能性",
+                    "none": "回答なし"
+                },
+                "said": "リストの記載内容"
+            },
+            "history": {
+                "title": "履歴",
+                "sent": "会社がファイルを送信",
+                "approved": "承認",
+                "declined": "非承認",
+                "review": "審査に回付",
+                "asked": "書類を依頼",
+                "newTry": "再確認の機会を付与",
+                "answered": "所有者が回答",
+                "removed": "人物を削除",
+                "checks": "自動照会が完了",
+                "paperApproved": "書類を承認",
+                "paperRejected": "書類を却下"
+            },
+            "decide": {
+                "title": {
+                    "choose": "あなたの判断",
+                    "approve": "この会社を承認しますか？",
+                    "ask": "何が必要ですか？",
+                    "decline": "この会社を承認しませんか？"
+                },
+                "decided": {
+                    "approved": "承認済みです",
+                    "declined": "承認されませんでした"
+                },
+                "back": "判断に戻る",
+                "changeHint": "状況が変わった場合は、判断を変更できます。",
+                "filling": "書類の依頼は、会社がファイルを送信した後にできます。",
+                "askedFor": "会社からの提出待ち：",
+                "approve": "承認する",
+                "approveChecked": "登記簿とリストに問題なし",
+                "approveByHand": "理由を書いて手動で",
+                "ask": "追加で依頼する",
+                "askHint": "書類や差し替え",
+                "decline": "承認しない",
+                "declineHint": "理由はチーム内だけに表示",
+                "approveText": "登記簿で確認でき、リストに一致はありません。",
+                "byHandText": "登記簿または制裁リストの照会が未実施か、通過していません。どのように確認したかを書いてください。",
+                "declineText": "会社には非承認であることだけが伝わり、理由は表示されません。",
+                "reasonLabel": "確認した方法",
+                "noteLabel": "理由（任意）",
+                "whyLabel": "依頼する理由",
+                "otherLabel": "どの書類ですか？",
+                "companyReads": "ファイルへのリンク付きメールで会社に伝わります。",
+                "teamReads": "履歴に残り、チーム内だけが読めます。",
+                "error": {
+                    "reason": "会社をどのように確認したかを書いてください。",
+                    "paper": "書類を1つ以上選んでください。",
+                    "other": "必要な書類を書いてください。",
+                    "why": "正しい書類が届くよう、理由を書いてください。"
+                },
+                "saving": "保存中…",
+                "send": {
+                    "approve": "承認する",
+                    "decline": "承認しない",
+                    "ask": "送信する"
+                }
+            },
+            "paper": {
+                "business_document": "会社の登記証明書",
+                "tax_document": "税務証明書",
+                "proof_of_address": "住所の証明",
+                "bylaws": "所有者がわかる書類",
+                "bank_document": "銀行の証明書",
+                "other": "その他"
             }
         }
     },
