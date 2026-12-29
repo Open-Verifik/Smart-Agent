@@ -2717,7 +2717,8 @@
             "weeklyUsageEmptyBody": "Daily request columns appear here as API traffic arrives.",
             "openPostman": "Open Postman Studio",
             "leadingShare": "Top share",
-            "requestsShort": "req"
+            "requestsShort": "req",
+            "thisWeek": "This week"
         },
         "shortcuts": {
             "title": "Quick access",
@@ -4471,6 +4472,11 @@
         "totalRequests": "{{count}} requests",
         "noRequests": "No biometrics API requests yet"
     },
+    "designSwitch": {
+        "label": "Design of this page",
+        "today": "Today",
+        "new": "New design"
+    },
     "smartEnrollProjects": {
         "title": "Projects",
         "subtitle": "View your Smart Enroll projects and open enrollment records.",
@@ -6115,7 +6121,8 @@
                 "backgroundNotRun": "The background check has no result, so the sign-up could not complete on its own.",
                 "backgroundIncomplete": "Only {{answered}} of {{total}} background sources answered, so the sign-up could not complete on its own.",
                 "backgroundRecordsFound": "The background check found records.",
-                "notRecorded": "No reason was saved with this record. Look through each step before you decide."
+                "notRecorded": "No reason was saved with this record. Look through each step before you decide.",
+                "listHit": "The name may be on an international list. Those lists are searched by name only, so it can be someone else."
             },
             "overrideStatus": "Override status",
             "triage": {
@@ -6446,6 +6453,131 @@
                 "backgroundHit": "Background hit",
                 "manualReview": "Manual review",
                 "redFlags": "{{count}} flag(s)"
+            }
+        },
+        "review": {
+            "undo": "Undo",
+            "approve": "Approve",
+            "decline": "Decline",
+            "askNewPhoto": "Ask for a new photo",
+            "undoHint": "You can undo for 10 seconds",
+            "approvedHere": "You approved this sign-up",
+            "declinedHere": "You declined this sign-up",
+            "sent": "Sent {{when}}",
+            "sealsCount": "{{done}} of {{total}} seals are in place.",
+            "faceMatches": "The face matches the photo on the ID ({{score}}%).",
+            "seeBackground": "See what each source answered",
+            "onlyOne": "Only this needs a look. Everything else passed.",
+            "also": "Look at this too:",
+            "noReason": "No reason was saved. Look through every check before you decide.",
+            "field": "Field",
+            "typed": "Typed on the form",
+            "read": "Read from the ID",
+            "typedShort": "Form",
+            "readShort": "ID",
+            "notAsked": "Not asked",
+            "notRead": "Not read",
+            "registry": "The official registry says",
+            "fields": {
+                "name": "Name",
+                "documentNumber": "ID number",
+                "dateOfBirth": "Date of birth"
+            },
+            "seal": {
+                "email": "Email",
+                "phone": "Phone",
+                "document": "ID",
+                "face": "Face",
+                "name": "Name",
+                "background": "Records",
+                "passed": "Passed",
+                "open": "Needs a look"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Photo on the ID",
+                "front": "Front of the ID",
+                "back": "Back of the ID",
+                "enlargeSelfie": "Enlarge the selfie",
+                "selfieNotStored": "The selfie is no longer here: this project doesn’t keep it for long.",
+                "documentNotStored": "The ID photo is no longer here: this project doesn’t keep it for long."
+            },
+            "toast": {
+                "approved": "{{name}} is approved",
+                "declined": "{{name}} is declined",
+                "failed": "The decision for {{name}} wasn’t saved. This sign-up is still waiting.",
+                "open": "Open",
+                "close": "Close"
+            },
+            "headline": {
+                "listHit": "The name may be on an international list",
+                "backgroundRecordsFound": "The background check found records",
+                "livenessFailed": "We aren’t sure a real person took the selfie",
+                "faceCompareFailed": "The selfie doesn’t look like the photo on the ID",
+                "typedNameMismatch": "The name on the form isn’t the name on the ID",
+                "nameDiffers": "The name on the form isn’t the same as on the ID",
+                "namesMismatch": "The name doesn’t match the official registry",
+                "compareNoDocumentFace": "We couldn’t read the face on the ID",
+                "compareNotRun": "The selfie wasn’t compared with the ID",
+                "documentUnverified": "The ID couldn’t be checked automatically",
+                "documentCategoryUnknown": "We don’t know what kind of document this is",
+                "validationTimeout": "The ID check took too long and stopped",
+                "generic": "The ID needs a look",
+                "documentCopy": "The ID photo may show a copy or a screen",
+                "backgroundIncomplete": "The background check isn’t complete",
+                "backgroundNotRun": "The background check has no result",
+                "numberDiffers": "The ID number on the form isn’t the one on the ID",
+                "birthDiffers": "The date of birth on the form isn’t the one on the ID",
+                "manualReviewRequested": "Someone asked for a person to decide",
+                "staleThreshold": "The face match used an older minimum",
+                "notRecorded": "This sign-up is waiting for your decision"
+            },
+            "reason": {
+                "listHit": "Possible match by name on an international list",
+                "backgroundRecordsFound": "The background check found records",
+                "livenessFailed": "Real person check {{score}}%, needs {{threshold}}%",
+                "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+                "typedNameMismatch": "The name on the form belongs to someone else",
+                "nameDiffers": "The name on the form isn’t the same as on the ID",
+                "namesMismatch": "Name match {{score}}%, needs 80%",
+                "compareNoDocumentFace": "No face could be read from the ID",
+                "compareNotRun": "The faces were never compared",
+                "documentUnverified": "The ID couldn’t be checked automatically",
+                "documentCategoryUnknown": "The kind of document is unknown",
+                "validationTimeout": "The ID check took too long and stopped",
+                "generic": "Saved reason: {{reason}}",
+                "documentCopy": "The ID photo may show a copy or a screen",
+                "backgroundIncomplete": "{{answered}} of {{total}} background sources answered",
+                "backgroundNotRun": "The background check has no result",
+                "numberDiffers": "The ID number is different",
+                "birthDiffers": "The date of birth is different",
+                "manualReviewRequested": "A manual review was requested",
+                "staleThreshold": "Face minimum was {{stored}}%, now it is {{configured}}%",
+                "notRecorded": "No reason was saved with this sign-up"
+            },
+            "newPhoto": {
+                "title": "Ask for a new photo",
+                "explain": "{{name}} gets a link that works for 48 hours. The photos you ask for again are removed from this sign-up.",
+                "document": {
+                    "title": "ID and selfie",
+                    "text": "The person takes both again, because the selfie is compared with the ID."
+                },
+                "liveness": {
+                    "title": "Only the selfie",
+                    "text": "The ID photo stays as it is."
+                },
+                "sendEmail": "Send the link to {{email}}",
+                "sending": "Sending…",
+                "copyLink": "Copy the link and send it myself",
+                "cancel": "Cancel",
+                "close": "Close",
+                "failed": "Nothing was changed. The new photo couldn’t be asked for. Try again.",
+                "linkFailed": "The sign-up is open for new photos, but the link wasn’t sent. Try again or copy it.",
+                "copyByHand": "Copy this link by hand: the browser didn’t let us do it.",
+                "done": {
+                    "email": "{{name}} was asked for new photos by email",
+                    "link": "The link for {{name}} is copied. Send it to ask for the new photos."
+                }
             }
         }
     },
@@ -9058,7 +9190,9 @@
                 "unknown": "We could not check this payment right now. If you completed it, your credits are still added automatically.",
                 "dismiss": "Dismiss"
             }
-        }
+        },
+        "breadcrumbBilling": "Billing",
+        "validityBadge": "Valid for 12 months"
     },
     "paymentReturn": {
         "title": "Payment status",
@@ -9094,7 +9228,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "Benefits",
         "biometrics": "Biometrics",
-        "chairs": "Chairs",
+        "chairs": "Seats",
         "communication": "Communication",
         "dedicatedServer": "Dedicated server",
         "documentBasicAntiFraud": "Document Anti-fraud",
@@ -15245,7 +15379,8 @@
             "backgroundNotRun": "Background check has no result",
             "backgroundIncomplete": "Background check: {{answered}} of {{total}} answered",
             "backgroundRecordsFound": "Background check found records",
-            "notRecorded": "No reason saved"
+            "notRecorded": "No reason saved",
+            "listHit": "Possible match on an international list"
         }
     },
     "pricingPage": {
@@ -15527,5 +15662,96 @@
         "someSkipped": "{{ok}} steps will run and {{skipped}} will be skipped with {{documentType}}",
         "viewStepDetails": "View per-step details",
         "defaultBatchName": "Quick validation"
+    },
+    "billingNews": {
+        "eyebrow": "What's new in your billing",
+        "title": "One subscription for everything, and lower biometric prices",
+        "plansBody": "One plan now gives you discounts on SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID and SmartBusiness. You no longer need a subscription for each product.",
+        "homeBody": "Lower prices for HumanID (from $0.070) and Scan Agent (from $0.025), 50,000 people a month free on SmartAccess, top-up credits valid for 12 months, and 60 days of extra face storage for older accounts.",
+        "pillRates": "HumanID from $0.070 and Scan Agent from $0.025",
+        "pillTopUp": "Top-up credits valid for 12 months",
+        "pillStorage": "60 more days of face storage for older accounts",
+        "cta": "See plans and prices",
+        "dismiss": "Close the billing news"
+    },
+    "unifiedCredits": {
+        "label": "Unified Credits",
+        "payg": "Pay-as-you-go",
+        "fromOnPlans": "from {{price}} on plans",
+        "plansAndPricing": "Plans & pricing",
+        "addCredits": "Add credits",
+        "unit": {
+            "smartEnroll": "flow",
+            "smartAccess": "person beyond the free 50,000",
+            "humanId": "check",
+            "smartBusiness": "lookup",
+            "smartFleet": "check"
+        },
+        "flow": {
+            "smartEnroll": "Basic KYC flow (Scan Agent + HumanID liveness + 1:1 face match)",
+            "smartAccess": "Sign-in with passkey, OIDC or magic link · 50,000 people free every month on every plan · waived for HumanID Active Users",
+            "humanId": "HumanID check",
+            "smartBusiness": "Official company registry lookup (KYB)",
+            "smartFleet": "Automatic vehicle and driver registry check, at your plan’s API price · no monitoring fee"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Enrollments",
+        "completed": "Completed",
+        "perEnrollment": "Per enrollment",
+        "finishSetup": "Finish the setup to see what each enrollment costs.",
+        "carrierRate": "plus SMS / WhatsApp at the carrier’s rate",
+        "items": {
+            "emailOtp": "Email code",
+            "phoneOtp": "SMS / WhatsApp code",
+            "documentScan": "ID scan",
+            "documentLiveness": "Document liveness",
+            "liveness": "HumanID liveness",
+            "faceMatch": "Face match (selfie and ID)",
+            "identityLookup": "Official identity lookup",
+            "backgroundCheck": "Background check",
+            "amlScreening": "AML and sanctions screening",
+            "humanId": "HumanID issued",
+            "humanIdSession": "HumanID session (selfie included)",
+            "humanIdActiveUser": "HumanID active user (monthly)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Close the HumanID notice",
+        "titleBefore": "Prove someone is a real human for",
+        "titleAfter": "a check.",
+        "body": "HumanID turns a live selfie into an encrypted proof your user keeps. We never store the face image or a biometric template, so there is no biometric database to breach.",
+        "tilePrice": "per check, pay as you go",
+        "tileStored": "biometrics stored",
+        "tileMinimum": "monthly minimum",
+        "setUp": "Set up a HumanID flow",
+        "tryDemo": "Try the demo",
+        "fromOnPlans": "From {{price}} on plans",
+        "tableCaption": "HumanID compared with typical identity verification providers",
+        "tableFeature": "Feature",
+        "tableTypical": "Typical KYC providers",
+        "rows": {
+            "fullCheck": {
+                "label": "Full identity check (ID, liveness and face match)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} to {{high}}"
+            },
+            "minimum": {
+                "label": "Monthly minimum",
+                "humanId": "None",
+                "typical": "Up to {{max}}"
+            },
+            "images": {
+                "label": "Face images and templates",
+                "humanId": "Never stored",
+                "typical": "Usually kept by the provider"
+            },
+            "holder": {
+                "label": "Who holds the identity",
+                "humanId": "Your user, as an encrypted proof",
+                "typical": "The provider"
+            }
+        },
+        "footnote": "Pay-as-you-go list prices in USD. Other providers’ figures are published list prices as of December 2026."
     }
 }

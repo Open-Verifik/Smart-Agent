@@ -2386,7 +2386,8 @@
             "weeklyUsageEmptyBody": "Les colonnes quotidiennes s’afficheront dès réception de requêtes API.",
             "openPostman": "Ouvrir Postman Studio",
             "leadingShare": "Part principale",
-            "requestsShort": "req."
+            "requestsShort": "req.",
+            "thisWeek": "Cette semaine"
         },
         "shortcuts": {
             "title": "Accès rapide",
@@ -4161,6 +4162,11 @@
         "totalRequests": "{{count}} requêtes",
         "noRequests": "Aucune requête biométrique pour le moment"
     },
+    "designSwitch": {
+        "label": "Design de cette page",
+        "today": "Actuel",
+        "new": "Nouveau design"
+    },
     "smartEnrollProjects": {
         "title": "Projets",
         "subtitle": "Consultez vos projets Smart Enroll et ouvrez les dossiers d'inscription.",
@@ -4933,7 +4939,8 @@
                 "backgroundNotRun": "La vérification des antécédents n'a aucun résultat, l'inscription n'a donc pas pu se terminer seule.",
                 "backgroundIncomplete": "Seules {{answered}} sources d'antécédents sur {{total}} ont répondu, l'inscription n'a donc pas pu se terminer seule.",
                 "backgroundRecordsFound": "La vérification des antécédents a trouvé des résultats.",
-                "notRecorded": "Aucun motif n'a été enregistré. Vérifiez chaque étape avant de décider."
+                "notRecorded": "Aucun motif n'a été enregistré. Vérifiez chaque étape avant de décider.",
+                "listHit": "Le nom figure peut-être sur une liste internationale. Ces listes sont consultées par nom seulement : il peut s’agir d’une autre personne."
             },
             "overrideStatus": "Modifier le statut",
             "triage": {
@@ -6136,6 +6143,131 @@
                 "backgroundHit": "Alerte antécédents",
                 "manualReview": "Revue manuelle",
                 "redFlags": "{{count}} alerte(s)"
+            }
+        },
+        "review": {
+            "undo": "Annuler",
+            "approve": "Approuver",
+            "decline": "Refuser",
+            "askNewPhoto": "Demander une nouvelle photo",
+            "undoHint": "Vous pouvez annuler pendant 10 secondes",
+            "approvedHere": "Vous avez approuvé cette inscription",
+            "declinedHere": "Vous avez refusé cette inscription",
+            "sent": "Envoyé {{when}}",
+            "sealsCount": "{{done}} sceaux sur {{total}} sont en place.",
+            "faceMatches": "Le visage correspond à la photo du document ({{score}} %).",
+            "seeBackground": "Voir la réponse de chaque source",
+            "onlyOne": "Seul ce point est à vérifier. Tout le reste est validé.",
+            "also": "À regarder aussi :",
+            "noReason": "Aucun motivo n’a été enregistré. Parcourez toutes les vérifications avant de décider.",
+            "field": "Champ",
+            "typed": "Saisi dans le formulaire",
+            "read": "Lu sur le document",
+            "typedShort": "Formulaire",
+            "readShort": "Document",
+            "notAsked": "Non demandé",
+            "notRead": "Non lu",
+            "registry": "Le registre officiel indique",
+            "fields": {
+                "name": "Nom",
+                "documentNumber": "Numéro du document",
+                "dateOfBirth": "Date de naissance"
+            },
+            "seal": {
+                "email": "E-mail",
+                "phone": "Téléphone",
+                "document": "ID",
+                "face": "Visage",
+                "name": "Nom",
+                "background": "Antécédents",
+                "passed": "Validé",
+                "open": "À vérifier"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Photo du document",
+                "front": "Recto du document",
+                "back": "Verso du document",
+                "enlargeSelfie": "Agrandir le selfie",
+                "selfieNotStored": "Le selfie n’est plus ici : ce projet ne le conserve pas longtemps.",
+                "documentNotStored": "La photo du document n’est plus ici : ce projet ne la conserve pas longtemps."
+            },
+            "toast": {
+                "approved": "{{name}} : approuvé",
+                "declined": "{{name}} : refusé",
+                "failed": "La décision pour {{name}} n’a pas été enregistrée. L’inscription attend toujours.",
+                "open": "Ouvrir",
+                "close": "Fermer"
+            },
+            "headline": {
+                "listHit": "Le nom figure peut-être sur une liste internationale",
+                "backgroundRecordsFound": "La vérification des antécédents a trouvé des éléments",
+                "livenessFailed": "Il n’est pas sûr qu’une vraie personne ait pris le selfie",
+                "faceCompareFailed": "Le selfie ne ressemble pas à la photo du document",
+                "typedNameMismatch": "Le nom du formulaire n’est pas celui du document",
+                "nameDiffers": "Le nom du formulaire n’est pas identique à celui du document",
+                "namesMismatch": "Le nom ne correspond pas au registre officiel",
+                "compareNoDocumentFace": "Le visage du document n’a pas pu être lu",
+                "compareNotRun": "Le selfie n’a pas été comparé au document",
+                "documentUnverified": "Le document n’a pas pu être vérifié automatiquement",
+                "documentCategoryUnknown": "Le type de document est inconnu",
+                "validationTimeout": "La vérification du document a pris trop de temps et s’est arrêtée",
+                "generic": "Le document est à vérifier",
+                "documentCopy": "La photo du document montre peut-être une copie ou un écran",
+                "backgroundIncomplete": "La vérification des antécédents n’est pas complète",
+                "backgroundNotRun": "La vérification des antécédents n’a pas de résultat",
+                "numberDiffers": "Le numéro du formulaire n’est pas celui du document",
+                "birthDiffers": "La date de naissance du formulaire n’est pas celle du document",
+                "manualReviewRequested": "Quelqu’un a demandé une décision humaine",
+                "staleThreshold": "La comparaison du visage a utilisé un ancien minimum",
+                "notRecorded": "Cette inscription attend votre décision"
+            },
+            "reason": {
+                "listHit": "Correspondance possible par nom sur une liste internationale",
+                "backgroundRecordsFound": "La vérification des antécédents a trouvé des éléments",
+                "livenessFailed": "Test de personne réelle {{score}} %, minimum {{threshold}} %",
+                "faceCompareFailed": "Ressemblance du visage {{score}} %, minimum {{threshold}} %",
+                "typedNameMismatch": "Le nom du formulaire est celui d’une autre personne",
+                "nameDiffers": "Le nom du formulaire n’est pas identique à celui du document",
+                "namesMismatch": "Correspondance du nom {{score}} %, minimum 80 %",
+                "compareNoDocumentFace": "Aucun visage lu sur le document",
+                "compareNotRun": "Les visages n’ont pas été comparés",
+                "documentUnverified": "Le document n’a pas pu être vérifié automatiquement",
+                "documentCategoryUnknown": "Type de document inconnu",
+                "validationTimeout": "La vérification du document s’est arrêtée, trop longue",
+                "generic": "Motif enregistré : {{reason}}",
+                "documentCopy": "La photo du document montre peut-être une copie ou un écran",
+                "backgroundIncomplete": "{{answered}} sources d’antécédents sur {{total}} ont répondu",
+                "backgroundNotRun": "La vérification des antécédents n’a pas de résultat",
+                "numberDiffers": "Le numéro du document est différent",
+                "birthDiffers": "La date de naissance est différente",
+                "manualReviewRequested": "Une revue manuelle a été demandée",
+                "staleThreshold": "Le minimum du visage était de {{stored}} %, il est de {{configured}} %",
+                "notRecorded": "Aucun motif n’a été enregistré avec cette inscription"
+            },
+            "newPhoto": {
+                "title": "Demander une nouvelle photo",
+                "explain": "{{name}} reçoit un lien valable 48 heures. Les photos redemandées sont retirées de cette inscription.",
+                "document": {
+                    "title": "Document et selfie",
+                    "text": "La personne refait les deux, car le selfie est comparé au document."
+                },
+                "liveness": {
+                    "title": "Seulement le selfie",
+                    "text": "La photo du document reste telle quelle."
+                },
+                "sendEmail": "Envoyer le lien à {{email}}",
+                "sending": "Envoi…",
+                "copyLink": "Copier le lien et l’envoyer moi-même",
+                "cancel": "Annuler",
+                "close": "Fermer",
+                "failed": "Rien n’a changé. La nouvelle photo n’a pas pu être demandée. Réessayez.",
+                "linkFailed": "L’inscription attend de nouvelles photos, mais le lien n’a pas été envoyé. Réessayez ou copiez-le.",
+                "copyByHand": "Copiez ce lien à la main : le navigateur ne nous a pas laissé le faire.",
+                "done": {
+                    "email": "De nouvelles photos ont été demandées à {{name}} par e-mail",
+                    "link": "Le lien pour {{name}} est copié. Envoyez-le pour demander les nouvelles photos."
+                }
             }
         }
     },
@@ -8727,7 +8859,9 @@
         "hero": {
             "title": "Des crédits pour chaque flux Verifik",
             "subtitle": "Utilisez vos crédits avec SmartCheck, SmartEnroll, les requêtes API et les flux de vérification d'identité sur la plateforme Verifik."
-        }
+        },
+        "breadcrumbBilling": "Facturation",
+        "validityBadge": "Valables 12 mois"
     },
     "paymentReturn": {
         "title": "Statut du paiement",
@@ -15265,7 +15399,8 @@
             "backgroundNotRun": "Antécédents sans résultat",
             "backgroundIncomplete": "Antécédents : {{answered}} réponses sur {{total}}",
             "backgroundRecordsFound": "Antécédents avec résultats",
-            "notRecorded": "Aucun motif enregistré"
+            "notRecorded": "Aucun motif enregistré",
+            "listHit": "Correspondance possible sur une liste internationale"
         }
     },
     "pricingPage": {
@@ -15547,5 +15682,96 @@
         "someSkipped": "Avec {{documentType}}, {{ok}} étapes s’exécuteront et {{skipped}} seront ignorées",
         "viewStepDetails": "Voir le détail par étape",
         "defaultBatchName": "Validation rapide"
+    },
+    "billingNews": {
+        "eyebrow": "Nouveautés de votre facturation",
+        "title": "Un seul abonnement pour tout, et une biométrie moins chère",
+        "plansBody": "Un seul forfait vous donne des remises sur SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID et SmartBusiness. Plus besoin d’un abonnement par produit.",
+        "homeBody": "HumanID moins cher (dès 0,070 $) et Scan Agent (dès 0,025 $), 50 000 personnes par mois gratuites sur SmartAccess, recharges valables 12 mois et 60 jours de stockage des visages en plus pour les anciens comptes.",
+        "pillRates": "HumanID dès 0,070 $ et Scan Agent dès 0,025 $",
+        "pillTopUp": "Recharges valables 12 mois",
+        "pillStorage": "60 jours de stockage des visages en plus pour les anciens comptes",
+        "cta": "Voir les forfaits et les prix",
+        "dismiss": "Fermer les nouveautés de facturation"
+    },
+    "unifiedCredits": {
+        "label": "Crédits unifiés",
+        "payg": "Paiement à l’usage",
+        "fromOnPlans": "dès {{price}} avec un forfait",
+        "plansAndPricing": "Forfaits et prix",
+        "addCredits": "Ajouter des crédits",
+        "unit": {
+            "smartEnroll": "parcours",
+            "smartAccess": "personne au-delà des 50 000 gratuites",
+            "humanId": "vérification",
+            "smartBusiness": "recherche",
+            "smartFleet": "vérification"
+        },
+        "flow": {
+            "smartEnroll": "Parcours KYC de base (Scan Agent + preuve de vie HumanID + comparaison faciale 1:1)",
+            "smartAccess": "Connexion par passkey, OIDC ou lien magique · 50 000 personnes gratuites par mois sur tous les forfaits · offerte aux utilisateurs actifs HumanID",
+            "humanId": "Vérification HumanID",
+            "smartBusiness": "Recherche au registre officiel des entreprises (KYB)",
+            "smartFleet": "Vérification automatique des véhicules et conducteurs, au prix API de votre forfait · sans frais de surveillance"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Inscriptions",
+        "completed": "Terminées",
+        "perEnrollment": "Par inscription",
+        "finishSetup": "Terminez la configuration pour voir le coût de chaque inscription.",
+        "carrierRate": "plus SMS / WhatsApp au tarif de l’opérateur",
+        "items": {
+            "emailOtp": "Code par e-mail",
+            "phoneOtp": "Code par SMS / WhatsApp",
+            "documentScan": "Scan de la pièce d’identité",
+            "documentLiveness": "Authenticité du document",
+            "liveness": "Preuve de vie HumanID",
+            "faceMatch": "Comparaison faciale (selfie et pièce)",
+            "identityLookup": "Recherche d’identité officielle",
+            "backgroundCheck": "Vérification des antécédents",
+            "amlScreening": "Contrôle LCB et sanctions",
+            "humanId": "HumanID émis",
+            "humanIdSession": "Session HumanID (selfie compris)",
+            "humanIdActiveUser": "Utilisateur actif HumanID (mensuel)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Fermer l’annonce HumanID",
+        "titleBefore": "Prouvez qu’une personne est bien réelle pour",
+        "titleAfter": "par vérification.",
+        "body": "HumanID transforme un selfie en direct en une preuve chiffrée que votre utilisateur conserve. Nous ne gardons jamais l’image du visage ni de gabarit biométrique : il n’y a donc aucune base biométrique à pirater.",
+        "tilePrice": "par vérification, à l’usage",
+        "tileStored": "donnée biométrique stockée",
+        "tileMinimum": "minimum mensuel",
+        "setUp": "Configurer un parcours HumanID",
+        "tryDemo": "Essayer la démo",
+        "fromOnPlans": "Dès {{price}} avec un forfait",
+        "tableCaption": "HumanID comparé aux fournisseurs habituels de vérification d’identité",
+        "tableFeature": "Critère",
+        "tableTypical": "Fournisseurs KYC habituels",
+        "rows": {
+            "fullCheck": {
+                "label": "Vérification complète (pièce, preuve de vie et visage)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} à {{high}}"
+            },
+            "minimum": {
+                "label": "Minimum mensuel",
+                "humanId": "Aucun",
+                "typical": "Jusqu’à {{max}}"
+            },
+            "images": {
+                "label": "Images et gabarits du visage",
+                "humanId": "Jamais conservés",
+                "typical": "Souvent conservés par le fournisseur"
+            },
+            "holder": {
+                "label": "Qui détient l’identité",
+                "humanId": "Votre utilisateur, sous forme de preuve chiffrée",
+                "typical": "Le fournisseur"
+            }
+        },
+        "footnote": "Prix publics à l’usage, en USD. Ceux des autres fournisseurs sont des prix publiés en décembre 2026."
     }
 }

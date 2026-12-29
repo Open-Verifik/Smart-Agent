@@ -2414,7 +2414,8 @@
             "weeklyUsageEmptyBody": "API 요청이 수신되면 주간 사용량 막대가 자동으로 표시됩니다.",
             "openPostman": "Postman Studio 열기",
             "leadingShare": "최고 비중",
-            "requestsShort": "건"
+            "requestsShort": "건",
+            "thisWeek": "이번 주"
         },
         "shortcuts": {
             "title": "빠른 액세스",
@@ -4161,6 +4162,11 @@
         "totalRequests": "{{count}}개 요청",
         "noRequests": "아직 생체 인증 API 요청이 없습니다"
     },
+    "designSwitch": {
+        "label": "이 페이지의 디자인",
+        "today": "현재",
+        "new": "새 디자인"
+    },
     "smartEnrollProjects": {
         "title": "프로젝트",
         "subtitle": "Smart Enroll 프로젝트를 보고 등록 기록을 엽니다.",
@@ -4933,7 +4939,8 @@
                 "backgroundNotRun": "신원 조회 결과가 없어 가입이 자동으로 완료되지 않았습니다.",
                 "backgroundIncomplete": "신원 조회 출처 {{total}}곳 중 {{answered}}곳만 응답하여 가입이 자동으로 완료되지 않았습니다.",
                 "backgroundRecordsFound": "신원 조회에서 기록이 발견되었습니다.",
-                "notRecorded": "이 기록에는 저장된 사유가 없습니다. 각 단계를 확인한 후 결정하세요."
+                "notRecorded": "이 기록에는 저장된 사유가 없습니다. 각 단계를 확인한 후 결정하세요.",
+                "listHit": "이름이 국제 명단에 있을 수 있습니다. 이름으로만 검색하므로 다른 사람일 수 있습니다."
             },
             "overrideStatus": "상태 변경",
             "triage": {
@@ -6136,6 +6143,131 @@
                 "backgroundHit": "신원조회 감지",
                 "manualReview": "수동 검토",
                 "redFlags": "플래그 {{count}}건"
+            }
+        },
+        "review": {
+            "undo": "실행 취소",
+            "approve": "승인",
+            "decline": "거절",
+            "askNewPhoto": "새 사진 요청",
+            "undoHint": "10초 동안 취소할 수 있습니다",
+            "approvedHere": "이 가입을 승인했습니다",
+            "declinedHere": "이 가입을 거절했습니다",
+            "sent": "{{when}} 제출",
+            "sealsCount": "{{total}}개 중 {{done}}개의 확인 도장이 찍혔습니다.",
+            "faceMatches": "얼굴이 신분증 사진과 일치합니다({{score}}%).",
+            "seeBackground": "각 출처의 응답 보기",
+            "onlyOne": "이 부분만 확인하면 됩니다. 나머지는 모두 통과했습니다.",
+            "also": "이것도 확인하세요:",
+            "noReason": "저장된 사유가 없습니다. 결정하기 전에 모든 확인 항목을 살펴보세요.",
+            "field": "항목",
+            "typed": "양식에 입력",
+            "read": "신분증에서 읽음",
+            "typedShort": "양식",
+            "readShort": "신분증",
+            "notAsked": "입력 없음",
+            "notRead": "읽지 못함",
+            "registry": "공식 등록 정보",
+            "fields": {
+                "name": "이름",
+                "documentNumber": "신분증 번호",
+                "dateOfBirth": "생년월일"
+            },
+            "seal": {
+                "email": "이메일",
+                "phone": "전화",
+                "document": "신분증",
+                "face": "얼굴",
+                "name": "이름",
+                "background": "이력",
+                "passed": "통과",
+                "open": "확인 필요"
+            },
+            "photo": {
+                "selfie": "셀카",
+                "portrait": "신분증 사진",
+                "front": "신분증 앞면",
+                "back": "신분증 뒷면",
+                "enlargeSelfie": "셀카 확대",
+                "selfieNotStored": "셀카가 더 이상 없습니다. 이 프로젝트는 셀카를 오래 보관하지 않습니다.",
+                "documentNotStored": "신분증 사진이 더 이상 없습니다. 이 프로젝트는 사진을 오래 보관하지 않습니다."
+            },
+            "toast": {
+                "approved": "{{name}} 님을 승인했습니다",
+                "declined": "{{name}} 님을 거절했습니다",
+                "failed": "{{name}} 님에 대한 결정이 저장되지 않았습니다. 이 가입은 아직 대기 중입니다.",
+                "open": "열기",
+                "close": "닫기"
+            },
+            "headline": {
+                "listHit": "이름이 국제 명단에 있을 수 있습니다",
+                "backgroundRecordsFound": "이력 확인에서 기록이 발견되었습니다",
+                "livenessFailed": "실제 사람이 셀카를 찍었는지 확실하지 않습니다",
+                "faceCompareFailed": "셀카가 신분증 사진과 닮지 않았습니다",
+                "typedNameMismatch": "양식의 이름이 신분증의 이름과 다릅니다",
+                "nameDiffers": "양식의 이름이 신분증과 똑같지 않습니다",
+                "namesMismatch": "이름이 공식 등록 정보와 일치하지 않습니다",
+                "compareNoDocumentFace": "신분증의 얼굴을 읽지 못했습니다",
+                "compareNotRun": "셀카가 신분증과 비교되지 않았습니다",
+                "documentUnverified": "신분증을 자동으로 확인하지 못했습니다",
+                "documentCategoryUnknown": "어떤 종류의 문서인지 알 수 없습니다",
+                "validationTimeout": "신분증 확인이 너무 오래 걸려 중단되었습니다",
+                "generic": "신분증 확인이 필요합니다",
+                "documentCopy": "신분증 사진이 사본이나 화면일 수 있습니다",
+                "backgroundIncomplete": "이력 확인이 완료되지 않았습니다",
+                "backgroundNotRun": "이력 확인 결과가 없습니다",
+                "numberDiffers": "양식의 번호가 신분증 번호와 다릅니다",
+                "birthDiffers": "양식의 생년월일이 신분증과 다릅니다",
+                "manualReviewRequested": "사람이 직접 결정하도록 요청되었습니다",
+                "staleThreshold": "얼굴 비교에 이전 기준이 사용되었습니다",
+                "notRecorded": "이 가입은 결정을 기다리고 있습니다"
+            },
+            "reason": {
+                "listHit": "국제 명단에 같은 이름이 있을 가능성",
+                "backgroundRecordsFound": "이력 확인에서 기록 발견",
+                "livenessFailed": "실제 사람 확인 {{score}}%, 필요 {{threshold}}%",
+                "faceCompareFailed": "얼굴 일치도 {{score}}%, 필요 {{threshold}}%",
+                "typedNameMismatch": "양식의 이름이 다른 사람의 것입니다",
+                "nameDiffers": "양식의 이름이 신분증과 다름",
+                "namesMismatch": "이름 일치도 {{score}}%, 필요 80%",
+                "compareNoDocumentFace": "신분증에서 얼굴을 읽지 못함",
+                "compareNotRun": "얼굴 비교가 실행되지 않음",
+                "documentUnverified": "신분증 자동 확인 실패",
+                "documentCategoryUnknown": "문서 종류를 알 수 없음",
+                "validationTimeout": "신분증 확인 시간 초과",
+                "generic": "저장된 사유: {{reason}}",
+                "documentCopy": "신분증 사진이 사본이나 화면일 가능성",
+                "backgroundIncomplete": "이력 출처 {{total}}곳 중 {{answered}}곳 응답",
+                "backgroundNotRun": "이력 확인 결과 없음",
+                "numberDiffers": "신분증 번호가 다름",
+                "birthDiffers": "생년월일이 다름",
+                "manualReviewRequested": "수동 검토 요청됨",
+                "staleThreshold": "얼굴 기준이 {{stored}}%였고 지금은 {{configured}}%",
+                "notRecorded": "이 가입에 저장된 사유가 없습니다"
+            },
+            "newPhoto": {
+                "title": "새 사진 요청",
+                "explain": "{{name}} 님은 48시간 동안 유효한 링크를 받습니다. 다시 요청한 사진은 이 가입에서 삭제됩니다.",
+                "document": {
+                    "title": "신분증과 셀카",
+                    "text": "셀카는 신분증과 비교되므로 둘 다 다시 찍습니다."
+                },
+                "liveness": {
+                    "title": "셀카만",
+                    "text": "신분증 사진은 그대로 유지됩니다."
+                },
+                "sendEmail": "{{email}}(으)로 링크 보내기",
+                "sending": "보내는 중…",
+                "copyLink": "링크를 복사해 직접 보내기",
+                "cancel": "취소",
+                "close": "닫기",
+                "failed": "변경된 내용이 없습니다. 새 사진을 요청하지 못했습니다. 다시 시도하세요.",
+                "linkFailed": "가입이 새 사진을 받을 수 있게 열렸지만 링크를 보내지 못했습니다. 다시 시도하거나 복사하세요.",
+                "copyByHand": "브라우저에서 복사가 허용되지 않았습니다. 이 링크를 직접 복사하세요.",
+                "done": {
+                    "email": "{{name}} 님에게 이메일로 새 사진을 요청했습니다",
+                    "link": "{{name}} 님의 링크를 복사했습니다. 보내서 새 사진을 요청하세요."
+                }
             }
         }
     },
@@ -8727,7 +8859,9 @@
         "hero": {
             "title": "Verifik의 모든 워크플로에 쓰는 크레딧",
             "subtitle": "SmartCheck, SmartEnroll, API 요청 및 신원 확인 플로우에서 크레딧을 사용할 수 있습니다."
-        }
+        },
+        "breadcrumbBilling": "결제",
+        "validityBadge": "12개월간 유효"
     },
     "paymentReturn": {
         "title": "결제 상태",
@@ -15265,7 +15399,8 @@
             "backgroundNotRun": "신원 조회 결과 없음",
             "backgroundIncomplete": "신원 조회: {{total}}곳 중 {{answered}}곳 응답",
             "backgroundRecordsFound": "신원 조회에서 기록 발견",
-            "notRecorded": "저장된 사유 없음"
+            "notRecorded": "저장된 사유 없음",
+            "listHit": "국제 명단 일치 가능성"
         }
     },
     "pricingPage": {
@@ -15547,5 +15682,96 @@
         "someSkipped": "{{documentType}}(으)로 {{ok}}개 단계가 실행되고 {{skipped}}개는 건너뜁니다",
         "viewStepDetails": "단계별 상세 보기",
         "defaultBatchName": "빠른 검증"
+    },
+    "billingNews": {
+        "eyebrow": "결제 관련 새 소식",
+        "title": "하나의 구독으로 모두 이용, 생체 인증 가격 인하",
+        "plansBody": "하나의 요금제로 SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID, SmartBusiness를 할인받을 수 있습니다. 제품마다 따로 구독할 필요가 없습니다.",
+        "homeBody": "HumanID($0.070부터)와 Scan Agent($0.025부터) 가격 인하, SmartAccess 매달 50,000명 무료, 충전 크레딧 12개월 유효, 기존 계정은 얼굴 저장 60일 연장.",
+        "pillRates": "HumanID $0.070부터, Scan Agent $0.025부터",
+        "pillTopUp": "충전 크레딧 12개월 유효",
+        "pillStorage": "기존 계정은 얼굴 저장 60일 연장",
+        "cta": "요금제와 가격 보기",
+        "dismiss": "결제 소식 닫기"
+    },
+    "unifiedCredits": {
+        "label": "통합 크레딧",
+        "payg": "종량제",
+        "fromOnPlans": "요금제 이용 시 {{price}}부터",
+        "plansAndPricing": "요금제 및 가격",
+        "addCredits": "크레딧 추가",
+        "unit": {
+            "smartEnroll": "플로우",
+            "smartAccess": "명(무료 50,000명 초과분)",
+            "humanId": "확인",
+            "smartBusiness": "조회",
+            "smartFleet": "확인"
+        },
+        "flow": {
+            "smartEnroll": "기본 KYC 플로우(Scan Agent + HumanID 라이브니스 + 1:1 얼굴 비교)",
+            "smartAccess": "패스키, OIDC, 매직 링크 로그인 · 모든 요금제에서 매달 50,000명 무료 · HumanID 활성 사용자는 면제",
+            "humanId": "HumanID 확인",
+            "smartBusiness": "공식 기업 등기 조회(KYB)",
+            "smartFleet": "차량 및 운전자 등록 자동 확인, 요금제의 API 단가 적용 · 모니터링 비용 없음"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "등록",
+        "completed": "완료",
+        "perEnrollment": "등록당",
+        "finishSetup": "설정을 마치면 등록당 비용을 볼 수 있습니다.",
+        "carrierRate": "SMS / WhatsApp는 통신사 요금 별도",
+        "items": {
+            "emailOtp": "이메일 코드",
+            "phoneOtp": "SMS / WhatsApp 코드",
+            "documentScan": "신분증 스캔",
+            "documentLiveness": "문서 실물 확인",
+            "liveness": "HumanID 라이브니스",
+            "faceMatch": "얼굴 비교(셀카와 신분증)",
+            "identityLookup": "공식 신원 조회",
+            "backgroundCheck": "배경 조사",
+            "amlScreening": "AML 및 제재 확인",
+            "humanId": "HumanID 발급",
+            "humanIdSession": "HumanID 세션(셀카 포함)",
+            "humanIdActiveUser": "HumanID 활성 사용자(월간)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "HumanID 알림 닫기",
+        "titleBefore": "실제 사람인지 확인하는 데",
+        "titleAfter": "면 충분합니다.",
+        "body": "HumanID는 실시간 셀카를 사용자가 직접 보관하는 암호화된 증명으로 바꿉니다. 얼굴 이미지나 생체 템플릿을 저장하지 않으므로 유출될 생체 데이터베이스가 없습니다.",
+        "tilePrice": "확인당, 종량제",
+        "tileStored": "저장되는 생체 정보",
+        "tileMinimum": "월 최소 요금",
+        "setUp": "HumanID 플로우 설정",
+        "tryDemo": "데모 체험",
+        "fromOnPlans": "요금제 이용 시 {{price}}부터",
+        "tableCaption": "일반적인 신원 확인 업체와 HumanID 비교",
+        "tableFeature": "항목",
+        "tableTypical": "일반 KYC 업체",
+        "rows": {
+            "fullCheck": {
+                "label": "전체 신원 확인(신분증, 라이브니스, 얼굴 비교)",
+                "humanId": "{{price}}",
+                "typical": "{{low}}~{{high}}"
+            },
+            "minimum": {
+                "label": "월 최소 요금",
+                "humanId": "없음",
+                "typical": "최대 {{max}}"
+            },
+            "images": {
+                "label": "얼굴 이미지와 템플릿",
+                "humanId": "저장하지 않음",
+                "typical": "대개 업체가 보관"
+            },
+            "holder": {
+                "label": "신원 정보 보유자",
+                "humanId": "사용자 본인(암호화된 증명)",
+                "typical": "업체"
+            }
+        },
+        "footnote": "종량제 정가(USD). 타 업체 수치는 2026년 12월 기준 공개 정가입니다."
     }
 }

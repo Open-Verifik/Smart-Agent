@@ -2414,7 +2414,8 @@
             "weeklyUsageEmptyBody": "As colunas diárias aparecerão conforme as requisições chegarem.",
             "openPostman": "Abrir Postman Studio",
             "leadingShare": "Maior fatia",
-            "requestsShort": "req."
+            "requestsShort": "req.",
+            "thisWeek": "Esta semana"
         },
         "shortcuts": {
             "title": "Acesso rápido",
@@ -4161,6 +4162,11 @@
         "totalRequests": "{{count}} pedidos",
         "noRequests": "Ainda não há pedidos de biometria"
     },
+    "designSwitch": {
+        "label": "Design desta página",
+        "today": "Atual",
+        "new": "Novo design"
+    },
     "smartEnrollProjects": {
         "title": "Projetos",
         "subtitle": "Veja os seus projetos Smart Enroll e abra os registos de inscrição.",
@@ -4933,7 +4939,8 @@
                 "backgroundNotRun": "A verificação de antecedentes não tem resultado, por isso o cadastro não pôde ser concluído sozinho.",
                 "backgroundIncomplete": "Apenas {{answered}} de {{total}} fontes de antecedentes responderam, por isso o cadastro não pôde ser concluído sozinho.",
                 "backgroundRecordsFound": "A verificação de antecedentes encontrou registros.",
-                "notRecorded": "Nenhum motivo foi salvo neste registro. Revise cada etapa antes de decidir."
+                "notRecorded": "Nenhum motivo foi salvo neste registro. Revise cada etapa antes de decidir.",
+                "listHit": "O nome pode estar em uma lista internacional. Essas listas são consultadas só pelo nome, então pode ser outra pessoa."
             },
             "overrideStatus": "Alterar status",
             "triage": {
@@ -6136,6 +6143,131 @@
                 "backgroundHit": "Alerta antecedentes",
                 "manualReview": "Revisão manual",
                 "redFlags": "{{count}} alerta(s)"
+            }
+        },
+        "review": {
+            "undo": "Desfazer",
+            "approve": "Aprovar",
+            "decline": "Recusar",
+            "askNewPhoto": "Pedir uma nova foto",
+            "undoHint": "Você pode desfazer por 10 segundos",
+            "approvedHere": "Você aprovou este cadastro",
+            "declinedHere": "Você recusou este cadastro",
+            "sent": "Enviado {{when}}",
+            "sealsCount": "{{done}} de {{total}} selos estão no lugar.",
+            "faceMatches": "O rosto corresponde à foto do documento ({{score}}%).",
+            "seeBackground": "Ver o que cada fonte respondeu",
+            "onlyOne": "Só isto precisa de atenção. Todo o resto passou.",
+            "also": "Veja também isto:",
+            "noReason": "Nenhum motivo foi salvo. Veja todas as verificações antes de decidir.",
+            "field": "Dado",
+            "typed": "Digitado no formulário",
+            "read": "Lido no documento",
+            "typedShort": "Formulário",
+            "readShort": "Documento",
+            "notAsked": "Não foi pedido",
+            "notRead": "Não foi lido",
+            "registry": "O registro oficial diz",
+            "fields": {
+                "name": "Nome",
+                "documentNumber": "Número do documento",
+                "dateOfBirth": "Data de nascimento"
+            },
+            "seal": {
+                "email": "E-mail",
+                "phone": "Telefone",
+                "document": "ID",
+                "face": "Rosto",
+                "name": "Nome",
+                "background": "Antecedentes",
+                "passed": "Passou",
+                "open": "Precisa de atenção"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Foto do documento",
+                "front": "Frente do documento",
+                "back": "Verso do documento",
+                "enlargeSelfie": "Ampliar a selfie",
+                "selfieNotStored": "A selfie não está mais aqui: este projeto não a guarda por muito tempo.",
+                "documentNotStored": "A foto do documento não está mais aqui: este projeto não a guarda por muito tempo."
+            },
+            "toast": {
+                "approved": "{{name}}: aprovado",
+                "declined": "{{name}}: recusado",
+                "failed": "A decisão sobre {{name}} não foi salva. O cadastro continua esperando.",
+                "open": "Abrir",
+                "close": "Fechar"
+            },
+            "headline": {
+                "listHit": "O nome pode estar em uma lista internacional",
+                "backgroundRecordsFound": "A verificação de antecedentes encontrou registros",
+                "livenessFailed": "Não é certo que uma pessoa real tirou a selfie",
+                "faceCompareFailed": "A selfie não se parece com a foto do documento",
+                "typedNameMismatch": "O nome do formulário não é o do documento",
+                "nameDiffers": "O nome do formulário não é igual ao do documento",
+                "namesMismatch": "O nome não coincide com o registro oficial",
+                "compareNoDocumentFace": "Não foi possível ler o rosto no documento",
+                "compareNotRun": "A selfie não foi comparada com o documento",
+                "documentUnverified": "O documento não pôde ser verificado automaticamente",
+                "documentCategoryUnknown": "Não sabemos que tipo de documento é este",
+                "validationTimeout": "A verificação do documento demorou demais e parou",
+                "generic": "O documento precisa de atenção",
+                "documentCopy": "A foto do documento pode ser de uma cópia ou de uma tela",
+                "backgroundIncomplete": "A verificação de antecedentes não está completa",
+                "backgroundNotRun": "A verificação de antecedentes não tem resultado",
+                "numberDiffers": "O número do formulário não é o do documento",
+                "birthDiffers": "A data de nascimento do formulário não é a do documento",
+                "manualReviewRequested": "Alguém pediu que uma pessoa decida",
+                "staleThreshold": "A comparação do rosto usou um mínimo antigo",
+                "notRecorded": "Este cadastro espera sua decisão"
+            },
+            "reason": {
+                "listHit": "Possível coincidência por nome em uma lista internacional",
+                "backgroundRecordsFound": "A verificação de antecedentes encontrou registros",
+                "livenessFailed": "Teste de pessoa real {{score}}%, precisa de {{threshold}}%",
+                "faceCompareFailed": "Semelhança do rosto {{score}}%, precisa de {{threshold}}%",
+                "typedNameMismatch": "O nome do formulário é de outra pessoa",
+                "nameDiffers": "O nome do formulário não é igual ao do documento",
+                "namesMismatch": "Coincidência do nome {{score}}%, precisa de 80%",
+                "compareNoDocumentFace": "Nenhum rosto lido no documento",
+                "compareNotRun": "Os rostos não foram comparados",
+                "documentUnverified": "O documento não pôde ser verificado automaticamente",
+                "documentCategoryUnknown": "Tipo de documento desconhecido",
+                "validationTimeout": "A verificação do documento demorou demais e parou",
+                "generic": "Motivo salvo: {{reason}}",
+                "documentCopy": "A foto do documento pode ser de uma cópia ou de uma tela",
+                "backgroundIncomplete": "{{answered}} de {{total}} fontes de antecedentes responderam",
+                "backgroundNotRun": "A verificação de antecedentes não tem resultado",
+                "numberDiffers": "O número do documento é diferente",
+                "birthDiffers": "A data de nascimento é diferente",
+                "manualReviewRequested": "Foi pedida uma revisão manual",
+                "staleThreshold": "O mínimo do rosto era {{stored}}%, agora é {{configured}}%",
+                "notRecorded": "Nenhum motivo foi salvo com este cadastro"
+            },
+            "newPhoto": {
+                "title": "Peça uma nova foto",
+                "explain": "{{name}} recebe um link que funciona por 48 horas. As fotos pedidas de novo saem deste cadastro.",
+                "document": {
+                    "title": "Documento e selfie",
+                    "text": "A pessoa tira as duas de novo, porque a selfie é comparada com o documento."
+                },
+                "liveness": {
+                    "title": "Só a selfie",
+                    "text": "A foto do documento fica como está."
+                },
+                "sendEmail": "Enviar o link para {{email}}",
+                "sending": "Enviando…",
+                "copyLink": "Copiar o link e enviar eu mesmo",
+                "cancel": "Cancelar",
+                "close": "Fechar",
+                "failed": "Nada mudou. Não foi possível pedir a nova foto. Tente de novo.",
+                "linkFailed": "O cadastro está aberto para novas fotos, mas o link não foi enviado. Tente de novo ou copie o link.",
+                "copyByHand": "Copie este link à mão: o navegador não permitiu.",
+                "done": {
+                    "email": "Pedimos novas fotos a {{name}} por e-mail",
+                    "link": "O link para {{name}} foi copiado. Envie-o para pedir as novas fotos."
+                }
             }
         }
     },
@@ -8727,7 +8859,9 @@
         "hero": {
             "title": "Créditos para todos os fluxos da Verifik",
             "subtitle": "Use créditos no SmartCheck, SmartEnroll, solicitações de API e fluxos de verificação de identidade na plataforma Verifik."
-        }
+        },
+        "breadcrumbBilling": "Faturamento",
+        "validityBadge": "Válidos por 12 meses"
     },
     "paymentReturn": {
         "title": "Status do pagamento",
@@ -8763,7 +8897,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "Benefícios",
         "biometrics": "Biometria",
-        "chairs": "Cadeiras",
+        "chairs": "Assentos",
         "communication": "Comunicação",
         "dedicatedServer": "Servidor dedicado",
         "documentBasicAntiFraud": "Anti-fraude em Documentos",
@@ -15265,7 +15399,8 @@
             "backgroundNotRun": "Antecedentes sem resultado",
             "backgroundIncomplete": "Antecedentes: {{answered}} de {{total}} responderam",
             "backgroundRecordsFound": "Antecedentes com registros",
-            "notRecorded": "Nenhum motivo salvo"
+            "notRecorded": "Nenhum motivo salvo",
+            "listHit": "Possível coincidência em uma lista internacional"
         }
     },
     "pricingPage": {
@@ -15547,5 +15682,96 @@
         "someSkipped": "Com {{documentType}}, {{ok}} etapas serão executadas e {{skipped}} serão ignoradas",
         "viewStepDetails": "Ver detalhes por etapa",
         "defaultBatchName": "Validação rápida"
+    },
+    "billingNews": {
+        "eyebrow": "Novidades no seu faturamento",
+        "title": "Uma única assinatura para tudo e biometria mais barata",
+        "plansBody": "Um único plano dá descontos em SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID e SmartBusiness. Você não precisa mais de uma assinatura por produto.",
+        "homeBody": "HumanID mais barato (a partir de $0.070) e Scan Agent (a partir de $0.025), 50.000 pessoas por mês grátis no SmartAccess, recargas válidas por 12 meses e 60 dias a mais de armazenamento de rostos para contas antigas.",
+        "pillRates": "HumanID a partir de $0.070 e Scan Agent a partir de $0.025",
+        "pillTopUp": "Recargas válidas por 12 meses",
+        "pillStorage": "60 dias a mais de armazenamento de rostos para contas antigas",
+        "cta": "Ver planos e preços",
+        "dismiss": "Fechar as novidades de faturamento"
+    },
+    "unifiedCredits": {
+        "label": "Créditos unificados",
+        "payg": "Pagamento por uso",
+        "fromOnPlans": "a partir de {{price}} com um plano",
+        "plansAndPricing": "Planos e preços",
+        "addCredits": "Adicionar créditos",
+        "unit": {
+            "smartEnroll": "fluxo",
+            "smartAccess": "pessoa além das 50.000 grátis",
+            "humanId": "verificação",
+            "smartBusiness": "consulta",
+            "smartFleet": "verificação"
+        },
+        "flow": {
+            "smartEnroll": "Fluxo KYC básico (Scan Agent + prova de vida HumanID + comparação facial 1:1)",
+            "smartAccess": "Login com passkey, OIDC ou link mágico · 50.000 pessoas grátis por mês em todos os planos · sem custo para usuários ativos do HumanID",
+            "humanId": "Verificação HumanID",
+            "smartBusiness": "Consulta no registro oficial de empresas (KYB)",
+            "smartFleet": "Verificação automática de veículos e motoristas, ao preço de API do seu plano · sem custo de monitoramento"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Cadastros",
+        "completed": "Concluídos",
+        "perEnrollment": "Por cadastro",
+        "finishSetup": "Termine a configuração para ver quanto custa cada cadastro.",
+        "carrierRate": "mais SMS / WhatsApp na tarifa da operadora",
+        "items": {
+            "emailOtp": "Código por e-mail",
+            "phoneOtp": "Código por SMS / WhatsApp",
+            "documentScan": "Leitura do documento",
+            "documentLiveness": "Prova de documento real",
+            "liveness": "Prova de vida HumanID",
+            "faceMatch": "Comparação facial (selfie e documento)",
+            "identityLookup": "Consulta oficial de identidade",
+            "backgroundCheck": "Verificação de antecedentes",
+            "amlScreening": "Verificação de listas AML e sanções",
+            "humanId": "HumanID emitido",
+            "humanIdSession": "Sessão HumanID (selfie incluída)",
+            "humanIdActiveUser": "Usuário ativo HumanID (mensal)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Fechar o aviso do HumanID",
+        "titleBefore": "Comprove que alguém é uma pessoa real por",
+        "titleAfter": "por verificação.",
+        "body": "O HumanID transforma uma selfie ao vivo em uma prova criptografada que fica com o seu usuário. Nunca guardamos a imagem do rosto nem um modelo biométrico, então não há banco de dados biométrico para invadir.",
+        "tilePrice": "por verificação, pagamento por uso",
+        "tileStored": "dados biométricos guardados",
+        "tileMinimum": "mínimo mensal",
+        "setUp": "Configurar um fluxo HumanID",
+        "tryDemo": "Testar a demo",
+        "fromOnPlans": "A partir de {{price}} com um plano",
+        "tableCaption": "HumanID comparado a provedores típicos de verificação de identidade",
+        "tableFeature": "Característica",
+        "tableTypical": "Provedores de KYC típicos",
+        "rows": {
+            "fullCheck": {
+                "label": "Verificação completa (documento, prova de vida e rosto)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} a {{high}}"
+            },
+            "minimum": {
+                "label": "Mínimo mensal",
+                "humanId": "Nenhum",
+                "typical": "Até {{max}}"
+            },
+            "images": {
+                "label": "Imagens e modelos do rosto",
+                "humanId": "Nunca são guardados",
+                "typical": "O provedor costuma guardar"
+            },
+            "holder": {
+                "label": "Quem fica com a identidade",
+                "humanId": "Seu usuário, como prova criptografada",
+                "typical": "O provedor"
+            }
+        },
+        "footnote": "Preços de tabela por uso, em USD. Os de outros provedores são preços publicados em dezembro de 2026."
     }
 }

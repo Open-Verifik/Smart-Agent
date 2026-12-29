@@ -40,6 +40,9 @@ export const APP_REGISTRATION_DETAIL_POPULATES: string[] = [
     'manualReviewLog.reviewedByStaff',
 ];
 
+/** Where a restarted sign-up starts again. */
+export type RestartStep = 'document' | 'liveness';
+
 export interface DocumentTypeOption {
     _id?: string;
     name: string;
@@ -386,6 +389,26 @@ export class SmartEnrollProjectsService {
             .pipe(
                 catchError((err) => {
                     console.error('Error resending app registration link:', err);
+                    return throwError(() => err);
+                })
+            );
+    }
+
+    /**
+     * Opens a sign-up again so that the person takes new photos. `document` clears the ID and the
+     * selfie, `liveness` only the selfie. The person still needs the link: see
+     * resendAppRegistrationLink().
+     */
+    restartAppRegistration(id: string, step: RestartStep): Observable<{ data: AppRegistrationDetail }> {
+        return this._http
+            .post<{ data: AppRegistrationDetail }>(
+                `${this.apiUrl}/v2/app-registrations/restart/${id}`,
+                { step },
+                { headers: this.authHeaders }
+            )
+            .pipe(
+                catchError((err) => {
+                    console.error('Error restarting app registration:', err);
                     return throwError(() => err);
                 })
             );
