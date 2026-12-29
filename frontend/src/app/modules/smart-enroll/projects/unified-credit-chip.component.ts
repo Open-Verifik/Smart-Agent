@@ -74,7 +74,7 @@ import {
                         </span>
                         <div class="leading-tight">
                             <div class="text-[11px] font-medium text-stone-500 dark:text-stone-400">
-                                Unified Credits
+                                {{ 'unifiedCredits.label' | transloco }}
                             </div>
                             <div class="text-sm font-semibold tabular-nums text-stone-950 dark:text-white">
                                 {{ balanceLabel() }}
@@ -92,7 +92,7 @@ import {
                         <span
                             class="inline-flex items-center rounded-full border border-stone-200 bg-white/85 px-2.5 py-0.5 text-xs font-semibold text-stone-800 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200"
                         >
-                            {{ planInfo().label }}
+                            {{ planInfo().tier === 'payg' ? ('unifiedCredits.payg' | transloco) : planInfo().label }}
                         </span>
 
                         @if (sandboxMode()) {
@@ -100,20 +100,20 @@ import {
                                 class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
                             >
                                 <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-current">science</mat-icon>
-                                Sandbox · $0.00 / {{ estimate.unit }}
+                                Sandbox · $0.00 / {{ 'unifiedCredits.unit.' + product | transloco }}
                             </span>
                         } @else {
                             <span
                                 class="inline-flex items-center gap-1 text-xs text-stone-600 dark:text-stone-300"
-                                [matTooltip]="estimate.flowLabel + (estimate.note ? ' · ' + estimate.note : '')"
+                                [matTooltip]="'unifiedCredits.flow.' + product | transloco"
                             >
                                 <span class="font-semibold tabular-nums text-stone-950 dark:text-white">
                                     {{ usd(currentRate(), 3) }}
                                 </span>
-                                <span>/ {{ estimate.unit }}</span>
+                                <span>/ {{ 'unifiedCredits.unit.' + product | transloco }}</span>
                                 @if (!planInfo().isPaidPlan && estimate.from < currentRate()) {
                                     <span class="text-stone-500 dark:text-stone-400">
-                                        · from {{ usd(estimate.from, 3) }} on plans
+                                        · {{ 'unifiedCredits.fromOnPlans' | transloco: { price: usd(estimate.from, 3) } }}
                                     </span>
                                 }
                             </span>
@@ -128,14 +128,14 @@ import {
                         [queryParams]="{ focus: estimate.pricingFocus }"
                         class="inline-flex items-center rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-stone-700 transition hover:bg-stone-50 hover:text-stone-950 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-200 dark:hover:bg-gray-800"
                     >
-                        Plans &amp; pricing
+                        {{ 'unifiedCredits.plansAndPricing' | transloco }}
                     </a>
                     <a
                         routerLink="/add-credits"
                         class="inline-flex items-center gap-1 rounded-xl bg-stone-950 px-3.5 py-1.5 text-white transition hover:bg-stone-800 dark:bg-white dark:text-stone-950 dark:hover:bg-stone-200"
                     >
                         <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-current">add</mat-icon>
-                        <span>Add credits</span>
+                        <span>{{ 'unifiedCredits.addCredits' | transloco }}</span>
                     </a>
                 </div>
             </div>

@@ -77,6 +77,10 @@ export const environment = {
     get smartEnrollV4Available(): boolean {
         return isStaging() || isSandbox();
     },
+    /** Shows the switch between today's design and a new one. Never where customers are. */
+    get designSwitchAvailable(): boolean {
+        return isStaging() || isSandbox();
+    },
     get documentationBaseUrl(): string {
         return 'https://docs.verifik.co';
     },

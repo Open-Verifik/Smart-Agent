@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "收到 API 请求后，每日柱状图将自动显示在此处。",
             "openPostman": "打开 Postman Studio",
             "leadingShare": "最高占比",
-            "requestsShort": "次"
+            "requestsShort": "次",
+            "thisWeek": "本周"
         },
         "shortcuts": {
             "title": "快捷访问",
@@ -4162,6 +4163,11 @@
         "totalRequests": "{{count}} 个请求",
         "noRequests": "暂无生物识别 API 请求"
     },
+    "designSwitch": {
+        "label": "此页面的设计",
+        "today": "当前",
+        "new": "新设计"
+    },
     "smartEnrollProjects": {
         "title": "项目",
         "subtitle": "查看 Smart Enroll 项目并打开注册记录。",
@@ -4934,7 +4940,8 @@
                 "backgroundNotRun": "背景调查没有结果，因此注册无法自动完成。",
                 "backgroundIncomplete": "{{total}} 个背景调查来源中只有 {{answered}} 个作出回应，因此注册无法自动完成。",
                 "backgroundRecordsFound": "背景调查发现了记录。",
-                "notRecorded": "此记录未保存原因。请先查看每个步骤再做决定。"
+                "notRecorded": "此记录未保存原因。请先查看每个步骤再做决定。",
+                "listHit": "该姓名可能在国际名单上。名单仅按姓名查询，因此也可能是他人。"
             },
             "overrideStatus": "更改状态",
             "triage": {
@@ -6137,6 +6144,131 @@
                 "backgroundHit": "背景命中",
                 "manualReview": "人工审核",
                 "redFlags": "{{count}} 项标记"
+            }
+        },
+        "review": {
+            "undo": "撤销",
+            "approve": "批准",
+            "decline": "拒绝",
+            "askNewPhoto": "要求重新拍照",
+            "undoHint": "10 秒内可以撤销",
+            "approvedHere": "您已批准此注册",
+            "declinedHere": "您已拒绝此注册",
+            "sent": "{{when}}提交",
+            "sealsCount": "{{total}} 个印章中已盖 {{done}} 个。",
+            "faceMatches": "人脸与证件照片一致（{{score}}%）。",
+            "seeBackground": "查看各来源的结果",
+            "onlyOne": "只有这一项需要查看，其余均已通过。",
+            "also": "还请查看：",
+            "noReason": "没有保存原因。请查看所有核验后再决定。",
+            "field": "字段",
+            "typed": "表单填写",
+            "read": "证件读取",
+            "typedShort": "表单",
+            "readShort": "证件",
+            "notAsked": "未填写",
+            "notRead": "未读取",
+            "registry": "官方登记显示",
+            "fields": {
+                "name": "姓名",
+                "documentNumber": "证件号码",
+                "dateOfBirth": "出生日期"
+            },
+            "seal": {
+                "email": "邮箱",
+                "phone": "电话",
+                "document": "证件",
+                "face": "人脸",
+                "name": "姓名",
+                "background": "背景",
+                "passed": "已通过",
+                "open": "需要查看"
+            },
+            "photo": {
+                "selfie": "自拍",
+                "portrait": "证件照片",
+                "front": "证件正面",
+                "back": "证件背面",
+                "enlargeSelfie": "放大自拍",
+                "selfieNotStored": "自拍已不在此处：该项目不会长期保存。",
+                "documentNotStored": "证件照片已不在此处：该项目不会长期保存。"
+            },
+            "toast": {
+                "approved": "已批准 {{name}}",
+                "declined": "已拒绝 {{name}}",
+                "failed": "对 {{name}} 的决定未能保存，该注册仍在等待。",
+                "open": "打开",
+                "close": "关闭"
+            },
+            "headline": {
+                "listHit": "该姓名可能在国际名单上",
+                "backgroundRecordsFound": "背景核查发现了记录",
+                "livenessFailed": "无法确定自拍由真人拍摄",
+                "faceCompareFailed": "自拍与证件照片不像",
+                "typedNameMismatch": "表单姓名与证件姓名不同",
+                "nameDiffers": "表单姓名与证件不完全一致",
+                "namesMismatch": "姓名与官方登记不符",
+                "compareNoDocumentFace": "无法读取证件上的人脸",
+                "compareNotRun": "自拍未与证件比对",
+                "documentUnverified": "证件无法自动核验",
+                "documentCategoryUnknown": "无法识别证件类型",
+                "validationTimeout": "证件核验超时并已停止",
+                "generic": "证件需要查看",
+                "documentCopy": "证件照片可能是复印件或屏幕",
+                "backgroundIncomplete": "背景核查未完成",
+                "backgroundNotRun": "背景核查没有结果",
+                "numberDiffers": "表单号码与证件号码不同",
+                "birthDiffers": "表单出生日期与证件不同",
+                "manualReviewRequested": "有人要求人工决定",
+                "staleThreshold": "人脸比对使用了旧的最低标准",
+                "notRecorded": "此注册正等待您的决定"
+            },
+            "reason": {
+                "listHit": "国际名单上可能有同名者",
+                "backgroundRecordsFound": "背景核查发现记录",
+                "livenessFailed": "真人检测 {{score}}%，需要 {{threshold}}%",
+                "faceCompareFailed": "人脸匹配 {{score}}%，需要 {{threshold}}%",
+                "typedNameMismatch": "表单姓名属于他人",
+                "nameDiffers": "表单姓名与证件不完全一致",
+                "namesMismatch": "姓名匹配 {{score}}%，需要 80%",
+                "compareNoDocumentFace": "未能从证件读取人脸",
+                "compareNotRun": "人脸未比对",
+                "documentUnverified": "证件无法自动核验",
+                "documentCategoryUnknown": "证件类型未知",
+                "validationTimeout": "证件核验超时",
+                "generic": "已保存的原因：{{reason}}",
+                "documentCopy": "证件照片可能是复印件或屏幕",
+                "backgroundIncomplete": "{{total}} 个背景来源中有 {{answered}} 个已回复",
+                "backgroundNotRun": "背景核查没有结果",
+                "numberDiffers": "证件号码不同",
+                "birthDiffers": "出生日期不同",
+                "manualReviewRequested": "已要求人工审核",
+                "staleThreshold": "人脸最低标准原为 {{stored}}%，现为 {{configured}}%",
+                "notRecorded": "此注册没有保存原因"
+            },
+            "newPhoto": {
+                "title": "要求重新拍照",
+                "explain": "{{name}} 会收到 48 小时内有效的链接。重新要求的照片将从此注册中移除。",
+                "document": {
+                    "title": "证件和自拍",
+                    "text": "由于自拍要与证件比对，两者都需重新拍摄。"
+                },
+                "liveness": {
+                    "title": "仅自拍",
+                    "text": "证件照片保持不变。"
+                },
+                "sendEmail": "将链接发送至 {{email}}",
+                "sending": "正在发送…",
+                "copyLink": "复制链接并自行发送",
+                "cancel": "取消",
+                "close": "关闭",
+                "failed": "没有任何更改。未能要求重新拍照，请重试。",
+                "linkFailed": "该注册已可重新拍照，但链接未发送。请重试或复制链接。",
+                "copyByHand": "浏览器不允许自动复制，请手动复制此链接。",
+                "done": {
+                    "email": "已通过电子邮件要求 {{name}} 重新拍照",
+                    "link": "{{name}} 的链接已复制。发送给对方即可要求重新拍照。"
+                }
             }
         }
     },
@@ -8728,7 +8860,9 @@
         "hero": {
             "title": "适用于 Verifik 所有流程的积分",
             "subtitle": "积分可用于 SmartCheck、SmartEnroll、API 请求以及 Verifik 平台上的身份验证流程。"
-        }
+        },
+        "breadcrumbBilling": "账单",
+        "validityBadge": "12 个月内有效"
     },
     "paymentReturn": {
         "title": "付款状态",
@@ -15266,7 +15400,8 @@
             "backgroundNotRun": "背景核查没有结果",
             "backgroundIncomplete": "背景核查：{{total}} 个来源中有 {{answered}} 个响应",
             "backgroundRecordsFound": "背景核查发现记录",
-            "notRecorded": "未保存原因"
+            "notRecorded": "未保存原因",
+            "listHit": "可能与国际名单匹配"
         }
     },
     "pricingPage": {
@@ -15548,5 +15683,96 @@
         "someSkipped": "使用 {{documentType}} 时，将执行 {{ok}} 个步骤，跳过 {{skipped}} 个",
         "viewStepDetails": "查看各步骤详情",
         "defaultBatchName": "快速验证"
+    },
+    "billingNews": {
+        "eyebrow": "账单新动态",
+        "title": "一个订阅涵盖全部产品，生物识别价格更低",
+        "plansBody": "一个套餐即可享受 SmartCheck、SmartFleet、SmartEnroll、SmartAccess、HumanID 和 SmartBusiness 的折扣，无需再为每个产品单独订阅。",
+        "homeBody": "HumanID（低至 $0.070）和 Scan Agent（低至 $0.025）降价，SmartAccess 每月 50,000 人免费，充值积分 12 个月有效，旧账户的人脸存储再延长 60 天。",
+        "pillRates": "HumanID 低至 $0.070，Scan Agent 低至 $0.025",
+        "pillTopUp": "充值积分 12 个月有效",
+        "pillStorage": "旧账户的人脸存储再延长 60 天",
+        "cta": "查看套餐和价格",
+        "dismiss": "关闭账单动态"
+    },
+    "unifiedCredits": {
+        "label": "统一积分",
+        "payg": "按量付费",
+        "fromOnPlans": "订阅套餐低至 {{price}}",
+        "plansAndPricing": "套餐与价格",
+        "addCredits": "添加积分",
+        "unit": {
+            "smartEnroll": "流程",
+            "smartAccess": "人（超出免费的 50,000 人后）",
+            "humanId": "次验证",
+            "smartBusiness": "次查询",
+            "smartFleet": "次验证"
+        },
+        "flow": {
+            "smartEnroll": "基础 KYC 流程（Scan Agent + HumanID 活体检测 + 1:1 人脸比对）",
+            "smartAccess": "通行密钥、OIDC 或魔法链接登录 · 所有套餐每月 50,000 人免费 · HumanID 活跃用户免收",
+            "humanId": "HumanID 验证",
+            "smartBusiness": "官方企业登记查询（KYB）",
+            "smartFleet": "自动核查车辆和驾驶员登记信息，按套餐 API 单价计费 · 无监控费"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "注册",
+        "completed": "已完成",
+        "perEnrollment": "每次注册",
+        "finishSetup": "完成设置后即可查看每次注册的费用。",
+        "carrierRate": "短信 / WhatsApp 按运营商费率另计",
+        "items": {
+            "emailOtp": "邮箱验证码",
+            "phoneOtp": "短信 / WhatsApp 验证码",
+            "documentScan": "证件扫描",
+            "documentLiveness": "证件真实性检测",
+            "liveness": "HumanID 活体检测",
+            "faceMatch": "人脸比对（自拍与证件）",
+            "identityLookup": "官方身份查询",
+            "backgroundCheck": "背景调查",
+            "amlScreening": "反洗钱与制裁筛查",
+            "humanId": "HumanID 签发",
+            "humanIdSession": "HumanID 会话（含自拍）",
+            "humanIdActiveUser": "HumanID 活跃用户（每月）"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "关闭 HumanID 提示",
+        "titleBefore": "确认对方是真人，每次仅",
+        "titleAfter": "。",
+        "body": "HumanID 将实时自拍转换为由用户自己保管的加密凭证。我们从不存储人脸图像或生物特征模板，因此没有可被攻破的生物特征数据库。",
+        "tilePrice": "每次验证，按量付费",
+        "tileStored": "存储的生物特征",
+        "tileMinimum": "每月最低消费",
+        "setUp": "设置 HumanID 流程",
+        "tryDemo": "试用演示",
+        "fromOnPlans": "订阅套餐低至 {{price}}",
+        "tableCaption": "HumanID 与一般身份验证服务商的比较",
+        "tableFeature": "项目",
+        "tableTypical": "一般 KYC 服务商",
+        "rows": {
+            "fullCheck": {
+                "label": "完整身份验证（证件、活体、人脸比对）",
+                "humanId": "{{price}}",
+                "typical": "{{low}} 至 {{high}}"
+            },
+            "minimum": {
+                "label": "每月最低消费",
+                "humanId": "无",
+                "typical": "最高 {{max}}"
+            },
+            "images": {
+                "label": "人脸图像与模板",
+                "humanId": "从不存储",
+                "typical": "通常由服务商保留"
+            },
+            "holder": {
+                "label": "身份由谁持有",
+                "humanId": "您的用户，以加密凭证形式",
+                "typical": "服务商"
+            }
+        },
+        "footnote": "按量付费标价（美元）。其他服务商数据为截至 2026 年 12 月的公开标价。"
     }
 }

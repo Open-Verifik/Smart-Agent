@@ -1,0 +1,87 @@
+:host {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    z-index: 1000;
+    display: grid;
+    gap: 0.5rem;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+}
+
+.toast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    overflow: hidden;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-radius: 14px;
+    background: #0b0b0c;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
+    box-shadow: 0 12px 32px -8px rgba(11, 11, 12, 0.45);
+
+    p {
+        min-width: 0;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    button {
+        flex: none;
+        min-height: 40px;
+        padding: 0 1rem;
+        border-radius: 10px;
+        background: #fff;
+        color: #0b0b0c;
+        font-weight: 600;
+
+        &:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+    }
+}
+
+.failed {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.toast--failed {
+    background: linear-gradient(135deg, #be123c, #4f46e5);
+}
+
+.time {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: #6d82ff;
+    transform-origin: left;
+    animation: run-out linear forwards;
+}
+
+@keyframes run-out {
+    to {
+        transform: scaleX(0);
+    }
+}
+
+:host-context(.dark) .toast:not(.toast--failed) {
+    background: #fff;
+    color: #0b0b0c;
+
+    button {
+        background: #0b0b0c;
+        color: #fff;
+    }
+}
+
+@media print {
+    :host {
+        display: none;
+    }
+}

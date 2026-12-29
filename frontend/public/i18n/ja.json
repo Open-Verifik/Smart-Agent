@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "API リクエストが届くと日別の棒グラフが表示されます。",
             "openPostman": "Postman Studio を開く",
             "leadingShare": "最多シェア",
-            "requestsShort": "件"
+            "requestsShort": "件",
+            "thisWeek": "今週"
         },
         "shortcuts": {
             "title": "クイックアクセス",
@@ -4162,6 +4163,11 @@
         "totalRequests": "{{count}} 件のリクエスト",
         "noRequests": "生体認証 API リクエストはまだありません"
     },
+    "designSwitch": {
+        "label": "このページのデザイン",
+        "today": "現在",
+        "new": "新しいデザイン"
+    },
     "smartEnrollProjects": {
         "title": "プロジェクト",
         "subtitle": "Smart Enroll プロジェクトを表示し、登録記録を開きます。",
@@ -4934,7 +4940,8 @@
                 "backgroundNotRun": "バックグラウンドチェックの結果がないため、登録は自動で完了しませんでした。",
                 "backgroundIncomplete": "バックグラウンドチェックの情報源は{{total}}件中{{answered}}件しか応答しなかったため、登録は自動で完了しませんでした。",
                 "backgroundRecordsFound": "バックグラウンドチェックで記録が見つかりました。",
-                "notRecorded": "この記録には理由が保存されていません。各ステップを確認してから判断してください。"
+                "notRecorded": "この記録には理由が保存されていません。各ステップを確認してから判断してください。",
+                "listHit": "氏名が国際的なリストに載っている可能性があります。検索は氏名のみのため、別人の場合もあります。"
             },
             "overrideStatus": "ステータスを変更",
             "triage": {
@@ -6137,6 +6144,131 @@
                 "backgroundHit": "背景チェック検出",
                 "manualReview": "手動レビュー",
                 "redFlags": "{{count}} 件のフラグ"
+            }
+        },
+        "review": {
+            "undo": "元に戻す",
+            "approve": "承認",
+            "decline": "却下",
+            "askNewPhoto": "新しい写真を依頼",
+            "undoHint": "10秒間は元に戻せます",
+            "approvedHere": "この登録を承認しました",
+            "declinedHere": "この登録を却下しました",
+            "sent": "{{when}}に送信",
+            "sealsCount": "{{total}}個中{{done}}個のシールがそろっています。",
+            "faceMatches": "顔は身分証の写真と一致しています（{{score}}%）。",
+            "seeBackground": "各情報源の回答を見る",
+            "onlyOne": "確認が必要なのはこの点だけです。ほかはすべて合格しています。",
+            "also": "こちらも確認してください：",
+            "noReason": "理由は保存されていません。すべての確認を見てから判断してください。",
+            "field": "項目",
+            "typed": "フォームの入力",
+            "read": "身分証の読み取り",
+            "typedShort": "フォーム",
+            "readShort": "身分証",
+            "notAsked": "入力なし",
+            "notRead": "読み取れず",
+            "registry": "公的な登録上の氏名",
+            "fields": {
+                "name": "氏名",
+                "documentNumber": "身分証番号",
+                "dateOfBirth": "生年月日"
+            },
+            "seal": {
+                "email": "メール",
+                "phone": "電話",
+                "document": "身分証",
+                "face": "顔",
+                "name": "氏名",
+                "background": "経歴",
+                "passed": "合格",
+                "open": "要確認"
+            },
+            "photo": {
+                "selfie": "セルフィー",
+                "portrait": "身分証の顔写真",
+                "front": "身分証の表面",
+                "back": "身分証の裏面",
+                "enlargeSelfie": "セルフィーを拡大",
+                "selfieNotStored": "セルフィーはもうありません。このプロジェクトでは長く保存しません。",
+                "documentNotStored": "身分証の写真はもうありません。このプロジェクトでは長く保存しません。"
+            },
+            "toast": {
+                "approved": "{{name}}さんを承認しました",
+                "declined": "{{name}}さんを却下しました",
+                "failed": "{{name}}さんの判断は保存されませんでした。この登録はまだ待機中です。",
+                "open": "開く",
+                "close": "閉じる"
+            },
+            "headline": {
+                "listHit": "氏名が国際的なリストに載っている可能性があります",
+                "backgroundRecordsFound": "経歴確認で記録が見つかりました",
+                "livenessFailed": "本人がその場で撮影したか確認できません",
+                "faceCompareFailed": "セルフィーが身分証の写真と似ていません",
+                "typedNameMismatch": "フォームの氏名が身分証の氏名と違います",
+                "nameDiffers": "フォームの氏名が身分証と同じではありません",
+                "namesMismatch": "氏名が公的な登録と一致しません",
+                "compareNoDocumentFace": "身分証の顔写真を読み取れませんでした",
+                "compareNotRun": "セルフィーと身分証が照合されていません",
+                "documentUnverified": "身分証を自動で確認できませんでした",
+                "documentCategoryUnknown": "書類の種類がわかりません",
+                "validationTimeout": "身分証の確認に時間がかかり、中断しました",
+                "generic": "身分証の確認が必要です",
+                "documentCopy": "身分証の写真はコピーか画面の可能性があります",
+                "backgroundIncomplete": "経歴確認が完了していません",
+                "backgroundNotRun": "経歴確認の結果がありません",
+                "numberDiffers": "フォームの番号が身分証の番号と違います",
+                "birthDiffers": "フォームの生年月日が身分証と違います",
+                "manualReviewRequested": "担当者による判断が依頼されました",
+                "staleThreshold": "顔の照合に以前の基準が使われています",
+                "notRecorded": "この登録はあなたの判断を待っています"
+            },
+            "reason": {
+                "listHit": "国際的なリストに同じ氏名の可能性",
+                "backgroundRecordsFound": "経歴確認で記録あり",
+                "livenessFailed": "本人確認スコア {{score}}%（必要 {{threshold}}%）",
+                "faceCompareFailed": "顔の一致度 {{score}}%（必要 {{threshold}}%）",
+                "typedNameMismatch": "フォームの氏名は別人のものです",
+                "nameDiffers": "フォームの氏名が身分証と同じではない",
+                "namesMismatch": "氏名の一致度 {{score}}%（必要 80%）",
+                "compareNoDocumentFace": "身分証から顔を読み取れず",
+                "compareNotRun": "顔の照合が未実施",
+                "documentUnverified": "身分証の自動確認ができず",
+                "documentCategoryUnknown": "書類の種類が不明",
+                "validationTimeout": "身分証の確認が時間切れ",
+                "generic": "保存された理由：{{reason}}",
+                "documentCopy": "身分証の写真がコピーか画面の可能性",
+                "backgroundIncomplete": "経歴の情報源 {{total}}件中{{answered}}件が回答",
+                "backgroundNotRun": "経歴確認の結果なし",
+                "numberDiffers": "身分証番号が違います",
+                "birthDiffers": "生年月日が違います",
+                "manualReviewRequested": "手動レビューの依頼あり",
+                "staleThreshold": "顔の基準は {{stored}}%、現在は {{configured}}%",
+                "notRecorded": "この登録には理由が保存されていません"
+            },
+            "newPhoto": {
+                "title": "新しい写真を依頼",
+                "explain": "{{name}}さんに48時間有効なリンクが届きます。撮り直しを依頼した写真は、この登録から削除されます。",
+                "document": {
+                    "title": "身分証とセルフィー",
+                    "text": "セルフィーは身分証と照合されるため、両方を撮り直します。"
+                },
+                "liveness": {
+                    "title": "セルフィーだけ",
+                    "text": "身分証の写真はそのまま残ります。"
+                },
+                "sendEmail": "{{email}} にリンクを送信",
+                "sending": "送信中…",
+                "copyLink": "リンクをコピーして自分で送る",
+                "cancel": "キャンセル",
+                "close": "閉じる",
+                "failed": "変更はありません。新しい写真を依頼できませんでした。もう一度お試しください。",
+                "linkFailed": "登録は写真の撮り直しを受け付けていますが、リンクを送信できませんでした。もう一度試すか、コピーしてください。",
+                "copyByHand": "ブラウザーの制限で自動コピーできませんでした。このリンクを手動でコピーしてください。",
+                "done": {
+                    "email": "{{name}}さんに新しい写真をメールで依頼しました",
+                    "link": "{{name}}さん用のリンクをコピーしました。送信して撮り直しを依頼してください。"
+                }
             }
         }
     },
@@ -8728,7 +8860,9 @@
         "hero": {
             "title": "Verifik のあらゆるワークフローに使えるクレジット",
             "subtitle": "SmartCheck、SmartEnroll、APIリクエスト、本人確認フローでクレジットを利用できます。"
-        }
+        },
+        "breadcrumbBilling": "請求",
+        "validityBadge": "12か月間有効"
     },
     "paymentReturn": {
         "title": "お支払い状況",
@@ -8764,7 +8898,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "特典",
         "biometrics": "生体認証",
-        "chairs": "席数",
+        "chairs": "シート数",
         "communication": "通信",
         "dedicatedServer": "専用サーバー",
         "documentBasicAntiFraud": "書類不正検出",
@@ -15266,7 +15400,8 @@
             "backgroundNotRun": "バックグラウンドチェックの結果なし",
             "backgroundIncomplete": "バックグラウンドチェック：{{total}}件中{{answered}}件が応答",
             "backgroundRecordsFound": "バックグラウンドチェックで記録あり",
-            "notRecorded": "理由の記録なし"
+            "notRecorded": "理由の記録なし",
+            "listHit": "国際リストに一致の可能性"
         }
     },
     "pricingPage": {
@@ -15548,5 +15683,96 @@
         "someSkipped": "{{documentType}}では{{ok}}件のステップが実行され、{{skipped}}件はスキップされます",
         "viewStepDetails": "ステップごとの詳細を表示",
         "defaultBatchName": "クイック検証"
+    },
+    "billingNews": {
+        "eyebrow": "請求に関するお知らせ",
+        "title": "すべてを1つのサブスクリプションで。生体認証も値下げ",
+        "plansBody": "1つのプランで SmartCheck、SmartFleet、SmartEnroll、SmartAccess、HumanID、SmartBusiness が割引になります。製品ごとのサブスクリプションは不要です。",
+        "homeBody": "HumanID（$0.070から）と Scan Agent（$0.025から）を値下げ。SmartAccess は毎月5万人まで無料、チャージ分は12か月有効、従来のアカウントは顔データの保存を60日延長。",
+        "pillRates": "HumanID は $0.070 から、Scan Agent は $0.025 から",
+        "pillTopUp": "チャージ分は12か月有効",
+        "pillStorage": "従来のアカウントは顔データの保存を60日延長",
+        "cta": "プランと料金を見る",
+        "dismiss": "請求のお知らせを閉じる"
+    },
+    "unifiedCredits": {
+        "label": "統一クレジット",
+        "payg": "従量課金",
+        "fromOnPlans": "プランなら {{price}} から",
+        "plansAndPricing": "プランと料金",
+        "addCredits": "クレジットを追加",
+        "unit": {
+            "smartEnroll": "フロー",
+            "smartAccess": "人（無料の5万人を超えた分）",
+            "humanId": "チェック",
+            "smartBusiness": "照会",
+            "smartFleet": "チェック"
+        },
+        "flow": {
+            "smartEnroll": "基本KYCフロー（Scan Agent + HumanID 生体検知 + 1:1 顔照合）",
+            "smartAccess": "パスキー、OIDC、マジックリンクでのログイン · すべてのプランで毎月5万人まで無料 · HumanID アクティブユーザーは無料",
+            "humanId": "HumanID チェック",
+            "smartBusiness": "公式な法人登記の照会（KYB）",
+            "smartFleet": "車両とドライバーの登録情報を自動チェック。料金はプランのAPI単価 · 監視料なし"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "登録数",
+        "completed": "完了",
+        "perEnrollment": "1件あたり",
+        "finishSetup": "設定を完了すると、登録1件あたりの費用が表示されます。",
+        "carrierRate": "SMS / WhatsApp は通信事業者の料金が別途かかります",
+        "items": {
+            "emailOtp": "メール認証コード",
+            "phoneOtp": "SMS / WhatsApp 認証コード",
+            "documentScan": "身分証の読み取り",
+            "documentLiveness": "書類の実物確認",
+            "liveness": "HumanID 生体検知",
+            "faceMatch": "顔照合（自撮りと身分証）",
+            "identityLookup": "公的な本人情報の照会",
+            "backgroundCheck": "経歴チェック",
+            "amlScreening": "AML・制裁リストの確認",
+            "humanId": "HumanID の発行",
+            "humanIdSession": "HumanID セッション（自撮り込み）",
+            "humanIdActiveUser": "HumanID アクティブユーザー（月額）"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "HumanID のお知らせを閉じる",
+        "titleBefore": "本物の人間であることを確認。1回",
+        "titleAfter": "から。",
+        "body": "HumanID はライブの自撮りを、ユーザー自身が持つ暗号化された証明に変えます。顔画像も生体テンプレートも保存しないため、流出する生体データベースが存在しません。",
+        "tilePrice": "1回あたり、従量課金",
+        "tileStored": "保存される生体データ",
+        "tileMinimum": "月額最低料金",
+        "setUp": "HumanID フローを設定",
+        "tryDemo": "デモを試す",
+        "fromOnPlans": "プランなら {{price}} から",
+        "tableCaption": "一般的な本人確認サービスとの比較",
+        "tableFeature": "項目",
+        "tableTypical": "一般的なKYC事業者",
+        "rows": {
+            "fullCheck": {
+                "label": "本人確認一式（身分証・生体検知・顔照合）",
+                "humanId": "{{price}}",
+                "typical": "{{low}}〜{{high}}"
+            },
+            "minimum": {
+                "label": "月額最低料金",
+                "humanId": "なし",
+                "typical": "最大 {{max}}"
+            },
+            "images": {
+                "label": "顔画像とテンプレート",
+                "humanId": "保存しません",
+                "typical": "事業者が保管することが多い"
+            },
+            "holder": {
+                "label": "本人情報の保有者",
+                "humanId": "ユーザー本人（暗号化された証明として）",
+                "typical": "事業者"
+            }
+        },
+        "footnote": "従量課金の定価（米ドル）。他社の数値は2026年12月時点の公開定価です。"
     }
 }

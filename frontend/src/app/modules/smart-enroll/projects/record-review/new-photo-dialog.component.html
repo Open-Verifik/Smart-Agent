@@ -1,0 +1,55 @@
+<h2 mat-dialog-title class="title">{{ 'smartEnrollProjects.review.newPhoto.title' | transloco }}</h2>
+
+<mat-dialog-content class="content">
+    <fieldset [disabled]="!!working() || restarted()">
+        <legend class="sr-only">{{ 'smartEnrollProjects.review.newPhoto.title' | transloco }}</legend>
+        @for (option of steps; track option) {
+            <label class="option" [class.option--on]="step() === option">
+                <input type="radio" name="step" [value]="option" [checked]="step() === option" (change)="step.set(option)" />
+                <span>
+                    <b>{{ 'smartEnrollProjects.review.newPhoto.' + option + '.title' | transloco }}</b>
+                    <small>{{ 'smartEnrollProjects.review.newPhoto.' + option + '.text' | transloco }}</small>
+                </span>
+            </label>
+        }
+    </fieldset>
+
+    <p class="text">
+        {{ 'smartEnrollProjects.review.newPhoto.explain' | transloco: { name: data.name } }}
+    </p>
+
+    @if (errorKey(); as key) {
+        <p class="error" role="alert">{{ key | transloco }}</p>
+    }
+    @if (link(); as url) {
+        <p class="url">{{ url }}</p>
+    }
+</mat-dialog-content>
+
+<div class="actions">
+    @if (data.email) {
+        <button type="button" class="btn btn--main" [disabled]="!!working()" (click)="send('email')">
+            {{
+                (working() === 'email'
+                    ? 'smartEnrollProjects.review.newPhoto.sending'
+                    : 'smartEnrollProjects.review.newPhoto.sendEmail'
+                ) | transloco: { email: data.email }
+            }}
+        </button>
+    }
+    <button
+        type="button"
+        class="btn"
+        [class.btn--main]="!data.email"
+        [disabled]="!!working()"
+        (click)="send('link')"
+    >
+        {{ 'smartEnrollProjects.review.newPhoto.copyLink' | transloco }}
+    </button>
+    <button type="button" class="btn btn--quiet" [disabled]="!!working()" (click)="close()">
+        {{
+            (restarted() ? 'smartEnrollProjects.review.newPhoto.close' : 'smartEnrollProjects.review.newPhoto.cancel')
+                | transloco
+        }}
+    </button>
+</div>

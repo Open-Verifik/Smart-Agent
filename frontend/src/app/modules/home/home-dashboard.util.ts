@@ -166,6 +166,29 @@ export const aggregateWeeklyBuckets = (
         )
     );
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/**
+ * The API answers with the whole calendar week (labels such as "28-Dec"), days ahead included.
+ * Drops the days that haven't happened yet; keeps everything when today isn't among the labels.
+ */
+export const dropFutureDays = <T extends { labels: string[]; series: unknown[] }>(
+    week: T,
+    today: Date = new Date()
+): T => {
+    const labels = week.labels ?? [];
+    const todayIndex = labels.findIndex((label) => {
+        const [day, month] = String(label).split('-');
+        return Number(day) === today.getDate() && MONTHS.indexOf((month ?? '').toLowerCase()) === today.getMonth();
+    });
+    if (todayIndex < 0) return week;
+    return {
+        ...week,
+        labels: labels.slice(0, todayIndex + 1),
+        series: (week.series ?? []).slice(0, todayIndex + 1),
+    };
+};
+
 /**
  * Returns true when at least one weekly bucket has non-zero requests.
  */

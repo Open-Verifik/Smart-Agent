@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
+import { TranslocoModule } from '@jsverse/transloco';
 import { HUMANID_PRICING, SPOTLIGHT_COMPARISON_ROWS } from './humanid-spotlight.data';
 
 const COUNT_UP_MS = 900;
@@ -24,7 +25,7 @@ const COUNT_UP_MS = 900;
 @Component({
     selector: 'humanid-spotlight',
     standalone: true,
-    imports: [CommonModule, RouterModule, MatIconModule],
+    imports: [CommonModule, RouterModule, MatIconModule, TranslocoModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./humanid-spotlight.component.scss'],
     templateUrl: './humanid-spotlight.component.html',
