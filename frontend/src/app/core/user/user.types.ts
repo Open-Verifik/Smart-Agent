@@ -67,6 +67,9 @@ export interface User {
     temporaryGrants?: StaffTemporaryGrant[];
     pendingAccessRequestsCount?: number;
     credits?: number;
+    createdAt?: string;
+    /** When the account was opened; for staff, `createdAt` is their own. */
+    clientCreatedAt?: string;
     language?: string;
     clientSubscriptionPlan?: {
         _id?: string;
