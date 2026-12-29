@@ -18,6 +18,7 @@ import {
     findingsOf,
     historyKind,
     paperName,
+    papersInOrder,
     passedParts,
     peopleRows,
     readable,
@@ -86,6 +87,7 @@ export class CompanyReviewComponent implements OnChanges {
 
     chosen: PaperCategory[] = [];
     compared: CompareRow[] = [];
+    sentPapers: CorporateDocumentRecord[] = [];
     error = '';
     findings: Finding[] = [];
     history: (ReviewLogEntry & { kind: HistoryKind })[] = [];
@@ -102,6 +104,7 @@ export class CompanyReviewComponent implements OnChanges {
         if (!dossier) return;
 
         this.compared = compareRows(this.dossier);
+        this.sentPapers = papersInOrder(this.dossier);
         this.findings = findingsOf(this.dossier);
         this.history = (this.dossier.review?.log || [])
             .map((entry) => ({ ...entry, kind: historyKind(entry.action) }))
@@ -164,6 +167,15 @@ export class CompanyReviewComponent implements OnChanges {
         if (!at || Number.isNaN(at.getTime())) return '';
 
         return new Intl.DateTimeFormat(this._lang, { dateStyle: 'long', timeStyle: 'short' }).format(at);
+    }
+
+    /** Every source gives the day its own way; the table shows them all alike. */
+    shown({ fact }: CompareRow, value: string): string {
+        if (fact !== 'founded' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
+        const day = new Date(`${value}T00:00:00Z`);
+
+        return Number.isNaN(day.getTime()) ? value : new Intl.DateTimeFormat(this._lang, { dateStyle: 'long', timeZone: 'UTC' }).format(day);
     }
 
     listTitleKey(code: string): string {

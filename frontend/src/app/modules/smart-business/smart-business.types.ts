@@ -190,6 +190,8 @@ export interface CorporateDocumentRecord {
     status: 'VERIFIED' | 'PENDING' | 'REJECTED';
     ocrData?: CorporateOcrData;
     uploadedAt: string;
+    /** The company sent another one in its place. It stays as evidence. */
+    isReplaced?: boolean;
 }
 
 export interface MemberDocumentClassification {

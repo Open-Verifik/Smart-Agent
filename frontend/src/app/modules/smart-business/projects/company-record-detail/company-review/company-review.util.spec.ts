@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checksPassed, compareRows, findingsOf, historyKind, passedParts, peopleRows, readable, sourceRows, stateOf } from './company-review.util';
+import { checksPassed, compareRows, findingsOf, historyKind, papersInOrder, passedParts, peopleRows, readable, sourceRows, stateOf } from './company-review.util';
 
 const person = (more = {}): any => ({
     _id: 'p1',
@@ -54,6 +54,34 @@ describe('company review', () => {
             name: 'look',
             signs: 'look',
         });
+    });
+
+    it('leaves a paper that the company replaced out of the review, and puts it last', () => {
+        const [good] = file().documents;
+        const replaced = { ...good, _id: 'd0', isReplaced: true, ocrData: { legalName: 'Otra Empresa SAS', taxId: '800555444' } };
+        const dossier = file({ documents: [replaced, good] });
+
+        expect(ids(dossier)).toEqual([]);
+        expect(verdicts(dossier)).toMatchObject({ name: 'ok', taxNumber: 'ok' });
+        expect(papersInOrder(dossier).map(({ _id }) => _id)).toEqual(['d1', 'd0']);
+    });
+
+    it('says when a paper is about another company, but not over a check digit', () => {
+        const [good] = file().documents;
+        const withRead = (ocrData: object) => file({ documents: [{ ...good, ocrData }] });
+
+        expect(ids(withRead({ legalName: 'Otra Empresa SAS' }))).toEqual(['paperAnother']);
+        expect(ids(withRead({ taxId: '800555444' }))).toEqual(['paperAnother']);
+        expect(ids(withRead({ legalName: 'Tostadora Luna Clara', taxId: '900.123.456-1' }))).toEqual([]);
+    });
+
+    it('compares who signs with the name read on the paper', () => {
+        const [good] = file().documents;
+        const withSigner = (value: string) =>
+            file({ documents: [{ ...good, ocrData: { fields: [{ mapKey: 'legalRepresentativeName', value }] } }] });
+
+        expect(ids(withSigner('VALERIA MONTES RUIZ'))).toEqual([]);
+        expect(ids(withSigner('DIEGO SALAS'))).toEqual(['signer']);
     });
 
     it('marks no result when only one source says something', () => {

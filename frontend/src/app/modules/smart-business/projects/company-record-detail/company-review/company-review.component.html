@@ -215,9 +215,9 @@
                         @for (row of compared; track row.fact) {
                             <div class="row" role="row">
                                 <strong role="rowheader">{{ t('compare.' + row.fact) }}</strong>
-                                <span role="cell" [attr.data-label]="t('compare.registry')" [class.blank]="!row.registry">{{ row.registry || t('compare.nothing') }}</span>
-                                <span role="cell" [attr.data-label]="t('compare.paper')" [class.blank]="!row.paper">{{ row.paper || t('compare.nothing') }}</span>
-                                <span role="cell" [attr.data-label]="t('compare.company')" [class.blank]="!row.company">{{ row.company || t('compare.nothing') }}</span>
+                                <span role="cell" [attr.data-label]="t('compare.registry')" [class.blank]="!row.registry">{{ shown(row, row.registry) || t('compare.nothing') }}</span>
+                                <span role="cell" [attr.data-label]="t('compare.paper')" [class.blank]="!row.paper">{{ shown(row, row.paper) || t('compare.nothing') }}</span>
+                                <span role="cell" [attr.data-label]="t('compare.company')" [class.blank]="!row.company">{{ shown(row, row.company) || t('compare.nothing') }}</span>
                                 <span role="cell">
                                     @if (row.verdict !== 'none') {
                                         <ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: row.verdict, text: t(row.verdict === 'ok' ? 'compare.same' : 'compare.different') }" />
@@ -301,7 +301,7 @@
                     <h2 id="review-papers-title">{{ t('papers.title') }}</h2>
                     @if (dossier.documents.length) {
                         <ul class="papers">
-                            @for (paper of dossier.documents; track paper._id) {
+                            @for (paper of sentPapers; track paper._id) {
                                 <li class="paper">
                                     <svg class="paper__drawing" viewBox="0 0 64 84" aria-hidden="true">
                                         <path class="paper__sheet" d="M3 2h42l16 16v64H3Z" />
@@ -312,7 +312,9 @@
                                     <div>
                                         <h3>{{ paperName(paper) }}</h3>
                                         <p class="quiet">{{ date(paper.uploadedAt) }}</p>
-                                        @if (paper.status === 'REJECTED') {
+                                        @if (paper.isReplaced) {
+                                            <ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: 'none', text: t('papers.replaced') }" />
+                                        } @else if (paper.status === 'REJECTED') {
                                             <ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: 'bad', text: t('papers.rejected') }" />
                                         }
                                         @if (isWebLink(paper.fileUrl)) {

@@ -342,6 +342,7 @@ export class SmartBusinessService {
                           }
                         : undefined,
                     uploadedAt: d?.uploadedAt || src?.createdAt || new Date().toISOString(),
+                    isReplaced: Boolean(d?.supersededAt),
                 };
             }),
             representatives: rawMembers.map((m: any) => {
