@@ -4472,6 +4472,11 @@
         "totalRequests": "{{count}} requests",
         "noRequests": "No biometrics API requests yet"
     },
+    "designSwitch": {
+        "label": "Design of this page",
+        "today": "Today",
+        "new": "New design"
+    },
     "smartEnrollProjects": {
         "title": "Projects",
         "subtitle": "View your Smart Enroll projects and open enrollment records.",
@@ -15709,10 +15714,5 @@
         "someSkipped": "{{ok}} steps will run and {{skipped}} will be skipped with {{documentType}}",
         "viewStepDetails": "View per-step details",
         "defaultBatchName": "Quick validation"
-    },
-    "designSwitch": {
-        "label": "Design of this page",
-        "today": "Today",
-        "new": "New design"
     }
 }

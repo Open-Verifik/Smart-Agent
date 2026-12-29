@@ -4162,6 +4162,11 @@
         "totalRequests": "{{count}} 件のリクエスト",
         "noRequests": "生体認証 API リクエストはまだありません"
     },
+    "designSwitch": {
+        "label": "このページのデザイン",
+        "today": "現在",
+        "new": "新しいデザイン"
+    },
     "smartEnrollProjects": {
         "title": "プロジェクト",
         "subtitle": "Smart Enroll プロジェクトを表示し、登録記録を開きます。",
@@ -15729,10 +15734,5 @@
         "someSkipped": "{{documentType}}では{{ok}}件のステップが実行され、{{skipped}}件はスキップされます",
         "viewStepDetails": "ステップごとの詳細を表示",
         "defaultBatchName": "クイック検証"
-    },
-    "designSwitch": {
-        "label": "このページのデザイン",
-        "today": "現在",
-        "new": "新しいデザイン"
     }
 }

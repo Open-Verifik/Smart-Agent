@@ -4162,6 +4162,11 @@
         "totalRequests": "{{count}} requêtes",
         "noRequests": "Aucune requête biométrique pour le moment"
     },
+    "designSwitch": {
+        "label": "Design de cette page",
+        "today": "Actuel",
+        "new": "Nouveau design"
+    },
     "smartEnrollProjects": {
         "title": "Projets",
         "subtitle": "Consultez vos projets Smart Enroll et ouvrez les dossiers d'inscription.",
@@ -15729,10 +15734,5 @@
         "someSkipped": "Avec {{documentType}}, {{ok}} étapes s’exécuteront et {{skipped}} seront ignorées",
         "viewStepDetails": "Voir le détail par étape",
         "defaultBatchName": "Validation rapide"
-    },
-    "designSwitch": {
-        "label": "Design de cette page",
-        "today": "Actuel",
-        "new": "Nouveau design"
     }
 }

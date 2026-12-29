@@ -4162,6 +4162,11 @@
         "totalRequests": "{{count}} pedidos",
         "noRequests": "Ainda não há pedidos de biometria"
     },
+    "designSwitch": {
+        "label": "Design desta página",
+        "today": "Atual",
+        "new": "Novo design"
+    },
     "smartEnrollProjects": {
         "title": "Projetos",
         "subtitle": "Veja os seus projetos Smart Enroll e abra os registos de inscrição.",
@@ -15729,10 +15734,5 @@
         "someSkipped": "Com {{documentType}}, {{ok}} etapas serão executadas e {{skipped}} serão ignoradas",
         "viewStepDetails": "Ver detalhes por etapa",
         "defaultBatchName": "Validação rápida"
-    },
-    "designSwitch": {
-        "label": "Design desta página",
-        "today": "Atual",
-        "new": "Novo design"
     }
 }

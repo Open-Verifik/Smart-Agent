@@ -4162,6 +4162,11 @@
         "totalRequests": "{{count}} 个请求",
         "noRequests": "暂无生物识别 API 请求"
     },
+    "designSwitch": {
+        "label": "此页面的设计",
+        "today": "当前",
+        "new": "新设计"
+    },
     "smartEnrollProjects": {
         "title": "项目",
         "subtitle": "查看 Smart Enroll 项目并打开注册记录。",
@@ -15729,10 +15734,5 @@
         "someSkipped": "使用 {{documentType}} 时，将执行 {{ok}} 个步骤，跳过 {{skipped}} 个",
         "viewStepDetails": "查看各步骤详情",
         "defaultBatchName": "快速验证"
-    },
-    "designSwitch": {
-        "label": "此页面的设计",
-        "today": "当前",
-        "new": "新设计"
     }
 }

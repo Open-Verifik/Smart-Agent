@@ -4162,6 +4162,11 @@
         "totalRequests": "{{count}}개 요청",
         "noRequests": "아직 생체 인증 API 요청이 없습니다"
     },
+    "designSwitch": {
+        "label": "이 페이지의 디자인",
+        "today": "현재",
+        "new": "새 디자인"
+    },
     "smartEnrollProjects": {
         "title": "프로젝트",
         "subtitle": "Smart Enroll 프로젝트를 보고 등록 기록을 엽니다.",
@@ -15729,10 +15734,5 @@
         "someSkipped": "{{documentType}}(으)로 {{ok}}개 단계가 실행되고 {{skipped}}개는 건너뜁니다",
         "viewStepDetails": "단계별 상세 보기",
         "defaultBatchName": "빠른 검증"
-    },
-    "designSwitch": {
-        "label": "이 페이지의 디자인",
-        "today": "현재",
-        "new": "새 디자인"
     }
 }
