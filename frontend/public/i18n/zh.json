@@ -13496,7 +13496,9 @@
             "loadError": "加载 SmartBusiness 项目失败",
             "demoLoaded": "已成功加载 KYB 演示数据",
             "savedSuccess": "SmartBusiness 项目保存成功",
-            "savedSandbox": "SmartBusiness 项目已保存在本地沙盒模式",
+            "saveFailed": "项目未能保存，没有任何更改。请重试。",
+            "saveNeedsDocument": "尚未保存。请至少为其中一个国家选择一份文件，然后重新保存。",
+            "saveNameTaken": "尚未保存。已有同名项目。请更改名称后重新保存。",
             "stepXof6": "第 {{step}} / 6 步",
             "steps": {
                 "basic_setup": "基础设置",
