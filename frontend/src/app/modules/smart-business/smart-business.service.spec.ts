@@ -165,6 +165,23 @@ describe('SmartBusinessService', () => {
         expect(hit.riskAssessment).toMatchObject({ score: 'HIGH', reasons: ['On a list'] });
     });
 
+    it('counts the live checks without an answer, and asks for them again', async () => {
+        const row = {
+            _id: 'biz_9',
+            officialRegistryVerification: { details: { reason: 'registry_did_not_answer' }, status: 'MANUAL_CHECK_REQUIRED' },
+            screening: { criminalData: { unanswered: 2 }, status: 'MANUAL_CHECK_REQUIRED' },
+        };
+        httpClientMock.get.mockReturnValue(of({ data: { ...row, usesLiveChecks: true } }));
+        expect((await firstValueFrom(service.getCompanyRecord('biz_9'))).unansweredChecks).toBe(3);
+
+        httpClientMock.get.mockReturnValue(of({ data: row }));
+        expect((await firstValueFrom(service.getCompanyRecord('biz_9'))).unansweredChecks).toBe(0);
+
+        httpClientMock.post.mockReturnValue(of({ data: { _id: 'biz_9', usesLiveChecks: true, screening: { status: 'CLEAN' } } }));
+        expect((await firstValueFrom(service.askChecksAgain('biz_9'))).unansweredChecks).toBe(0);
+        expect(httpClientMock.post.mock.lastCall[0]).toMatch(/business-registrations\/biz_9\/checks$/);
+    });
+
     it('puts an application with missing documents in manual review', async () => {
         expect((await load({ status: 'SUBMITTED_PARTIAL' })).status).toBe('NEEDS_MANUAL_REVIEW');
     });

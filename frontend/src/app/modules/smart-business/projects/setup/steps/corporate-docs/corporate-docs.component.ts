@@ -31,6 +31,7 @@ import { loadPostmanEndpointsIo } from 'app/modules/postman/postman-endpoints-io
 import { CriminalCheckDetailDialogComponent } from 'app/modules/smart-enroll/projects/setup/steps/documents/criminal-check-detail-dialog/criminal-check-detail-dialog.component';
 import { DocumentVerificationTypeListComponent } from 'app/modules/smart-enroll/projects/setup/steps/documents/document-verification-type/document-verification-type-list.component';
 import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from './kyb-check-catalog.util';
+import { KYB_COST_PEOPLE, KybLiveCost, kybLiveCost, runsLive } from './kyb-cost.util';
 
 /**
  * Step 2 — Corporate documents & verification checks.
@@ -72,6 +73,7 @@ export class CorporateDocsComponent implements OnInit, OnChanges {
     private _dialog = inject(MatDialog, { optional: true });
     private _subBound = false;
 
+    readonly costPeople = KYB_COST_PEOPLE;
     readonly internationalChecks: CriminalCheckOption[] = KYB_INTERNATIONAL_CHECKS;
 
     ngOnInit(): void {
@@ -110,6 +112,23 @@ export class CorporateDocsComponent implements OnInit, OnChanges {
                 .filter(Boolean) || [];
 
         return buildCountryCheckSections(countries, KYB_COUNTRY_CHECKS);
+    }
+
+    get corporateDocsGroup(): FormGroup {
+        return this.form.get('projectFlow.corporateDocs') as FormGroup;
+    }
+
+    get liveChecksOn(): boolean {
+        return !!this.corporateDocsGroup?.get('liveChecks')?.value;
+    }
+
+    /** What a company of each accepted country would cost, shown before anyone turns the checks on. */
+    get liveCosts(): KybLiveCost[] {
+        return this.countryCheckSections.map(({ country }) => kybLiveCost(this.selectedEndpoints, country));
+    }
+
+    isForReviewer(endpoint: string): boolean {
+        return this.liveChecksOn && !runsLive(endpoint);
     }
 
     get configuredCountriesCount(): number {

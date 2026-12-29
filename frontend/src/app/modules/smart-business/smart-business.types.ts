@@ -52,6 +52,8 @@ export interface CorporateDocumentConfig {
 export interface CorporateDocsSettings {
     attemptLimit: number;
     screening: boolean;
+    /** Asks the official registries and lists by itself, and charges for it. */
+    liveChecks?: boolean;
     officialRegistryChecks: {
         dian: boolean;
         rues: boolean;
@@ -313,6 +315,8 @@ export interface BusinessRegistrationDossier {
     documents: CorporateDocumentRecord[];
     representatives: BusinessMemberKYCRecord[];
     officialRegistryChecks: OfficialRegistryScreeningResult;
+    /** Live checks whose source didn't answer. 0 when there are none, or live checks are off. */
+    unansweredChecks?: number;
     riskAssessment?: {
         /** null when there is not enough checked to judge the risk. */
         score: 'LOW' | 'MEDIUM' | 'HIGH' | null;

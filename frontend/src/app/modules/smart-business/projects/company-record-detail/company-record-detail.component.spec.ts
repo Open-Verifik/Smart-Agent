@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { SmartBusinessCompanyRecordDetailComponent } from './company-record-detail.component';
 import { SmartBusinessService } from '../../smart-business.service';
@@ -125,6 +125,20 @@ describe('SmartBusinessCompanyRecordDetailComponent', () => {
         );
         expect(component.dossier()?.status).toBe('COMPLETED');
         expect(snackMock.open).toHaveBeenCalledWith('KYB dossier approved successfully', 'OK', expect.any(Object));
+    });
+
+    it('asks again for the checks without an answer, once at a time', () => {
+        component.ngOnInit();
+        const answer = new Subject<any>();
+        businessServiceMock.askChecksAgain = vi.fn().mockReturnValue(answer);
+
+        component.askChecksAgain();
+        component.askChecksAgain();
+        expect(businessServiceMock.askChecksAgain).toHaveBeenCalledTimes(1);
+
+        answer.next({ officialRegistryChecks: {}, status: 'COMPLETED', unansweredChecks: 0 });
+        expect(component.dossier()).toMatchObject({ company: { legalName: 'Andina Logistics SAS' }, status: 'COMPLETED', unansweredChecks: 0 });
+        expect(component.asking()).toBe(false);
     });
 
     it('needs a written reason to approve a company whose checks did not run', () => {
