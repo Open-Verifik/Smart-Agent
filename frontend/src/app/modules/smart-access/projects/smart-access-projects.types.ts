@@ -42,6 +42,12 @@ export type SmartAccessLoginSettings = {
     magicLinkSameBrowser?: boolean;
     mfaPolicy?: 'off' | 'optional' | 'required';
     mfaIssuer?: string;
+    /** How the hosted sign-in looks. Missing means classic. */
+    signInDesign?: 'classic' | 'door';
+    /** The door greets a person who signed in before on that browser. Missing means yes. */
+    rememberLastSignIn?: boolean;
+    /** The hosted page gives everyone the same answer. Missing means off. */
+    neutralSignInMessages?: boolean;
 };
 
 export type SmartAccessSecurity = {
