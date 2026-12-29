@@ -410,7 +410,7 @@ export interface AccessProjectFlow {
     loginSettings?: SmartAccessLoginSettings;
     sessionSettings?: SmartAccessSessionSettings;
     integrations?: SmartAccessFlowIntegrations;
-    /** Where older projects kept the address. Sign-in only reads `integrations.redirectUrl`. */
+    /** Where older projects kept the address. The owner's current choice is `integrations.redirectUrl`. */
     redirectUrl?: string;
     security?: SmartAccessSecurity;
     linkedProjectsMeta?: LinkedProjectMeta[];

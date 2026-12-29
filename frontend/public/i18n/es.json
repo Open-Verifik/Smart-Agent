@@ -6845,8 +6845,8 @@
             "integrationsTitle": "Después del acceso",
             "integrationsSubtitle": "A dónde se redirige al usuario después de un inicio de sesión exitoso.",
             "oldRedirect": {
-                "title": "Este proyecto tiene una dirección guardada de antes",
-                "body": "El inicio de sesión no la usa. Comprueba que sigue siendo tuya antes de usarla: las personas llegan ahí después de iniciar sesión, junto con su token de inicio de sesión.",
+                "title": "Este proyecto solo tiene una dirección guardada de antes",
+                "body": "Comprueba que sigue siendo tuya: las personas pueden llegar ahí después de iniciar sesión, junto con su token de inicio de sesión. Úsala para confirmarla o edita para poner otra.",
                 "use": "Usar esta dirección"
             },
             "securityTitle": "Conectar base de datos",

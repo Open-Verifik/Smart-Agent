@@ -55,7 +55,7 @@ import {
     SmartAccessDetailTab,
     countActiveLoginMethods,
     evaluateSmartAccessReadiness,
-    unusedOldRedirectUrl,
+    unconfirmedOldRedirectUrl,
     isValidDetailTab,
     resolveDetailTabForFragment,
 } from './smart-access-project-readiness.util';
@@ -353,7 +353,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         return { redirectUrl: i.redirectUrl ?? '', webhook: i.webhook ?? null };
     });
 
-    oldRedirectUrl = computed(() => unusedOldRedirectUrl(this.flow()));
+    oldRedirectUrl = computed(() => unconfirmedOldRedirectUrl(this.flow()));
 
     testCallbackUrl = computed(() => {
         if (typeof window !== 'undefined' && window.location?.origin) {
