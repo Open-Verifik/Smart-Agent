@@ -6538,6 +6538,7 @@
             "integrationsTitle": "登录后",
             "integrationsSubtitle": "登录成功后用户将被重定向到的地址。",
             "notInThisAccount": "当前登录的账户无法打开此项目。它可能属于其他账户，或已被删除。请切换账户后重试。",
+            "noSignInSettings": "未做任何更改。此项目还没有登录设置。请先完成项目设置。",
             "redirectSave": {
                 "saved": "已保存。用户登录后将前往此地址。",
                 "cleared": "已保存。用户登录后将停留在确认页面。",
