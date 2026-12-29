@@ -26,33 +26,24 @@ export const HUMANID_PRICING = {
     monthlyMinimum: 0,
 } as const;
 
+/** Texts live in `humanIdSpotlight.rows.<id>` (label, humanId, typical); prices go in as params. */
 export interface SpotlightComparisonRow {
-    label: string;
-    humanId: string;
-    typical: string;
+    id: 'fullCheck' | 'minimum' | 'images' | 'holder';
+    params: Record<string, string>;
 }
 
 const usd = (value: number): string => `$${value.toFixed(2)}`;
 
 export const SPOTLIGHT_COMPARISON_ROWS: SpotlightComparisonRow[] = [
     {
-        label: 'Full identity check (ID + liveness + face match)',
-        humanId: usd(HUMANID_PRICING.fullCheck),
-        typical: `${usd(TYPICAL_PROVIDER_PRICING.fullCheckLow)} to ${usd(TYPICAL_PROVIDER_PRICING.fullCheckHigh)}`,
+        id: 'fullCheck',
+        params: {
+            price: usd(HUMANID_PRICING.fullCheck),
+            low: usd(TYPICAL_PROVIDER_PRICING.fullCheckLow),
+            high: usd(TYPICAL_PROVIDER_PRICING.fullCheckHigh),
+        },
     },
-    {
-        label: 'Monthly minimum',
-        humanId: 'None',
-        typical: `Up to $${TYPICAL_PROVIDER_PRICING.monthlyMinimumHigh}`,
-    },
-    {
-        label: 'Face images and templates',
-        humanId: 'Never stored',
-        typical: 'Usually retained by the provider',
-    },
-    {
-        label: 'Who holds the identity',
-        humanId: 'Your user, as an encrypted proof',
-        typical: 'The provider',
-    },
+    { id: 'minimum', params: { max: `$${TYPICAL_PROVIDER_PRICING.monthlyMinimumHigh}` } },
+    { id: 'images', params: {} },
+    { id: 'holder', params: {} },
 ];
