@@ -325,6 +325,61 @@ describe('AccessLoginMethodsStepComponent - Legacy OpenCV Deprecation', () => {
         });
     });
 
+    describe('passkey and live face together', () => {
+        const el = (id: string) =>
+            (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
+        const button = (id: string) => el(id)?.querySelector('button') as HTMLButtonElement;
+        const turnOnBoth = () => {
+            loginSettings.get('allowPasskeys')?.setValue(true);
+            loginSettings.get('humanId')?.setValue(true);
+            fixture.detectChanges();
+        };
+
+        it('needs passkeys and HumanID, and says so', () => {
+            expect(button('combined-toggle').disabled).toBe(true);
+            expect(el('combined-needs')).not.toBeNull();
+            component.setCombined(true);
+            expect(component.combinedOn).toBe(false);
+
+            turnOnBoth();
+            expect(button('combined-toggle').disabled).toBe(false);
+            expect(el('combined-needs')).toBeNull();
+        });
+
+        it('does not touch the setting until someone turns it on', () => {
+            turnOnBoth();
+            expect(loginSettings.get('combinedSignIn')).toBeNull();
+        });
+
+        it('turns on with the first passkey allowed, and marks the form for saving', () => {
+            turnOnBoth();
+            loginSettings.markAsPristine();
+            button('combined-toggle').click();
+            fixture.detectChanges();
+
+            expect(loginSettings.value.combinedSignIn).toBe('passkey_and_humanid');
+            expect(loginSettings.value.combinedSignInFirstPasskey).toBe(true);
+            expect(loginSettings.dirty).toBe(true);
+            expect(el('combined-only-way')?.textContent).toContain('others_hidden');
+
+            button('combined-first-toggle').click();
+            fixture.detectChanges();
+            expect(loginSettings.value.combinedSignInFirstPasskey).toBe(false);
+            expect(el('combined-first-note')?.textContent).toContain('first_passkey_off');
+        });
+
+        it.each(['allowPasskeys', 'humanId'])('turns off when %s is turned off', (method) => {
+            turnOnBoth();
+            component.setCombined(true);
+            loginSettings.get(method)?.setValue(false);
+            fixture.detectChanges();
+
+            expect(loginSettings.value.combinedSignIn).toBe('off');
+            expect(button('combined-toggle').disabled).toBe(true);
+            expect(el('combined-first-toggle')).toBeNull();
+        });
+    });
+
     describe('face sign-in', () => {
         it('stays visible on a project that already has it on', () => {
             expect(component.showLegacyFaceLiveness).toBe(true);

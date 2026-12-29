@@ -90,5 +90,15 @@
         "key_note": "Une fois enregistré, les nouveaux HumanID de ce projet ne pourront être ouverts que via la connexion Verifik. Si vous ouvrez vous-même les HumanID de ce projet via l'API, ne le liez pas ici.",
         "option_demo_mode": "mode démo",
         "demo_mode": "{{name}} est en mode démo, où un code de test fixe est accepté à la place d'un vrai code : il ne peut donc pas servir à décider qui se connecte. Désactivez le mode démo dans ce projet, puis actualisez la liste."
+    },
+    "smartAccessCombinedSignIn": {
+        "title": "Passkey et visage en direct ensemble",
+        "subtitle": "Chaque connexion demande la passkey de la personne, puis un selfie en direct avec son HumanID. Les deux doivent réussir.",
+        "needs_both": "Activez les passkeys et la connexion HumanID pour utiliser cette option.",
+        "only_way": "Tant qu'elle est active, c'est la seule façon de se connecter.",
+        "others_hidden": "Tant qu'elle est active, c'est la seule façon de se connecter. Les autres méthodes activées ne sont pas proposées.",
+        "first_passkey_title": "Permettre d'enregistrer ici la première passkey",
+        "first_passkey_on": "Une personne sans passkey se connecte avec son HumanID et un selfie en direct, puis en enregistre une avant l'ouverture de l'application.",
+        "first_passkey_off": "Une personne sans passkey ne peut pas se connecter à ce projet."
     }
 }
