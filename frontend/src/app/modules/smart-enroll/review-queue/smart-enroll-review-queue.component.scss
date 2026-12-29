@@ -45,3 +45,59 @@
         min-width: 960px;
     }
 }
+
+// Phone: each case becomes a card, so its Review button is never cut off to the right.
+@container (width < 700px) {
+    .rq-table,
+    .rq-table tbody,
+    .rq-table tr,
+    .rq-table td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .rq-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .rq-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 16px 20px;
+    }
+
+    // The cells carry Tailwind paddings for the wide table.
+    .rq-table td {
+        padding: 0 !important;
+    }
+
+    .rq-table .col-case,
+    .rq-table .col-reason,
+    .rq-table .col-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .rq-table .col-project,
+    .rq-table .col-sla {
+        width: auto;
+    }
+
+    .rq-table .col-date {
+        display: none;
+    }
+
+    .rq-review {
+        width: 100%;
+        height: 44px !important;
+        font-size: 14px !important;
+    }
+}

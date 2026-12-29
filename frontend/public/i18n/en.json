@@ -2718,7 +2718,8 @@
             "weeklyUsageEmptyBody": "Daily request columns appear here as API traffic arrives.",
             "openPostman": "Open Postman Studio",
             "leadingShare": "Top share",
-            "requestsShort": "req"
+            "requestsShort": "req",
+            "thisWeek": "This week"
         },
         "shortcuts": {
             "title": "Quick access",
@@ -9059,7 +9060,9 @@
                 "unknown": "We could not check this payment right now. If you completed it, your credits are still added automatically.",
                 "dismiss": "Dismiss"
             }
-        }
+        },
+        "breadcrumbBilling": "Billing",
+        "validityBadge": "Valid for 12 months"
     },
     "paymentReturn": {
         "title": "Payment status",
@@ -9095,7 +9098,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "Benefits",
         "biometrics": "Biometrics",
-        "chairs": "Chairs",
+        "chairs": "Seats",
         "communication": "Communication",
         "dedicatedServer": "Dedicated server",
         "documentBasicAntiFraud": "Document Anti-fraud",
@@ -15582,5 +15585,96 @@
         "someSkipped": "{{ok}} steps will run and {{skipped}} will be skipped with {{documentType}}",
         "viewStepDetails": "View per-step details",
         "defaultBatchName": "Quick validation"
+    },
+    "billingNews": {
+        "eyebrow": "What's new in your billing",
+        "title": "One subscription for everything, and lower biometric prices",
+        "plansBody": "One plan now gives you discounts on SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID and SmartBusiness. You no longer need a subscription for each product.",
+        "homeBody": "Lower prices for HumanID (from $0.070) and Scan Agent (from $0.025), 50,000 people a month free on SmartAccess, top-up credits valid for 12 months, and 60 days of extra face storage for older accounts.",
+        "pillRates": "HumanID from $0.070 and Scan Agent from $0.025",
+        "pillTopUp": "Top-up credits valid for 12 months",
+        "pillStorage": "60 more days of face storage for older accounts",
+        "cta": "See plans and prices",
+        "dismiss": "Close the billing news"
+    },
+    "unifiedCredits": {
+        "label": "Unified Credits",
+        "payg": "Pay-as-you-go",
+        "fromOnPlans": "from {{price}} on plans",
+        "plansAndPricing": "Plans & pricing",
+        "addCredits": "Add credits",
+        "unit": {
+            "smartEnroll": "flow",
+            "smartAccess": "person beyond the free 50,000",
+            "humanId": "check",
+            "smartBusiness": "lookup",
+            "smartFleet": "check"
+        },
+        "flow": {
+            "smartEnroll": "Basic KYC flow (Scan Agent + HumanID liveness + 1:1 face match)",
+            "smartAccess": "Sign-in with passkey, OIDC or magic link · 50,000 people free every month on every plan · waived for HumanID Active Users",
+            "humanId": "HumanID check",
+            "smartBusiness": "Official company registry lookup (KYB)",
+            "smartFleet": "Automatic vehicle and driver registry check, at your plan’s API price · no monitoring fee"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Enrollments",
+        "completed": "Completed",
+        "perEnrollment": "Per enrollment",
+        "finishSetup": "Finish the setup to see what each enrollment costs.",
+        "carrierRate": "plus SMS / WhatsApp at the carrier’s rate",
+        "items": {
+            "emailOtp": "Email code",
+            "phoneOtp": "SMS / WhatsApp code",
+            "documentScan": "ID scan",
+            "documentLiveness": "Document liveness",
+            "liveness": "HumanID liveness",
+            "faceMatch": "Face match (selfie and ID)",
+            "identityLookup": "Official identity lookup",
+            "backgroundCheck": "Background check",
+            "amlScreening": "AML and sanctions screening",
+            "humanId": "HumanID issued",
+            "humanIdSession": "HumanID session (selfie included)",
+            "humanIdActiveUser": "HumanID active user (monthly)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Close the HumanID notice",
+        "titleBefore": "Prove someone is a real human for",
+        "titleAfter": "a check.",
+        "body": "HumanID turns a live selfie into an encrypted proof your user keeps. We never store the face image or a biometric template, so there is no biometric database to breach.",
+        "tilePrice": "per check, pay as you go",
+        "tileStored": "biometrics stored",
+        "tileMinimum": "monthly minimum",
+        "setUp": "Set up a HumanID flow",
+        "tryDemo": "Try the demo",
+        "fromOnPlans": "From {{price}} on plans",
+        "tableCaption": "HumanID compared with typical identity verification providers",
+        "tableFeature": "Feature",
+        "tableTypical": "Typical KYC providers",
+        "rows": {
+            "fullCheck": {
+                "label": "Full identity check (ID, liveness and face match)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} to {{high}}"
+            },
+            "minimum": {
+                "label": "Monthly minimum",
+                "humanId": "None",
+                "typical": "Up to {{max}}"
+            },
+            "images": {
+                "label": "Face images and templates",
+                "humanId": "Never stored",
+                "typical": "Usually kept by the provider"
+            },
+            "holder": {
+                "label": "Who holds the identity",
+                "humanId": "Your user, as an encrypted proof",
+                "typical": "The provider"
+            }
+        },
+        "footnote": "Pay-as-you-go list prices in USD. Other providers’ figures are published list prices as of December 2026."
     }
 }

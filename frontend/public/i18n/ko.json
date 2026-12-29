@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "API 요청이 수신되면 주간 사용량 막대가 자동으로 표시됩니다.",
             "openPostman": "Postman Studio 열기",
             "leadingShare": "최고 비중",
-            "requestsShort": "건"
+            "requestsShort": "건",
+            "thisWeek": "이번 주"
         },
         "shortcuts": {
             "title": "빠른 액세스",
@@ -8728,7 +8729,9 @@
         "hero": {
             "title": "Verifik의 모든 워크플로에 쓰는 크레딧",
             "subtitle": "SmartCheck, SmartEnroll, API 요청 및 신원 확인 플로우에서 크레딧을 사용할 수 있습니다."
-        }
+        },
+        "breadcrumbBilling": "결제",
+        "validityBadge": "12개월간 유효"
     },
     "paymentReturn": {
         "title": "결제 상태",
@@ -15602,5 +15605,96 @@
         "someSkipped": "{{documentType}}(으)로 {{ok}}개 단계가 실행되고 {{skipped}}개는 건너뜁니다",
         "viewStepDetails": "단계별 상세 보기",
         "defaultBatchName": "빠른 검증"
+    },
+    "billingNews": {
+        "eyebrow": "결제 관련 새 소식",
+        "title": "하나의 구독으로 모두 이용, 생체 인증 가격 인하",
+        "plansBody": "하나의 요금제로 SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID, SmartBusiness를 할인받을 수 있습니다. 제품마다 따로 구독할 필요가 없습니다.",
+        "homeBody": "HumanID($0.070부터)와 Scan Agent($0.025부터) 가격 인하, SmartAccess 매달 50,000명 무료, 충전 크레딧 12개월 유효, 기존 계정은 얼굴 저장 60일 연장.",
+        "pillRates": "HumanID $0.070부터, Scan Agent $0.025부터",
+        "pillTopUp": "충전 크레딧 12개월 유효",
+        "pillStorage": "기존 계정은 얼굴 저장 60일 연장",
+        "cta": "요금제와 가격 보기",
+        "dismiss": "결제 소식 닫기"
+    },
+    "unifiedCredits": {
+        "label": "통합 크레딧",
+        "payg": "종량제",
+        "fromOnPlans": "요금제 이용 시 {{price}}부터",
+        "plansAndPricing": "요금제 및 가격",
+        "addCredits": "크레딧 추가",
+        "unit": {
+            "smartEnroll": "플로우",
+            "smartAccess": "명(무료 50,000명 초과분)",
+            "humanId": "확인",
+            "smartBusiness": "조회",
+            "smartFleet": "확인"
+        },
+        "flow": {
+            "smartEnroll": "기본 KYC 플로우(Scan Agent + HumanID 라이브니스 + 1:1 얼굴 비교)",
+            "smartAccess": "패스키, OIDC, 매직 링크 로그인 · 모든 요금제에서 매달 50,000명 무료 · HumanID 활성 사용자는 면제",
+            "humanId": "HumanID 확인",
+            "smartBusiness": "공식 기업 등기 조회(KYB)",
+            "smartFleet": "차량 및 운전자 등록 자동 확인, 요금제의 API 단가 적용 · 모니터링 비용 없음"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "등록",
+        "completed": "완료",
+        "perEnrollment": "등록당",
+        "finishSetup": "설정을 마치면 등록당 비용을 볼 수 있습니다.",
+        "carrierRate": "SMS / WhatsApp는 통신사 요금 별도",
+        "items": {
+            "emailOtp": "이메일 코드",
+            "phoneOtp": "SMS / WhatsApp 코드",
+            "documentScan": "신분증 스캔",
+            "documentLiveness": "문서 실물 확인",
+            "liveness": "HumanID 라이브니스",
+            "faceMatch": "얼굴 비교(셀카와 신분증)",
+            "identityLookup": "공식 신원 조회",
+            "backgroundCheck": "배경 조사",
+            "amlScreening": "AML 및 제재 확인",
+            "humanId": "HumanID 발급",
+            "humanIdSession": "HumanID 세션(셀카 포함)",
+            "humanIdActiveUser": "HumanID 활성 사용자(월간)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "HumanID 알림 닫기",
+        "titleBefore": "실제 사람인지 확인하는 데",
+        "titleAfter": "면 충분합니다.",
+        "body": "HumanID는 실시간 셀카를 사용자가 직접 보관하는 암호화된 증명으로 바꿉니다. 얼굴 이미지나 생체 템플릿을 저장하지 않으므로 유출될 생체 데이터베이스가 없습니다.",
+        "tilePrice": "확인당, 종량제",
+        "tileStored": "저장되는 생체 정보",
+        "tileMinimum": "월 최소 요금",
+        "setUp": "HumanID 플로우 설정",
+        "tryDemo": "데모 체험",
+        "fromOnPlans": "요금제 이용 시 {{price}}부터",
+        "tableCaption": "일반적인 신원 확인 업체와 HumanID 비교",
+        "tableFeature": "항목",
+        "tableTypical": "일반 KYC 업체",
+        "rows": {
+            "fullCheck": {
+                "label": "전체 신원 확인(신분증, 라이브니스, 얼굴 비교)",
+                "humanId": "{{price}}",
+                "typical": "{{low}}~{{high}}"
+            },
+            "minimum": {
+                "label": "월 최소 요금",
+                "humanId": "없음",
+                "typical": "최대 {{max}}"
+            },
+            "images": {
+                "label": "얼굴 이미지와 템플릿",
+                "humanId": "저장하지 않음",
+                "typical": "대개 업체가 보관"
+            },
+            "holder": {
+                "label": "신원 정보 보유자",
+                "humanId": "사용자 본인(암호화된 증명)",
+                "typical": "업체"
+            }
+        },
+        "footnote": "종량제 정가(USD). 타 업체 수치는 2026년 12월 기준 공개 정가입니다."
     }
 }

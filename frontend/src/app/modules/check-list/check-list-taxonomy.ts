@@ -1,3 +1,5 @@
+import { areSamePostmanCountry } from '../postman/postman-country.util';
+
 export type CheckListDomain = 'people' | 'vehicles' | 'businesses';
 
 export const CHECK_LIST_DOMAINS: CheckListDomain[] = ['people', 'vehicles', 'businesses'];
@@ -93,9 +95,7 @@ export const featureMatchesCountries = (
 ): boolean => {
     if (isWorldCatalogCountry(featureCountry)) return false;
     if (!selectedCountries.length) return true;
-    return selectedCountries.some(
-        (item) => item.toLowerCase() === featureCountry.trim().toLowerCase()
-    );
+    return selectedCountries.some((item) => areSamePostmanCountry(item, featureCountry));
 };
 
 export const featureMatchesCheckListCatalog = (

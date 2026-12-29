@@ -43,6 +43,7 @@ import {
     aggregateWeeklyBuckets,
     buildTopEndpointsPodium,
     computeNiceIntegerYAxisMax,
+    dropFutureDays,
     hasWeeklyActivity,
     humanizeServiceCode,
     PodiumEntry,
@@ -969,7 +970,7 @@ export class HomeComponent implements OnInit {
         this.chartDistribution = data.distribution
             ? this._buildDistributionDonut(data.distribution, theme)
             : null;
-        this.chartUsageLine = data.topCodes ? this._buildUsageBars(data.topCodes, theme) : null;
+        this.chartUsageLine = data.topCodes ? this._buildUsageBars(dropFutureDays(data.topCodes), theme) : null;
     }
 
     private _buildExpenseSparkline(

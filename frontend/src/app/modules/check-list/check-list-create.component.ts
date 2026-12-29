@@ -3,10 +3,11 @@ import { Component, ViewEncapsulation, computed, inject, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { PostmanService } from '../postman/postman.service';
-import { postmanCountryFlagUi } from '../postman/postman-country.util';
+import { formatPostmanCountryDisplayName, postmanCountryFlagUi } from '../postman/postman-country.util';
 import { listCheckListCountries } from './check-list-countries';
 import { CheckListService } from './check-list.service';
 
@@ -43,22 +44,22 @@ import { CheckListService } from './check-list.service';
                 <section class="mt-8">
                     <h2 class="text-base font-semibold">{{ 'checkList.countryQuestion' | transloco }}</h2>
                     <div class="mt-4 flex flex-wrap gap-2">
-                        @for (country of countries(); track country) {
+                        @for (country of countries(); track country.value) {
                             <button
                                 type="button"
                                 class="check-list-pill"
-                                [class.is-on]="isCountrySelected(country)"
-                                (click)="toggleCountry(country)"
+                                [class.is-on]="isCountrySelected(country.value)"
+                                (click)="toggleCountry(country.value)"
                             >
-                                @switch (flagUi(country).k) {
+                                @switch (flagUi(country.value).k) {
                                     @case ('img') {
-                                        <img [src]="$any(flagUi(country)).src" alt="" class="h-4 w-4 rounded-full object-cover" />
+                                        <img [src]="$any(flagUi(country.value)).src" alt="" class="h-4 w-4 rounded-full object-cover" />
                                     }
                                     @case ('globe') {
                                         <mat-icon class="!h-4 !w-4 !text-[16px]">public</mat-icon>
                                     }
                                 }
-                                {{ country }}
+                                {{ country.label }}
                             </button>
                         }
                     </div>
@@ -95,13 +96,23 @@ export class CheckListCreateComponent {
     private _postman = inject(PostmanService);
     private _router = inject(Router);
     private _authGate = inject(AuthRequiredGateService);
+    private _transloco = inject(TranslocoService);
+    private _lang = toSignal(this._transloco.langChanges$, {
+        initialValue: this._transloco.getActiveLang(),
+    });
 
     name = signal('');
     selectedCountries = signal<string[]>([]);
     saving = this._lists.saving;
     error = this._lists.error;
 
-    countries = computed(() => listCheckListCountries(this._postman.catalogCountries()));
+    /** The saved value stays the catalog name; only the label follows the app's language. */
+    countries = computed(() => {
+        const lang = this._lang();
+        return listCheckListCountries(this._postman.catalogCountries())
+            .map((value) => ({ value, label: formatPostmanCountryDisplayName(value, lang) }))
+            .sort((a, b) => a.label.localeCompare(b.label, lang));
+    });
 
     canSave = computed(
         () => this.selectedCountries().length > 0 && Boolean(this.name().trim()) && !this.saving()
