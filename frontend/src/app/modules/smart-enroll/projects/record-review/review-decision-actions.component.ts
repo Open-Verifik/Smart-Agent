@@ -21,10 +21,13 @@ export class ReviewDecisionActionsComponent {
 
     readonly recordId = input.required<string>();
     readonly bar = input(false);
+    /** The decision is saved. It can still be changed, in the dialog that says what that does. */
+    readonly closed = input(false);
 
     readonly approve = output<void>();
     readonly decline = output<void>();
     readonly askNewPhoto = output<void>();
+    readonly change = output<void>();
 
     readonly decided = computed(() => this._decisions.find(this.recordId()));
     readonly canUndo = computed(() => this._decisions.pending()?.recordId === this.recordId());
