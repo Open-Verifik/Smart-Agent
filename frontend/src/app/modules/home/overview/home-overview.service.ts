@@ -1,7 +1,6 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { StaffPermissionService } from 'app/core/permissions';
-import { UsageApiService } from 'app/core/usage/usage-api.service';
 import { projectHasOnboardingFlow } from 'app/modules/smart-enroll/projects/onboarding-flow.util';
 import { SmartEnrollProjectsService } from 'app/modules/smart-enroll/projects/smart-enroll-projects.service';
 import type {
@@ -15,7 +14,6 @@ import {
     toWaitingPerson,
     WAITING_POPULATE_SELECTS,
     WAITING_POPULATES,
-    type MonthUsage,
     type RecentItem,
     type WaitingPerson,
 } from './home-overview.util';
@@ -42,7 +40,6 @@ export class HomeOverviewService {
     private readonly _quietHttp = new HttpClient(inject(HttpBackend));
     private readonly _permissions = inject(StaffPermissionService);
     private readonly _projects = inject(SmartEnrollProjectsService);
-    private readonly _usage = inject(UsageApiService);
 
     /** `null` when it isn't known, so Home doesn't say that nobody waits. */
     waiting(): Observable<WaitingPeople | null> {
@@ -102,26 +99,6 @@ export class HomeOverviewService {
                 latestProjectId: projects[0]?._id ?? null,
             }))
         );
-    }
-
-    /** The same count as the globe and the usage report, so Home never shows two totals for one month. */
-    month(): Observable<MonthUsage | null> {
-        const now = new Date();
-        return this._usage
-            .getUsage({
-                groupBy: 'country',
-                startDate: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
-                endDate: now.toISOString(),
-                limit: 1,
-            })
-            .pipe(
-                map(({ totals }) => ({
-                    total: totals.totalRequests,
-                    found: totals.ok,
-                    notFound: totals.failed + totals.timedOut,
-                })),
-                catchError(() => of(null))
-            );
     }
 
     private _enrollProjects(): Observable<EnrollProject[]> {

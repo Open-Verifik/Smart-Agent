@@ -2234,7 +2234,7 @@
         },
         "onboarding": {
             "title": "Explorez et obtenez des crédits",
-            "subtitle": "Effectuez ces tâches pour vérifier votre intégration, tester nos API et obtenir des récompenses. Gagnez 1,00 USD pour chaque tâche complétée (jusqu'à 12,00 USD au total). Les récompenses seront créditées sur le solde de votre compte.",
+            "subtitle": "Effectuez ces tâches pour vérifier votre intégration, tester nos API et obtenir des récompenses. Gagnez 1,00 USD pour chaque tâche complétée (jusqu'à 23,00 USD au total). Les récompenses seront créditées sur le solde de votre compte.",
             "progressBar": "Progression : {{completed}} / {{total}} tâches complétées",
             "verify": "Vérifier",
             "verifying": "Vérification...",
@@ -2250,8 +2250,8 @@
                 "test_humanauthn_creation": "Créer une preuve HumanID",
                 "test_humanauthn_decryption": "Déchiffrer une preuve HumanID",
                 "test_humanauthn_preview": "Aperçu d'une preuve HumanID",
-                "subscribe_smart_access": "S'abonner au plan gratuit Smart Access et créer un premier projet",
-                "subscribe_smart_enroll": "S'abonner au plan gratuit Smart Enroll et créer un premier projet",
+                "subscribe_smart_access": "Créer votre premier projet SmartAccess",
+                "subscribe_smart_enroll": "Créer votre premier projet SmartEnroll",
                 "add_billing_details": "Ajouter les détails de facturation",
                 "complete_kyc": "Vérifier l'identité (KYC)"
             },
@@ -2290,12 +2290,12 @@
                     "requirement": "Allez dans les démos Smart Enroll, sélectionnez la démo Prévisualiser une preuve HumanID et prévisualisez les métadonnées."
                 },
                 "subscribe_smart_access": {
-                    "description": "Configurez une passerelle d'authentification décentralisée et sans mot de passe pour vos utilisateurs.",
-                    "requirement": "Suivez ces étapes pour terminer la configuration:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Allez dans <strong>Smart Access Projects</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>).</li><li>Cliquez sur le message indiquant que vous avez besoin d'un forfait d'abonnement pour accéder aux <strong>Forfaits</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Abonnez-vous au <strong>Forfait Gratuit</strong> (Gratuit : <em>Essayez une solution gratuite ! Obtenez 200 CONNEXIONS PAR E-MAIL. Expérimentez avec une solution gratuite dans laquelle vous pouvez tester les fonctionnalités de notre service ! Achetez le forfait gratuit et obtenez 200 connexions par e-mail d'utilisateurs pouvant accéder à partir d'e-mails. Vous pouvez tester des fonctionnalités supplémentaires de nos produits moyennant des frais supplémentaires minimes.</em>).</li><li>Revenez à <strong>Smart Access Projects</strong> et configurez votre premier projet d'authentification sans mot de passe actif (assurez-vous que le statut du projet est <strong>Actif</strong>, pas Brouillon) !</li></ol>"
+                    "description": "Préparez une connexion sans mot de passe pour vos utilisateurs.",
+                    "requirement": "Ouvrez les projets SmartAccess, créez un projet et passez-le à <strong>Actif</strong> (un brouillon ne compte pas). Aucun abonnement n'est nécessaire."
                 },
                 "subscribe_smart_enroll": {
-                    "description": "Configurez un flux d'inscription biométrique pour vos utilisateurs.",
-                    "requirement": "Suivez ces étapes pour terminer la configuration:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Allez dans <strong>Smart Enroll Projects</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>).</li><li>Cliquez sur le message indiquant que vous avez besoin d'un forfait d'abonnement pour accéder aux <strong>Forfaits</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Abonnez-vous au <strong>Forfait Gratuit</strong> (0 $/mois, 25 smartEnrolls : <em>Obtenez 25 inscriptions de base par mois, pour toujours. Vous pouvez tester des fonctionnalités supplémentaires de nos produits moyennant des frais supplémentaires.</em>).</li><li>Revenez à <strong>Smart Enroll Projects</strong> et créez votre premier projet personnalisé actif (assurez-vous que le statut du projet est <strong>Actif</strong>, pas Brouillon) !</li></ol>"
+                    "description": "Préparez la vérification de l'identité de vos utilisateurs à l'inscription.",
+                    "requirement": "Ouvrez les projets SmartEnroll, créez votre propre projet et passez-le à <strong>Actif</strong> (un brouillon ne compte pas). Aucun abonnement n'est nécessaire, et le projet de démonstration fourni ne compte pas."
                 },
                 "add_billing_details": {
                     "description": "Configurez votre profil de facturation pour définir votre contexte de paiement, en choisissant entre un compte personnel ou d'entreprise. Cela est requis pour la facturation, la validation des paiements et la conformité réglementaire.",
@@ -2304,6 +2304,9 @@
                 "complete_kyc": {
                     "description": "Vérifiez votre identité de développeur pour activer le mode production.",
                     "requirement": "Cliquez sur 'Vérifier l'identité' sur la bannière supérieure ou complétez le formulaire KYC pour activer la production."
+                },
+                "demo": {
+                    "requirement": "Ouvrez la démo, lancez-la et attendez le résultat. Elle est comptée automatiquement à votre prochaine visite sur l'accueil."
                 }
             },
             "taskReward": "+1,00 USD",
@@ -2317,7 +2320,10 @@
                 "allDoneTitle": "Toutes les quêtes sont terminées",
                 "allDoneBody": "Vous avez terminé toute la liste. Vos récompenses arrivent.",
                 "rewardPending": "En attente d'approbation",
-                "rewardActive": "Actif sur votre solde"
+                "rewardActive": "Actif sur votre solde",
+                "showFewer": "Afficher moins de quêtes",
+                "needsStorage": "Nécessite le stockage de visages (10 $ par Go et par mois), car cette démo utilise des visages enregistrés.",
+                "turnOnStorage": "L'activer"
             },
             "statusLabels": {
                 "NOT_STARTED": "Non commencée",
@@ -2583,9 +2589,6 @@
             },
             "month": {
                 "title": "Depuis début {{month}}",
-                "total": "Vérifications lancées",
-                "found": "Trouvées",
-                "notFound": "Non trouvées ou échouées",
                 "credits": "Crédits restants",
                 "showCharts": "Afficher le globe et les graphiques",
                 "hideCharts": "Masquer le globe et les graphiques",
@@ -2600,13 +2603,6 @@
                 "all": "Tous les outils",
                 "hideAll": "Masquer les outils",
                 "go": "Commencer"
-            },
-            "steps": {
-                "title": "Gagnez des crédits en apprenant",
-                "reward": "{{amount}} $ de crédits",
-                "done": "Premiers pas : {{done}} sur {{total}} faits.",
-                "waiting": "{{amount}} $ de crédits attendent une approbation.",
-                "goOn": "Continuer"
             },
             "developers": {
                 "title": "Pour les développeurs",

@@ -103,18 +103,11 @@
         </div>
     </div>
 
-    @if (verificationError()) {
-        <div class="quest-error">
-            <mat-icon class="icon-size-4">error</mat-icon>
-            <span>{{ 'home.onboarding.failedVerification' | transloco }}</span>
-        </div>
-    }
-
     @if (!allQuestsComplete()) {
         <div class="quest-list">
             <p class="quest-list__label">{{ 'home.onboarding.quests.nextUp' | transloco }}</p>
 
-            <div class="quest-list__rows">
+            <div class="quest-list__rows" [class.quest-list__rows--all]="allExpanded()">
                 @for (task of nextQuests(); track task.taskId; let first = $first, i = $index) {
                     <article
                         class="quest-row"
@@ -133,7 +126,7 @@
                             </span>
 
                             <p class="quest-row__title">
-                                {{ 'home.onboarding.tasks.' + task.taskId | transloco }}
+                                {{ task.quest.titleKey | transloco }}
                             </p>
 
                             <button
@@ -146,6 +139,12 @@
                                 <mat-icon class="icon-size-4">help_outline</mat-icon>
                             </button>
                         </div>
+
+                        @if (task.blocked) {
+                            <p class="quest-row__note">
+                                {{ 'home.onboarding.quests.needsStorage' | transloco }}
+                            </p>
+                        }
 
                         <div class="quest-row__foot">
                             <span class="quest-chip">{{ 'home.onboarding.taskReward' | transloco }}</span>
@@ -160,14 +159,16 @@
                                 </span>
                             }
 
-                            @if (verifyingTaskId() === task.taskId) {
-                                <mat-spinner class="quest-row__spinner" diameter="18"></mat-spinner>
-                            } @else if (task.taskId === 'complete_kyc') {
+                            @if (task.taskId === 'complete_kyc') {
                                 <button type="button" class="quest-row__cta" (click)="onStartKyc()">
                                     {{ 'home.onboarding.explanationModal.verifyIdentity' | transloco }}
                                 </button>
+                            } @else if (task.blocked) {
+                                <a class="quest-row__cta" [routerLink]="faceStorageLink">
+                                    {{ 'home.onboarding.quests.turnOnStorage' | transloco }}
+                                </a>
                             } @else {
-                                <a class="quest-row__cta" [routerLink]="taskLink()(task.taskId)">
+                                <a class="quest-row__cta" [routerLink]="task.quest.link">
                                     {{ 'home.onboarding.completeTask' | transloco }}
                                 </a>
                             }
@@ -177,12 +178,19 @@
             </div>
 
             @if (hiddenQuestCount() > 0) {
-                <p class="quest-list__more">
+                <button
+                    type="button"
+                    class="quest-list__more"
+                    [attr.aria-expanded]="allExpanded()"
+                    (click)="toggleAll()"
+                >
                     {{
-                        'home.onboarding.quests.moreQuests'
-                            | transloco: { count: hiddenQuestCount() }
+                        (allExpanded()
+                            ? 'home.onboarding.quests.showFewer'
+                            : 'home.onboarding.quests.moreQuests'
+                        ) | transloco: { count: hiddenQuestCount() }
                     }}
-                </p>
+                </button>
             }
         </div>
     }
@@ -216,7 +224,7 @@
                     @for (task of completedQuests(); track task.taskId; let i = $index) {
                         <li class="quest-done-row" [style.--quest-row-index]="i">
                             <mat-icon class="icon-size-4">check_circle</mat-icon>
-                            <span>{{ 'home.onboarding.tasks.' + task.taskId | transloco }}</span>
+                            <span>{{ task.quest.titleKey | transloco }}</span>
                             <button
                                 type="button"
                                 class="quest-row__help"

@@ -23,16 +23,8 @@ export interface Onboarding {
 
 export interface OnboardingResponse {
   data: Onboarding;
-}
-
-export interface OnboardingVerifyResponse {
-  data: {
-    success: boolean;
-    reason?: string;
-    onboarding: Onboarding;
-    task: OnboardingTask;
-    alreadyCompleted?: boolean;
-  };
+  /** Whether the demos that store faces run on this account. */
+  faceStorage?: boolean;
 }
 
 const STORAGE_COMPLETED_TASKS_KEY = 'verifik_onboarding_completed_task_ids';
@@ -82,12 +74,11 @@ export class OnboardingService {
       }
     });
 
-    if (tasks.length > 0 && tasks.every((t) => t.status === 'COMPLETED')) {
-      this._allCompleted = true;
-      try {
-        localStorage.setItem(STORAGE_ALL_COMPLETED_KEY, 'true');
-      } catch {}
-    }
+    // New quests can join a checklist that was finished.
+    this._allCompleted = tasks.length > 0 && tasks.every((t) => t.status === 'COMPLETED');
+    try {
+      localStorage.setItem(STORAGE_ALL_COMPLETED_KEY, String(this._allCompleted));
+    } catch {}
 
     try {
       localStorage.setItem(
@@ -109,19 +100,6 @@ export class OnboardingService {
    */
   areAllTasksCompleted(): boolean {
     return this._allCompleted;
-  }
-
-  /**
-   * Mark a task as completed locally (e.g. when subscription plans confirm active status)
-   */
-  markTaskCompletedLocally(taskId: string): void {
-    this._completedTasks.add(taskId);
-    try {
-      localStorage.setItem(
-        STORAGE_COMPLETED_TASKS_KEY,
-        JSON.stringify([...this._completedTasks])
-      );
-    } catch {}
   }
 
   /**
@@ -173,21 +151,6 @@ export class OnboardingService {
         tap((res: any) => {
           if (res?.data) {
             this._syncCompletedFromOnboarding(res.data);
-          }
-        })
-      );
-  }
-
-  /**
-   * Trigger backend verification of an onboarding task
-   */
-  verifyTask(taskId: string): Observable<OnboardingVerifyResponse> {
-    return this._httpWrapper
-      .sendRequest('post', `${this._apiUrl}/v2/onboarding/tasks/${taskId}/verify`, {})
-      .pipe(
-        tap((res: any) => {
-          if (res?.data?.onboarding) {
-            this._syncCompletedFromOnboarding(res.data.onboarding);
           }
         })
       );
