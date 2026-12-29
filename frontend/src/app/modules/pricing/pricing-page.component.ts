@@ -127,6 +127,8 @@ export class PricingPageComponent implements OnInit, OnDestroy {
     readonly rawPlans = signal<SubscriptionPlan[]>([]);
     readonly currentSubscription = signal<ClientSubscription | null>(null);
     readonly appFeatures = signal<AppFeature[]>([]);
+    /** Every public product, also the ones that aren't API requests (HumanID, document scans, codes). */
+    readonly catalogFeatures = signal<AppFeature[]>([]);
 
     readonly selectedInterval = signal<'month' | 'year'>('month');
     readonly estimatorMode = signal<EstimatorMode>('volume');
@@ -708,6 +710,7 @@ export class PricingPageComponent implements OnInit, OnDestroy {
             .subscribe((res) => {
                 const raw = res?.data;
                 const list = Array.isArray(raw) ? raw : raw?.docs ?? [];
+                this.catalogFeatures.set(list);
                 const apiItems = list.filter((f) => f && f.group === 'apiRequest');
                 this.appFeatures.set(apiItems.length ? apiItems : list);
                 this.loadingFeatures.set(false);
