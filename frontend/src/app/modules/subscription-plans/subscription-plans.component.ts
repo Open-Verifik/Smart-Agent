@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
     Component,
     ElementRef,
+    inject,
     OnDestroy,
     OnInit,
     ViewChild,
@@ -15,18 +16,22 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { isSafeHttpsUrl } from 'app/core/security/safe-url.util';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { UserService } from 'app/core/user/user.service';
 import type { BringBackOffer } from 'app/core/user/user.types';
 import { environment } from 'environments/environment';
-import { Subject, catchError, forkJoin, of } from 'rxjs';
+import { Subject, catchError, forkJoin, of, timeout } from 'rxjs';
 import {
     extractClientSettingsPayload,
     invoiceBillingDetailsComplete,
 } from '../settings/utils/invoice-billing-complete';
 import { BillingRequiredDialogComponent } from './billing-required-dialog/billing-required-dialog.component';
 import { PlanChangeDialogComponent } from './plan-change-dialog/plan-change-dialog.component';
+import { PlansOverviewComponent, type PlanUse } from './plans-overview/plans-overview.component';
 import { UnifiedPricingMatrixComponent } from './unified-pricing-matrix/unified-pricing-matrix.component';
 import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
+import { computeCatalogPriceForPlan } from '../pricing/pricing-page.util';
 import {
     applyApiRequestDiscountToBasePrice,
     formatBenefitRowsFromChanges,
@@ -50,6 +55,8 @@ import { SmartAccessPromoComponent } from './smart-access-promo/smart-access-pro
 const APP_FEATURES_CACHE_KEY = 'smartAgent_appFeatures';
 const WHATS_NEW_BILLING_DISMISSED_KEY = 'verifik_whats_new_unified_billing_dismissed_v1';
 const USAGE_BASELINE_MONTHS = 3;
+/** The page can do without the account's use, so it doesn't wait long for it. */
+const USAGE_WAIT_MS = 8000;
 
 export interface UnifiedPlanTierHighlights {
     tierKey: 'payg' | 'basic' | 'plus' | 'business' | 'enterprise';
@@ -145,6 +152,8 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
         MatSnackBarModule,
         MatTooltipModule,
         PlanChangeDialogComponent,
+        PlansOverviewComponent,
+        DesignSwitchComponent,
         BillingRequiredDialogComponent,
         UnifiedPricingMatrixComponent,
         VerifikDocsLinkComponent,
@@ -157,11 +166,19 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
 export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     private _unsubscribeAll: Subject<any> = new Subject<any>();
 
+    readonly screen = inject(ScreenDesignService);
+
     @ViewChild('plansExploreAnchor') plansExploreAnchor?: ElementRef<HTMLElement>;
 
     // State
     currentSubscription: ClientSubscription | null = null;
     plans: SubscriptionPlan[] = [];
+    /** Monthly and yearly plans, as the server sends them. */
+    allPlans: SubscriptionPlan[] = [];
+    plansFailed = false;
+    /** True once it's known whether the account has a plan. */
+    subscriptionReady = false;
+    usageReady = false;
     loadingPlans = false;
     currentView: 'current' | 'explore' = 'current';
     selectedInterval: 'month' | 'year' = 'month';
@@ -199,6 +216,9 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     /** Average monthly requests over the last complete months with traffic; null when there is no history. */
     usageBaselinePerMonth: number | null = null;
     usageBaselineMonths = 0;
+    planUse: PlanUse | null = null;
+    /** Products the account uses, most used first. */
+    usedCodes: string[] = [];
     private _volumeTouchedByUser = false;
     private _planZonesCache: { key: string; zones: PlanZone[] } | null = null;
 
@@ -223,6 +243,8 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     // API breakdown view
     showApiBreakdown = false;
     appFeatures: AppFeature[] = [];
+    /** Every public product, also the ones that aren't API requests (HumanID, document scans, codes). */
+    catalogFeatures: AppFeature[] = [];
     loadingFeatures = false;
     apiBreakdownSearchQuery = '';
     apiBreakdownCountryFilter = '';
@@ -274,8 +296,10 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     private _bootstrapSubscriptionPlansAfterAuth(): void {
         this._loadBringBackOffer();
         this._loadUsageBaseline();
+        this._loadProductUse();
         this._loadCurrentSubscription();
         this._checkBillingSetup();
+        this._loadApiFeatures();
         this._confirmSessionIfPresent();
     }
 
@@ -314,9 +338,13 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             years.map((year) =>
                 this._subscriptionService
                     .getMonthlyUsage(year)
-                    .pipe(catchError(() => of([] as MonthlyUsageMetric[])))
+                    .pipe(
+                        timeout(USAGE_WAIT_MS),
+                        catchError(() => of([] as MonthlyUsageMetric[]))
+                    )
             )
         ).subscribe((responses) => {
+            this.usageReady = true;
             const rows = responses.flatMap((r) => (Array.isArray(r) ? r : (r?.data ?? [])));
             const totals = months
                 .map(
@@ -332,9 +360,33 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                 totals.reduce((sum, total) => sum + total, 0) / totals.length
             );
             this.usageBaselineMonths = totals.length;
+            const used = months.filter((m) =>
+                rows.some((row) => row._id?.year === m.year && row._id?.month === m.month && row.total > 0)
+            );
+            const oldest = used[used.length - 1];
+            this.planUse = {
+                perMonth: this.usageBaselinePerMonth,
+                since: new Date(oldest.year, oldest.month - 1, 1),
+                months: used.length,
+            };
 
             if (!this._volumeTouchedByUser) this._applyUsageBaseline();
         });
+    }
+
+    /** This year's products, or last year's while this one has none. */
+    private _loadProductUse(year = new Date().getUTCFullYear(), lookBack = true): void {
+        this._subscriptionService
+            .getProductUse(year)
+            .pipe(catchError(() => of(null)))
+            .subscribe((response) => {
+                const rows = Array.isArray(response) ? response : (response?.data ?? []);
+                if (!rows.length) {
+                    if (lookBack) this._loadProductUse(year - 1, false);
+                    return;
+                }
+                this.usedCodes = [...rows].sort((a, b) => b.total - a.total).map((row) => row._id);
+            });
     }
 
     /** Previous `count` calendar months (UTC), most recent first, excluding the current month. */
@@ -438,6 +490,33 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         }
         this.selectedInterval = interval;
         this._loadPlans();
+    }
+
+    /** Checks a month chosen on the new page, which counts in months for yearly plans too. */
+    setMonthlyVolume(checks: number): void {
+        this._volumeTouchedByUser = true;
+        this.requestsPerMonth = checks;
+        this.requestsPerYear = checks * 12;
+        this._syncBudgetFromRequests();
+    }
+
+    retryPlans(): void {
+        this._loadPlans();
+    }
+
+    /** The new page opens in one go, when it knows the plan, the prices and the use. */
+    get overviewReady(): boolean {
+        return this.subscriptionReady && this.usageReady && (this.allPlans.length > 0 || this.plansFailed);
+    }
+
+    /** The plan can be billed the other way than the ones on screen: the dialog compares it with its own kind. */
+    chooseFromOverview(plan: SubscriptionPlan): void {
+        const interval = plan.interval === 'year' ? 'year' : 'month';
+        if (interval !== this.selectedInterval) {
+            this.selectedInterval = interval;
+            this._processPlans(this.allPlans.filter((p) => p.interval === interval));
+        }
+        this.upgradePlan(plan);
     }
 
     // Actions
@@ -552,13 +631,11 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Public catalog row × plan column: apply each plan's apiRequest discount from changesInPrices.
+     * Public catalog row × plan column, with the rule the server charges with: the plan's own price for
+     * the product when it has one, its general API discount otherwise.
      */
     getCompareTablePriceForApi(feature: AppFeature, plan: SubscriptionPlan): number {
-        return applyApiRequestDiscountToBasePrice(
-            this.getCatalogBasePriceForApi(feature, plan),
-            plan.discount
-        );
+        return computeCatalogPriceForPlan(feature, plan);
     }
 
     private _loadApiFeatures(): void {
@@ -568,6 +645,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             try {
                 const parsed = JSON.parse(cached) as AppFeature[];
                 if (Array.isArray(parsed) && parsed.length > 0) {
+                    this.catalogFeatures = parsed;
                     this.appFeatures = parsed.filter((f) => f.group === 'apiRequest');
                     return;
                 }
@@ -588,6 +666,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                         // Ignore storage errors
                     }
                 }
+                this.catalogFeatures = list;
                 this.appFeatures = list.filter((f: AppFeature) => f.group === 'apiRequest');
                 this.loadingFeatures = false;
             },
@@ -1398,12 +1477,17 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             })
             .subscribe({
                 next: (response) => {
+                    this.subscriptionReady = true;
                     if (response?.data) {
                         this.currentSubscription = response.data;
                         this._formatCurrentSubscription();
                         this.currentView = 'current';
+                        if (this.screen.isNew() && response.data.subscriptionPlan?.interval === 'year') {
+                            this.selectedInterval = 'year';
+                        }
                         this._loadMyListFeatures();
-                        this._prefetchPlansIfNeededForDiscountCta();
+                        // The price table needs the plans too, not only the page that compares them.
+                        if (!this.plans.length) this._loadPlans();
                     } else {
                         this.currentView = 'explore';
                         this._loadPlans();
@@ -1411,6 +1495,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                 },
                 error: (error) => {
                     console.error('Error loading subscription:', error);
+                    this.subscriptionReady = true;
                     this.currentView = 'explore';
                     this._loadPlans();
                 },
@@ -1438,18 +1523,22 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         if (this.loadingPlans) return;
 
         this.loadingPlans = true;
+        this.plansFailed = false;
 
         this._subscriptionService
             .getPricingTableDisplay({ lang: this._getCurrentLang() })
             .subscribe({
                 next: (response) => {
                     const plans = response?.data?.plans ?? [];
+                    this.allPlans = plans;
+                    this.plansFailed = !plans.length;
                     const filtered = plans.filter((p) => p.interval === this.selectedInterval);
                     this._processPlans(filtered);
                     this.loadingPlans = false;
                 },
                 error: (error) => {
                     console.error('Error loading plans:', error);
+                    this.plansFailed = true;
                     this.loadingPlans = false;
                 },
             });
@@ -1721,13 +1810,5 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                 block: 'start',
             });
         }, 280);
-    }
-
-    private _prefetchPlansIfNeededForDiscountCta(): void {
-        if (!this.currentSubscription?.subscriptionPlan) return;
-        const sp = this.currentSubscription.subscriptionPlan;
-        const hasRows = (sp.changesLeft?.length || 0) + (sp.changesRight?.length || 0) > 0;
-        if (hasRows || this.plans.length > 0) return;
-        this._loadPlans();
     }
 }
