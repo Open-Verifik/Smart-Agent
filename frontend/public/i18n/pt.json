@@ -2262,7 +2262,7 @@
         },
         "onboarding": {
             "title": "Explore e obtenha créditos",
-            "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $12.00 USD no total). As recompensas serão creditadas no saldo da sua conta.",
+            "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $23.00 USD no total). As recompensas serão creditadas no saldo da sua conta.",
             "progressBar": "Progresso da Lista: {{completed}} / {{total}} tarefas concluídas",
             "verify": "Verificar",
             "verifying": "Verificando...",
@@ -2278,8 +2278,8 @@
                 "test_humanauthn_creation": "Criar uma Prova de HumanID",
                 "test_humanauthn_decryption": "Decifrar uma Prova de HumanID",
                 "test_humanauthn_preview": "Visualizar uma Prova de HumanID",
-                "subscribe_smart_access": "Assinar o plano gratuito do Smart Access e criar primeiro projeto",
-                "subscribe_smart_enroll": "Assinar o plano gratuito do Smart Enroll e criar primeiro projeto",
+                "subscribe_smart_access": "Criar seu primeiro projeto SmartAccess",
+                "subscribe_smart_enroll": "Criar seu primeiro projeto SmartEnroll",
                 "add_billing_details": "Adicionar detalhes de faturamento",
                 "complete_kyc": "Verificar identidade (KYC)"
             },
@@ -2318,12 +2318,12 @@
                     "requirement": "Vá para as demonstrações do Smart Enroll, selecione a demo de Visualizar Prova HumanID e visualize os metadados."
                 },
                 "subscribe_smart_access": {
-                    "description": "Configure um gateway de autenticação descentralizado e sem senha para seus usuários.",
-                    "requirement": "Siga estas etapas para concluir a configuração:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Vá para <strong>Smart Access Projects</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>).</li><li>Clique no aviso indicando que você precisa de um plano de assinatura para ir para os <strong>Planos</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Assine o <strong>Plano Gratuito</strong> (Grátis: <em>Experimente uma solução gratuita! Ganhe 200 LOGINS POR E-MAIL. Experimente uma solução gratuita na qual você pode testar as funcionalidades do nosso serviço! Adquira o plano gratuito e ganhe 200 logins por e-mail de usuários que podem acessar a partir de e-mails. Você pode testar recursos adicionais dos nossos produtos por uma pequena taxa adicional.</em>).</li><li>Retorne para <strong>Smart Access Projects</strong> e configure seu primeiro projeto de autenticação sem senha ativo (certifique-se de que o status do projeto seja <strong>Ativo</strong>, não Rascunho)!</li></ol>"
+                    "description": "Prepare um login sem senha para seus usuários.",
+                    "requirement": "Abra os projetos do SmartAccess, crie um projeto e deixe-o <strong>Ativo</strong> (um rascunho não conta). Você não precisa de um plano."
                 },
                 "subscribe_smart_enroll": {
-                    "description": "Configure um fluxo biométrico de cadastro de identidade para seus usuários.",
-                    "requirement": "Siga estas etapas para concluir a configuração:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Vá para <strong>Smart Enroll Projects</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>).</li><li>Clique no aviso indicando que você precisa de um plano de assinatura para ir para os <strong>Planos</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Assine o <strong>Plano Gratuito</strong> ($0/mês, 25 smartEnrolls: <em>Ganhe 25 cadastros básicos por mês, para sempre. Você pode testar recursos adicionais dos nossos produtos por uma taxa adicional.</em>).</li><li>Retorne para <strong>Smart Enroll Projects</strong> e crie seu primeiro projeto personalizado ativo (certifique-se de que o status do projeto seja <strong>Ativo</strong>, não Rascunho)!</li></ol>"
+                    "description": "Prepare como você verifica quem são seus usuários no cadastro.",
+                    "requirement": "Abra os projetos do SmartEnroll, crie um projeto próprio e deixe-o <strong>Ativo</strong> (um rascunho não conta). Você não precisa de um plano, e o projeto de demonstração que fornecemos não conta."
                 },
                 "add_billing_details": {
                     "description": "Configure seu perfil de faturamento para definir seu contexto de pagamento, escolhendo entre uma conta pessoal ou corporativa. Isso é necessário para faturamento, validação de pagamentos e conformidade regulatória.",
@@ -2332,6 +2332,9 @@
                 "complete_kyc": {
                     "description": "Verifique sua identidade de desenvolvedor para liberar o acesso a APIs de produção.",
                     "requirement": "Clique em 'Verificar identidade' na barra superior ou complete o formulário KYC para ativar o modo de produção."
+                },
+                "demo": {
+                    "requirement": "Abra a demo, execute-a e espere o resultado. Ela é contada sozinha na próxima vez que você abrir o Início."
                 }
             },
             "taskReward": "+$1,00 USD",
@@ -2345,7 +2348,10 @@
                 "allDoneTitle": "Todas as missões concluídas",
                 "allDoneBody": "Você terminou a lista inteira. Suas recompensas estão a caminho.",
                 "rewardPending": "Aguardando aprovação",
-                "rewardActive": "Ativo no seu saldo"
+                "rewardActive": "Ativo no seu saldo",
+                "showFewer": "Mostrar menos missões",
+                "needsStorage": "Precisa do armazenamento de rostos (US$ 10 por GB ao mês), porque esta demo usa rostos salvos.",
+                "turnOnStorage": "Ativar"
             },
             "statusLabels": {
                 "NOT_STARTED": "Não iniciada",
@@ -2583,9 +2589,6 @@
             },
             "month": {
                 "title": "Até agora em {{month}}",
-                "total": "Consultas feitas",
-                "found": "Encontradas",
-                "notFound": "Não encontradas ou com falha",
                 "credits": "Créditos restantes",
                 "showCharts": "Mostrar o globo e os gráficos",
                 "hideCharts": "Ocultar o globo e os gráficos",
@@ -2600,13 +2603,6 @@
                 "all": "Todas as ferramentas",
                 "hideAll": "Ocultar as ferramentas",
                 "go": "Começar"
-            },
-            "steps": {
-                "title": "Ganhe créditos enquanto aprende",
-                "reward": "US$ {{amount}} em créditos",
-                "done": "Primeiros passos: {{done}} de {{total}} feitos.",
-                "waiting": "US$ {{amount}} em créditos aguardam aprovação.",
-                "goOn": "Continuar"
             },
             "developers": {
                 "title": "Para desenvolvedores",

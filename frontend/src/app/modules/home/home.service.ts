@@ -13,6 +13,13 @@ export interface MetricClient {
     client?: unknown;
 }
 
+export interface UsageTotals {
+    total: number;
+    ok: number;
+    failed: number;
+    credits: number;
+}
+
 export interface MonthlyMetric {
     _id: { year: number; month: number };
     total: number;
@@ -163,7 +170,7 @@ export class HomeService {
     }
 
     /** Aggregated totals from count data for the current client */
-    getAggregatedTotals(): { total: number; ok: number; failed: number; credits: number } {
+    getAggregatedTotals(): UsageTotals {
         const data = this.countData();
         if (!data || data.length === 0) {
             return { total: 0, ok: 0, failed: 0, credits: 0 };
