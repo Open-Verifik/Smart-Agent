@@ -346,6 +346,13 @@ export class SmartBatchService {
         );
     }
 
+    /** The account's last runs, whatever saved lookup they came from. */
+    getLatestSmartBatches(options: { page?: number; perPage?: number } = {}) {
+        return this._httpClient.get<PaginatedResponse<SmartBatch>>(`${environment.apiUrl}/v2/smart-batches`, {
+            params: { sort: '-createdAt', page: options.page ?? 1, perPage: options.perPage ?? DEFAULT_PER_PAGE },
+        });
+    }
+
     createSmartBatch(data: {
         batchConfiguration: string;
         name: string;
@@ -556,6 +563,7 @@ export interface SmartBatch {
     completedRows: number;
     failedRows: number;
     partialRows?: number;
+    source?: 'smart_batch' | 'smart_fleet';
     /** FeatureRunner run id. Absent on batches processed by the legacy browser executor. */
     run?: string;
     creditsSpent?: number;
