@@ -1,24 +1,54 @@
 @let r = review();
 
-<h2>{{ 'smartEnrollProjects.review.headline.' + r.main.id | transloco }}</h2>
+@if (outcome(); as done) {
+    <h2>
+        {{
+            (done.approved
+                ? 'smartEnrollProjects.review.decided.approved'
+                : 'smartEnrollProjects.review.decided.declined'
+            ) | transloco
+        }}
+    </h2>
+    <p class="lead">
+        {{
+            (done.who ? 'smartEnrollProjects.review.decided.by' : 'smartEnrollProjects.review.decided.byReviewer')
+                | transloco: { who: done.who, when: done.when }
+        }}
+    </p>
+    @if (done.note) {
+        <p class="note">{{ 'smartEnrollProjects.review.decided.note' | transloco: { note: done.note } }}</p>
+    }
+    @if (needed().length) {
+        <div class="also also--decided">
+            <p>{{ 'smartEnrollProjects.review.decided.needed' | transloco }}</p>
+            <ul>
+                @for (reason of needed(); track reason.id) {
+                    <li>{{ reasonKey(reason) | transloco: reason.params }}</li>
+                }
+            </ul>
+        </div>
+    }
+} @else {
+    <h2>{{ 'smartEnrollProjects.review.headline.' + r.main.id | transloco }}</h2>
 
-@if (r.main.params) {
-    <p class="lead">{{ reasonKey(r.main) | transloco: r.main.params }}</p>
-}
-@if (r.onlyOne) {
-    <p class="lead">{{ 'smartEnrollProjects.review.onlyOne' | transloco }}</p>
-} @else if (r.others.length) {
-    <div class="also">
-        <p>{{ 'smartEnrollProjects.review.also' | transloco }}</p>
-        <ul>
-            @for (reason of r.others; track reason.id) {
-                <li>{{ reasonKey(reason) | transloco: reason.params }}</li>
-            }
-        </ul>
-    </div>
-}
-@if (r.noReason) {
-    <p class="lead">{{ 'smartEnrollProjects.review.noReason' | transloco }}</p>
+    @if (r.main.params) {
+        <p class="lead">{{ reasonKey(r.main) | transloco: r.main.params }}</p>
+    }
+    @if (r.onlyOne) {
+        <p class="lead">{{ 'smartEnrollProjects.review.onlyOne' | transloco }}</p>
+    } @else if (r.others.length) {
+        <div class="also">
+            <p>{{ 'smartEnrollProjects.review.also' | transloco }}</p>
+            <ul>
+                @for (reason of r.others; track reason.id) {
+                    <li>{{ reasonKey(reason) | transloco: reason.params }}</li>
+                }
+            </ul>
+        </div>
+    }
+    @if (r.noReason) {
+        <p class="lead">{{ 'smartEnrollProjects.review.noReason' | transloco }}</p>
+    }
 }
 
 <div class="proof" [class.proof--photos-only]="!r.showRows">

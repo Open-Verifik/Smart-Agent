@@ -12,6 +12,15 @@
             {{ 'smartEnrollProjects.review.undo' | transloco }}
         </button>
     }
+} @else if (closed()) {
+    <button
+        *hasStaffPermission="'smartEnrollRecords.approve'"
+        type="button"
+        class="btn btn--wide"
+        (click)="change.emit()"
+    >
+        {{ 'smartEnrollProjects.review.decided.change' | transloco }}
+    </button>
 } @else {
     <ng-container *hasStaffPermission="'smartEnrollRecords.approve'">
         <button type="button" class="btn btn--main decide" (click)="approve.emit()">
