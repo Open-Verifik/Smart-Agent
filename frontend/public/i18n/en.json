@@ -14113,14 +14113,28 @@
                 "live": {
                     "title": "Check companies automatically",
                     "description": "Asks the official registries and lists chosen below, and charges your credits. A company that passes everything is approved without a reviewer.",
-                    "costTitle": "The most a company with {{people}} people costs, at list price",
-                    "registry": "Registry: {{amount}}",
                     "noRegistry": "No registry lookup by tax number: a reviewer checks it",
-                    "companyLists": "Lists for the company ({{count}}): {{amount}}",
-                    "personLists": "Lists for each person ({{count}}): {{amount}}",
                     "total": "{{amount}} credits",
                     "note": "Your plan can change these prices. A source that doesn't answer isn't charged. If a company looks up another tax number, that lookup is charged too, up to five.",
-                    "byReviewer": "Not automatic: a reviewer checks it"
+                    "byReviewer": "Not automatic: a reviewer checks it",
+                    "off": "Off. A reviewer checks every company.",
+                    "on": "On. A reviewer only sees the companies that don't pass everything.",
+                    "most": "The most one company costs, at list price",
+                    "people": "People in the company",
+                    "fewer": "One person fewer",
+                    "more": "One person more",
+                    "registryLine": "Registry",
+                    "companyLine": "Lists for the company",
+                    "peopleLine": "Lists for each person",
+                    "lists": "Lists: {{count}}",
+                    "oneRegistry": "If you choose several registries, only the first one that answers is charged.",
+                    "showAll": "Show all {{count}} lists",
+                    "showChosen": "Show only the chosen lists",
+                    "for": {
+                        "company": "per company",
+                        "person": "per person",
+                        "both": "per company and per person"
+                    }
                 }
             },
             "reps": {

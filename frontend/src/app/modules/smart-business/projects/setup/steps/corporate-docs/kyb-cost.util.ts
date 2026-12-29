@@ -80,6 +80,11 @@ export interface KybLiveCost {
     total: number;
 }
 
+export interface KybLivePrice {
+    amount: number;
+    runsOn: LiveCheck['runsOn'];
+}
+
 const round = (value: number): number => Math.round(value * 100) / 100;
 
 const plain = (country: string): string =>
@@ -91,6 +96,10 @@ const plain = (country: string): string =>
 
 /** Whether the server can run the check. The others stay with the reviewer. */
 export const runsLive = (code: string): boolean => code in LIVE_CHECKS;
+
+/** What one check costs, or null when a reviewer does it. */
+export const kybLivePrice = (code: string): KybLivePrice | null =>
+    runsLive(code) ? { amount: LIVE_CHECKS[code].price, runsOn: LIVE_CHECKS[code].runsOn } : null;
 
 /** The most that a company of `country` can cost: its registry answers once, and each list is asked once for each subject. */
 export const kybLiveCost = (endpoints: string[], country: string, people = KYB_COST_PEOPLE): KybLiveCost => {
