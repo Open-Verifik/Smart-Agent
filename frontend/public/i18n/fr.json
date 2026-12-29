@@ -6537,6 +6537,13 @@
             "channelsSubtitle": "Authentication methods your users can use to sign in.",
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
+            "notInThisAccount": "Impossible d'ouvrir ce projet depuis le compte connecté. Il appartient peut-être à un autre compte ou a été supprimé. Changez de compte et réessayez.",
+            "redirectSave": {
+                "saved": "Enregistré. Les personnes arrivent à cette adresse après la connexion.",
+                "cleared": "Enregistré. Les personnes restent désormais sur la page de confirmation après la connexion.",
+                "failed": "L'adresse n'a pas été enregistrée. Vérifiez votre connexion internet et réessayez.",
+                "noSettings": "L'adresse n'a pas été enregistrée. Ce projet n'a pas encore de réglages de connexion. Terminez d'abord sa configuration, puis ajoutez l'adresse."
+            },
             "oldRedirect": {
                 "title": "Ce projet n'a qu'une ancienne adresse enregistrée",
                 "body": "Vérifiez qu'elle vous appartient toujours : les personnes peuvent y arriver après la connexion, avec leur jeton de connexion. Utilisez-la pour la confirmer, ou modifiez pour en définir une autre.",
@@ -7114,7 +7121,6 @@
                 "manageWebhook": "Modifier ou renouveler secret",
                 "connectWebhookCta": "Connecter un webhook",
                 "connectedToast": "Webhook connecte au projet",
-                "redirectSavedToast": "URL de redirection mise a jour",
                 "saveRedirect": "Enregistrer",
                 "wizardSubtitle": "Collez directement votre URL HTTPS ci-dessous ou selectionnez un webhook existant.",
                 "pickOne": "Selectionnez un webhook.",

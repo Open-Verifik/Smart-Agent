@@ -6537,6 +6537,13 @@
             "channelsSubtitle": "Métodos de autenticação que os utilizadores podem usar para iniciar sessão.",
             "integrationsTitle": "Após o início de sessão",
             "integrationsSubtitle": "Para onde os utilizadores são redirecionados depois de um início de sessão bem-sucedido.",
+            "notInThisAccount": "Não é possível abrir este projeto a partir da conta em que você entrou. Ele pode ser de outra conta ou ter sido excluído. Troque de conta e tente novamente.",
+            "redirectSave": {
+                "saved": "Salvo. As pessoas vão para este endereço depois de entrar.",
+                "cleared": "Salvo. Agora as pessoas ficam na página de confirmação depois de entrar.",
+                "failed": "Não foi salvo. Verifique sua conexão e tente novamente.",
+                "noSettings": "Não foi salvo. Este projeto ainda não tem configurações de login. Conclua primeiro a configuração e depois adicione o endereço."
+            },
             "oldRedirect": {
                 "title": "Este projeto só tem um endereço antigo salvo",
                 "body": "Confirme que ele ainda é seu: as pessoas podem ir para lá depois de entrar, junto com o token de login. Use-o para confirmar ou edite para definir outro.",
@@ -7114,7 +7121,6 @@
                 "manageWebhook": "Editar ou rotacionar segredo",
                 "connectWebhookCta": "Conectar webhook",
                 "connectedToast": "Webhook conectado ao projeto",
-                "redirectSavedToast": "URL de redirecionamento atualizada",
                 "saveRedirect": "Salvar URL",
                 "wizardSubtitle": "Cole sua URL HTTPS diretamente abaixo ou selecione um webhook existente da conta.",
                 "pickOne": "Selecione um webhook.",
