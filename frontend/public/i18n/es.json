@@ -12193,8 +12193,6 @@
             "heroTitleInitial": "Verificar rostro",
             "heroSubtitleComplete": "El resultado aparece abajo. Restablece para verificar de nuevo.",
             "heroSubtitleInitial": "Verificación 1:1 frente a una persona inscrita por ID.",
-            "personIdLabel": "ID de persona",
-            "personPlaceholder": "ID de persona inscrita",
             "minScoreLabel": "Puntuación mín. {{score}}",
             "searchModeLabel": "Modo de búsqueda",
             "collectionIdLabel": "ID de colección",

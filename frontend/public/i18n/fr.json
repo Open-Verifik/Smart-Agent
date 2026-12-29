@@ -11804,8 +11804,6 @@
             "heroTitleInitial": "Vérifier un visage",
             "heroSubtitleComplete": "Le résultat s'affiche ci-dessous. Réinitialisez pour vérifier à nouveau.",
             "heroSubtitleInitial": "Vérification 1:1 contre une personne enrôlée par ID.",
-            "personIdLabel": "ID personne",
-            "personPlaceholder": "ID de la personne enrôlée",
             "minScoreLabel": "Score min. {{score}}",
             "searchModeLabel": "Mode de recherche",
             "collectionIdLabel": "ID de collection",

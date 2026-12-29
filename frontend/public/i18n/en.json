@@ -12193,8 +12193,6 @@
             "heroTitleInitial": "Verify Face",
             "heroSubtitleComplete": "Result is shown below. Reset to verify again.",
             "heroSubtitleInitial": "1:1 verification against an enrolled person by ID.",
-            "personIdLabel": "Person ID",
-            "personPlaceholder": "Enrolled person ID",
             "minScoreLabel": "Min score {{score}}",
             "searchModeLabel": "Search mode",
             "collectionIdLabel": "Collection ID",
