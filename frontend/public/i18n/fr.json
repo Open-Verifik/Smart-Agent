@@ -13811,7 +13811,14 @@
             "inviteLinkCopied": "Lien direct de vérification KYC copié dans le presse-papiers",
             "approvedSuccess": "Dossier KYB approuvé avec succès",
             "rejectedSuccess": "Dossier marqué comme Rejeté",
-            "resubmissionSuccess": "Demande de nouvelle soumission envoyée à l'entreprise"
+            "resubmissionSuccess": "Demande de nouvelle soumission envoyée à l'entreprise",
+            "noAnswer": "Vérifications sans réponse : {{count}}",
+            "askAgainHint": "Seules celles-ci sont relancées, et seules celles qui répondent sont facturées.",
+            "askAgain": "Relancer",
+            "asking": "Relance en cours…",
+            "allAnswered": "Toutes les vérifications ont maintenant une réponse.",
+            "stillNoAnswer": "Certaines vérifications restent sans réponse. Réessayez plus tard.",
+            "askAgainFailed": "Impossible de relancer. Réessayez dans un instant."
         },
         "setup": {
             "newProjectBreadcrumb": "Nouveau Projet KYB",
@@ -14148,6 +14155,18 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "Vérifier les entreprises automatiquement",
+                    "description": "Interroge les registres officiels et les listes choisies ci-dessous, et utilise vos crédits. Une entreprise qui réussit tout est approuvée sans réviseur.",
+                    "costTitle": "Coût maximal d'une entreprise avec {{people}} personnes, au prix catalogue",
+                    "registry": "Registre : {{amount}}",
+                    "noRegistry": "Pas de recherche au registre par numéro fiscal : un réviseur s'en charge",
+                    "companyLists": "Listes pour l'entreprise ({{count}}) : {{amount}}",
+                    "personLists": "Listes pour chaque personne ({{count}}) : {{amount}}",
+                    "total": "{{amount}} crédits",
+                    "note": "Votre forfait peut modifier ces prix. Une source qui ne répond pas n'est pas facturée. Si l'entreprise recherche un autre numéro fiscal, cette recherche est aussi facturée, jusqu'à cinq.",
+                    "byReviewer": "Non automatique : un réviseur s'en charge"
                 }
             },
             "reps": {

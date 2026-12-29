@@ -14094,7 +14094,14 @@
             "inviteLinkCopied": "Enlace directo de verificación KYC copiado al portapapeles",
             "approvedSuccess": "Expediente KYB aprobado con éxito",
             "rejectedSuccess": "Expediente marcado como Rechazado",
-            "resubmissionSuccess": "Notificación de subsanación enviada a la empresa"
+            "resubmissionSuccess": "Notificación de subsanación enviada a la empresa",
+            "noAnswer": "Consultas sin respuesta: {{count}}",
+            "askAgainHint": "Solo se repiten estas, y solo se cobran las que respondan.",
+            "askAgain": "Consultar de nuevo",
+            "asking": "Consultando…",
+            "allAnswered": "Todas las consultas ya tienen respuesta.",
+            "stillNoAnswer": "Algunas consultas siguen sin respuesta. Inténtalo más tarde.",
+            "askAgainFailed": "No pudimos consultar de nuevo. Inténtalo en un momento."
         },
         "setup": {
             "newProjectBreadcrumb": "Nuevo Proyecto KYB",
@@ -14431,6 +14438,18 @@
                             "source": "Fuente · Registro global LEI"
                         }
                     }
+                },
+                "live": {
+                    "title": "Verificar empresas automáticamente",
+                    "description": "Consulta los registros oficiales y las listas que elijas abajo, y usa tus créditos. Una empresa que pasa todo se aprueba sin revisor.",
+                    "costTitle": "Lo máximo que cuesta una empresa con {{people}} personas, a precio de lista",
+                    "registry": "Registro: {{amount}}",
+                    "noRegistry": "Sin consulta al registro por número fiscal: lo verifica un revisor",
+                    "companyLists": "Listas para la empresa ({{count}}): {{amount}}",
+                    "personLists": "Listas para cada persona ({{count}}): {{amount}}",
+                    "total": "{{amount}} créditos",
+                    "note": "Tu plan puede cambiar estos precios. Una fuente que no responde no se cobra. Si la empresa busca otro número fiscal, esa consulta también se cobra, hasta cinco.",
+                    "byReviewer": "No es automática: la verifica un revisor"
                 }
             },
             "reps": {

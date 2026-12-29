@@ -14094,7 +14094,14 @@
             "inviteLinkCopied": "Direct KYC verification link copied to clipboard",
             "approvedSuccess": "KYB dossier approved successfully",
             "rejectedSuccess": "Dossier marked as Rejected",
-            "resubmissionSuccess": "Resubmission request sent to company"
+            "resubmissionSuccess": "Resubmission request sent to company",
+            "noAnswer": "Checks without an answer: {{count}}",
+            "askAgainHint": "Only these are asked again, and only the ones that answer are charged.",
+            "askAgain": "Ask again",
+            "asking": "Asking…",
+            "allAnswered": "Every check has an answer now.",
+            "stillNoAnswer": "Some checks still didn't answer. Try again later.",
+            "askAgainFailed": "We couldn't ask again. Try again in a moment."
         },
         "setup": {
             "newProjectBreadcrumb": "New KYB Project",
@@ -14431,6 +14438,18 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "Check companies automatically",
+                    "description": "Asks the official registries and lists chosen below, and charges your credits. A company that passes everything is approved without a reviewer.",
+                    "costTitle": "The most a company with {{people}} people costs, at list price",
+                    "registry": "Registry: {{amount}}",
+                    "noRegistry": "No registry lookup by tax number: a reviewer checks it",
+                    "companyLists": "Lists for the company ({{count}}): {{amount}}",
+                    "personLists": "Lists for each person ({{count}}): {{amount}}",
+                    "total": "{{amount}} credits",
+                    "note": "Your plan can change these prices. A source that doesn't answer isn't charged. If a company looks up another tax number, that lookup is charged too, up to five.",
+                    "byReviewer": "Not automatic: a reviewer checks it"
                 }
             },
             "reps": {

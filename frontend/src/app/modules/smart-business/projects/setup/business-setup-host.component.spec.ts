@@ -205,6 +205,23 @@ describe('BusinessSetupHostComponent', () => {
         expect(snackMock.open).toHaveBeenCalledWith('smartBusiness.setup.demoLoaded', 'OK', { duration: 2500 });
     });
 
+    it('keeps the live checks off until the client turns them on, and never on where they are hidden', () => {
+        const saved = () => setupServiceMock.saveProject.mock.lastCall[0].projectFlow.corporateDocs.liveChecks;
+        component.ngOnInit();
+        component.saveProject();
+        expect(saved()).toBe(false);
+
+        component.saving.set(false);
+        component.form.get('projectFlow.corporateDocs.liveChecks')?.setValue(true);
+        component.saveProject();
+        expect(saved()).toBe(true);
+
+        component.saving.set(false);
+        component.form.get('projectFlow.business.screening')?.setValue(false);
+        component.saveProject();
+        expect(saved()).toBe(false);
+    });
+
     it('should handle save error gracefully with sandbox message', () => {
         setupServiceMock.saveProject.mockReturnValue(throwError(() => new Error('Save failed')));
         component.ngOnInit();
