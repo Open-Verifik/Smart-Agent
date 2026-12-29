@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppRegistrationDetail } from '../smart-enroll-projects.types';
-import { buildRecordReview, markWords, possibleDates } from './record-review.util';
+import { buildRecordReview, isDecidedStatus, markWords, possibleDates } from './record-review.util';
 
 const form = { fullName: 'Ana Pérez', documentNumber: '1.032.615', dateOfBirth: '1990-04-03' };
 const ocr = { 'Full Name': 'PEREZ ANA', 'Document Number': '1032615', 'Date of Birth': '03/04/1990' };
@@ -50,6 +50,19 @@ describe('possibleDates', () => {
 });
 
 describe('buildRecordReview', () => {
+    it('still tells what needed a look once the sign-up is decided', () => {
+        const other = { informationValidation: { ...form, fullName: 'Luis Gómez' } };
+        const waiting = buildRecordReview(record(other));
+        expect(waiting.main.id).toBe('nameDiffers');
+        expect(buildRecordReview(record({ ...other, status: 'COMPLETED' }))).toEqual(waiting);
+        expect(buildRecordReview(record({ status: 'FAILED' })).noReason).toBe(true);
+    });
+
+    it('knows which statuses are a decision', () => {
+        expect(['COMPLETED', 'COMPLETED_WITHOUT_KYC', 'FAILED'].every(isDecidedStatus)).toBe(true);
+        expect(['ONGOING', 'NEEDS_MANUAL_VERIFICATION', 'EXPIRED', '', null].some(isDecidedStatus)).toBe(false);
+    });
+
     it('finds no difference between two ways of writing the same data', () => {
         expect(rowStates(record())).toEqual({ name: 'same', documentNumber: 'same', dateOfBirth: 'same' });
         expect(seals(record())).toEqual({ email: true, document: true, face: true, name: true });

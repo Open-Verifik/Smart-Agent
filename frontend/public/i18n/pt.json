@@ -6181,7 +6181,8 @@
                 "name": "Nome",
                 "background": "Antecedentes",
                 "passed": "Passou",
-                "open": "Precisa de atenção"
+                "open": "Precisa de atenção",
+                "accepted": "Aceito por um revisor"
             },
             "photo": {
                 "selfie": "Selfie",
@@ -6268,6 +6269,18 @@
                     "email": "Pedimos novas fotos a {{name}} por e-mail",
                     "link": "O link para {{name}} foi copiado. Envie-o para pedir as novas fotos."
                 }
+            },
+            "decided": {
+                "approved": "Este cadastro está aprovado",
+                "declined": "Este cadastro está recusado",
+                "approvedShort": "Aprovado",
+                "declinedShort": "Recusado",
+                "by": "Decidido por {{who}} em {{when}}.",
+                "byReviewer": "Decidido por um revisor em {{when}}.",
+                "note": "Nota: {{note}}",
+                "needed": "Isto precisava de uma revisão:",
+                "accepted": "Um revisor aceitou o que estava pendente.",
+                "change": "Mudar a decisão"
             }
         }
     },

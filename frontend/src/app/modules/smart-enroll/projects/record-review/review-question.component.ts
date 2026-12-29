@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { SafeUrl } from '@angular/platform-browser';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { RecordReview, ReviewReason } from './record-review.util';
+import type { RecordReview, ReviewOutcome, ReviewReason } from './record-review.util';
 
 /** The pictures of a sign-up. An empty one isn't there, or isn't stored any more. */
 export interface ReviewPhotos {
@@ -35,9 +35,16 @@ interface ShownPhoto extends ReviewPhotoOpened {
 export class ReviewQuestionComponent {
     readonly review = input.required<RecordReview>();
     readonly photos = input.required<ReviewPhotos>();
+    /** Set once a reviewer decided: the page then tells the decision instead of asking. */
+    readonly outcome = input<ReviewOutcome | null>(null);
 
     readonly openPhoto = output<ReviewPhotoOpened>();
     readonly seeBackground = output<void>();
+
+    /** What the sign-up was waiting for, without the note that nothing was saved. */
+    readonly needed = computed(() =>
+        [this.review().main, ...this.review().others].filter(({ id }) => id !== 'notRecorded')
+    );
 
     /** Only what helps with this question: two faces for a face, the ID for anything written on it. */
     readonly shownPhotos = computed<ShownPhoto[]>(() => {

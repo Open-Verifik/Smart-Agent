@@ -6181,7 +6181,8 @@
                 "name": "Nom",
                 "background": "Antécédents",
                 "passed": "Validé",
-                "open": "À vérifier"
+                "open": "À vérifier",
+                "accepted": "Accepté par un réviseur"
             },
             "photo": {
                 "selfie": "Selfie",
@@ -6268,6 +6269,18 @@
                     "email": "De nouvelles photos ont été demandées à {{name}} par e-mail",
                     "link": "Le lien pour {{name}} est copié. Envoyez-le pour demander les nouvelles photos."
                 }
+            },
+            "decided": {
+                "approved": "Cette inscription est approuvée",
+                "declined": "Cette inscription est refusée",
+                "approvedShort": "Approuvée",
+                "declinedShort": "Refusée",
+                "by": "Décision de {{who}}, le {{when}}.",
+                "byReviewer": "Décision d’un réviseur, le {{when}}.",
+                "note": "Note : {{note}}",
+                "needed": "Ce qui demandait une vérification :",
+                "accepted": "Un réviseur a accepté ce qui restait ouvert.",
+                "change": "Changer la décision"
             }
         }
     },

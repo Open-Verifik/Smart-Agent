@@ -6181,7 +6181,8 @@
                 "name": "姓名",
                 "background": "背景",
                 "passed": "已通过",
-                "open": "需要查看"
+                "open": "需要查看",
+                "accepted": "审核人员已接受"
             },
             "photo": {
                 "selfie": "自拍",
@@ -6268,6 +6269,18 @@
                     "email": "已通过电子邮件要求 {{name}} 重新拍照",
                     "link": "{{name}} 的链接已复制。发送给对方即可要求重新拍照。"
                 }
+            },
+            "decided": {
+                "approved": "此注册已批准",
+                "declined": "此注册已拒绝",
+                "approvedShort": "已批准",
+                "declinedShort": "已拒绝",
+                "by": "由 {{who}} 于 {{when}} 决定。",
+                "byReviewer": "由审核人员于 {{when}} 决定。",
+                "note": "备注：{{note}}",
+                "needed": "当时需要查看：",
+                "accepted": "审核人员已接受待确认的部分。",
+                "change": "更改决定"
             }
         }
     },

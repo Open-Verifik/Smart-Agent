@@ -101,6 +101,7 @@ import { backgroundStepState, summarizeBackgroundCheck } from './background-chec
 import { ImagePreviewDialogComponent } from './image-preview-dialog.component';
 import {
     buildRecordChecklist,
+    currentReviewerDecision,
     humanizeDocumentFieldValue,
     resolveRecordVerdict,
     resolveTabDotTone,
@@ -109,7 +110,7 @@ import {
     type RecordVerdict,
 } from './project-record-detail.util';
 import { NewPhotoDialogComponent, type NewPhotoDialogData, type NewPhotoDialogResult } from './record-review/new-photo-dialog.component';
-import { buildRecordReview } from './record-review/record-review.util';
+import { buildRecordReview, isDecidedStatus, type ReviewOutcome } from './record-review/record-review.util';
 import { ReviewDecisionActionsComponent } from './record-review/review-decision-actions.component';
 import { ReviewDecisionService, type ReviewDecisionStatus } from './record-review/review-decision.service';
 import { ReviewPassComponent } from './record-review/review-pass.component';
@@ -355,9 +356,25 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             !this.partOfBusiness() &&
             this.record()?.status === 'NEEDS_MANUAL_VERIFICATION'
     );
+    /** What the reviewer decided. The new design stays on the page and tells it. */
+    readonly outcome = computed<ReviewOutcome | null>(() => {
+        const r = this.record();
+        const entry = isDecidedStatus(r?.status) ? currentReviewerDecision(r) : null;
+        if (!entry || this.loading() || this.errorKey() || this.partOfBusiness()) return null;
+        const at = entry.createdAt ? DateTime.fromISO(entry.createdAt).setLocale(this._lang()) : null;
+        return {
+            approved: r?.status?.toUpperCase() !== 'FAILED',
+            who: this._reviewerName(entry),
+            when: at?.toLocaleString(DateTime.DATETIME_MED) ?? '',
+            note: entry.note?.trim() ?? '',
+        };
+    });
     readonly partOfBusiness = signal(false);
     /** The question and the pass take the place of the evidence and verdict cards. */
-    readonly newDesign = computed(() => this.awaitsDecision() && !this.devView() && this._screenDesign.isNew());
+    readonly newDesign = computed(
+        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.isNew()
+    );
+    readonly showsBar = computed(() => this.newDesign() && this.awaitsDecision());
     readonly review = computed(() => {
         const r = this.record();
         const lang = this._lang();
@@ -380,7 +397,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     constructor() {
         // The Help button floats where the decision bar is, so it makes room while the bar is there.
-        effect(() => document.body.classList.toggle('has-decision-bar', this.newDesign()));
+        effect(() => document.body.classList.toggle('has-decision-bar', this.showsBar()));
     }
 
     ngOnInit(): void {
@@ -986,11 +1003,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             .subscribe((result: ResolveStatusDialogResult | undefined) => {
                 if (!result?.success) return;
 
-                if (result.record) {
-                    this.record.set(result.record);
-                    this._initOcr(result.record);
-                }
-                this._cdr.markForCheck();
+                // The answer to the save holds ids instead of the ID, the photos and the form.
+                this._refreshAfterDecision(r._id);
 
                 this._snackBar.open(
                     this._transloco.translate('smartEnrollProjects.recordDetail.resolveDialog.success', {
@@ -1007,14 +1021,24 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             });
     }
 
+    /** Opens the override dialog on the opposite of what was decided. */
+    changeDecision(): void {
+        this.openResolveDialog(this.outcome()?.approved ? 'FAILED' : 'COMPLETED');
+    }
+
     /** Reviewer-facing display name from a populated (or bare id) client/staff ref. */
     private _reviewerDisplayName(entry: ManualReviewLogEntry): string {
+        return (
+            this._reviewerName(entry) ||
+            this._transloco.translate('smartEnrollProjects.recordDetail.reviewHistory.unknownReviewer')
+        );
+    }
+
+    private _reviewerName(entry: ManualReviewLogEntry): string {
         const client = entry.reviewedByClient;
         const staff = entry.reviewedByStaff;
         const ref = (typeof staff === 'object' && staff) || (typeof client === 'object' && client) || null;
-        if (ref?.name) return ref.name;
-        if (ref?.email) return ref.email;
-        return this._transloco.translate('smartEnrollProjects.recordDetail.reviewHistory.unknownReviewer');
+        return ref?.name || ref?.email || '';
     }
 
     /** Formatted rows for the "Review history" list, most recent first. */
