@@ -6534,6 +6534,18 @@
             "channelsSubtitle": "用户可用于登录的身份验证方式。",
             "integrationsTitle": "登录后",
             "integrationsSubtitle": "登录成功后用户将被重定向到的地址。",
+            "notInThisAccount": "当前登录的账户无法打开此项目。它可能属于其他账户，或已被删除。请切换账户后重试。",
+            "redirectSave": {
+                "saved": "已保存。用户登录后将前往此地址。",
+                "cleared": "已保存。用户登录后将停留在确认页面。",
+                "failed": "未保存。请检查网络连接后重试。",
+                "noSettings": "未保存。此项目还没有登录设置。请先完成项目设置，再添加地址。"
+            },
+            "oldRedirect": {
+                "title": "此项目只有一个以前保存的地址",
+                "body": "请确认它仍属于您：用户登录后可能会带着登录令牌前往该地址。使用即表示确认，也可以编辑并设置其他地址。",
+                "use": "使用此地址"
+            },
             "securityTitle": "连接数据库",
             "securitySubtitle": "Smart Access 在授予访问前如何核验用户身份。",
             "previewTitle": "登录预览",
@@ -7106,7 +7118,6 @@
                 "manageWebhook": "编辑或轮换密钥",
                 "connectWebhookCta": "连接 Webhook",
                 "connectedToast": "Webhook 已连接到项目",
-                "redirectSavedToast": "重定向 URL 已更新",
                 "saveRedirect": "保存 URL",
                 "wizardSubtitle": "在下方直接粘贴 HTTPS 回调地址，或从账号中选择已有 Webhook。",
                 "pickOne": "请选择一个 Webhook 进行绑定。",

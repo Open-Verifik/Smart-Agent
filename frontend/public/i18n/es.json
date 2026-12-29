@@ -6844,6 +6844,18 @@
             "channelsSubtitle": "Métodos de autenticación disponibles para tus usuarios.",
             "integrationsTitle": "Después del acceso",
             "integrationsSubtitle": "A dónde se redirige al usuario después de un inicio de sesión exitoso.",
+            "notInThisAccount": "No podemos abrir este proyecto desde la cuenta con la que iniciaste sesión. Puede ser de otra cuenta o haber sido eliminado. Cambia de cuenta e inténtalo de nuevo.",
+            "redirectSave": {
+                "saved": "Guardado. Las personas van a esta dirección después de iniciar sesión.",
+                "cleared": "Guardado. Ahora las personas se quedan en la página de confirmación después de iniciar sesión.",
+                "failed": "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+                "noSettings": "No se guardó. Este proyecto aún no tiene ajustes de inicio de sesión. Termina primero su configuración y luego agrega la dirección."
+            },
+            "oldRedirect": {
+                "title": "Este proyecto solo tiene una dirección guardada de antes",
+                "body": "Comprueba que sigue siendo tuya: las personas pueden llegar ahí después de iniciar sesión, junto con su token de inicio de sesión. Úsala para confirmarla o edita para poner otra.",
+                "use": "Usar esta dirección"
+            },
             "securityTitle": "Conectar base de datos",
             "securitySubtitle": "Cómo Smart Access verifica la identidad del usuario antes de dar acceso.",
             "previewTitle": "Vista previa del acceso",
@@ -7416,7 +7428,6 @@
                 "manageWebhook": "Editar o rotar secreto",
                 "connectWebhookCta": "Conectar webhook",
                 "connectedToast": "Webhook conectado al proyecto",
-                "redirectSavedToast": "URL de redireccion actualizada",
                 "saveRedirect": "Guardar URL",
                 "wizardSubtitle": "Pega directamente la URL HTTPS de tu servidor o elige un webhook existente.",
                 "pickOne": "Selecciona un webhook para vincular.",
