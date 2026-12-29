@@ -1,5 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it, beforeEach } from 'vitest';
+import { of, throwError } from 'rxjs';
 import { FormControl, FormGroup } from '@angular/forms';
 import { BusinessSetupService } from './business-setup.service';
 import { BUSINESS_VERIFY_STYLES, BUSINESS_WIZARD_STEPS } from './business-setup.types';
@@ -104,5 +105,16 @@ describe('BusinessSetupService', () => {
         expect(flow.representativesPolicy?.uboOwnershipThreshold).toBe(25);
         expect(flow.representativesPolicy?.requireLiveness).toBe(true);
         expect(flow.representativesPolicy?.requireDocumentScan).toBe(true);
+    });
+
+    it('fails when the project settings are not saved, instead of saying that they were', () => {
+        const failure = new Error('not saved');
+        const http = { updateProject: vi.fn(() => of({})), updateProjectFlow: vi.fn(() => throwError(() => failure)) };
+        (service as any)._businessService = http;
+        const failed = vi.fn();
+
+        service.saveProject({ projectFlow: {} }, 'p1', 'f1').subscribe({ error: failed });
+        expect(failed).toHaveBeenCalledWith(failure);
+        expect(http.updateProject).not.toHaveBeenCalled();
     });
 });

@@ -1,4 +1,4 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { CommonModule, DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -11,6 +11,8 @@ import { FuseConfigService } from '@fuse/services/config/config.service';
 import type { FuseConfig } from '@fuse/services/config/config.types';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService } from 'app/core/permissions';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { environment } from 'environments/environment';
 import { AppNotificationsService } from 'app/core/notifications/app-notifications.service';
 import { Onboarding, OnboardingService } from 'app/core/services/onboarding.service';
@@ -35,6 +37,7 @@ import {
 import { HomeGetStartedComponent } from './get-started/get-started.component';
 import { HomeNotificationBannersComponent } from './home-notification-banners/home-notification-banners.component';
 import { DashboardData, HomeService } from './home.service';
+import { HomeOverviewComponent, type HomeNews, type HomeOffer } from './overview/home-overview.component';
 import { OnboardingQuestsComponent } from './onboarding-quests/onboarding-quests.component';
 import { OnboardingExplanationModalComponent } from './onboarding-explanation-modal/onboarding-explanation-modal.component';
 import { HomeTutorialModalComponent } from './tutorial-modal/tutorial-modal.component';
@@ -43,6 +46,7 @@ import {
     aggregateWeeklyBuckets,
     buildTopEndpointsPodium,
     computeNiceIntegerYAxisMax,
+    dropFutureDays,
     hasWeeklyActivity,
     humanizeServiceCode,
     PodiumEntry,
@@ -183,6 +187,9 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
         MatIconModule,
         MatProgressSpinnerModule,
         NgApexchartsModule,
+        NgTemplateOutlet,
+        DesignSwitchComponent,
+        HomeOverviewComponent,
         RouterLink,
         TranslocoModule,
         HomeNotificationBannersComponent,
@@ -224,10 +231,16 @@ export class HomeComponent implements OnInit {
     readonly accountEnv = inject(AccountEnvironmentService);
 
     isAuthenticated = signal(false);
+    /** The new design is for signed-in accounts: it is about their people, work and use. */
+    readonly newDesign = computed(() => this._screenDesign.isNew() && this.isAuthenticated());
+    readonly designSwitch = inject(ScreenDesignService).available;
+    userCredits = signal<number | null>(null);
+    accountCreatedAt = signal<string | null>(null);
     pendingManualReviewsCount = signal(0);
     openTicketsCount = signal(0);
     lowCreditsBalance = signal<number | null>(null);
     private readonly _homeHttp = inject(HttpClient);
+    private readonly _screenDesign = inject(ScreenDesignService);
     private readonly _staffPerms = inject(StaffPermissionService);
     userFirstName = signal('');
     loading = this._homeService.loading;
@@ -301,6 +314,29 @@ export class HomeComponent implements OnInit {
     showWeekOneUsd50PromoBanner = computed(
         () => Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
     );
+
+    /** The recharge offer of today's banners, as one line. */
+    overviewOffer = computed<HomeOffer | null>(() => {
+        const bringBack = this.bringBackOffer();
+        if (bringBack && this.showBringBackPromoBanner()) {
+            return {
+                titleKey: 'addCredits.promo.bringBack.title',
+                multiplier: bringBack.multiplier || 2,
+                expiresAt: bringBack.expiresAt,
+            };
+        }
+        const weekOne = this.weekOneUsd50Promotion();
+        return weekOne && this.showWeekOneUsd50PromoBanner()
+            ? { titleKey: 'addCredits.promo.weekOneUsd50.title', expiresAt: weekOne.expiresAt }
+            : null;
+    });
+
+    /** One piece of news at a time: closing it brings the next one. */
+    overviewNews = computed<HomeNews | null>(() => {
+        if (this.showSmartAccessPromo()) return 'smartAccess';
+        if (this.showHumanIdSpotlight()) return 'humanId';
+        return this.showWhatsNewBillingCard() ? 'billing' : null;
+    });
 
     bringBackExampleReceived = computed(() => {
         const multiplier = this.bringBackOffer()?.multiplier ?? 2;
@@ -613,6 +649,8 @@ export class HomeComponent implements OnInit {
 
                 this.userFirstName.set(rawName ? rawName.split(/\s+/)[0] : '');
                 const totalCredits = typeof user?.credits === 'number' ? user.credits : null;
+                this.userCredits.set(totalCredits);
+                this.accountCreatedAt.set(user?.clientCreatedAt ?? user?.createdAt ?? null);
                 this.lowCreditsBalance.set(
                     totalCredits !== null && totalCredits < 25 ? totalCredits : null
                 );
@@ -969,7 +1007,7 @@ export class HomeComponent implements OnInit {
         this.chartDistribution = data.distribution
             ? this._buildDistributionDonut(data.distribution, theme)
             : null;
-        this.chartUsageLine = data.topCodes ? this._buildUsageBars(data.topCodes, theme) : null;
+        this.chartUsageLine = data.topCodes ? this._buildUsageBars(dropFutureDays(data.topCodes), theme) : null;
     }
 
     private _buildExpenseSparkline(

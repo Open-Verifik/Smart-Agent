@@ -12,25 +12,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
-import {
-    buildCountryCheckSections,
-    CountryCheckSection,
-    CriminalCheckOption,
-} from 'app/modules/smart-enroll/projects/setup/steps/documents/criminal-check-catalog.util';
-import { loadPostmanEndpointsIo } from 'app/modules/postman/postman-endpoints-io.store';
-import { CriminalCheckDetailDialogComponent } from 'app/modules/smart-enroll/projects/setup/steps/documents/criminal-check-detail-dialog/criminal-check-detail-dialog.component';
 import { DocumentVerificationTypeListComponent } from 'app/modules/smart-enroll/projects/setup/steps/documents/document-verification-type/document-verification-type-list.component';
-import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from './kyb-check-catalog.util';
+import { CompanyChecksComponent } from './company-checks/company-checks.component';
 
 /**
  * Step 2 — Corporate documents & verification checks.
@@ -45,16 +34,13 @@ import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from './kyb-check-catalo
     standalone: true,
     imports: [
         CommonModule,
+        CompanyChecksComponent,
         ReactiveFormsModule,
         RouterModule,
-        MatCheckboxModule,
-        MatDialogModule,
         MatFormFieldModule,
         MatIconModule,
         MatInputModule,
         MatSelectModule,
-        MatSlideToggleModule,
-        MatTooltipModule,
         TranslocoModule,
         DocumentVerificationTypeListComponent,
     ],
@@ -69,14 +55,9 @@ export class CorporateDocsComponent implements OnInit, OnChanges {
 
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
-    private _dialog = inject(MatDialog, { optional: true });
     private _subBound = false;
 
-    readonly internationalChecks: CriminalCheckOption[] = KYB_INTERNATIONAL_CHECKS;
-
     ngOnInit(): void {
-        // Warm the endpoint catalog in the background so the check details dialog opens filled in.
-        void loadPostmanEndpointsIo();
         this._bindChanges();
     }
 
@@ -101,15 +82,6 @@ export class CorporateDocsComponent implements OnInit, OnChanges {
 
     get businessDocumentTypes(): FormArray {
         return this.form.get('projectFlow.business.documentTypes') as FormArray;
-    }
-
-    get countryCheckSections(): CountryCheckSection[] {
-        const countries =
-            this.businessDocumentTypes?.controls
-                .map((c) => String(c.get('country')?.value || '').trim())
-                .filter(Boolean) || [];
-
-        return buildCountryCheckSections(countries, KYB_COUNTRY_CHECKS);
     }
 
     get configuredCountriesCount(): number {
@@ -144,41 +116,5 @@ export class CorporateDocsComponent implements OnInit, OnChanges {
         return ['informationVerification', 'criminalHistoryVerification'].filter(
             (key) => !!this.businessGroup?.get(key)?.value
         ).length;
-    }
-
-    get selectedEndpoints(): string[] {
-        return (this.businessGroup?.get('criminalHistoryVerificationEndpoints')?.value as string[]) || [];
-    }
-
-    isEndpointSelected(endpoint: string): boolean {
-        return this.selectedEndpoints.includes(endpoint);
-    }
-
-    toggleEndpoint(endpoint: string): void {
-        const ctrl = this.businessGroup?.get('criminalHistoryVerificationEndpoints');
-        if (!ctrl) return;
-        const current = this.selectedEndpoints;
-        ctrl.setValue(
-            current.includes(endpoint) ? current.filter((c) => c !== endpoint) : [...current, endpoint]
-        );
-        ctrl.markAsDirty();
-        this._cdr.markForCheck();
-    }
-
-    openCheckDetails(event: Event, check: CriminalCheckOption): void {
-        event.preventDefault();
-        event.stopPropagation();
-        this._dialog?.open(CriminalCheckDetailDialogComponent, {
-            data: {
-                check,
-                isSelected: this.isEndpointSelected(check.value),
-                onToggle: () => this.toggleEndpoint(check.value),
-            },
-            width: '840px',
-            maxWidth: '95vw',
-            maxHeight: '92vh',
-            panelClass: 'criminal-check-dialog-panel',
-            autoFocus: false,
-        });
     }
 }

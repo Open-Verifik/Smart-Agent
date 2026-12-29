@@ -52,6 +52,8 @@ export interface CorporateDocumentConfig {
 export interface CorporateDocsSettings {
     attemptLimit: number;
     screening: boolean;
+    /** Asks the official registries and lists by itself, and charges for it. */
+    liveChecks?: boolean;
     officialRegistryChecks: {
         dian: boolean;
         rues: boolean;
@@ -240,6 +242,8 @@ export interface MemberDocumentValidationRecord {
     createdAt?: string | null;
 }
 
+export type MemberAnswer = 'confirmed' | 'different_share' | 'not_owner' | 'wrong_person' | 'fraud';
+
 export interface BusinessMemberKYCRecord {
     _id: string;
     firstName: string;
@@ -262,6 +266,12 @@ export interface BusinessMemberKYCRecord {
     kycAppRegistrationId?: string;
     currentStep?: string;
     kycCurrentStep?: string;
+    /** Whoever fills the file in for the company. */
+    isPrimary?: boolean;
+    /** What the person said from their own link. Only a note for the reviewer. */
+    ownAnswer?: { answer: MemberAnswer; statedShare?: number } | null;
+    /** Checks this person did not pass before getting a new link. */
+    failedTries?: number;
     documentUrl?: string;
     documentFrontUrl?: string;
     documentBackUrl?: string;
@@ -294,6 +304,52 @@ export interface OfficialRegistryScreeningResult {
     checkedAt: string | null;
 }
 
+/** One list asked about one name. */
+export interface ListCheck {
+    answer: 'clear' | 'hit' | 'noAnswer';
+    at: string | null;
+    code: string;
+    kind: 'company' | 'person';
+    name: string;
+}
+
+export interface RegistryFacts {
+    address: string;
+    foundedOn: string;
+    name: string;
+    representatives: string[];
+}
+
+export interface RequestedPaper {
+    documentType: string;
+    isOpen: boolean;
+    reason: string;
+}
+
+export interface ReviewLogEntry {
+    action: string;
+    at: string;
+    newStatus: string;
+    note: string;
+}
+
+/** What the server knows about a file beyond its data: who sent it, what each source said and what reviewers did. */
+export interface CompanyReviewData {
+    checks: ListCheck[];
+    /** False while the company is still filling the file in. */
+    isSent: boolean;
+    log: ReviewLogEntry[];
+    /** Papers the company said it doesn't have, with its reason. */
+    missingPapers: { documentType: string; reason: string }[];
+    /** Null when the registry gave nothing to compare. */
+    registry: RegistryFacts | null;
+    /** Why the registry didn't confirm the company. Empty when it did, or when nobody asked it. */
+    registryReason: string;
+    registryAt: string | null;
+    requestedPapers: RequestedPaper[];
+    sentAt: string | null;
+}
+
 export interface BusinessRegistrationDossier {
     _id: string;
     projectId: string;
@@ -317,6 +373,9 @@ export interface BusinessRegistrationDossier {
     documents: CorporateDocumentRecord[];
     representatives: BusinessMemberKYCRecord[];
     officialRegistryChecks: OfficialRegistryScreeningResult;
+    /** Live checks whose source didn't answer. 0 when there are none, or live checks are off. */
+    unansweredChecks?: number;
+    review?: CompanyReviewData;
     riskAssessment?: {
         /** null when there is not enough checked to judge the risk. */
         score: 'LOW' | 'MEDIUM' | 'HIGH' | null;

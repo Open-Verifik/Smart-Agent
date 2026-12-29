@@ -1,6 +1,6 @@
 import type { BackgroundCheckSummary } from './background-check.util';
 import type { StepState } from './app-registration-record.utils';
-import type { AppRegistrationDetail } from './smart-enroll-projects.types';
+import type { AppRegistrationDetail, ManualReviewLogEntry } from './smart-enroll-projects.types';
 
 export type RecordDetailTabId = 'overview' | 'document' | 'biometrics' | 'names' | 'events';
 
@@ -106,6 +106,9 @@ function mapStepStateToChecklistTone(state: StepState): ChecklistTone {
 }
 
 const CHECKLIST_KEY = 'smartEnrollProjects.recordDetail.checklist';
+
+/** Nothing else will run on these by itself, so a check without a result isn't pending any more. */
+const FINISHED_STATUSES = ['COMPLETED', 'COMPLETED_WITHOUT_KYC', 'FAILED', 'EXPIRED'];
 
 export interface RecordChecklistInputs {
     consentState: StepState;
@@ -223,8 +226,30 @@ export function buildRecordChecklist(
         });
     }
 
-    return items;
+    if (!FINISHED_STATUSES.includes(statusUpper)) return items;
+
+    return items.map((item) =>
+        item.tone === 'pending' && !item.detail
+            ? {
+                  ...item,
+                  detail: {
+                      key:
+                          item.key === 'humanId'
+                              ? `${CHECKLIST_KEY}.humanIdNotIssued`
+                              : 'smartEnrollProjects.records.stageState.notChecked',
+                  },
+              }
+            : item
+    );
 }
+
+/** The reviewer's decision behind the status the record has now, or `null` when no person decided it. */
+export const currentReviewerDecision = (
+    record: AppRegistrationDetail | null | undefined
+): ManualReviewLogEntry | null => {
+    const last = (record?.manualReviewLog ?? []).filter((entry) => entry.reviewType !== 'names').at(-1);
+    return last?.newStatus && last.newStatus.toUpperCase() === (record?.status ?? '').toUpperCase() ? last : null;
+};
 
 const VERDICT_KEY = 'smartEnrollProjects.recordDetail.verdictRail.headline';
 
@@ -235,8 +260,7 @@ export function resolveRecordVerdict(
     compareState: StepState
 ): RecordVerdict {
     const status = (record?.status ?? '').toUpperCase();
-    const lastReview = (record?.manualReviewLog ?? []).filter((entry) => entry.reviewType !== 'names').at(-1);
-    const byReviewer = !!lastReview && lastReview.newStatus?.toUpperCase() === status;
+    const byReviewer = !!currentReviewerDecision(record);
     const failed = (key: RecordChecklistItem['key']) => checklist.some((item) => item.key === key && item.tone === 'error');
     const verdict = (tone: RecordVerdict['tone'], icon: string, title: string): RecordVerdict => ({
         tone,

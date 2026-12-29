@@ -72,9 +72,9 @@
     </div>
 
     @if (selected()) {
-        <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/80 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/30">
-            <mat-icon class="icon-size-5 shrink-0 !text-amber-600 dark:!text-amber-400">info</mat-icon>
-            <p class="text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+        <div class="mt-4 flex items-start gap-2.5 rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-blue-50 to-violet-50 p-3.5 dark:border-indigo-900/50 dark:from-indigo-950/40 dark:via-blue-950/30 dark:to-violet-950/40">
+            <mat-icon class="icon-size-5 shrink-0 !text-indigo-600 dark:!text-indigo-300">info</mat-icon>
+            <p class="text-sm leading-relaxed text-indigo-950 dark:text-indigo-100">
                 {{ statusNoticeKey() | transloco }}
             </p>
         </div>

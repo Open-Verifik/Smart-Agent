@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, of, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, switchMap } from 'rxjs';
 import { SmartBusinessService } from '../../smart-business.service';
 import type {
     BusinessBranding,
@@ -207,8 +207,8 @@ export class BusinessSetupService {
         if (targetId && targetId !== 'new') {
             const flowId = explicitFlowId || this.project?.projectFlows?.[0]?._id;
             if (flowId && payload.projectFlow) {
+                // If the settings can't be saved, the person has to know, so the error goes through.
                 return this._businessService.updateProjectFlow(flowId, payload.projectFlow).pipe(
-                    catchError(() => of(null)),
                     switchMap(() => this._businessService.updateProject(targetId, payload))
                 );
             }

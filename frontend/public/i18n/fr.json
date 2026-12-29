@@ -2387,7 +2387,8 @@
             "weeklyUsageEmptyBody": "Les colonnes quotidiennes s’afficheront dès réception de requêtes API.",
             "openPostman": "Ouvrir Postman Studio",
             "leadingShare": "Part principale",
-            "requestsShort": "req."
+            "requestsShort": "req.",
+            "thisWeek": "Cette semaine"
         },
         "shortcuts": {
             "title": "Accès rapide",
@@ -2538,6 +2539,101 @@
             "pendingReviews": "{{count}} révision(s) manuelle(s)",
             "openTickets": "{{count}} ticket(s) ouvert(s)",
             "lowCredits": "Solde faible : ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "deux",
+                "3": "trois",
+                "4": "quatre",
+                "5": "cinq",
+                "6": "six",
+                "7": "sept",
+                "8": "huit",
+                "9": "neuf"
+            },
+            "waiting": {
+                "one": "Une personne vous attend",
+                "many": "{{count}} personnes vous attendent",
+                "longest": "L’attente la plus longue : {{time}}.",
+                "time": "En attente depuis {{time}}.",
+                "review": "Examiner {{name}}",
+                "seeAll": "Voir les {{count}}"
+            },
+            "clear": {
+                "title": "Personne ne vous attend",
+                "lead": "Toutes les inscriptions ont une réponse",
+                "body": "Si l’une d’elles doit être vue par une personne, elle apparaîtra ici.",
+                "action": "Voir les dernières inscriptions"
+            },
+            "first": {
+                "title": "Que voulez-vous vérifier en premier ?",
+                "person": "Une personne",
+                "personBody": "Cherchez un numéro d’identité dans une source officielle et voyez la réponse.",
+                "document": "Un document",
+                "documentBody": "Prenez en photo une pièce d’identité ou un permis et recevez les données déjà saisies.",
+                "signUps": "Des personnes qui s’inscrivent",
+                "signUpsBody": "Envoyez un lien. Les personnes montrent leur pièce d’identité et leur visage, et vous voyez qui a réussi."
+            },
+            "recent": {
+                "title": "Reprendre où vous en étiez",
+                "project": "Projet SmartEnroll, {{when}}",
+                "report": "Rapport, {{when}}",
+                "chat": "Chat, {{when}}",
+                "empty": "Vos projets, rapports et chats apparaîtront ici."
+            },
+            "month": {
+                "title": "Depuis début {{month}}",
+                "total": "Vérifications lancées",
+                "found": "Trouvées",
+                "notFound": "Non trouvées ou échouées",
+                "credits": "Crédits restants",
+                "showCharts": "Afficher le globe et les graphiques",
+                "hideCharts": "Masquer le globe et les graphiques",
+                "report": "Rapport d’utilisation"
+            },
+            "start": {
+                "title": "Commencer",
+                "person": "Vérifier une personne",
+                "vehicle": "Vérifier un véhicule",
+                "document": "Scanner un document",
+                "project": "Nouveau projet",
+                "all": "Tous les outils",
+                "hideAll": "Masquer les outils",
+                "go": "Commencer"
+            },
+            "steps": {
+                "title": "Gagnez des crédits en apprenant",
+                "reward": "{{amount}} $ de crédits",
+                "done": "Premiers pas : {{done}} sur {{total}} faits.",
+                "waiting": "{{amount}} $ de crédits attendent une approbation.",
+                "goOn": "Continuer"
+            },
+            "developers": {
+                "title": "Pour les développeurs",
+                "token": "Obtenir un jeton",
+                "tokenBody": "Pour appeler Verifik depuis votre code",
+                "try": "Essayer l’API",
+                "tryBody": "Dans le navigateur, sans code",
+                "docs": "Lire la documentation"
+            },
+            "offer": {
+                "until": "Jusqu’au {{date}}."
+            },
+            "tickets": {
+                "title": "Support :",
+                "open": "{{count}} ticket(s) ouvert(s)."
+            },
+            "news": {
+                "smartAccessTitle": "Nouveau dans SmartAccess :",
+                "smartAccess": "{{people}} personnes se connectent gratuitement chaque mois.",
+                "humanIdTitle": "HumanID :",
+                "humanId": "prouvez qu’une personne est réelle avec un selfie.",
+                "billingTitle": "Nouveaux prix :",
+                "billing": "un seul abonnement pour tout et une biométrie moins chère.",
+                "more": "En savoir plus"
+            },
+            "open": "Ouvrir",
+            "hide": "Masquer"
         }
     },
     "humanAuthnProjects": {
@@ -4162,6 +4258,11 @@
         "totalRequests": "{{count}} requêtes",
         "noRequests": "Aucune requête biométrique pour le moment"
     },
+    "designSwitch": {
+        "label": "Design de cette page",
+        "today": "Actuel",
+        "new": "Nouveau design"
+    },
     "smartEnrollProjects": {
         "title": "Projets",
         "subtitle": "Consultez vos projets Smart Enroll et ouvrez les dossiers d'inscription.",
@@ -4934,7 +5035,8 @@
                 "backgroundNotRun": "La vérification des antécédents n'a aucun résultat, l'inscription n'a donc pas pu se terminer seule.",
                 "backgroundIncomplete": "Seules {{answered}} sources d'antécédents sur {{total}} ont répondu, l'inscription n'a donc pas pu se terminer seule.",
                 "backgroundRecordsFound": "La vérification des antécédents a trouvé des résultats.",
-                "notRecorded": "Aucun motif n'a été enregistré. Vérifiez chaque étape avant de décider."
+                "notRecorded": "Aucun motif n'a été enregistré. Vérifiez chaque étape avant de décider.",
+                "listHit": "Le nom figure peut-être sur une liste internationale. Ces listes sont consultées par nom seulement : il peut s’agir d’une autre personne."
             },
             "overrideStatus": "Modifier le statut",
             "triage": {
@@ -5096,7 +5198,8 @@
                 "faceMatchScore": "Visage {{score}} %",
                 "livenessScore": "Preuve de vie {{score}} %",
                 "humanIdFaceMismatch": "Émis, visage non concordant",
-                "background": "Vérification des antécédents"
+                "background": "Vérification des antécédents",
+                "humanIdNotIssued": "Non émis"
             },
             "humanIdCard": {
                 "title": "HumanID à Divulgation Nulle",
@@ -6070,7 +6173,8 @@
                 "failed": "Échoué",
                 "review": "Révision",
                 "pending": "En attente",
-                "skipped": "Ignoré"
+                "skipped": "Ignoré",
+                "notChecked": "Non vérifié"
             },
             "showingRange": "Affichage {{start}}–{{end}} sur {{total}}",
             "rowsPerPage": "Lignes",
@@ -6137,6 +6241,144 @@
                 "backgroundHit": "Alerte antécédents",
                 "manualReview": "Revue manuelle",
                 "redFlags": "{{count}} alerte(s)"
+            }
+        },
+        "review": {
+            "undo": "Annuler",
+            "approve": "Approuver",
+            "decline": "Refuser",
+            "askNewPhoto": "Demander une nouvelle photo",
+            "undoHint": "Vous pouvez annuler pendant 10 secondes",
+            "approvedHere": "Vous avez approuvé cette inscription",
+            "declinedHere": "Vous avez refusé cette inscription",
+            "sent": "Envoyé {{when}}",
+            "sealsCount": "{{done}} sceaux sur {{total}} sont en place.",
+            "faceMatches": "Le visage correspond à la photo du document ({{score}} %).",
+            "seeBackground": "Voir la réponse de chaque source",
+            "onlyOne": "Seul ce point est à vérifier. Tout le reste est validé.",
+            "also": "À regarder aussi :",
+            "noReason": "Aucun motivo n’a été enregistré. Parcourez toutes les vérifications avant de décider.",
+            "field": "Champ",
+            "typed": "Saisi dans le formulaire",
+            "read": "Lu sur le document",
+            "typedShort": "Formulaire",
+            "readShort": "Document",
+            "notAsked": "Non demandé",
+            "notRead": "Non lu",
+            "registry": "Le registre officiel indique",
+            "fields": {
+                "name": "Nom",
+                "documentNumber": "Numéro du document",
+                "dateOfBirth": "Date de naissance"
+            },
+            "seal": {
+                "email": "E-mail",
+                "phone": "Téléphone",
+                "document": "ID",
+                "face": "Visage",
+                "name": "Nom",
+                "background": "Antécédents",
+                "passed": "Validé",
+                "open": "À vérifier",
+                "accepted": "Accepté par un réviseur"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Photo du document",
+                "front": "Recto du document",
+                "back": "Verso du document",
+                "enlargeSelfie": "Agrandir le selfie",
+                "selfieNotStored": "Le selfie n’est plus ici : ce projet ne le conserve pas longtemps.",
+                "documentNotStored": "La photo du document n’est plus ici : ce projet ne la conserve pas longtemps."
+            },
+            "toast": {
+                "approved": "{{name}} : approuvé",
+                "declined": "{{name}} : refusé",
+                "failed": "La décision pour {{name}} n’a pas été enregistrée. L’inscription attend toujours.",
+                "open": "Ouvrir",
+                "close": "Fermer"
+            },
+            "headline": {
+                "listHit": "Le nom figure peut-être sur une liste internationale",
+                "backgroundRecordsFound": "La vérification des antécédents a trouvé des éléments",
+                "livenessFailed": "Il n’est pas sûr qu’une vraie personne ait pris le selfie",
+                "faceCompareFailed": "Le selfie ne ressemble pas à la photo du document",
+                "typedNameMismatch": "Le nom du formulaire n’est pas celui du document",
+                "nameDiffers": "Le nom du formulaire n’est pas identique à celui du document",
+                "namesMismatch": "Le nom ne correspond pas au registre officiel",
+                "compareNoDocumentFace": "Le visage du document n’a pas pu être lu",
+                "compareNotRun": "Le selfie n’a pas été comparé au document",
+                "documentUnverified": "Le document n’a pas pu être vérifié automatiquement",
+                "documentCategoryUnknown": "Le type de document est inconnu",
+                "validationTimeout": "La vérification du document a pris trop de temps et s’est arrêtée",
+                "generic": "Le document est à vérifier",
+                "documentCopy": "La photo du document montre peut-être une copie ou un écran",
+                "backgroundIncomplete": "La vérification des antécédents n’est pas complète",
+                "backgroundNotRun": "La vérification des antécédents n’a pas de résultat",
+                "numberDiffers": "Le numéro du formulaire n’est pas celui du document",
+                "birthDiffers": "La date de naissance du formulaire n’est pas celle du document",
+                "manualReviewRequested": "Quelqu’un a demandé une décision humaine",
+                "staleThreshold": "La comparaison du visage a utilisé un ancien minimum",
+                "notRecorded": "Cette inscription attend votre décision"
+            },
+            "reason": {
+                "listHit": "Correspondance possible par nom sur une liste internationale",
+                "backgroundRecordsFound": "La vérification des antécédents a trouvé des éléments",
+                "livenessFailed": "Test de personne réelle {{score}} %, minimum {{threshold}} %",
+                "faceCompareFailed": "Ressemblance du visage {{score}} %, minimum {{threshold}} %",
+                "typedNameMismatch": "Le nom du formulaire est celui d’une autre personne",
+                "nameDiffers": "Le nom du formulaire n’est pas identique à celui du document",
+                "namesMismatch": "Correspondance du nom {{score}} %, minimum 80 %",
+                "compareNoDocumentFace": "Aucun visage lu sur le document",
+                "compareNotRun": "Les visages n’ont pas été comparés",
+                "documentUnverified": "Le document n’a pas pu être vérifié automatiquement",
+                "documentCategoryUnknown": "Type de document inconnu",
+                "validationTimeout": "La vérification du document s’est arrêtée, trop longue",
+                "generic": "Motif enregistré : {{reason}}",
+                "documentCopy": "La photo du document montre peut-être une copie ou un écran",
+                "backgroundIncomplete": "{{answered}} sources d’antécédents sur {{total}} ont répondu",
+                "backgroundNotRun": "La vérification des antécédents n’a pas de résultat",
+                "numberDiffers": "Le numéro du document est différent",
+                "birthDiffers": "La date de naissance est différente",
+                "manualReviewRequested": "Une revue manuelle a été demandée",
+                "staleThreshold": "Le minimum du visage était de {{stored}} %, il est de {{configured}} %",
+                "notRecorded": "Aucun motif n’a été enregistré avec cette inscription"
+            },
+            "newPhoto": {
+                "title": "Demander une nouvelle photo",
+                "explain": "{{name}} reçoit un lien valable 48 heures. Les photos redemandées sont retirées de cette inscription.",
+                "document": {
+                    "title": "Document et selfie",
+                    "text": "La personne refait les deux, car le selfie est comparé au document."
+                },
+                "liveness": {
+                    "title": "Seulement le selfie",
+                    "text": "La photo du document reste telle quelle."
+                },
+                "sendEmail": "Envoyer le lien à {{email}}",
+                "sending": "Envoi…",
+                "copyLink": "Copier le lien et l’envoyer moi-même",
+                "cancel": "Annuler",
+                "close": "Fermer",
+                "failed": "Rien n’a changé. La nouvelle photo n’a pas pu être demandée. Réessayez.",
+                "linkFailed": "L’inscription attend de nouvelles photos, mais le lien n’a pas été envoyé. Réessayez ou copiez-le.",
+                "copyByHand": "Copiez ce lien à la main : le navigateur ne nous a pas laissé le faire.",
+                "done": {
+                    "email": "De nouvelles photos ont été demandées à {{name}} par e-mail",
+                    "link": "Le lien pour {{name}} est copié. Envoyez-le pour demander les nouvelles photos."
+                }
+            },
+            "decided": {
+                "approved": "Cette inscription est approuvée",
+                "declined": "Cette inscription est refusée",
+                "approvedShort": "Approuvée",
+                "declinedShort": "Refusée",
+                "by": "Décision de {{who}}, le {{when}}.",
+                "byReviewer": "Décision d’un réviseur, le {{when}}.",
+                "note": "Note : {{note}}",
+                "needed": "Ce qui demandait une vérification :",
+                "accepted": "Un réviseur a accepté ce qui restait ouvert.",
+                "change": "Changer la décision"
             }
         }
     },
@@ -8728,7 +8970,9 @@
         "hero": {
             "title": "Des crédits pour chaque flux Verifik",
             "subtitle": "Utilisez vos crédits avec SmartCheck, SmartEnroll, les requêtes API et les flux de vérification d'identité sur la plateforme Verifik."
-        }
+        },
+        "breadcrumbBilling": "Facturation",
+        "validityBadge": "Valables 12 mois"
     },
     "paymentReturn": {
         "title": "Statut du paiement",
@@ -13482,7 +13726,17 @@
             "inviteLinkCopied": "Lien direct de vérification KYC copié dans le presse-papiers",
             "approvedSuccess": "Dossier KYB approuvé avec succès",
             "rejectedSuccess": "Dossier marqué comme Rejeté",
-            "resubmissionSuccess": "Demande de nouvelle soumission envoyée à l'entreprise"
+            "resubmissionSuccess": "Demande de nouvelle soumission envoyée à l'entreprise",
+            "noAnswer": "Vérifications sans réponse : {{count}}",
+            "askAgainHint": "Seules celles-ci sont relancées, et seules celles qui répondent sont facturées.",
+            "askAgain": "Relancer",
+            "asking": "Relance en cours…",
+            "allAnswered": "Toutes les vérifications ont maintenant une réponse.",
+            "stillNoAnswer": "Certaines vérifications restent sans réponse. Réessayez plus tard.",
+            "askAgainFailed": "Impossible de relancer. Réessayez dans un instant.",
+            "papersAsked": "Nous l'avons demandé à l'entreprise par e-mail.",
+            "papersAskedNoEmail": "La demande est dans le dossier, mais l'e-mail n'est pas parti. Prévenez vous-même l'entreprise.",
+            "papersNotAsked": "Nous n'avons pas pu demander les documents, l'entreprise n'a donc rien reçu. Réessayez."
         },
         "setup": {
             "newProjectBreadcrumb": "Nouveau Projet KYB",
@@ -13491,7 +13745,9 @@
             "loadError": "Erreur lors du chargement du projet SmartBusiness",
             "demoLoaded": "Valeurs de démonstration KYB chargées avec succès",
             "savedSuccess": "Projet SmartBusiness enregistré avec succès",
-            "savedSandbox": "Projet SmartBusiness enregistré en mode bac à sable local",
+            "saveFailed": "Impossible d'enregistrer le projet, rien n'a changé. Réessayez.",
+            "saveNeedsDocument": "Pas encore enregistré. Choisissez au moins un document pour l'un des pays, puis enregistrez à nouveau.",
+            "saveNameTaken": "Pas encore enregistré. Un autre projet porte déjà ce nom. Modifiez-le, puis enregistrez à nouveau.",
             "stepXof6": "Étape {{step}} sur 6",
             "steps": {
                 "basic_setup": "Configuration",
@@ -13819,6 +14075,32 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "Vérifier les entreprises automatiquement",
+                    "description": "Interroge les registres officiels et les listes choisies ci-dessous, et utilise vos crédits. Une entreprise qui réussit tout est approuvée sans réviseur.",
+                    "noRegistry": "Pas de recherche au registre par numéro fiscal : un réviseur s'en charge",
+                    "total": "{{amount}} crédits",
+                    "note": "Votre forfait peut modifier ces prix. Une source qui ne répond pas n'est pas facturée. Si l'entreprise recherche un autre numéro fiscal, cette recherche est aussi facturée, jusqu'à cinq.",
+                    "byReviewer": "Non automatique : un réviseur s'en charge",
+                    "off": "Désactivé. Un réviseur vérifie chaque entreprise.",
+                    "on": "Activé. Un réviseur ne voit que les entreprises qui ne réussissent pas tout.",
+                    "most": "Coût maximal d'une entreprise, au prix catalogue",
+                    "people": "Personnes dans l'entreprise",
+                    "fewer": "Une personne de moins",
+                    "more": "Une personne de plus",
+                    "registryLine": "Registre",
+                    "companyLine": "Listes pour l'entreprise",
+                    "peopleLine": "Listes pour chaque personne",
+                    "lists": "Listes : {{count}}",
+                    "oneRegistry": "Si vous choisissez plusieurs registres, seul le premier qui répond est facturé.",
+                    "showAll": "Afficher les {{count}} listes",
+                    "showChosen": "Afficher uniquement les listes choisies",
+                    "for": {
+                        "company": "par entreprise",
+                        "person": "par personne",
+                        "both": "par entreprise et par personne"
+                    }
                 }
             },
             "reps": {
@@ -13929,6 +14211,294 @@
                 "finishAndSubmitBtn": "Terminer et Envoyer le Dossier KYB",
                 "continueBtn": "Continuer",
                 "windowTitle": "Aperçu en Direct KYB"
+            }
+        },
+        "review": {
+            "back": "Toutes les entreprises",
+            "noName": "Entreprise encore sans nom",
+            "state": {
+                "filling": "En cours de saisie",
+                "waiting": "En attente de votre décision",
+                "asked": "En attente de l'entreprise",
+                "approved": "Approuvée",
+                "declined": "Non approuvée"
+            },
+            "summary": {
+                "filling": "L'entreprise n'a pas encore envoyé son dossier. Voici ce qu'il contient pour l'instant.",
+                "asked": "Vous avez demandé des documents à l'entreprise. Vous pouvez décider sans les attendre.",
+                "clean": "Tout ce que nous avons vérifié est en ordre. Il ne manque que votre décision.",
+                "one": "Un point demande votre attention avant de décider.",
+                "many": "{{count}} points demandent votre attention avant de décider.",
+                "approved": "Cette entreprise est approuvée. Les preuves restent ici.",
+                "declined": "Cette entreprise n'est pas approuvée. Les preuves restent ici."
+            },
+            "lookTitle": "À regarder en premier",
+            "lookedTitle": "Ce qui demandait un coup d'œil",
+            "passedTitle": "Ce qui est en ordre",
+            "lookAt": "Voir",
+            "askAgain": "Redemander",
+            "asking": "Demande en cours…",
+            "askAgainHint": "Seul ce qui est sans réponse est redemandé, et seule une réponse est facturée.",
+            "find": {
+                "nothingAsked": {
+                    "title": "Ni le registre ni les listes de sanctions n'ont été consultés",
+                    "text": "Ce n'est pas un résultat favorable. Vérifiez l'entreprise vous-même avant de l'approuver."
+                },
+                "registryNotAsked": {
+                    "title": "Le registre officiel n'a pas été consulté",
+                    "text": "Vérifiez que l'entreprise existe avant de l'approuver."
+                },
+                "registryNotCovered": {
+                    "title": "Nous ne pouvons pas consulter le registre de ce pays",
+                    "text": "Vérifiez que l'entreprise existe avant de l'approuver."
+                },
+                "registrySilent": {
+                    "title": "Le registre officiel n'a pas répondu",
+                    "text": "Nous ne savons pas encore si l'entreprise y figure."
+                },
+                "registryUnknown": {
+                    "title": "Le registre officiel ne connaît pas cette entreprise",
+                    "text": "Le numéro fiscal contient peut-être une erreur, ou l'entreprise est récente."
+                },
+                "registryInactive": {
+                    "title": "Le registre indique que cette entreprise n'est pas active",
+                    "text": "Elle a été trouvée, mais elle n'est pas en activité."
+                },
+                "registryName": {
+                    "title": "Le registre indique un autre nom",
+                    "text": "Le numéro fiscal appartient à une entreprise portant un autre nom."
+                },
+                "listHit": {
+                    "title": "{{name}} figure peut-être sur une liste de sanctions",
+                    "text": "Il peut s’agir d’un homonyme. Comparez les détails."
+                },
+                "listHitUnnamed": {
+                    "title": "Correspondance possible sur une liste de sanctions",
+                    "text": "Il peut s’agir d’un homonyme. Comparez les détails."
+                },
+                "listsNotAsked": {
+                    "title": "Les listes de sanctions n'ont pas été consultées",
+                    "text": "Ce n'est pas un résultat favorable. Vérifiez les noms vous-même."
+                },
+                "listsSilent": {
+                    "title": "Certaines listes de sanctions n'ont pas répondu",
+                    "text": "Ce n'est pas un résultat favorable pour {{names}}."
+                },
+                "saysShare": {
+                    "title": "{{name}} déclare détenir {{stated}} %",
+                    "text": "L'entreprise a indiqué {{share}} %."
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} déclare ne pas détenir l'entreprise",
+                    "text": "Demandez à l'entreprise qui en est propriétaire."
+                },
+                "saysStranger": {
+                    "title": "Le lien de {{name}} est arrivé à quelqu'un d'autre",
+                    "text": "L'e-mail ou le téléphone donné par l'entreprise est peut-être erroné."
+                },
+                "saysFraud": {
+                    "title": "{{name}} ne reconnaît pas cette entreprise",
+                    "text": "Un possible cas de fraude a été signalé. Parlez avec cette personne avant de décider."
+                },
+                "personFailed": {
+                    "title": "{{name}} n'a pas réussi le contrôle d'identité et du visage",
+                    "text": "Ouvrez le contrôle pour voir ce qui s'est passé."
+                },
+                "personToReview": {
+                    "title": "Le contrôle d'identité de {{name}} doit être revu par une personne",
+                    "text": "Comparez la photo avec la pièce d'identité."
+                },
+                "peoplePending": {
+                    "title": "Tout le monde n'a pas terminé",
+                    "text": "Contrôle d'identité et du visage à faire : {{names}}."
+                },
+                "signer": {
+                    "title": "{{name}} n'apparaît pas comme signataire",
+                    "text": "Le registre ou un document désigne quelqu'un d'autre."
+                },
+                "address": {
+                    "title": "Les adresses ne correspondent pas",
+                    "text": "L'entreprise indique {{company}}. Nous avons aussi trouvé {{other}}."
+                },
+                "paperRejected": {
+                    "title": "{{paper}} : refusé",
+                    "text": "Demandez-en un autre à l'entreprise."
+                },
+                "paperWithout": {
+                    "title": "L'entreprise dit ne pas avoir : {{paper}}",
+                    "text": "Son motif : {{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "L'entreprise dit ne pas avoir : {{paper}}",
+                    "text": "Elle n'a pas dit pourquoi."
+                },
+                "noPapers": {
+                    "title": "L'entreprise n'a envoyé aucun document",
+                    "text": "Il n'y a rien à comparer avec ce qu'elle a écrit."
+                }
+            },
+            "passed": {
+                "company": {
+                    "title": "Entreprise",
+                    "text": "Le registre officiel la confirme."
+                },
+                "lists": {
+                    "title": "Listes de sanctions",
+                    "text": "Aucune correspondance."
+                },
+                "owners": {
+                    "title": "Propriétaires",
+                    "text": "Vérifiés : {{count}} sur {{count}}"
+                },
+                "signer": {
+                    "title": "Représentant",
+                    "text": "{{name}} a réussi le contrôle d'identité et du visage."
+                }
+            },
+            "compare": {
+                "title": "Ce que dit chaque source",
+                "text": "Les différences sont signalées, jamais cachées.",
+                "fact": "Donnée",
+                "registry": "Le registre",
+                "paper": "Les documents",
+                "company": "L'entreprise",
+                "result": "Résultat",
+                "name": "Raison sociale",
+                "taxNumber": "Numéro fiscal",
+                "address": "Adresse",
+                "founded": "Création",
+                "signs": "Peut signer",
+                "nothing": "Ne dit rien",
+                "same": "Identique",
+                "different": "Différent"
+            },
+            "details": {
+                "tradeName": "Nom commercial",
+                "email": "E-mail",
+                "phone": "Téléphone",
+                "website": "Site web",
+                "fileId": "Numéro de dossier"
+            },
+            "owners": {
+                "title": "Propriétaires et signataires",
+                "owner": "Détient une part de l'entreprise",
+                "signer": "Signe pour l'entreprise",
+                "signs": "signe pour l'entreprise",
+                "identity": "Identité et visage",
+                "identityIs": {
+                    "ok": "Réussi",
+                    "look": "À revoir",
+                    "bad": "Non réussi",
+                    "none": "Pas terminé"
+                },
+                "lists": "Listes de sanctions",
+                "listsAre": {
+                    "ok": "Aucune correspondance",
+                    "look": "Pas de réponse",
+                    "bad": "Correspondance possible",
+                    "none": "Non consulté"
+                },
+                "failedTries": "Essais précédents non réussis : {{count}}",
+                "confirmed": "A confirmé sa part depuis son propre lien.",
+                "open": "Voir le contrôle",
+                "resend": "Renvoyer le lien",
+                "copy": "Copier le lien",
+                "none": "L'entreprise n'a encore ajouté personne."
+            },
+            "papers": {
+                "title": "Documents",
+                "open": "Ouvrir",
+                "read": "Ce que nous y avons lu",
+                "rejected": "Refusé",
+                "none": "L'entreprise n'a envoyé aucun document."
+            },
+            "sources": {
+                "title": "Sources",
+                "text": "Quand nous avons demandé et ce qui est revenu.",
+                "none": "Aucune source n'a été consultée sur cette entreprise.",
+                "source": "Source",
+                "about": "Concernant",
+                "asked": "Demandé",
+                "answer": "Réponse",
+                "noDate": "Sans date",
+                "registry": "Registre officiel",
+                "registryIs": {
+                    "ok": "Confirmée",
+                    "look": "Ne confirme pas",
+                    "none": "Pas de réponse"
+                },
+                "list": {
+                    "ok": "Aucune correspondance",
+                    "bad": "Correspondance possible",
+                    "none": "Pas de réponse"
+                },
+                "said": "Ce que disent les listes"
+            },
+            "history": {
+                "title": "Historique",
+                "sent": "L'entreprise a envoyé son dossier",
+                "approved": "Approuvée",
+                "declined": "Non approuvée",
+                "review": "Mise en revue",
+                "asked": "Des documents ont été demandés",
+                "newTry": "Une personne a eu un nouvel essai",
+                "answered": "Un propriétaire a répondu",
+                "removed": "Une personne a été retirée",
+                "checks": "Les contrôles automatiques sont terminés",
+                "paperApproved": "Un document a été approuvé",
+                "paperRejected": "Un document a été refusé"
+            },
+            "decide": {
+                "title": {
+                    "choose": "Votre décision",
+                    "approve": "Approuver cette entreprise ?",
+                    "ask": "De quoi avez-vous besoin ?",
+                    "decline": "Ne pas approuver cette entreprise ?"
+                },
+                "decided": {
+                    "approved": "Elle est approuvée",
+                    "declined": "Elle n'a pas été approuvée"
+                },
+                "back": "Revenir à la décision",
+                "changeHint": "Si quelque chose a changé, vous pouvez modifier la décision.",
+                "filling": "Vous pourrez demander des documents quand l'entreprise aura envoyé son dossier.",
+                "askedFor": "L'entreprise doit encore envoyer :",
+                "approve": "Approuver",
+                "approveChecked": "Le registre et les listes sont en ordre",
+                "approveByHand": "À la main, avec votre motif",
+                "ask": "Demander quelque chose",
+                "askHint": "Un document, ou un meilleur",
+                "decline": "Ne pas approuver",
+                "declineHint": "Seule votre équipe lit le motif",
+                "approveText": "Le registre la confirme et les listes n'ont aucune correspondance.",
+                "byHandText": "La consultation du registre ou des listes n'a pas eu lieu ou n'est pas concluante. Dites comment vous avez vérifié l'entreprise.",
+                "declineText": "L'entreprise saura qu'elle n'est pas approuvée, sans votre motif.",
+                "reasonLabel": "Comment vous l'avez vérifiée",
+                "noteLabel": "Votre motif (facultatif)",
+                "whyLabel": "Pourquoi, avec vos mots",
+                "otherLabel": "Lequel ?",
+                "companyReads": "L'entreprise lit ceci dans un e-mail avec le lien vers son dossier.",
+                "teamReads": "Seule votre équipe le lit, dans l'historique.",
+                "error": {
+                    "reason": "Écrivez comment vous avez vérifié l'entreprise.",
+                    "paper": "Choisissez au moins un document.",
+                    "other": "Écrivez de quel document vous avez besoin.",
+                    "why": "Dites à l'entreprise pourquoi, pour qu'elle envoie le bon."
+                },
+                "saving": "Enregistrement…",
+                "send": {
+                    "approve": "Approuver",
+                    "decline": "Ne pas approuver",
+                    "ask": "Envoyer"
+                }
+            },
+            "paper": {
+                "business_document": "Extrait d'immatriculation de l'entreprise",
+                "tax_document": "Attestation fiscale",
+                "proof_of_address": "Justificatif de domicile",
+                "bylaws": "Document indiquant les propriétaires",
+                "bank_document": "Attestation bancaire",
+                "other": "Autre chose"
             }
         }
     },
@@ -15287,7 +15857,8 @@
             "backgroundNotRun": "Antécédents sans résultat",
             "backgroundIncomplete": "Antécédents : {{answered}} réponses sur {{total}}",
             "backgroundRecordsFound": "Antécédents avec résultats",
-            "notRecorded": "Aucun motif enregistré"
+            "notRecorded": "Aucun motif enregistré",
+            "listHit": "Correspondance possible sur une liste internationale"
         }
     },
     "pricingPage": {
@@ -15569,5 +16140,96 @@
         "someSkipped": "Avec {{documentType}}, {{ok}} étapes s’exécuteront et {{skipped}} seront ignorées",
         "viewStepDetails": "Voir le détail par étape",
         "defaultBatchName": "Validation rapide"
+    },
+    "billingNews": {
+        "eyebrow": "Nouveautés de votre facturation",
+        "title": "Un seul abonnement pour tout, et une biométrie moins chère",
+        "plansBody": "Un seul forfait vous donne des remises sur SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID et SmartBusiness. Plus besoin d’un abonnement par produit.",
+        "homeBody": "HumanID moins cher (dès 0,070 $) et Scan Agent (dès 0,025 $), 50 000 personnes par mois gratuites sur SmartAccess, recharges valables 12 mois et 60 jours de stockage des visages en plus pour les anciens comptes.",
+        "pillRates": "HumanID dès 0,070 $ et Scan Agent dès 0,025 $",
+        "pillTopUp": "Recharges valables 12 mois",
+        "pillStorage": "60 jours de stockage des visages en plus pour les anciens comptes",
+        "cta": "Voir les forfaits et les prix",
+        "dismiss": "Fermer les nouveautés de facturation"
+    },
+    "unifiedCredits": {
+        "label": "Crédits unifiés",
+        "payg": "Paiement à l’usage",
+        "fromOnPlans": "dès {{price}} avec un forfait",
+        "plansAndPricing": "Forfaits et prix",
+        "addCredits": "Ajouter des crédits",
+        "unit": {
+            "smartEnroll": "parcours",
+            "smartAccess": "personne au-delà des 50 000 gratuites",
+            "humanId": "vérification",
+            "smartBusiness": "recherche",
+            "smartFleet": "vérification"
+        },
+        "flow": {
+            "smartEnroll": "Parcours KYC de base (Scan Agent + preuve de vie HumanID + comparaison faciale 1:1)",
+            "smartAccess": "Connexion par passkey, OIDC ou lien magique · 50 000 personnes gratuites par mois sur tous les forfaits · offerte aux utilisateurs actifs HumanID",
+            "humanId": "Vérification HumanID",
+            "smartBusiness": "Recherche au registre officiel des entreprises (KYB)",
+            "smartFleet": "Vérification automatique des véhicules et conducteurs, au prix API de votre forfait · sans frais de surveillance"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Inscriptions",
+        "completed": "Terminées",
+        "perEnrollment": "Par inscription",
+        "finishSetup": "Terminez la configuration pour voir le coût de chaque inscription.",
+        "carrierRate": "plus SMS / WhatsApp au tarif de l’opérateur",
+        "items": {
+            "emailOtp": "Code par e-mail",
+            "phoneOtp": "Code par SMS / WhatsApp",
+            "documentScan": "Scan de la pièce d’identité",
+            "documentLiveness": "Authenticité du document",
+            "liveness": "Preuve de vie HumanID",
+            "faceMatch": "Comparaison faciale (selfie et pièce)",
+            "identityLookup": "Recherche d’identité officielle",
+            "backgroundCheck": "Vérification des antécédents",
+            "amlScreening": "Contrôle LCB et sanctions",
+            "humanId": "HumanID émis",
+            "humanIdSession": "Session HumanID (selfie compris)",
+            "humanIdActiveUser": "Utilisateur actif HumanID (mensuel)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Fermer l’annonce HumanID",
+        "titleBefore": "Prouvez qu’une personne est bien réelle pour",
+        "titleAfter": "par vérification.",
+        "body": "HumanID transforme un selfie en direct en une preuve chiffrée que votre utilisateur conserve. Nous ne gardons jamais l’image du visage ni de gabarit biométrique : il n’y a donc aucune base biométrique à pirater.",
+        "tilePrice": "par vérification, à l’usage",
+        "tileStored": "donnée biométrique stockée",
+        "tileMinimum": "minimum mensuel",
+        "setUp": "Configurer un parcours HumanID",
+        "tryDemo": "Essayer la démo",
+        "fromOnPlans": "Dès {{price}} avec un forfait",
+        "tableCaption": "HumanID comparé aux fournisseurs habituels de vérification d’identité",
+        "tableFeature": "Critère",
+        "tableTypical": "Fournisseurs KYC habituels",
+        "rows": {
+            "fullCheck": {
+                "label": "Vérification complète (pièce, preuve de vie et visage)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} à {{high}}"
+            },
+            "minimum": {
+                "label": "Minimum mensuel",
+                "humanId": "Aucun",
+                "typical": "Jusqu’à {{max}}"
+            },
+            "images": {
+                "label": "Images et gabarits du visage",
+                "humanId": "Jamais conservés",
+                "typical": "Souvent conservés par le fournisseur"
+            },
+            "holder": {
+                "label": "Qui détient l’identité",
+                "humanId": "Votre utilisateur, sous forme de preuve chiffrée",
+                "typical": "Le fournisseur"
+            }
+        },
+        "footnote": "Prix publics à l’usage, en USD. Ceux des autres fournisseurs sont des prix publiés en décembre 2026."
     }
 }

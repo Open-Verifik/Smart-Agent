@@ -1,0 +1,44 @@
+{
+    "smartAccessSignIn": {
+        "design": {
+            "title": "L’apparence de votre page de connexion",
+            "subtitle": "Elle utilise votre logo et vos couleurs. Vous pouvez en changer à tout moment.",
+            "classic": "Classique",
+            "classic_detail": "Un formulaire avec toutes les options sur un seul écran.",
+            "new": "Nouveau",
+            "door": "La porte",
+            "door_detail": "Une question à la fois. La porte s’ouvre quand la personne entre.",
+            "looks_hint": "Les styles de vérification ci-dessous concernent la page classique. La porte utilise la couleur de votre bouton et votre logo."
+        },
+        "greeting": {
+            "title": "Accueillir les personnes qui reviennent",
+            "detail": "Elles entrent en une seule action dans un navigateur déjà utilisé. À désactiver sur les ordinateurs partagés."
+        },
+        "neutral": {
+            "title": "Messages de connexion neutres",
+            "detail": "La page donne la même réponse à tout le monde. Vous voyez les détails dans l’historique des connexions."
+        },
+        "save": "Enregistrer la page de connexion",
+        "saving": "Enregistrement",
+        "saved": "Page de connexion enregistrée.",
+        "save_failed": "L’enregistrement n’a pas marché. Réessayez.",
+        "preview": {
+            "app": "Votre appli",
+            "title": "Comment voulez-vous entrer ?",
+            "face": "Mon visage",
+            "passkey": "Clé d’accès",
+            "code": "Un code",
+            "link": "Un lien"
+        },
+        "refused": {
+            "title": "Connexions refusées",
+            "detail": "Les dernières tentatives refusées par vos règles d’accès.",
+            "not_in_whitelist": "Absent de votre liste d’accès",
+            "auth_user_blocked": "Personne bloquée",
+            "method_email": "Code par e-mail",
+            "method_phone": "Code par téléphone",
+            "method_magicLink": "Lien par e-mail",
+            "method_other": "Autre"
+        }
+    }
+}

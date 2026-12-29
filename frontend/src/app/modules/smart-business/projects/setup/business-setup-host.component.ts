@@ -34,6 +34,15 @@ import { BusinessIntegrationsComponent } from './steps/integrations/business-int
 import { RepresentativesPolicyComponent } from './steps/representatives-policy/representatives-policy.component';
 import { BusinessUserInterfaceComponent } from './steps/user-interface/business-user-interface.component';
 
+/** What the person can do about the reason the server gives for not saving. */
+const saveProblemKey = (answer?: { details?: unknown; message?: string }): string => {
+    if (answer?.message === 'duplicated_project_name') return 'saveNameTaken';
+
+    const reasons = Array.isArray(answer?.details) ? answer.details.map((detail) => detail?.type) : [];
+
+    return reasons.includes('at_least_one_active_configuration_required') ? 'saveNeedsDocument' : 'saveFailed';
+};
+
 @Component({
     selector: 'business-setup-host',
     standalone: true,
@@ -255,6 +264,8 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                         [Validators.required, Validators.min(1), Validators.max(5)],
                     ],
                     screening: [defaultFlow.corporateDocs?.screening ?? true],
+                    // They cost credits, so they stay off until the client turns them on.
+                    liveChecks: [false],
                     officialRegistryChecks: this._fb.group({
                         dian: [defaultFlow.corporateDocs?.officialRegistryChecks.dian ?? true],
                         rues: [defaultFlow.corporateDocs?.officialRegistryChecks.rues ?? true],
@@ -638,6 +649,12 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
             ? rawValue.projectFlow.business.criminalHistoryVerificationEndpoints
             : [];
 
+        // Hidden while screening is off, so it can't stay on where nobody sees it.
+        const usesLiveChecks =
+            rawValue.projectFlow?.corporateDocs?.liveChecks === true &&
+            (rawValue.projectFlow?.business?.screening ?? true) &&
+            (rawValue.projectFlow?.business?.criminalHistoryVerification ?? true);
+
         const projectFlowPayload = {
             ...(rawValue.projectFlow || {}),
             target: 'business' as const,
@@ -662,6 +679,7 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                 ...(rawValue.projectFlow?.corporateDocs || {}),
                 attemptLimit: Number(rawValue.projectFlow?.business?.attemptLimit || 3),
                 screening: Boolean(rawValue.projectFlow?.business?.screening ?? true),
+                liveChecks: Boolean(usesLiveChecks),
                 officialRegistryChecks: endpointsToLegacyRegistryChecks(bizEndpoints),
             },
             onboardingSettings: {
@@ -712,15 +730,15 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                     this.returnToProjects();
                 }
             },
-            error: () => {
+            // Nothing was saved: say why and stay here, so no answer is lost.
+            error: (error) => {
                 this.saving.set(false);
+                const key = saveProblemKey(error?.error);
                 this._snack.open(
-                    this._transloco?.translate('smartBusiness.setup.savedSandbox') ||
-                        'SmartBusiness project saved in local sandbox mode',
+                    this._transloco?.translate(`smartBusiness.setup.${key}`) || "We couldn't save the project. Try again.",
                     'OK',
-                    { duration: 3000 }
+                    { duration: 8000 }
                 );
-                this.returnToProjects();
             },
         });
     }

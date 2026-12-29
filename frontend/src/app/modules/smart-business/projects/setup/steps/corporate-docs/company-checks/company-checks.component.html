@@ -1,0 +1,191 @@
+<ng-container *transloco="let t">
+    <div class="checks" [formGroup]="business">
+        <label class="setting">
+            <span class="setting__copy">
+                <strong>{{ t('smartBusiness.setup.docs.journey.screeningToggleTitle') }}</strong>
+                <span>{{ t('smartBusiness.setup.docs.journey.screeningToggleDesc') }}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" formControlName="screening" />
+        </label>
+
+        @if (business.get('screening')?.value) {
+            @if (business.errors?.['screeningRequiresVerification']) {
+                <p class="error" role="alert">{{ t('smartBusiness.setup.docs.journey.requiresVerification') }}</p>
+            }
+
+            <label class="setting">
+                <span class="setting__copy">
+                    <strong>{{ t('smartBusiness.setup.docs.journey.infoTitle') }}</strong>
+                    <span>{{ t('smartBusiness.setup.docs.journey.infoDesc') }}</span>
+                </span>
+                <input class="switch" type="checkbox" role="switch" formControlName="informationVerification" />
+            </label>
+            <label class="setting">
+                <span class="setting__copy">
+                    <strong>{{ t('smartBusiness.setup.docs.journey.complianceTitle') }}</strong>
+                    <span>{{ t('smartBusiness.setup.docs.journey.complianceDesc') }}</span>
+                </span>
+                <input class="switch" type="checkbox" role="switch" formControlName="criminalHistoryVerification" />
+            </label>
+
+            @if (business.get('criminalHistoryVerification')?.value) {
+                @if (sections.length > 1) {
+                    <div class="countries" role="group" [attr.aria-label]="t('smartEnrollProjects.setup.documents.screening.countryChecks')">
+                        @for (item of sections; track item.country) {
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="item.country === section?.country"
+                                (click)="chooseCountry(item.country)"
+                            >
+                                {{ item.country }}
+                            </button>
+                        }
+                    </div>
+                }
+
+                <section class="live" [class.is-on]="liveChecksOn" [formGroup]="corporateDocs">
+                    <div class="live__ask">
+                        <h4 id="live-checks-title">{{ t('smartBusiness.setup.docs.live.title') }}</h4>
+                        <p id="live-checks-text">{{ t('smartBusiness.setup.docs.live.description') }}</p>
+                        <label class="live__switch">
+                            <input
+                                class="switch switch--act"
+                                type="checkbox"
+                                role="switch"
+                                formControlName="liveChecks"
+                                aria-labelledby="live-checks-title"
+                                aria-describedby="live-checks-text"
+                            />
+                            <span>{{ t('smartBusiness.setup.docs.live.' + (liveChecksOn ? 'on' : 'off')) }}</span>
+                        </label>
+                    </div>
+
+                    @if (section && cost; as price) {
+                        <div class="file">
+                            <div class="file__tab">{{ section.country }}</div>
+                            <div class="file__page">
+                                <p class="file__label">{{ t('smartBusiness.setup.docs.live.most') }}</p>
+                                <p class="file__total" aria-live="polite">
+                                    {{ t('smartBusiness.setup.docs.live.total', { amount: price.total }) }}
+                                </p>
+
+                                <div class="file__people" role="group" [attr.aria-label]="t('smartBusiness.setup.docs.live.people')">
+                                    <span>{{ t('smartBusiness.setup.docs.live.people') }}</span>
+                                    <button
+                                        type="button"
+                                        [disabled]="people === 1"
+                                        [attr.aria-label]="t('smartBusiness.setup.docs.live.fewer')"
+                                        (click)="changePeople(-1)"
+                                    >
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+                                    </button>
+                                    <output>{{ people }}</output>
+                                    <button
+                                        type="button"
+                                        [disabled]="people === mostPeople"
+                                        [attr.aria-label]="t('smartBusiness.setup.docs.live.more')"
+                                        (click)="changePeople(1)"
+                                    >
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+                                    </button>
+                                </div>
+
+                                <ul class="file__lines">
+                                    @for (line of linesOf(price); track $index) {
+                                        <li>
+                                            <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
+                                                <path class="seal__shape" [attr.d]="sealShape" />
+                                                <path class="seal__icon" transform="translate(12 12)" [attr.d]="line.icon" />
+                                            </svg>
+                                            <span>
+                                                {{ t('smartBusiness.setup.docs.live.' + line.label) }}
+                                                @if (line.detail) {
+                                                    <small>{{ t('smartBusiness.setup.docs.live.lists', { count: line.detail }) }}</small>
+                                                }
+                                            </span>
+                                            @if (line.amount !== null) {
+                                                <strong>{{ line.amount }}</strong>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    }
+
+                    <p class="live__note">{{ t('smartBusiness.setup.docs.live.note') }}</p>
+                </section>
+
+                @if (section) {
+                    <section class="records">
+                        <h4>{{ section.country }}</h4>
+                        <p>{{ t('smartBusiness.setup.docs.journey.countryDescription', { country: section.country }) }}</p>
+                        @if (hasSpareRegistry) {
+                            <p>{{ t('smartBusiness.setup.docs.live.oneRegistry') }}</p>
+                        }
+                        @if (section.checks.length) {
+                            <ul>
+                                @for (check of section.checks; track check.value) {
+                                    <ng-container [ngTemplateOutlet]="record" [ngTemplateOutletContext]="{ $implicit: check }" />
+                                }
+                            </ul>
+                        } @else {
+                            <p class="records__empty">{{ t('smartBusiness.setup.docs.journey.noCountryChecks') }}</p>
+                        }
+                    </section>
+                }
+
+                <section class="records">
+                    <h4>{{ t('smartEnrollProjects.setup.documents.screening.internationalTitle') }}</h4>
+                    <p>{{ t('smartBusiness.setup.docs.journey.globalDescription') }}</p>
+                    <ul id="kyb-world-lists">
+                        @for (check of lists; track check.value) {
+                            <ng-container [ngTemplateOutlet]="record" [ngTemplateOutletContext]="{ $implicit: check }" />
+                        }
+                    </ul>
+                    <button
+                        type="button"
+                        class="records__all"
+                        aria-controls="kyb-world-lists"
+                        [attr.aria-expanded]="showsAllLists"
+                        (click)="toggleAllLists()"
+                    >
+                        {{ t('smartBusiness.setup.docs.live.' + (showsAllLists ? 'showChosen' : 'showAll'), { count: listsCount }) }}
+                    </button>
+                </section>
+            }
+        }
+    </div>
+
+    <ng-template #record let-check>
+        <li class="record" [class.is-chosen]="isSelected(check.value)">
+            <input
+                class="tick"
+                type="checkbox"
+                [id]="'kyb-' + check.value"
+                [checked]="isSelected(check.value)"
+                [attr.aria-describedby]="'kyb-' + check.value + '-text'"
+                (change)="toggle(check.value)"
+            />
+            <div class="record__copy">
+                <label [for]="'kyb-' + check.value">{{ t(check.titleKey) }}</label>
+                <p [id]="'kyb-' + check.value + '-text'">{{ t(check.descriptionKey) }}</p>
+                <button
+                    type="button"
+                    [attr.aria-label]="t(check.sourceKey) + '. ' + t('smartEnrollProjects.setup.documents.screening.aboutTooltip')"
+                    (click)="openDetails(check)"
+                >
+                    {{ t(check.sourceKey) }}
+                </button>
+            </div>
+            @if (priceOf(check.value); as price) {
+                <span class="record__price">
+                    <strong>{{ price.amount }}</strong>
+                    {{ t('smartBusiness.setup.docs.live.for.' + (price.runsOn === 'registry' ? 'company' : price.runsOn)) }}
+                </span>
+            } @else if (isForReviewer(check.value)) {
+                <span class="record__price">{{ t('smartBusiness.setup.docs.live.byReviewer') }}</span>
+            }
+        </li>
+    </ng-template>
+</ng-container>

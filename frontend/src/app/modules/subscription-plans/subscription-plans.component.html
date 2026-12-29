@@ -46,7 +46,7 @@
                     routerLink="/add-credits"
                     class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
                 >
-                    Billing
+                    {{ 'addCredits.breadcrumbBilling' | transloco }}
                 </a>
                 <mat-icon
                     class="icon-size-4 mx-1.5 text-zinc-400"
@@ -251,18 +251,18 @@
                             <span
                                 class="inline-flex items-center rounded-full border border-indigo-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
                             >
-                                What's New in Your Billing
+                                {{ 'billingNews.eyebrow' | transloco }}
                             </span>
                             <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
-                                What's New: One Global Subscription &amp; Lower Biometric Pricing
+                                {{ 'billingNews.title' | transloco }}
                             </h2>
                             <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                                One plan now unlocks discounts across SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID, and SmartBusiness — with zero separate per-product subscriptions.
+                                {{ 'billingNews.plansBody' | transloco }}
                             </p>
                             <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-zinc-700 dark:text-zinc-200">
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">savings</mat-icon>
-                                    Lower HumanID (from $0.070) &amp; Scan Agent OCR (from $0.025)
+                                    {{ 'billingNews.pillRates' | transloco }}
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 dark:border-indigo-800/60 dark:bg-zinc-900/80">
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-emerald-600 dark:text-emerald-400" aria-hidden="true">verified</mat-icon>
@@ -270,11 +270,11 @@
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400" aria-hidden="true">event_available</mat-icon>
-                                    Top-up credits valid for 12 months
+                                    {{ 'billingNews.pillTopUp' | transloco }}
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
                                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">shield</mat-icon>
-                                    60-day face-storage grace for legacy accounts
+                                    {{ 'billingNews.pillStorage' | transloco }}
                                 </span>
                             </div>
                         </div>
@@ -282,7 +282,7 @@
                     <button
                         type="button"
                         class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-indigo-100/70 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-400 dark:hover:bg-indigo-900/50 dark:hover:text-white"
-                        aria-label="Dismiss billing update"
+                        [attr.aria-label]="'billingNews.dismiss' | transloco"
                         (click)="dismissWhatsNewBillingCard()"
                     >
                         <mat-icon class="!h-4 !w-4 !text-[18px]" aria-hidden="true">close</mat-icon>

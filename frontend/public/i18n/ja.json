@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "API リクエストが届くと日別の棒グラフが表示されます。",
             "openPostman": "Postman Studio を開く",
             "leadingShare": "最多シェア",
-            "requestsShort": "件"
+            "requestsShort": "件",
+            "thisWeek": "今週"
         },
         "shortcuts": {
             "title": "クイックアクセス",
@@ -2538,6 +2539,101 @@
             "pendingReviews": "手動確認 {{count}} 件",
             "openTickets": "未解決チケット {{count}} 件",
             "lowCredits": "残高低下: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+            },
+            "waiting": {
+                "one": "1人があなたの確認を待っています",
+                "many": "{{count}}人があなたの確認を待っています",
+                "longest": "最も長い待ち時間：{{time}}",
+                "time": "待ち時間：{{time}}",
+                "review": "{{name}}さんを確認",
+                "seeAll": "{{count}}人をすべて見る"
+            },
+            "clear": {
+                "title": "確認待ちの人はいません",
+                "lead": "すべての登録に結果が出ています",
+                "body": "人による確認が必要な登録は、ここに表示されます。",
+                "action": "最新の登録を見る"
+            },
+            "first": {
+                "title": "まず何を確認しますか？",
+                "person": "人",
+                "personBody": "身分証番号を公的な情報源で調べ、結果を確認できます。",
+                "document": "書類",
+                "documentBody": "身分証や免許証を撮影すると、内容が文字データになります。",
+                "signUps": "登録する人",
+                "signUpsBody": "リンクを送ると、相手が身分証と顔を提示し、合格した人がわかります。"
+            },
+            "recent": {
+                "title": "前回の続きから",
+                "project": "SmartEnroll プロジェクト・{{when}}",
+                "report": "レポート・{{when}}",
+                "chat": "チャット・{{when}}",
+                "empty": "プロジェクト、レポート、チャットがここに表示されます。"
+            },
+            "month": {
+                "title": "{{month}}の利用状況",
+                "total": "実行した確認",
+                "found": "見つかった件数",
+                "notFound": "見つからない・失敗",
+                "credits": "残りのクレジット",
+                "showCharts": "地球儀とグラフを表示",
+                "hideCharts": "地球儀とグラフを隠す",
+                "report": "利用レポート"
+            },
+            "start": {
+                "title": "新しく始める",
+                "person": "人を確認",
+                "vehicle": "車両を確認",
+                "document": "書類をスキャン",
+                "project": "新しいプロジェクト",
+                "all": "すべてのツール",
+                "hideAll": "ツールを隠す",
+                "go": "始める"
+            },
+            "steps": {
+                "title": "学びながらクレジットを獲得",
+                "reward": "${{amount}}分のクレジット",
+                "done": "最初のステップ：{{total}}件中{{done}}件完了。",
+                "waiting": "${{amount}}分のクレジットが承認待ちです。",
+                "goOn": "続ける"
+            },
+            "developers": {
+                "title": "開発者向け",
+                "token": "トークンを取得",
+                "tokenBody": "コードから Verifik を呼び出すため",
+                "try": "API を試す",
+                "tryBody": "ブラウザで、コードなしで",
+                "docs": "ドキュメントを読む"
+            },
+            "offer": {
+                "until": "{{date}}まで。"
+            },
+            "tickets": {
+                "title": "サポート：",
+                "open": "未解決のチケット {{count}}件。"
+            },
+            "news": {
+                "smartAccessTitle": "SmartAccess の新着：",
+                "smartAccess": "毎月{{people}}人まで無料でサインインできます。",
+                "humanIdTitle": "HumanID：",
+                "humanId": "セルフィーで本物の人であることを証明できます。",
+                "billingTitle": "新しい料金：",
+                "billing": "すべてを1つのサブスクリプションで。生体認証も安くなりました。",
+                "more": "詳しく見る"
+            },
+            "open": "開く",
+            "hide": "隠す"
         }
     },
     "humanAuthnProjects": {
@@ -4162,6 +4258,11 @@
         "totalRequests": "{{count}} 件のリクエスト",
         "noRequests": "生体認証 API リクエストはまだありません"
     },
+    "designSwitch": {
+        "label": "このページのデザイン",
+        "today": "現在",
+        "new": "新しいデザイン"
+    },
     "smartEnrollProjects": {
         "title": "プロジェクト",
         "subtitle": "Smart Enroll プロジェクトを表示し、登録記録を開きます。",
@@ -4934,7 +5035,8 @@
                 "backgroundNotRun": "バックグラウンドチェックの結果がないため、登録は自動で完了しませんでした。",
                 "backgroundIncomplete": "バックグラウンドチェックの情報源は{{total}}件中{{answered}}件しか応答しなかったため、登録は自動で完了しませんでした。",
                 "backgroundRecordsFound": "バックグラウンドチェックで記録が見つかりました。",
-                "notRecorded": "この記録には理由が保存されていません。各ステップを確認してから判断してください。"
+                "notRecorded": "この記録には理由が保存されていません。各ステップを確認してから判断してください。",
+                "listHit": "氏名が国際的なリストに載っている可能性があります。検索は氏名のみのため、別人の場合もあります。"
             },
             "overrideStatus": "ステータスを変更",
             "triage": {
@@ -5096,7 +5198,8 @@
                 "faceMatchScore": "顔の一致 {{score}}%",
                 "livenessScore": "生体検知 {{score}}%",
                 "humanIdFaceMismatch": "発行済み、顔は不一致",
-                "background": "バックグラウンドチェック"
+                "background": "バックグラウンドチェック",
+                "humanIdNotIssued": "未発行"
             },
             "humanIdCard": {
                 "title": "ゼロ知識 HumanID",
@@ -6070,7 +6173,8 @@
                 "failed": "失敗",
                 "review": "要確認",
                 "pending": "待機中",
-                "skipped": "スキップ"
+                "skipped": "スキップ",
+                "notChecked": "未確認"
             },
             "showingRange": "{{total}} 件中 {{start}}–{{end}} 件を表示",
             "rowsPerPage": "表示件数",
@@ -6137,6 +6241,144 @@
                 "backgroundHit": "背景チェック検出",
                 "manualReview": "手動レビュー",
                 "redFlags": "{{count}} 件のフラグ"
+            }
+        },
+        "review": {
+            "undo": "元に戻す",
+            "approve": "承認",
+            "decline": "却下",
+            "askNewPhoto": "新しい写真を依頼",
+            "undoHint": "10秒間は元に戻せます",
+            "approvedHere": "この登録を承認しました",
+            "declinedHere": "この登録を却下しました",
+            "sent": "{{when}}に送信",
+            "sealsCount": "{{total}}個中{{done}}個のシールがそろっています。",
+            "faceMatches": "顔は身分証の写真と一致しています（{{score}}%）。",
+            "seeBackground": "各情報源の回答を見る",
+            "onlyOne": "確認が必要なのはこの点だけです。ほかはすべて合格しています。",
+            "also": "こちらも確認してください：",
+            "noReason": "理由は保存されていません。すべての確認を見てから判断してください。",
+            "field": "項目",
+            "typed": "フォームの入力",
+            "read": "身分証の読み取り",
+            "typedShort": "フォーム",
+            "readShort": "身分証",
+            "notAsked": "入力なし",
+            "notRead": "読み取れず",
+            "registry": "公的な登録上の氏名",
+            "fields": {
+                "name": "氏名",
+                "documentNumber": "身分証番号",
+                "dateOfBirth": "生年月日"
+            },
+            "seal": {
+                "email": "メール",
+                "phone": "電話",
+                "document": "身分証",
+                "face": "顔",
+                "name": "氏名",
+                "background": "経歴",
+                "passed": "合格",
+                "open": "要確認",
+                "accepted": "担当者が承認"
+            },
+            "photo": {
+                "selfie": "セルフィー",
+                "portrait": "身分証の顔写真",
+                "front": "身分証の表面",
+                "back": "身分証の裏面",
+                "enlargeSelfie": "セルフィーを拡大",
+                "selfieNotStored": "セルフィーはもうありません。このプロジェクトでは長く保存しません。",
+                "documentNotStored": "身分証の写真はもうありません。このプロジェクトでは長く保存しません。"
+            },
+            "toast": {
+                "approved": "{{name}}さんを承認しました",
+                "declined": "{{name}}さんを却下しました",
+                "failed": "{{name}}さんの判断は保存されませんでした。この登録はまだ待機中です。",
+                "open": "開く",
+                "close": "閉じる"
+            },
+            "headline": {
+                "listHit": "氏名が国際的なリストに載っている可能性があります",
+                "backgroundRecordsFound": "経歴確認で記録が見つかりました",
+                "livenessFailed": "本人がその場で撮影したか確認できません",
+                "faceCompareFailed": "セルフィーが身分証の写真と似ていません",
+                "typedNameMismatch": "フォームの氏名が身分証の氏名と違います",
+                "nameDiffers": "フォームの氏名が身分証と同じではありません",
+                "namesMismatch": "氏名が公的な登録と一致しません",
+                "compareNoDocumentFace": "身分証の顔写真を読み取れませんでした",
+                "compareNotRun": "セルフィーと身分証が照合されていません",
+                "documentUnverified": "身分証を自動で確認できませんでした",
+                "documentCategoryUnknown": "書類の種類がわかりません",
+                "validationTimeout": "身分証の確認に時間がかかり、中断しました",
+                "generic": "身分証の確認が必要です",
+                "documentCopy": "身分証の写真はコピーか画面の可能性があります",
+                "backgroundIncomplete": "経歴確認が完了していません",
+                "backgroundNotRun": "経歴確認の結果がありません",
+                "numberDiffers": "フォームの番号が身分証の番号と違います",
+                "birthDiffers": "フォームの生年月日が身分証と違います",
+                "manualReviewRequested": "担当者による判断が依頼されました",
+                "staleThreshold": "顔の照合に以前の基準が使われています",
+                "notRecorded": "この登録はあなたの判断を待っています"
+            },
+            "reason": {
+                "listHit": "国際的なリストに同じ氏名の可能性",
+                "backgroundRecordsFound": "経歴確認で記録あり",
+                "livenessFailed": "本人確認スコア {{score}}%（必要 {{threshold}}%）",
+                "faceCompareFailed": "顔の一致度 {{score}}%（必要 {{threshold}}%）",
+                "typedNameMismatch": "フォームの氏名は別人のものです",
+                "nameDiffers": "フォームの氏名が身分証と同じではない",
+                "namesMismatch": "氏名の一致度 {{score}}%（必要 80%）",
+                "compareNoDocumentFace": "身分証から顔を読み取れず",
+                "compareNotRun": "顔の照合が未実施",
+                "documentUnverified": "身分証の自動確認ができず",
+                "documentCategoryUnknown": "書類の種類が不明",
+                "validationTimeout": "身分証の確認が時間切れ",
+                "generic": "保存された理由：{{reason}}",
+                "documentCopy": "身分証の写真がコピーか画面の可能性",
+                "backgroundIncomplete": "経歴の情報源 {{total}}件中{{answered}}件が回答",
+                "backgroundNotRun": "経歴確認の結果なし",
+                "numberDiffers": "身分証番号が違います",
+                "birthDiffers": "生年月日が違います",
+                "manualReviewRequested": "手動レビューの依頼あり",
+                "staleThreshold": "顔の基準は {{stored}}%、現在は {{configured}}%",
+                "notRecorded": "この登録には理由が保存されていません"
+            },
+            "newPhoto": {
+                "title": "新しい写真を依頼",
+                "explain": "{{name}}さんに48時間有効なリンクが届きます。撮り直しを依頼した写真は、この登録から削除されます。",
+                "document": {
+                    "title": "身分証とセルフィー",
+                    "text": "セルフィーは身分証と照合されるため、両方を撮り直します。"
+                },
+                "liveness": {
+                    "title": "セルフィーだけ",
+                    "text": "身分証の写真はそのまま残ります。"
+                },
+                "sendEmail": "{{email}} にリンクを送信",
+                "sending": "送信中…",
+                "copyLink": "リンクをコピーして自分で送る",
+                "cancel": "キャンセル",
+                "close": "閉じる",
+                "failed": "変更はありません。新しい写真を依頼できませんでした。もう一度お試しください。",
+                "linkFailed": "登録は写真の撮り直しを受け付けていますが、リンクを送信できませんでした。もう一度試すか、コピーしてください。",
+                "copyByHand": "ブラウザーの制限で自動コピーできませんでした。このリンクを手動でコピーしてください。",
+                "done": {
+                    "email": "{{name}}さんに新しい写真をメールで依頼しました",
+                    "link": "{{name}}さん用のリンクをコピーしました。送信して撮り直しを依頼してください。"
+                }
+            },
+            "decided": {
+                "approved": "この登録は承認済みです",
+                "declined": "この登録は却下済みです",
+                "approvedShort": "承認済み",
+                "declinedShort": "却下済み",
+                "by": "{{who}}が{{when}}に決定しました。",
+                "byReviewer": "担当者が{{when}}に決定しました。",
+                "note": "メモ：{{note}}",
+                "needed": "確認が必要だった点：",
+                "accepted": "残っていた点は担当者が承認しました。",
+                "change": "決定を変更する"
             }
         }
     },
@@ -8728,7 +8970,9 @@
         "hero": {
             "title": "Verifik のあらゆるワークフローに使えるクレジット",
             "subtitle": "SmartCheck、SmartEnroll、APIリクエスト、本人確認フローでクレジットを利用できます。"
-        }
+        },
+        "breadcrumbBilling": "請求",
+        "validityBadge": "12か月間有効"
     },
     "paymentReturn": {
         "title": "お支払い状況",
@@ -8764,7 +9008,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "特典",
         "biometrics": "生体認証",
-        "chairs": "席数",
+        "chairs": "シート数",
         "communication": "通信",
         "dedicatedServer": "専用サーバー",
         "documentBasicAntiFraud": "書類不正検出",
@@ -13482,7 +13726,17 @@
             "inviteLinkCopied": "本人確認リンクをクリップボードにコピーしました",
             "approvedSuccess": "法人KYB審査が正常に承認されました",
             "rejectedSuccess": "審査ファイルを「却下」に設定しました",
-            "resubmissionSuccess": "再提出要請を法人に送信しました"
+            "resubmissionSuccess": "再提出要請を法人に送信しました",
+            "noAnswer": "応答のない確認: {{count}}件",
+            "askAgainHint": "これらだけを再照会し、応答があったものだけ課金されます。",
+            "askAgain": "再照会する",
+            "asking": "照会中…",
+            "allAnswered": "すべての確認に応答がありました。",
+            "stillNoAnswer": "まだ応答のない確認があります。後でもう一度お試しください。",
+            "askAgainFailed": "再照会できませんでした。しばらくしてからお試しください。",
+            "papersAsked": "会社にメールで依頼しました。",
+            "papersAskedNoEmail": "依頼はファイルに登録しましたが、メールは送信できませんでした。会社に直接お知らせください。",
+            "papersNotAsked": "書類を依頼できず、会社には何も届いていません。もう一度お試しください。"
         },
         "setup": {
             "newProjectBreadcrumb": "新規 KYB プロジェクト",
@@ -13491,7 +13745,9 @@
             "loadError": "SmartBusiness プロジェクトの読み込みに失敗しました",
             "demoLoaded": "KYB デモデータを読み込みました",
             "savedSuccess": "SmartBusiness プロジェクトを保存しました",
-            "savedSandbox": "SmartBusiness プロジェクトをローカルサンドボックスに保存しました",
+            "saveFailed": "プロジェクトを保存できませんでした。変更は反映されていません。もう一度お試しください。",
+            "saveNeedsDocument": "まだ保存されていません。いずれかの国の書類を1つ以上選んでから、もう一度保存してください。",
+            "saveNameTaken": "まだ保存されていません。同じ名前のプロジェクトがあります。名前を変えてから、もう一度保存してください。",
             "stepXof6": "ステップ {{step}} / 6",
             "steps": {
                 "basic_setup": "基本設定",
@@ -13819,6 +14075,32 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "会社を自動で確認する",
+                    "description": "下で選んだ公的登記とリストに照会し、クレジットを消費します。すべてに合格した会社は、審査担当者なしで承認されます。",
+                    "noRegistry": "税番号での登記照会なし: 審査担当者が確認します",
+                    "total": "{{amount}}クレジット",
+                    "note": "料金はプランによって変わることがあります。応答のない照会先には課金されません。会社が別の税番号を照会した場合も、5件まで課金されます。",
+                    "byReviewer": "自動ではありません: 審査担当者が確認します",
+                    "off": "オフ。審査担当者がすべての会社を確認します。",
+                    "on": "オン。審査担当者が見るのは、すべてには合格しなかった会社だけです。",
+                    "most": "会社1社あたりの最大費用（定価）",
+                    "people": "会社の人数",
+                    "fewer": "1人減らす",
+                    "more": "1人増やす",
+                    "registryLine": "登記",
+                    "companyLine": "会社のリスト照会",
+                    "peopleLine": "1人ずつのリスト照会",
+                    "lists": "リスト: {{count}}",
+                    "oneRegistry": "複数の登記を選んでも、課金されるのは最初に応答した1件だけです。",
+                    "showAll": "{{count}}件のリストをすべて表示",
+                    "showChosen": "選んだリストだけを表示",
+                    "for": {
+                        "company": "会社ごと",
+                        "person": "1人ごと",
+                        "both": "会社ごと、1人ごと"
+                    }
                 }
             },
             "reps": {
@@ -13929,6 +14211,294 @@
                 "finishAndSubmitBtn": "KYB 審査ファイルを提出する",
                 "continueBtn": "次へ進む",
                 "windowTitle": "KYB ライブプレビュー"
+            }
+        },
+        "review": {
+            "back": "会社一覧",
+            "noName": "名称未入力の会社",
+            "state": {
+                "filling": "入力中",
+                "waiting": "あなたの判断待ち",
+                "asked": "会社の対応待ち",
+                "approved": "承認済み",
+                "declined": "非承認"
+            },
+            "summary": {
+                "filling": "会社はまだファイルを送信していません。現時点の内容は次のとおりです。",
+                "asked": "会社に書類を依頼しました。届く前に判断することもできます。",
+                "clean": "確認した項目はすべて問題ありませんでした。あとはあなたの判断だけです。",
+                "one": "判断の前に確認していただきたい点が1つあります。",
+                "many": "判断の前に確認していただきたい点が{{count}}つあります。",
+                "approved": "この会社は承認済みです。根拠資料はここに残ります。",
+                "declined": "この会社は承認されていません。根拠資料はここに残ります。"
+            },
+            "lookTitle": "まずここを確認",
+            "lookedTitle": "確認が必要だった点",
+            "passedTitle": "問題なかった項目",
+            "lookAt": "見る",
+            "askAgain": "もう一度問い合わせる",
+            "asking": "問い合わせ中…",
+            "askAgainHint": "回答のない項目だけを再度問い合わせ、回答があった分だけ課金されます。",
+            "find": {
+                "nothingAsked": {
+                    "title": "登記簿も制裁リストも照会されていません",
+                    "text": "これは「問題なし」という結果ではありません。承認する前にご自身で会社を確認してください。"
+                },
+                "registryNotAsked": {
+                    "title": "公的登記簿は照会されていません",
+                    "text": "承認する前に会社が実在することを確認してください。"
+                },
+                "registryNotCovered": {
+                    "title": "この国の登記簿は照会できません",
+                    "text": "承認する前に会社が実在することを確認してください。"
+                },
+                "registrySilent": {
+                    "title": "公的登記簿から回答がありませんでした",
+                    "text": "会社が登録されているかはまだわかりません。"
+                },
+                "registryUnknown": {
+                    "title": "公的登記簿にこの会社が見つかりません",
+                    "text": "税番号の入力ミスか、設立直後の会社かもしれません。"
+                },
+                "registryInactive": {
+                    "title": "登記簿ではこの会社は活動中ではありません",
+                    "text": "登録はありますが、営業していません。"
+                },
+                "registryName": {
+                    "title": "登記簿の名称が異なります",
+                    "text": "この税番号は別の名称の会社のものです。"
+                },
+                "listHit": {
+                    "title": "{{name}}が制裁リストに載っている可能性があります",
+                    "text": "同名の別人の可能性もあります。詳細を比べてください。"
+                },
+                "listHitUnnamed": {
+                    "title": "制裁リストに一致の可能性があります",
+                    "text": "同名の別人の可能性もあります。詳細を比べてください。"
+                },
+                "listsNotAsked": {
+                    "title": "制裁リストは照会されていません",
+                    "text": "これは「問題なし」という結果ではありません。ご自身で名前を確認してください。"
+                },
+                "listsSilent": {
+                    "title": "一部の制裁リストから回答がありませんでした",
+                    "text": "{{names}}について「問題なし」とは言えません。"
+                },
+                "saysShare": {
+                    "title": "{{name}}は持分を{{stated}}%と回答しました",
+                    "text": "会社の申告は{{share}}%です。"
+                },
+                "saysNotOwner": {
+                    "title": "{{name}}は所有者ではないと回答しました",
+                    "text": "誰が所有者なのか会社に確認してください。"
+                },
+                "saysStranger": {
+                    "title": "{{name}}宛のリンクが別の人に届きました",
+                    "text": "会社が入力したメールか電話番号が間違っているかもしれません。"
+                },
+                "saysFraud": {
+                    "title": "{{name}}はこの会社に心当たりがないと回答しました",
+                    "text": "不正の可能性があると報告されています。判断する前に本人に確認してください。"
+                },
+                "personFailed": {
+                    "title": "{{name}}は身分証と顔の確認を通過しませんでした",
+                    "text": "確認結果を開いて内容を見てください。"
+                },
+                "personToReview": {
+                    "title": "{{name}}の本人確認は人による確認が必要です",
+                    "text": "写真と身分証を比べてください。"
+                },
+                "peoplePending": {
+                    "title": "まだ完了していない人がいます",
+                    "text": "身分証と顔の確認が未完了：{{names}}"
+                },
+                "signer": {
+                    "title": "{{name}}は代表者として記載されていません",
+                    "text": "登記簿または書類には別の人が記載されています。"
+                },
+                "address": {
+                    "title": "住所が一致しません",
+                    "text": "会社の申告は{{company}}、別の情報では{{other}}です。"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}は却下されました",
+                    "text": "会社に別の書類を依頼してください。"
+                },
+                "paperWithout": {
+                    "title": "会社にない書類：{{paper}}",
+                    "text": "理由：{{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "会社にない書類：{{paper}}",
+                    "text": "理由は書かれていません。"
+                },
+                "noPapers": {
+                    "title": "書類が届いていません",
+                    "text": "入力内容と照らし合わせるものがありません。"
+                }
+            },
+            "passed": {
+                "company": {
+                    "title": "会社",
+                    "text": "公的登記簿で確認できました。"
+                },
+                "lists": {
+                    "title": "制裁リスト",
+                    "text": "一致なし。"
+                },
+                "owners": {
+                    "title": "所有者",
+                    "text": "確認済み：{{count}}/{{count}}"
+                },
+                "signer": {
+                    "title": "代表者",
+                    "text": "{{name}}は身分証と顔の確認を通過しました。"
+                }
+            },
+            "compare": {
+                "title": "情報源ごとの内容",
+                "text": "違いは隠さず表示します。",
+                "fact": "項目",
+                "registry": "登記簿",
+                "paper": "書類",
+                "company": "会社",
+                "result": "結果",
+                "name": "正式名称",
+                "taxNumber": "税番号",
+                "address": "住所",
+                "founded": "設立日",
+                "signs": "署名できる人",
+                "nothing": "記載なし",
+                "same": "一致",
+                "different": "相違"
+            },
+            "details": {
+                "tradeName": "商号",
+                "email": "メール",
+                "phone": "電話",
+                "website": "ウェブサイト",
+                "fileId": "ファイル番号"
+            },
+            "owners": {
+                "title": "所有者と署名者",
+                "owner": "所有者",
+                "signer": "会社を代表して署名",
+                "signs": "会社を代表して署名",
+                "identity": "身分証と顔",
+                "identityIs": {
+                    "ok": "通過",
+                    "look": "要確認",
+                    "bad": "不合格",
+                    "none": "未完了"
+                },
+                "lists": "制裁リスト",
+                "listsAre": {
+                    "ok": "一致なし",
+                    "look": "回答なし",
+                    "bad": "一致の可能性",
+                    "none": "未照会"
+                },
+                "failedTries": "以前の不合格回数：{{count}}",
+                "confirmed": "本人のリンクから持分を確認済み。",
+                "open": "確認結果を見る",
+                "resend": "リンクを再送する",
+                "copy": "リンクをコピー",
+                "none": "まだ誰も追加されていません。"
+            },
+            "papers": {
+                "title": "書類",
+                "open": "開く",
+                "read": "読み取った内容",
+                "rejected": "却下",
+                "none": "書類が届いていません。"
+            },
+            "sources": {
+                "title": "照会先",
+                "text": "照会した日時と回答。",
+                "none": "この会社についての照会はありません。",
+                "source": "照会先",
+                "about": "対象",
+                "asked": "照会日時",
+                "answer": "回答",
+                "noDate": "日時の記録なし",
+                "registry": "公的登記簿",
+                "registryIs": {
+                    "ok": "確認済み",
+                    "look": "確認できず",
+                    "none": "回答なし"
+                },
+                "list": {
+                    "ok": "一致なし",
+                    "bad": "一致の可能性",
+                    "none": "回答なし"
+                },
+                "said": "リストの記載内容"
+            },
+            "history": {
+                "title": "履歴",
+                "sent": "会社がファイルを送信",
+                "approved": "承認",
+                "declined": "非承認",
+                "review": "審査に回付",
+                "asked": "書類を依頼",
+                "newTry": "再確認の機会を付与",
+                "answered": "所有者が回答",
+                "removed": "人物を削除",
+                "checks": "自動照会が完了",
+                "paperApproved": "書類を承認",
+                "paperRejected": "書類を却下"
+            },
+            "decide": {
+                "title": {
+                    "choose": "あなたの判断",
+                    "approve": "この会社を承認しますか？",
+                    "ask": "何が必要ですか？",
+                    "decline": "この会社を承認しませんか？"
+                },
+                "decided": {
+                    "approved": "承認済みです",
+                    "declined": "承認されませんでした"
+                },
+                "back": "判断に戻る",
+                "changeHint": "状況が変わった場合は、判断を変更できます。",
+                "filling": "書類の依頼は、会社がファイルを送信した後にできます。",
+                "askedFor": "会社からの提出待ち：",
+                "approve": "承認する",
+                "approveChecked": "登記簿とリストに問題なし",
+                "approveByHand": "理由を書いて手動で",
+                "ask": "追加で依頼する",
+                "askHint": "書類や差し替え",
+                "decline": "承認しない",
+                "declineHint": "理由はチーム内だけに表示",
+                "approveText": "登記簿で確認でき、リストに一致はありません。",
+                "byHandText": "登記簿または制裁リストの照会が未実施か、通過していません。どのように確認したかを書いてください。",
+                "declineText": "会社には非承認であることだけが伝わり、理由は表示されません。",
+                "reasonLabel": "確認した方法",
+                "noteLabel": "理由（任意）",
+                "whyLabel": "依頼する理由",
+                "otherLabel": "どの書類ですか？",
+                "companyReads": "ファイルへのリンク付きメールで会社に伝わります。",
+                "teamReads": "履歴に残り、チーム内だけが読めます。",
+                "error": {
+                    "reason": "会社をどのように確認したかを書いてください。",
+                    "paper": "書類を1つ以上選んでください。",
+                    "other": "必要な書類を書いてください。",
+                    "why": "正しい書類が届くよう、理由を書いてください。"
+                },
+                "saving": "保存中…",
+                "send": {
+                    "approve": "承認する",
+                    "decline": "承認しない",
+                    "ask": "送信する"
+                }
+            },
+            "paper": {
+                "business_document": "会社の登記証明書",
+                "tax_document": "税務証明書",
+                "proof_of_address": "住所の証明",
+                "bylaws": "所有者がわかる書類",
+                "bank_document": "銀行の証明書",
+                "other": "その他"
             }
         }
     },
@@ -15287,7 +15857,8 @@
             "backgroundNotRun": "バックグラウンドチェックの結果なし",
             "backgroundIncomplete": "バックグラウンドチェック：{{total}}件中{{answered}}件が応答",
             "backgroundRecordsFound": "バックグラウンドチェックで記録あり",
-            "notRecorded": "理由の記録なし"
+            "notRecorded": "理由の記録なし",
+            "listHit": "国際リストに一致の可能性"
         }
     },
     "pricingPage": {
@@ -15569,5 +16140,96 @@
         "someSkipped": "{{documentType}}では{{ok}}件のステップが実行され、{{skipped}}件はスキップされます",
         "viewStepDetails": "ステップごとの詳細を表示",
         "defaultBatchName": "クイック検証"
+    },
+    "billingNews": {
+        "eyebrow": "請求に関するお知らせ",
+        "title": "すべてを1つのサブスクリプションで。生体認証も値下げ",
+        "plansBody": "1つのプランで SmartCheck、SmartFleet、SmartEnroll、SmartAccess、HumanID、SmartBusiness が割引になります。製品ごとのサブスクリプションは不要です。",
+        "homeBody": "HumanID（$0.070から）と Scan Agent（$0.025から）を値下げ。SmartAccess は毎月5万人まで無料、チャージ分は12か月有効、従来のアカウントは顔データの保存を60日延長。",
+        "pillRates": "HumanID は $0.070 から、Scan Agent は $0.025 から",
+        "pillTopUp": "チャージ分は12か月有効",
+        "pillStorage": "従来のアカウントは顔データの保存を60日延長",
+        "cta": "プランと料金を見る",
+        "dismiss": "請求のお知らせを閉じる"
+    },
+    "unifiedCredits": {
+        "label": "統一クレジット",
+        "payg": "従量課金",
+        "fromOnPlans": "プランなら {{price}} から",
+        "plansAndPricing": "プランと料金",
+        "addCredits": "クレジットを追加",
+        "unit": {
+            "smartEnroll": "フロー",
+            "smartAccess": "人（無料の5万人を超えた分）",
+            "humanId": "チェック",
+            "smartBusiness": "照会",
+            "smartFleet": "チェック"
+        },
+        "flow": {
+            "smartEnroll": "基本KYCフロー（Scan Agent + HumanID 生体検知 + 1:1 顔照合）",
+            "smartAccess": "パスキー、OIDC、マジックリンクでのログイン · すべてのプランで毎月5万人まで無料 · HumanID アクティブユーザーは無料",
+            "humanId": "HumanID チェック",
+            "smartBusiness": "公式な法人登記の照会（KYB）",
+            "smartFleet": "車両とドライバーの登録情報を自動チェック。料金はプランのAPI単価 · 監視料なし"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "登録数",
+        "completed": "完了",
+        "perEnrollment": "1件あたり",
+        "finishSetup": "設定を完了すると、登録1件あたりの費用が表示されます。",
+        "carrierRate": "SMS / WhatsApp は通信事業者の料金が別途かかります",
+        "items": {
+            "emailOtp": "メール認証コード",
+            "phoneOtp": "SMS / WhatsApp 認証コード",
+            "documentScan": "身分証の読み取り",
+            "documentLiveness": "書類の実物確認",
+            "liveness": "HumanID 生体検知",
+            "faceMatch": "顔照合（自撮りと身分証）",
+            "identityLookup": "公的な本人情報の照会",
+            "backgroundCheck": "経歴チェック",
+            "amlScreening": "AML・制裁リストの確認",
+            "humanId": "HumanID の発行",
+            "humanIdSession": "HumanID セッション（自撮り込み）",
+            "humanIdActiveUser": "HumanID アクティブユーザー（月額）"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "HumanID のお知らせを閉じる",
+        "titleBefore": "本物の人間であることを確認。1回",
+        "titleAfter": "から。",
+        "body": "HumanID はライブの自撮りを、ユーザー自身が持つ暗号化された証明に変えます。顔画像も生体テンプレートも保存しないため、流出する生体データベースが存在しません。",
+        "tilePrice": "1回あたり、従量課金",
+        "tileStored": "保存される生体データ",
+        "tileMinimum": "月額最低料金",
+        "setUp": "HumanID フローを設定",
+        "tryDemo": "デモを試す",
+        "fromOnPlans": "プランなら {{price}} から",
+        "tableCaption": "一般的な本人確認サービスとの比較",
+        "tableFeature": "項目",
+        "tableTypical": "一般的なKYC事業者",
+        "rows": {
+            "fullCheck": {
+                "label": "本人確認一式（身分証・生体検知・顔照合）",
+                "humanId": "{{price}}",
+                "typical": "{{low}}〜{{high}}"
+            },
+            "minimum": {
+                "label": "月額最低料金",
+                "humanId": "なし",
+                "typical": "最大 {{max}}"
+            },
+            "images": {
+                "label": "顔画像とテンプレート",
+                "humanId": "保存しません",
+                "typical": "事業者が保管することが多い"
+            },
+            "holder": {
+                "label": "本人情報の保有者",
+                "humanId": "ユーザー本人（暗号化された証明として）",
+                "typical": "事業者"
+            }
+        },
+        "footnote": "従量課金の定価（米ドル）。他社の数値は2026年12月時点の公開定価です。"
     }
 }

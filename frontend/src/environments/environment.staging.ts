@@ -73,8 +73,9 @@ export const environment = {
     get kycBaseUrl(): string {
         return isStaging() || isSandbox() ? 'https://sandbox-access.verifik.co' : 'https://access.verifik.co';
     },
-    /** SmartEnroll v4 is only hosted on sandbox-access. At its release this becomes true everywhere, with the API's own check. */
-    get smartEnrollV4Available(): boolean {
+    smartEnrollV4Available: true,
+    /** Shows the switch between today's design and a new one. Never where customers are. */
+    get designSwitchAvailable(): boolean {
         return isStaging() || isSandbox();
     },
     get documentationBaseUrl(): string {

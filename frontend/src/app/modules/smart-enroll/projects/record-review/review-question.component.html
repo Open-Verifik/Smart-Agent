@@ -1,0 +1,128 @@
+@let r = review();
+
+@if (outcome(); as done) {
+    <h2>
+        {{
+            (done.approved
+                ? 'smartEnrollProjects.review.decided.approved'
+                : 'smartEnrollProjects.review.decided.declined'
+            ) | transloco
+        }}
+    </h2>
+    <p class="lead">
+        {{
+            (done.who ? 'smartEnrollProjects.review.decided.by' : 'smartEnrollProjects.review.decided.byReviewer')
+                | transloco: { who: done.who, when: done.when }
+        }}
+    </p>
+    @if (done.note) {
+        <p class="note">{{ 'smartEnrollProjects.review.decided.note' | transloco: { note: done.note } }}</p>
+    }
+    @if (needed().length) {
+        <div class="also also--decided">
+            <p>{{ 'smartEnrollProjects.review.decided.needed' | transloco }}</p>
+            <ul>
+                @for (reason of needed(); track reason.id) {
+                    <li>{{ reasonKey(reason) | transloco: reason.params }}</li>
+                }
+            </ul>
+        </div>
+    }
+} @else {
+    <h2>{{ 'smartEnrollProjects.review.headline.' + r.main.id | transloco }}</h2>
+
+    @if (r.main.params) {
+        <p class="lead">{{ reasonKey(r.main) | transloco: r.main.params }}</p>
+    }
+    @if (r.onlyOne) {
+        <p class="lead">{{ 'smartEnrollProjects.review.onlyOne' | transloco }}</p>
+    } @else if (r.others.length) {
+        <div class="also">
+            <p>{{ 'smartEnrollProjects.review.also' | transloco }}</p>
+            <ul>
+                @for (reason of r.others; track reason.id) {
+                    <li>{{ reasonKey(reason) | transloco: reason.params }}</li>
+                }
+            </ul>
+        </div>
+    }
+    @if (r.noReason) {
+        <p class="lead">{{ 'smartEnrollProjects.review.noReason' | transloco }}</p>
+    }
+}
+
+<div class="proof" [class.proof--photos-only]="!r.showRows">
+    @if (r.showRows) {
+        <div class="proof__fields">
+            <table class="fields">
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only">{{ 'smartEnrollProjects.review.field' | transloco }}</span></th>
+                        <th scope="col">{{ 'smartEnrollProjects.review.typed' | transloco }}</th>
+                        <th scope="col">{{ 'smartEnrollProjects.review.read' | transloco }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of r.rows; track row.key) {
+                        <tr>
+                            <th scope="row">{{ 'smartEnrollProjects.review.fields.' + row.key | transloco }}</th>
+                            <td [class.whole]="row.key !== 'name'" [attr.data-label]="'smartEnrollProjects.review.typedShort' | transloco">
+                                <span>
+                                    @for (word of row.typed; track $index) {
+                                        @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                                    } @empty {
+                                        <i>{{ 'smartEnrollProjects.review.notAsked' | transloco }}</i>
+                                    }
+                                </span>
+                            </td>
+                            <td [class.whole]="row.key !== 'name'" [attr.data-label]="'smartEnrollProjects.review.readShort' | transloco">
+                                <span>
+                                    @for (word of row.read; track $index) {
+                                        @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                                    } @empty {
+                                        <i>{{ 'smartEnrollProjects.review.notRead' | transloco }}</i>
+                                    }
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (r.registryName; as registry) {
+                <p class="registry">
+                    {{ 'smartEnrollProjects.review.registry' | transloco }}
+                    <b>
+                        @for (word of registry; track $index) {
+                            @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                        }
+                    </b>
+                </p>
+            }
+        </div>
+    }
+
+    @if (shownPhotos().length || missingPhotoKey()) {
+        <div class="photos">
+            @for (photo of shownPhotos(); track photo.labelKey) {
+                <button
+                    type="button"
+                    class="photo"
+                    [class.photo--portrait]="photo.portrait"
+                    (click)="openPhoto.emit({ src: photo.src, labelKey: photo.labelKey })"
+                >
+                    <img [src]="photo.src" alt="" />
+                    <span>{{ photo.labelKey | transloco }}</span>
+                </button>
+            }
+            @if (missingPhotoKey(); as key) {
+                <p class="photos__missing">{{ key | transloco }}</p>
+            }
+        </div>
+    }
+</div>
+
+@if (r.topic === 'background') {
+    <button type="button" class="more" (click)="seeBackground.emit()">
+        {{ 'smartEnrollProjects.review.seeBackground' | transloco }}
+    </button>
+}

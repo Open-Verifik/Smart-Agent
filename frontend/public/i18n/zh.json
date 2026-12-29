@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "收到 API 请求后，每日柱状图将自动显示在此处。",
             "openPostman": "打开 Postman Studio",
             "leadingShare": "最高占比",
-            "requestsShort": "次"
+            "requestsShort": "次",
+            "thisWeek": "本周"
         },
         "shortcuts": {
             "title": "快捷访问",
@@ -2538,6 +2539,101 @@
             "pendingReviews": "{{count}} 条人工审核",
             "openTickets": "{{count}} 个待处理工单",
             "lowCredits": "余额偏低: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+            },
+            "waiting": {
+                "one": "有 1 人在等你处理",
+                "many": "有 {{count}} 人在等你处理",
+                "longest": "等待最久：{{time}}。",
+                "time": "已等待 {{time}}。",
+                "review": "审核 {{name}}",
+                "seeAll": "查看全部 {{count}} 人"
+            },
+            "clear": {
+                "title": "没有人在等你处理",
+                "lead": "所有注册都有结果了",
+                "body": "如果有注册需要人工查看，会显示在这里。",
+                "action": "查看最近的注册"
+            },
+            "first": {
+                "title": "你想先核验什么？",
+                "person": "个人",
+                "personBody": "在官方来源中查询证件号码并查看结果。",
+                "document": "证件",
+                "documentBody": "拍一张身份证件或驾照的照片，即可得到录入好的数据。",
+                "signUps": "注册的用户",
+                "signUpsBody": "发送链接，对方出示证件和面部，你就能看到谁通过了。"
+            },
+            "recent": {
+                "title": "继续上次的工作",
+                "project": "SmartEnroll 项目，{{when}}",
+                "report": "报告，{{when}}",
+                "chat": "聊天，{{when}}",
+                "empty": "你的项目、报告和聊天会显示在这里。"
+            },
+            "month": {
+                "title": "{{month}}至今",
+                "total": "已执行的查询",
+                "found": "已找到",
+                "notFound": "未找到或失败",
+                "credits": "剩余额度",
+                "showCharts": "显示地球仪和图表",
+                "hideCharts": "隐藏地球仪和图表",
+                "report": "用量报告"
+            },
+            "start": {
+                "title": "开始新任务",
+                "person": "核验个人",
+                "vehicle": "核验车辆",
+                "document": "扫描证件",
+                "project": "新建项目",
+                "all": "所有工具",
+                "hideAll": "隐藏工具",
+                "go": "开始"
+            },
+            "steps": {
+                "title": "边学边赚额度",
+                "reward": "${{amount}} 额度",
+                "done": "入门步骤：已完成 {{done}}/{{total}}。",
+                "waiting": "${{amount}} 额度等待批准。",
+                "goOn": "继续"
+            },
+            "developers": {
+                "title": "面向开发者",
+                "token": "获取令牌",
+                "tokenBody": "从你的代码中调用 Verifik",
+                "try": "试用 API",
+                "tryBody": "在浏览器中，无需代码",
+                "docs": "阅读文档"
+            },
+            "offer": {
+                "until": "截至 {{date}}。"
+            },
+            "tickets": {
+                "title": "支持：",
+                "open": "{{count}} 个未解决的工单。"
+            },
+            "news": {
+                "smartAccessTitle": "SmartAccess 新消息：",
+                "smartAccess": "每月 {{people}} 人免费登录。",
+                "humanIdTitle": "HumanID：",
+                "humanId": "用一张自拍证明对方是真人。",
+                "billingTitle": "新价格：",
+                "billing": "一个订阅涵盖全部功能，生物识别价格更低。",
+                "more": "查看更多"
+            },
+            "open": "打开",
+            "hide": "隐藏"
         }
     },
     "humanAuthnProjects": {
@@ -4162,6 +4258,11 @@
         "totalRequests": "{{count}} 个请求",
         "noRequests": "暂无生物识别 API 请求"
     },
+    "designSwitch": {
+        "label": "此页面的设计",
+        "today": "当前",
+        "new": "新设计"
+    },
     "smartEnrollProjects": {
         "title": "项目",
         "subtitle": "查看 Smart Enroll 项目并打开注册记录。",
@@ -4934,7 +5035,8 @@
                 "backgroundNotRun": "背景调查没有结果，因此注册无法自动完成。",
                 "backgroundIncomplete": "{{total}} 个背景调查来源中只有 {{answered}} 个作出回应，因此注册无法自动完成。",
                 "backgroundRecordsFound": "背景调查发现了记录。",
-                "notRecorded": "此记录未保存原因。请先查看每个步骤再做决定。"
+                "notRecorded": "此记录未保存原因。请先查看每个步骤再做决定。",
+                "listHit": "该姓名可能在国际名单上。名单仅按姓名查询，因此也可能是他人。"
             },
             "overrideStatus": "更改状态",
             "triage": {
@@ -5096,7 +5198,8 @@
                 "faceMatchScore": "人脸匹配 {{score}}%",
                 "livenessScore": "活体检测 {{score}}%",
                 "humanIdFaceMismatch": "已签发，人脸不匹配",
-                "background": "背景核查"
+                "background": "背景核查",
+                "humanIdNotIssued": "未签发"
             },
             "humanIdCard": {
                 "title": "零知识 HumanID",
@@ -6070,7 +6173,8 @@
                 "failed": "失败",
                 "review": "待审核",
                 "pending": "待完成",
-                "skipped": "已跳过"
+                "skipped": "已跳过",
+                "notChecked": "未核查"
             },
             "showingRange": "显示第 {{start}}–{{end}} 条，共 {{total}} 条",
             "rowsPerPage": "每页",
@@ -6137,6 +6241,144 @@
                 "backgroundHit": "背景命中",
                 "manualReview": "人工审核",
                 "redFlags": "{{count}} 项标记"
+            }
+        },
+        "review": {
+            "undo": "撤销",
+            "approve": "批准",
+            "decline": "拒绝",
+            "askNewPhoto": "要求重新拍照",
+            "undoHint": "10 秒内可以撤销",
+            "approvedHere": "您已批准此注册",
+            "declinedHere": "您已拒绝此注册",
+            "sent": "{{when}}提交",
+            "sealsCount": "{{total}} 个印章中已盖 {{done}} 个。",
+            "faceMatches": "人脸与证件照片一致（{{score}}%）。",
+            "seeBackground": "查看各来源的结果",
+            "onlyOne": "只有这一项需要查看，其余均已通过。",
+            "also": "还请查看：",
+            "noReason": "没有保存原因。请查看所有核验后再决定。",
+            "field": "字段",
+            "typed": "表单填写",
+            "read": "证件读取",
+            "typedShort": "表单",
+            "readShort": "证件",
+            "notAsked": "未填写",
+            "notRead": "未读取",
+            "registry": "官方登记显示",
+            "fields": {
+                "name": "姓名",
+                "documentNumber": "证件号码",
+                "dateOfBirth": "出生日期"
+            },
+            "seal": {
+                "email": "邮箱",
+                "phone": "电话",
+                "document": "证件",
+                "face": "人脸",
+                "name": "姓名",
+                "background": "背景",
+                "passed": "已通过",
+                "open": "需要查看",
+                "accepted": "审核人员已接受"
+            },
+            "photo": {
+                "selfie": "自拍",
+                "portrait": "证件照片",
+                "front": "证件正面",
+                "back": "证件背面",
+                "enlargeSelfie": "放大自拍",
+                "selfieNotStored": "自拍已不在此处：该项目不会长期保存。",
+                "documentNotStored": "证件照片已不在此处：该项目不会长期保存。"
+            },
+            "toast": {
+                "approved": "已批准 {{name}}",
+                "declined": "已拒绝 {{name}}",
+                "failed": "对 {{name}} 的决定未能保存，该注册仍在等待。",
+                "open": "打开",
+                "close": "关闭"
+            },
+            "headline": {
+                "listHit": "该姓名可能在国际名单上",
+                "backgroundRecordsFound": "背景核查发现了记录",
+                "livenessFailed": "无法确定自拍由真人拍摄",
+                "faceCompareFailed": "自拍与证件照片不像",
+                "typedNameMismatch": "表单姓名与证件姓名不同",
+                "nameDiffers": "表单姓名与证件不完全一致",
+                "namesMismatch": "姓名与官方登记不符",
+                "compareNoDocumentFace": "无法读取证件上的人脸",
+                "compareNotRun": "自拍未与证件比对",
+                "documentUnverified": "证件无法自动核验",
+                "documentCategoryUnknown": "无法识别证件类型",
+                "validationTimeout": "证件核验超时并已停止",
+                "generic": "证件需要查看",
+                "documentCopy": "证件照片可能是复印件或屏幕",
+                "backgroundIncomplete": "背景核查未完成",
+                "backgroundNotRun": "背景核查没有结果",
+                "numberDiffers": "表单号码与证件号码不同",
+                "birthDiffers": "表单出生日期与证件不同",
+                "manualReviewRequested": "有人要求人工决定",
+                "staleThreshold": "人脸比对使用了旧的最低标准",
+                "notRecorded": "此注册正等待您的决定"
+            },
+            "reason": {
+                "listHit": "国际名单上可能有同名者",
+                "backgroundRecordsFound": "背景核查发现记录",
+                "livenessFailed": "真人检测 {{score}}%，需要 {{threshold}}%",
+                "faceCompareFailed": "人脸匹配 {{score}}%，需要 {{threshold}}%",
+                "typedNameMismatch": "表单姓名属于他人",
+                "nameDiffers": "表单姓名与证件不完全一致",
+                "namesMismatch": "姓名匹配 {{score}}%，需要 80%",
+                "compareNoDocumentFace": "未能从证件读取人脸",
+                "compareNotRun": "人脸未比对",
+                "documentUnverified": "证件无法自动核验",
+                "documentCategoryUnknown": "证件类型未知",
+                "validationTimeout": "证件核验超时",
+                "generic": "已保存的原因：{{reason}}",
+                "documentCopy": "证件照片可能是复印件或屏幕",
+                "backgroundIncomplete": "{{total}} 个背景来源中有 {{answered}} 个已回复",
+                "backgroundNotRun": "背景核查没有结果",
+                "numberDiffers": "证件号码不同",
+                "birthDiffers": "出生日期不同",
+                "manualReviewRequested": "已要求人工审核",
+                "staleThreshold": "人脸最低标准原为 {{stored}}%，现为 {{configured}}%",
+                "notRecorded": "此注册没有保存原因"
+            },
+            "newPhoto": {
+                "title": "要求重新拍照",
+                "explain": "{{name}} 会收到 48 小时内有效的链接。重新要求的照片将从此注册中移除。",
+                "document": {
+                    "title": "证件和自拍",
+                    "text": "由于自拍要与证件比对，两者都需重新拍摄。"
+                },
+                "liveness": {
+                    "title": "仅自拍",
+                    "text": "证件照片保持不变。"
+                },
+                "sendEmail": "将链接发送至 {{email}}",
+                "sending": "正在发送…",
+                "copyLink": "复制链接并自行发送",
+                "cancel": "取消",
+                "close": "关闭",
+                "failed": "没有任何更改。未能要求重新拍照，请重试。",
+                "linkFailed": "该注册已可重新拍照，但链接未发送。请重试或复制链接。",
+                "copyByHand": "浏览器不允许自动复制，请手动复制此链接。",
+                "done": {
+                    "email": "已通过电子邮件要求 {{name}} 重新拍照",
+                    "link": "{{name}} 的链接已复制。发送给对方即可要求重新拍照。"
+                }
+            },
+            "decided": {
+                "approved": "此注册已批准",
+                "declined": "此注册已拒绝",
+                "approvedShort": "已批准",
+                "declinedShort": "已拒绝",
+                "by": "由 {{who}} 于 {{when}} 决定。",
+                "byReviewer": "由审核人员于 {{when}} 决定。",
+                "note": "备注：{{note}}",
+                "needed": "当时需要查看：",
+                "accepted": "审核人员已接受待确认的部分。",
+                "change": "更改决定"
             }
         }
     },
@@ -8728,7 +8970,9 @@
         "hero": {
             "title": "适用于 Verifik 所有流程的积分",
             "subtitle": "积分可用于 SmartCheck、SmartEnroll、API 请求以及 Verifik 平台上的身份验证流程。"
-        }
+        },
+        "breadcrumbBilling": "账单",
+        "validityBadge": "12 个月内有效"
     },
     "paymentReturn": {
         "title": "付款状态",
@@ -13482,7 +13726,17 @@
             "inviteLinkCopied": "直接 KYC 核身链接已复制到剪贴板",
             "approvedSuccess": "企业 KYB 档案已成功审批通过",
             "rejectedSuccess": "档案已标记为已驳回",
-            "resubmissionSuccess": "重新提交请求已发送至企业"
+            "resubmissionSuccess": "重新提交请求已发送至企业",
+            "noAnswer": "未响应的核验：{{count}}",
+            "askAgainHint": "只会重新查询这些，且只对有响应的收费。",
+            "askAgain": "重新查询",
+            "asking": "正在查询…",
+            "allAnswered": "所有核验现已有结果。",
+            "stillNoAnswer": "部分核验仍未响应，请稍后再试。",
+            "askAgainFailed": "无法重新查询，请稍后再试。",
+            "papersAsked": "已通过邮件向公司索要。",
+            "papersAskedNoEmail": "请求已记入档案，但邮件未发出。请自行通知公司。",
+            "papersNotAsked": "未能索要文件，公司没有收到任何内容。请重试。"
         },
         "setup": {
             "newProjectBreadcrumb": "新建 KYB 项目",
@@ -13491,7 +13745,9 @@
             "loadError": "加载 SmartBusiness 项目失败",
             "demoLoaded": "已成功加载 KYB 演示数据",
             "savedSuccess": "SmartBusiness 项目保存成功",
-            "savedSandbox": "SmartBusiness 项目已保存在本地沙盒模式",
+            "saveFailed": "项目未能保存，没有任何更改。请重试。",
+            "saveNeedsDocument": "尚未保存。请至少为其中一个国家选择一份文件，然后重新保存。",
+            "saveNameTaken": "尚未保存。已有同名项目。请更改名称后重新保存。",
             "stepXof6": "第 {{step}} / 6 步",
             "steps": {
                 "basic_setup": "基础设置",
@@ -13819,6 +14075,32 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "自动核验公司",
+                    "description": "查询下方所选的官方登记和名单，并消耗您的积分。全部通过的公司无需审核员即可获批。",
+                    "noRegistry": "无法按税号查询登记：由审核员核对",
+                    "total": "{{amount}} 积分",
+                    "note": "您的套餐可能改变这些价格。未响应的来源不收费。如果公司查询其他税号，该查询也会收费，最多五个。",
+                    "byReviewer": "非自动：由审核员核对",
+                    "off": "已关闭。审核员核对每家公司。",
+                    "on": "已开启。审核员只需查看未全部通过的公司。",
+                    "most": "一家公司的最高费用（标价）",
+                    "people": "公司人数",
+                    "fewer": "减少一人",
+                    "more": "增加一人",
+                    "registryLine": "登记",
+                    "companyLine": "公司名单查询",
+                    "peopleLine": "每人名单查询",
+                    "lists": "名单：{{count}}",
+                    "oneRegistry": "如果选择多个登记来源，只对第一个响应的来源收费。",
+                    "showAll": "显示全部 {{count}} 个名单",
+                    "showChosen": "只显示已选名单",
+                    "for": {
+                        "company": "每家公司",
+                        "person": "每人",
+                        "both": "每家公司和每人"
+                    }
                 }
             },
             "reps": {
@@ -13929,6 +14211,294 @@
                 "finishAndSubmitBtn": "完成并提交 KYB 企业档案",
                 "continueBtn": "继续",
                 "windowTitle": "KYB 实时预览"
+            }
+        },
+        "review": {
+            "back": "所有公司",
+            "noName": "尚未填写名称的公司",
+            "state": {
+                "filling": "填写中",
+                "waiting": "等待您决定",
+                "asked": "等待公司回复",
+                "approved": "已批准",
+                "declined": "未批准"
+            },
+            "summary": {
+                "filling": "公司尚未提交档案。以下是目前的内容。",
+                "asked": "您已向公司索要文件。不等文件也可以做决定。",
+                "clean": "我们检查的各项均无问题，只差您的决定。",
+                "one": "决定之前，有一件事需要您查看。",
+                "many": "决定之前，有 {{count}} 件事需要您查看。",
+                "approved": "该公司已获批准。证据保留在此。",
+                "declined": "该公司未获批准。证据保留在此。"
+            },
+            "lookTitle": "请先查看这些",
+            "lookedTitle": "曾需查看的事项",
+            "passedTitle": "已通过的项目",
+            "lookAt": "查看",
+            "askAgain": "重新查询",
+            "asking": "查询中…",
+            "askAgainHint": "只重新查询没有答复的项目，且仅在得到答复时收费。",
+            "find": {
+                "nothingAsked": {
+                    "title": "尚未查询登记处和制裁名单",
+                    "text": "这并不代表没有问题。批准前请自行核实该公司。"
+                },
+                "registryNotAsked": {
+                    "title": "尚未查询官方登记处",
+                    "text": "批准前请确认该公司确实存在。"
+                },
+                "registryNotCovered": {
+                    "title": "我们无法查询该国的登记处",
+                    "text": "批准前请确认该公司确实存在。"
+                },
+                "registrySilent": {
+                    "title": "官方登记处没有答复",
+                    "text": "目前还不知道该公司是否在册。"
+                },
+                "registryUnknown": {
+                    "title": "官方登记处查无此公司",
+                    "text": "税号可能有误，或者公司刚成立。"
+                },
+                "registryInactive": {
+                    "title": "登记处显示该公司并非存续状态",
+                    "text": "已找到该公司，但它并未经营。"
+                },
+                "registryName": {
+                    "title": "登记处的名称不同",
+                    "text": "该税号属于另一个名称的公司。"
+                },
+                "listHit": {
+                    "title": "{{name}} 可能在制裁名单上",
+                    "text": "可能是同名者，请核对详细信息。"
+                },
+                "listHitUnnamed": {
+                    "title": "制裁名单上可能有匹配项",
+                    "text": "可能是同名者，请核对详细信息。"
+                },
+                "listsNotAsked": {
+                    "title": "尚未查询制裁名单",
+                    "text": "这并不代表没有问题。请自行核查这些姓名。"
+                },
+                "listsSilent": {
+                    "title": "部分制裁名单没有答复",
+                    "text": "对 {{names}} 而言，这并不代表没有问题。"
+                },
+                "saysShare": {
+                    "title": "{{name}} 表示其持股为 {{stated}}%",
+                    "text": "公司填写的是 {{share}}%。"
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} 表示自己不是所有者",
+                    "text": "请向公司确认谁是所有者。"
+                },
+                "saysStranger": {
+                    "title": "发给 {{name}} 的链接被其他人收到了",
+                    "text": "公司提供的邮箱或电话可能有误。"
+                },
+                "saysFraud": {
+                    "title": "{{name}} 表示不认识该公司",
+                    "text": "对方举报这可能是欺诈。决定前请先与其沟通。"
+                },
+                "personFailed": {
+                    "title": "{{name}} 未通过证件和人脸核验",
+                    "text": "打开核验记录查看原因。"
+                },
+                "personToReview": {
+                    "title": "{{name}} 的身份核验需要人工查看",
+                    "text": "请将照片与证件比对。"
+                },
+                "peoplePending": {
+                    "title": "并非所有人都已完成",
+                    "text": "尚未完成证件和人脸核验：{{names}}。"
+                },
+                "signer": {
+                    "title": "{{name}} 未被列为签字人",
+                    "text": "登记处或文件中写的是其他人。"
+                },
+                "address": {
+                    "title": "地址不一致",
+                    "text": "公司填写的是 {{company}}，我们还查到 {{other}}。"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}已被拒绝",
+                    "text": "请向公司索要另一份。"
+                },
+                "paperWithout": {
+                    "title": "公司表示没有：{{paper}}",
+                    "text": "理由：{{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "公司表示没有：{{paper}}",
+                    "text": "未说明原因。"
+                },
+                "noPapers": {
+                    "title": "公司未提交任何文件",
+                    "text": "没有可与其填写内容对照的资料。"
+                }
+            },
+            "passed": {
+                "company": {
+                    "title": "公司",
+                    "text": "官方登记处已确认。"
+                },
+                "lists": {
+                    "title": "制裁名单",
+                    "text": "无匹配。"
+                },
+                "owners": {
+                    "title": "所有者",
+                    "text": "已核验：{{count}}/{{count}}"
+                },
+                "signer": {
+                    "title": "代表人",
+                    "text": "{{name}} 已通过证件和人脸核验。"
+                }
+            },
+            "compare": {
+                "title": "各来源的说法",
+                "text": "差异会标出，绝不隐藏。",
+                "fact": "项目",
+                "registry": "登记处",
+                "paper": "文件",
+                "company": "公司",
+                "result": "结果",
+                "name": "法定名称",
+                "taxNumber": "税号",
+                "address": "地址",
+                "founded": "成立日期",
+                "signs": "签字人",
+                "nothing": "无内容",
+                "same": "一致",
+                "different": "不同"
+            },
+            "details": {
+                "tradeName": "商业名称",
+                "email": "邮箱",
+                "phone": "电话",
+                "website": "网站",
+                "fileId": "档案编号"
+            },
+            "owners": {
+                "title": "所有者与签字人",
+                "owner": "所有者",
+                "signer": "代表公司签字",
+                "signs": "代表公司签字",
+                "identity": "证件和人脸",
+                "identityIs": {
+                    "ok": "已通过",
+                    "look": "需人工查看",
+                    "bad": "未通过",
+                    "none": "未完成"
+                },
+                "lists": "制裁名单",
+                "listsAre": {
+                    "ok": "无匹配",
+                    "look": "暂无答复",
+                    "bad": "可能匹配",
+                    "none": "未查询"
+                },
+                "failedTries": "此前未通过次数：{{count}}",
+                "confirmed": "已通过本人链接确认持股。",
+                "open": "查看核验",
+                "resend": "重新发送链接",
+                "copy": "复制链接",
+                "none": "公司尚未添加任何人。"
+            },
+            "papers": {
+                "title": "文件",
+                "open": "打开",
+                "read": "从中读取的内容",
+                "rejected": "已拒绝",
+                "none": "公司未提交任何文件。"
+            },
+            "sources": {
+                "title": "信息来源",
+                "text": "查询时间与答复。",
+                "none": "尚未就该公司查询任何来源。",
+                "source": "来源",
+                "about": "对象",
+                "asked": "查询时间",
+                "answer": "答复",
+                "noDate": "无时间记录",
+                "registry": "官方登记处",
+                "registryIs": {
+                    "ok": "已确认",
+                    "look": "无法确认",
+                    "none": "无答复"
+                },
+                "list": {
+                    "ok": "无匹配",
+                    "bad": "可能匹配",
+                    "none": "无答复"
+                },
+                "said": "名单上的内容"
+            },
+            "history": {
+                "title": "历史记录",
+                "sent": "公司提交了档案",
+                "approved": "已批准",
+                "declined": "未批准",
+                "review": "转入审核",
+                "asked": "已索要文件",
+                "newTry": "有人获得重试机会",
+                "answered": "一位所有者已答复",
+                "removed": "有人被移除",
+                "checks": "自动核查已完成",
+                "paperApproved": "一份文件已批准",
+                "paperRejected": "一份文件已拒绝"
+            },
+            "decide": {
+                "title": {
+                    "choose": "您的决定",
+                    "approve": "批准该公司？",
+                    "ask": "您需要什么？",
+                    "decline": "不批准该公司？"
+                },
+                "decided": {
+                    "approved": "已批准",
+                    "declined": "未获批准"
+                },
+                "back": "返回决定",
+                "changeHint": "如果情况有变，您可以更改决定。",
+                "filling": "公司提交档案后，您才能索要文件。",
+                "askedFor": "公司仍需提交：",
+                "approve": "批准",
+                "approveChecked": "登记处和名单均无问题",
+                "approveByHand": "人工批准，需写明理由",
+                "ask": "索要资料",
+                "askHint": "文件，或更清晰的版本",
+                "decline": "不批准",
+                "declineHint": "理由仅您的团队可见",
+                "approveText": "登记处已确认，名单无匹配。",
+                "byHandText": "登记处或制裁名单核查未进行或未通过。请说明您如何核实该公司。",
+                "declineText": "公司会得知未获批准，但看不到您的理由。",
+                "reasonLabel": "您如何核实",
+                "noteLabel": "理由（选填）",
+                "whyLabel": "请说明原因",
+                "otherLabel": "哪一种？",
+                "companyReads": "公司会在附有档案链接的邮件中看到这段话。",
+                "teamReads": "保存在历史记录中，仅您的团队可见。",
+                "error": {
+                    "reason": "请写明您如何核实该公司。",
+                    "paper": "请至少选择一份文件。",
+                    "other": "请写明您需要哪份文件。",
+                    "why": "请说明原因，以便公司提交正确的文件。"
+                },
+                "saving": "保存中…",
+                "send": {
+                    "approve": "批准",
+                    "decline": "不批准",
+                    "ask": "发送"
+                }
+            },
+            "paper": {
+                "business_document": "公司登记证明",
+                "tax_document": "税务证明",
+                "proof_of_address": "地址证明",
+                "bylaws": "显示所有者的文件",
+                "bank_document": "银行证明",
+                "other": "其他"
             }
         }
     },
@@ -15287,7 +15857,8 @@
             "backgroundNotRun": "背景核查没有结果",
             "backgroundIncomplete": "背景核查：{{total}} 个来源中有 {{answered}} 个响应",
             "backgroundRecordsFound": "背景核查发现记录",
-            "notRecorded": "未保存原因"
+            "notRecorded": "未保存原因",
+            "listHit": "可能与国际名单匹配"
         }
     },
     "pricingPage": {
@@ -15569,5 +16140,96 @@
         "someSkipped": "使用 {{documentType}} 时，将执行 {{ok}} 个步骤，跳过 {{skipped}} 个",
         "viewStepDetails": "查看各步骤详情",
         "defaultBatchName": "快速验证"
+    },
+    "billingNews": {
+        "eyebrow": "账单新动态",
+        "title": "一个订阅涵盖全部产品，生物识别价格更低",
+        "plansBody": "一个套餐即可享受 SmartCheck、SmartFleet、SmartEnroll、SmartAccess、HumanID 和 SmartBusiness 的折扣，无需再为每个产品单独订阅。",
+        "homeBody": "HumanID（低至 $0.070）和 Scan Agent（低至 $0.025）降价，SmartAccess 每月 50,000 人免费，充值积分 12 个月有效，旧账户的人脸存储再延长 60 天。",
+        "pillRates": "HumanID 低至 $0.070，Scan Agent 低至 $0.025",
+        "pillTopUp": "充值积分 12 个月有效",
+        "pillStorage": "旧账户的人脸存储再延长 60 天",
+        "cta": "查看套餐和价格",
+        "dismiss": "关闭账单动态"
+    },
+    "unifiedCredits": {
+        "label": "统一积分",
+        "payg": "按量付费",
+        "fromOnPlans": "订阅套餐低至 {{price}}",
+        "plansAndPricing": "套餐与价格",
+        "addCredits": "添加积分",
+        "unit": {
+            "smartEnroll": "流程",
+            "smartAccess": "人（超出免费的 50,000 人后）",
+            "humanId": "次验证",
+            "smartBusiness": "次查询",
+            "smartFleet": "次验证"
+        },
+        "flow": {
+            "smartEnroll": "基础 KYC 流程（Scan Agent + HumanID 活体检测 + 1:1 人脸比对）",
+            "smartAccess": "通行密钥、OIDC 或魔法链接登录 · 所有套餐每月 50,000 人免费 · HumanID 活跃用户免收",
+            "humanId": "HumanID 验证",
+            "smartBusiness": "官方企业登记查询（KYB）",
+            "smartFleet": "自动核查车辆和驾驶员登记信息，按套餐 API 单价计费 · 无监控费"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "注册",
+        "completed": "已完成",
+        "perEnrollment": "每次注册",
+        "finishSetup": "完成设置后即可查看每次注册的费用。",
+        "carrierRate": "短信 / WhatsApp 按运营商费率另计",
+        "items": {
+            "emailOtp": "邮箱验证码",
+            "phoneOtp": "短信 / WhatsApp 验证码",
+            "documentScan": "证件扫描",
+            "documentLiveness": "证件真实性检测",
+            "liveness": "HumanID 活体检测",
+            "faceMatch": "人脸比对（自拍与证件）",
+            "identityLookup": "官方身份查询",
+            "backgroundCheck": "背景调查",
+            "amlScreening": "反洗钱与制裁筛查",
+            "humanId": "HumanID 签发",
+            "humanIdSession": "HumanID 会话（含自拍）",
+            "humanIdActiveUser": "HumanID 活跃用户（每月）"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "关闭 HumanID 提示",
+        "titleBefore": "确认对方是真人，每次仅",
+        "titleAfter": "。",
+        "body": "HumanID 将实时自拍转换为由用户自己保管的加密凭证。我们从不存储人脸图像或生物特征模板，因此没有可被攻破的生物特征数据库。",
+        "tilePrice": "每次验证，按量付费",
+        "tileStored": "存储的生物特征",
+        "tileMinimum": "每月最低消费",
+        "setUp": "设置 HumanID 流程",
+        "tryDemo": "试用演示",
+        "fromOnPlans": "订阅套餐低至 {{price}}",
+        "tableCaption": "HumanID 与一般身份验证服务商的比较",
+        "tableFeature": "项目",
+        "tableTypical": "一般 KYC 服务商",
+        "rows": {
+            "fullCheck": {
+                "label": "完整身份验证（证件、活体、人脸比对）",
+                "humanId": "{{price}}",
+                "typical": "{{low}} 至 {{high}}"
+            },
+            "minimum": {
+                "label": "每月最低消费",
+                "humanId": "无",
+                "typical": "最高 {{max}}"
+            },
+            "images": {
+                "label": "人脸图像与模板",
+                "humanId": "从不存储",
+                "typical": "通常由服务商保留"
+            },
+            "holder": {
+                "label": "身份由谁持有",
+                "humanId": "您的用户，以加密凭证形式",
+                "typical": "服务商"
+            }
+        },
+        "footnote": "按量付费标价（美元）。其他服务商数据为截至 2026 年 12 月的公开标价。"
     }
 }
