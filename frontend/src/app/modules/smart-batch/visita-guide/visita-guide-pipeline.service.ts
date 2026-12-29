@@ -12,7 +12,7 @@ import { ReportSection, SmartReportService, SmartReportTemplate } from '../smart
 import { canonicalChainField, chainStepFeedTemplates } from '../endpoint-chain.util';
 import { chainStepFeedTemplatesFromGraph, endpointNodes, FlowGraph } from '../endpoint-flow-graph.util';
 import { allowedQueryFields } from '../query-modes.util';
-import { defaultSystemKey, GuideEntity, GUIDE_COUNTRIES } from './visita-guide.catalog';
+import { countryNameForIso, defaultSystemKey, GuideEntity } from './visita-guide.catalog';
 
 export const serializeVisitaFlow = (graph: FlowGraph): FlowGraph => ({
     nodes: graph.nodes.map((node) => ({
@@ -221,7 +221,7 @@ export class VisitaGuidePipelineService {
             mergedSections.push(...remapSections(clone.template?.sections, seqMap));
         }
 
-        const country = GUIDE_COUNTRIES.find((item) => item.iso === iso)?.name ?? 'Colombia';
+        const country = countryNameForIso(iso) || 'Colombia';
         const created = await firstValueFrom(
             this._batch.createConfiguration({
                 name,
@@ -292,7 +292,7 @@ export class VisitaGuidePipelineService {
         executor: SmartBatchExecutor,
         graph?: FlowGraph
     ): Promise<GuidePipelineResult> {
-        const country = GUIDE_COUNTRIES.find((item) => item.iso === iso)?.name ?? 'Colombia';
+        const country = countryNameForIso(iso) || 'Colombia';
         const created = await firstValueFrom(
             this._batch.createConfiguration({
                 name,

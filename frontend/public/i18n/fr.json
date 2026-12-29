@@ -419,7 +419,7 @@
         "paramFilterClear": "Clear filters",
         "paramFieldDocumentType": "Document type",
         "paramFieldDocumentNumber": "Document number",
-        "paramFieldPlate": "Plate",
+        "paramFieldPlate": "Plaque",
         "paramFieldDateOfBirth": "Date of birth",
         "paramFieldIssueDate": "Issue date",
         "paramFieldExpirationDate": "Expiration date",
@@ -15957,5 +15957,135 @@
             }
         },
         "footnote": "Prix publics à l’usage, en USD. Ceux des autres fournisseurs sont des prix publiés en décembre 2026."
+    },
+    "reportsStart": {
+        "title": "Que voulez-vous vérifier ?",
+        "kind": {
+            "citizen": "Personne",
+            "vehicle": "Véhicule",
+            "company": "Entreprise"
+        },
+        "report": {
+            "citizen": "Rapport sur une personne",
+            "vehicle": "Rapport sur un véhicule",
+            "company": "Rapport sur une entreprise"
+        },
+        "level": {
+            "basic": "Essentiel",
+            "standard": "Standard",
+            "full": "Complet"
+        },
+        "howMuch": "Niveau de recherche",
+        "country": "Pays",
+        "document": {
+            "citizen": "Sa pièce d’identité",
+            "vehicle": "Pièce d’identité du propriétaire",
+            "company": "Numéro fiscal",
+            "checkDigit": "Chiffre de contrôle"
+        },
+        "types": {
+            "CC": "Carte de citoyenneté (CC)",
+            "CE": "Carte d’étranger (CE)",
+            "PA": "Passeport (PA)",
+            "NIT": "Numéro fiscal (NIT)",
+            "PEP": "Permis spécial de séjour (PEP)",
+            "PPT": "Permis de protection temporaire (PPT)"
+        },
+        "oneSource": "1 source",
+        "sources": "{{count}} sources",
+        "get": "Obtenir le rapport pour {{price}}",
+        "choose": "Choisir les sources vous-même",
+        "includes": "Ce que contient le rapport",
+        "sample": "Voir un exemple gratuit",
+        "sampleTitle": "Exemple de rapport",
+        "sampleNote": "Les données sont inventées. Rien n’est facturé.",
+        "sampleLoading": "Préparation de l’exemple…",
+        "sampleFailed": "L’exemple n’a pas pu être chargé. Fermez-le et réessayez.",
+        "close": "Fermer",
+        "missing": "Remplissez le champ vide pour obtenir le rapport.",
+        "credits": "Il vous manque {{amount}} de crédits pour ce rapport.",
+        "addCredits": "Ajouter des crédits",
+        "newPrice": "Le prix de ce rapport est maintenant de {{amount}}. Appuyez de nouveau sur le bouton pour l’accepter.",
+        "noLevels": "Il n’y a pas encore de rapport prêt de ce type pour ce pays : {{country}}. Vous pouvez choisir les sources vous-même.",
+        "loading": "Chargement des sources et des prix",
+        "loadFailed": "Les sources n’ont pas pu être chargées.",
+        "retry": "Réessayer",
+        "latest": "Derniers rapports",
+        "more": "Voir plus",
+        "open": "Ouvrir",
+        "records": "{{count}} enregistrements",
+        "state": {
+            "ready": "Prêt",
+            "missing": "Données manquantes",
+            "checking": "En cours",
+            "waiting": "Pas commencé",
+            "paused": "En pause",
+            "stopped": "Arrêté",
+            "failed": "Échec"
+        },
+        "list": {
+            "title": "Plusieurs à la fois :",
+            "text": "importez un tableur et obtenez ce rapport pour chaque ligne.",
+            "action": "Importer une liste"
+        },
+        "saved": {
+            "title": "Recherches enregistrées :",
+            "one": "1 ensemble de sources à relancer.",
+            "text": "{{count}} ensembles de sources à relancer.",
+            "action": "Les voir"
+        },
+        "design": {
+            "title": "Modèle de rapport :",
+            "ready": "{{count}} modèles prêts. Choisissez ce qu’il montre.",
+            "logo": "Vous pouvez ajouter votre logo.",
+            "logoPrice": "Votre logo coûte {{price}} de plus par rapport.",
+            "action": "Voir les modèles"
+        },
+        "about": {
+            "co_citizen_basic": "Nom et pièce d’identité à l’état civil",
+            "co_citizen_standard": "Pour embaucher ou louer : police, tribunaux, dettes et santé",
+            "co_citizen_full": "Pour la conformité : ajoute sanctions, fonctions publiques et presse",
+            "co_vehicle_basic": "Le registre officiel RUNT",
+            "co_vehicle_standard": "Amendes, accidents, sinistres et valeur",
+            "co_vehicle_full": "Tout le Standard, plus les anciens propriétaires",
+            "co_company_basic": "Numéro fiscal et raison sociale à la DIAN",
+            "co_company_standard": "Pour les nouveaux fournisseurs : facturation et dettes publiques",
+            "co_company_full": "Pour la conformité : ajoute trois autorités de contrôle",
+            "pe_citizen_basic": "Nom et DNI auprès du RENIEC",
+            "pe_citizen_standard": "Ajoute le permis de conduire et les fonctions publiques",
+            "pe_citizen_full": "Pour la conformité : ajoute les listes mondiales",
+            "pe_vehicle_basic": "Le registre SUNARP",
+            "pe_vehicle_standard": "Ajoute l’assurance obligatoire (SOAT)",
+            "pe_vehicle_full": "Ajoute le contrôle technique et les ordres de saisie"
+        },
+        "items": {
+            "identity_core": "Identité",
+            "identity": "Identité",
+            "police_records": "Antécédents de police",
+            "judicial_disciplinary": "Dossiers judiciaires et disciplinaires",
+            "financial_risk": "Débiteurs de l’État",
+            "labor_social": "Assurance santé",
+            "compliance_local": "Prison, presse et contrats publics",
+            "pep_screening": "Fonctions publiques et presse",
+            "politically_exposed": "Fonctions publiques",
+            "global_sanctions_core": "Sanctions : OFAC, ONU, UE, Royaume-Uni, Interpol",
+            "global_watchlists": "Sanctions et personnes recherchées",
+            "global_enforcement_edd": "Personnes recherchées et exclues",
+            "vehicle_registry": "Fiche du véhicule",
+            "traffic_fines": "Amendes du véhicule et du propriétaire",
+            "bogota_records": "Bogotá : accidents, amendes et taxes",
+            "medellin_fines": "Medellín : amendes",
+            "claims_value": "Sinistres et valeur",
+            "owner_history": "Anciens propriétaires",
+            "company_registry": "Immatriculation fiscale",
+            "supplier_risk": "Facturation et fournisseurs fictifs",
+            "supervision": "Autorités de contrôle",
+            "driver_profile": "Permis de conduire",
+            "insurance": "Assurance obligatoire (SOAT)",
+            "inspection_capture": "Contrôle technique et ordres de saisie",
+            "background": "Antécédents et registres officiels",
+            "watchlists_media": "Listes de surveillance et presse",
+            "other": "Autres sources"
+        }
     }
 }

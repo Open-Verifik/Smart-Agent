@@ -612,7 +612,9 @@ const seedFieldsForNode = (graph: FlowGraph, node: FlowGraphNode, profile: Chain
         ? [...new Set(requiredVisibleFields(node.feature).map((field) => canonicalChainField(field)))]
         : [];
     if (!optional) {
-        return required.length ? required : (profile?.inputs ?? []);
+        if (required.length) return required;
+        const hidden = new Set(hiddenPortsFor(graph, node.id, 'inputs'));
+        return (profile?.inputs ?? []).filter((field) => !hidden.has(field));
     }
     return optionalVisibleFields(graph, node, new Set(required));
 };
