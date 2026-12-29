@@ -37,7 +37,7 @@ describe('OnboardingService performance & cache optimizations', () => {
         service = TestBed.inject(OnboardingService);
     });
 
-    it('syncs completed tasks and sets all completed when all 12 tasks are finished', () => {
+    it('syncs completed tasks and sets all completed when every task is finished', () => {
         const mockPayload: OnboardingResponse = {
             data: {
                 client: 'cli_123',
@@ -59,8 +59,35 @@ describe('OnboardingService performance & cache optimizations', () => {
         expect(service.areAllTasksCompleted()).toBe(true);
     });
 
+    it('is no longer finished when new quests join a finished checklist', () => {
+        const done = { taskId: 'test_smartcheck', status: 'COMPLETED', rewarded: true, rewardAmount: 1 };
+        const added = { taskId: 'test_detect_face_demo', status: 'NOT_STARTED', rewarded: false, rewardAmount: 1 };
+        const answer = (tasks: unknown[]) =>
+            of({ data: { client: 'cli_1', isActivated: true, totalRewardedAmount: 1, tasks } });
+
+        httpMock.sendRequest.mockReturnValueOnce(answer([done]));
+        service.getOnboarding().subscribe();
+        expect(service.areAllTasksCompleted()).toBe(true);
+
+        httpMock.sendRequest.mockReturnValueOnce(answer([done, added]));
+        service.verifyAllTasks().subscribe();
+        expect(service.areAllTasksCompleted()).toBe(false);
+        expect(localStorage.getItem('verifik_onboarding_all_completed')).toBe('false');
+    });
+
     it('does NOT call backend when updateTaskStatus is called for a completed task', () => {
-        service.markTaskCompletedLocally('subscribe_smart_enroll');
+        httpMock.sendRequest.mockReturnValueOnce(
+            of({
+                data: {
+                    client: 'cli_1',
+                    isActivated: false,
+                    totalRewardedAmount: 1,
+                    tasks: [{ taskId: 'subscribe_smart_enroll', status: 'COMPLETED', rewarded: true, rewardAmount: 1 }],
+                },
+            })
+        );
+        service.getOnboarding().subscribe();
+        httpMock.sendRequest.mockClear();
 
         let emitted = false;
         service.updateTaskStatus('subscribe_smart_enroll', 'VISITED').subscribe(() => {

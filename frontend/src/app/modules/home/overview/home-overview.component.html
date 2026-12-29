@@ -1,7 +1,6 @@
 @let now = moment();
 
 <header class="top">
-    <design-switch class="top__switch" />
     <div class="top__words">
         @if (now === 'waiting' || now === 'clear') {
             <p class="top__hello">
@@ -139,30 +138,8 @@
     <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
 }
 
-@if (now === 'first') {
-    <div class="columns">
-        <section class="card">
-            <h2>{{ 'home.overview.steps.title' | transloco }}</h2>
-            @for (task of steps().next; track task.taskId) {
-                <div class="row">
-                    <div>
-                        <h3>{{ 'home.onboarding.tasks.' + task.taskId | transloco }}</h3>
-                        <p>
-                            {{
-                                'home.overview.steps.reward'
-                                    | transloco: { amount: (task.rewardAmount | number: '1.2-2') }
-                            }}
-                        </p>
-                    </div>
-                    <button type="button" class="link" (click)="startStep(task.taskId)">
-                        {{ 'home.overview.start.go' | transloco }}
-                        <span class="sr-only">{{
-                            'home.onboarding.tasks.' + task.taskId | transloco
-                        }}</span>
-                    </button>
-                </div>
-            }
-        </section>
+<div class="columns" [class.columns--one]="!questsPanel()">
+    @if (now === 'first') {
         <section class="card">
             <h2>{{ 'home.overview.developers.title' | transloco }}</h2>
             <div class="row">
@@ -206,9 +183,64 @@
                 >
             </div>
         </section>
-    </div>
-} @else {
-    <div class="columns">
+        <ng-container [ngTemplateOutlet]="quests" />
+    } @else {
+        <section class="card">
+            <div class="card__head">
+                <h2>{{ 'home.stats.title' | transloco }}</h2>
+                <p>{{ 'home.overview.month.title' | transloco: { month: monthName() } }}</p>
+            </div>
+            <dl class="figures" [class.figures--loading]="stats() === undefined">
+                <div>
+                    <dt>{{ 'home.stats.totalValidations' | transloco }}</dt>
+                    <dd>{{ (stats()?.total | number) ?? '–' }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'home.stats.successful' | transloco }}</dt>
+                    <dd>{{ (stats()?.ok | number) ?? '–' }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'home.stats.failed' | transloco }}</dt>
+                    <dd>{{ (stats()?.failed | number) ?? '–' }}</dd>
+                </div>
+                <div>
+                    <dt>{{ 'home.stats.creditsUsed' | transloco }}</dt>
+                    <dd>{{ (stats()?.credits | number: '1.2-2') ?? '–' }}</dd>
+                </div>
+            </dl>
+            <div class="card__links">
+                <button
+                    type="button"
+                    class="link"
+                    [attr.aria-expanded]="isOpen('charts')"
+                    (click)="toggle('charts')"
+                >
+                    {{
+                        (isOpen('charts')
+                            ? 'home.overview.month.hideCharts'
+                            : 'home.overview.month.showCharts'
+                        ) | transloco
+                    }}
+                </button>
+                <a class="link" routerLink="/settings/usage-report">{{
+                    'home.overview.month.report' | transloco
+                }}</a>
+                @if (credits() !== null) {
+                    <p class="card__balance">
+                        {{ 'home.overview.month.credits' | transloco }}
+                        <b>{{ credits() | number: '1.2-2' }}</b>
+                        @if (lowCredits()) {
+                            <a class="link link--inline" routerLink="/add-credits">{{
+                                'home.shortcuts.addCredits' | transloco
+                            }}</a>
+                        }
+                    </p>
+                }
+            </div>
+        </section>
+
+        <ng-container [ngTemplateOutlet]="quests" />
+
         <section class="card">
             <h2>{{ 'home.overview.recent.title' | transloco }}</h2>
             @if (recent(); as work) {
@@ -235,89 +267,39 @@
                 <p class="row row--empty" role="status">{{ 'home.stats.loading' | transloco }}</p>
             }
         </section>
-
-        <section class="card">
-            <h2>{{ 'home.overview.month.title' | transloco: { month: monthName() } }}</h2>
-            <dl>
-                @if (month(); as use) {
-                    <div>
-                        <dt>{{ 'home.overview.month.total' | transloco }}</dt>
-                        <dd>{{ use.total | number }}</dd>
-                    </div>
-                    <div>
-                        <dt>{{ 'home.overview.month.found' | transloco }}</dt>
-                        <dd>{{ use.found | number }}</dd>
-                    </div>
-                    <div>
-                        <dt>{{ 'home.overview.month.notFound' | transloco }}</dt>
-                        <dd>{{ use.notFound | number }}</dd>
-                    </div>
-                }
-                @if (credits() !== null) {
-                    <div>
-                        <dt>
-                            {{ 'home.overview.month.credits' | transloco }}
-                            @if (lowCredits()) {
-                                <a class="link link--inline" routerLink="/add-credits">{{
-                                    'home.shortcuts.addCredits' | transloco
-                                }}</a>
-                            }
-                        </dt>
-                        <dd>{{ credits() | number: '1.2-2' }}</dd>
-                    </div>
-                }
-            </dl>
-            <div class="card__links">
-                <button
-                    type="button"
-                    class="link"
-                    [attr.aria-expanded]="isOpen('charts')"
-                    (click)="toggle('charts')"
-                >
-                    {{
-                        (isOpen('charts')
-                            ? 'home.overview.month.hideCharts'
-                            : 'home.overview.month.showCharts'
-                        ) | transloco
-                    }}
-                </button>
-                <a class="link" routerLink="/settings/usage-report">{{
-                    'home.overview.month.report' | transloco
-                }}</a>
-            </div>
-        </section>
-    </div>
-    @if (isOpen('charts')) {
-        <div class="part"><ng-container [ngTemplateOutlet]="chartsPanel()" /></div>
     }
+
+    <section class="start">
+        @if (now !== 'first') {
+            <h2>{{ 'home.overview.start.title' | transloco }}</h2>
+            <ng-container [ngTemplateOutlet]="checkPerson" />
+            <a
+                class="button"
+                routerLink="/smart-reports/builder/country"
+                [queryParams]="{ intent: 'vehicle', entities: 'vehicle' }"
+            >
+                {{ 'home.overview.start.vehicle' | transloco }}
+            </a>
+            <ng-container [ngTemplateOutlet]="scanDocument" />
+            <ng-container [ngTemplateOutlet]="newProject" />
+        }
+        <button
+            type="button"
+            class="link start__all"
+            [attr.aria-expanded]="isOpen('tools')"
+            (click)="toggle('tools')"
+        >
+            {{
+                (isOpen('tools') ? 'home.overview.start.hideAll' : 'home.overview.start.all')
+                    | transloco
+            }}
+        </button>
+    </section>
+</div>
+@if (isOpen('charts')) {
+    <div class="part"><ng-container [ngTemplateOutlet]="chartsPanel()" /></div>
 }
 
-<section class="start">
-    @if (now !== 'first') {
-        <h2>{{ 'home.overview.start.title' | transloco }}</h2>
-        <ng-container [ngTemplateOutlet]="checkPerson" />
-        <a
-            class="button"
-            routerLink="/smart-reports/builder/country"
-            [queryParams]="{ intent: 'vehicle', entities: 'vehicle' }"
-        >
-            {{ 'home.overview.start.vehicle' | transloco }}
-        </a>
-        <ng-container [ngTemplateOutlet]="scanDocument" />
-        <ng-container [ngTemplateOutlet]="newProject" />
-    }
-    <button
-        type="button"
-        class="link start__all"
-        [attr.aria-expanded]="isOpen('tools')"
-        (click)="toggle('tools')"
-    >
-        {{
-            (isOpen('tools') ? 'home.overview.start.hideAll' : 'home.overview.start.all')
-                | transloco
-        }}
-    </button>
-</section>
 @if (isOpen('tools')) {
     <div class="part"><ng-container [ngTemplateOutlet]="toolsPanel()" /></div>
 }
@@ -347,38 +329,6 @@
                 }}<span class="sr-only"> {{ 'home.overview.tickets.title' | transloco }}</span></a
             >
         </div>
-    }
-    @if (steps(); as first) {
-        @if (first.done < first.total || isOpen('steps')) {
-            <div class="line">
-                <p>
-                    <b>{{
-                        'home.overview.steps.done'
-                            | transloco: { done: first.done, total: first.total }
-                    }}</b>
-                    @if (pendingReward(); as amount) {
-                        {{
-                            'home.overview.steps.waiting'
-                                | transloco: { amount: (amount | number: '1.2-2') }
-                        }}
-                    }
-                </p>
-                <button
-                    type="button"
-                    class="link"
-                    [attr.aria-expanded]="isOpen('steps')"
-                    (click)="toggle('steps')"
-                >
-                    {{
-                        (isOpen('steps') ? 'home.overview.hide' : 'home.overview.steps.goOn')
-                            | transloco
-                    }}
-                </button>
-            </div>
-            @if (isOpen('steps')) {
-                <div class="part"><ng-container [ngTemplateOutlet]="stepsPanel()" /></div>
-            }
-        }
     }
     @if (news(); as piece) {
         <div class="line">
@@ -421,4 +371,9 @@
     <a class="button" routerLink="/smart-enroll/projects/new/setup/0">{{
         'home.overview.start.project' | transloco
     }}</a>
+</ng-template>
+<ng-template #quests>
+    @if (questsPanel(); as panel) {
+        <div class="quests"><ng-container [ngTemplateOutlet]="panel" /></div>
+    }
 </ng-template>
