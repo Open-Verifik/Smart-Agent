@@ -49,6 +49,7 @@ import type {
     SmartLinkSessionRecord,
     SmartLinkVerifyStyle,
 } from '../smart-links.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 @Component({
     selector: 'smart-link-project-detail',
@@ -203,6 +204,7 @@ export class SmartLinkProjectDetailComponent implements OnInit {
                 this.project.set(project);
                 this.analytics.set(analytics);
                 this.sessions.set(sessions?.docs || []);
+                if (!project) this.error.set(this._transloco.translate(PROJECT_NOT_IN_ACCOUNT_KEY));
                 if (project) {
                     const f = this._service.extractSmartLinkFlow(project);
                     if (f?.completion?.mode) this.mintCompletion = f.completion.mode;

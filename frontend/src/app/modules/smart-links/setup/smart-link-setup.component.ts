@@ -63,6 +63,7 @@ import type {
     SmartLinkProject,
     SmartLinkVerifyStyle,
 } from '../smart-links.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 const BASIC_KEYS = [
     'name',
@@ -533,19 +534,24 @@ export class SmartLinkSetupComponent implements OnInit, OnDestroy {
         this.loading.set(true);
         this._service.getSmartLinkProject(id).subscribe({
             next: (proj) => {
-                this.project = proj ?? this._service.createDefaultDraft();
+                if (!proj) {
+                    this._leaveUnopened(PROJECT_NOT_IN_ACCOUNT_KEY);
+                    return;
+                }
+                this.project = proj;
                 this._initForm();
                 this.loading.set(false);
                 this._cdr.markForCheck();
             },
-            error: () => {
-                this._snack.open(this._t('smartLinks.setup.saveError'), this._t('close'), { duration: 3000 });
-                this.project = this._service.createDefaultDraft();
-                this._initForm();
-                this.loading.set(false);
-                this._cdr.markForCheck();
-            },
+            error: () => this._leaveUnopened('smartLinks.list.loadError'),
         });
+    }
+
+    /** A blank form here would look like the project and could not be saved to it. */
+    private _leaveUnopened(key: string): void {
+        this._snack.open(this._t(key), this._t('close'), { duration: 8000 });
+        this.form?.markAsPristine();
+        this.returnToProjects();
     }
 
     private _initForm(): void {

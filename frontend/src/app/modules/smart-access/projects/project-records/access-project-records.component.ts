@@ -25,7 +25,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
-import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import {
     SmartAccessDeveloperKitComponent,
     SmartAccessNavTarget,
@@ -55,6 +55,8 @@ import {
     resolveSmartAccessWebhookState,
     smartAccessRecordStatusClass,
 } from './smart-access-records-guide.util';
+
+import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
 
 /** Status filter — extend as backend enumerations are confirmed */
 type LoginStatusOpt = string;
@@ -100,6 +102,7 @@ const DATE_PRESETS: DatePreset[] = ['all', 'today', 'thisWeek', 'lastWeek', 'thi
 export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
+    private _unopened = inject(UnopenedProjectService);
     private _projectsService = inject(SmartAccessProjectsService);
     private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
@@ -497,6 +500,9 @@ export class AccessProjectRecordsComponent implements OnInit, OnDestroy {
         this._projectsService
             .getProject(this.projectId)
             .pipe(
+                tap((project) => {
+                    if (!project) this._unopened.leave('/smart-access/projects');
+                }),
                 catchError(() => of(null)),
                 switchMap((project) => {
                     this.project.set(project);

@@ -66,6 +66,7 @@ import type {
     EnrollProjectFlow,
     FunnelBucket,
 } from '../smart-enroll-projects.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 /** Step values with a translated label; the backend can report others, which render raw. */
 const FUNNEL_STEP_LABELS = new Set([
@@ -509,7 +510,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             next: (p) => {
                 this.project.set(p);
                 this.loading.set(false);
-                if (!p) this.errorKey.set('smartEnrollProjects.projectNotFound');
+                if (!p) this.errorKey.set(PROJECT_NOT_IN_ACCOUNT_KEY);
             },
             error: () => {
                 this.errorKey.set('smartEnrollProjects.loadError');

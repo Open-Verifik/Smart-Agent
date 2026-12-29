@@ -41,6 +41,7 @@ import {
     KYB_INTERNATIONAL_CHECKS,
 } from '../setup/steps/corporate-docs/kyb-check-catalog.util';
 import { BUSINESS_VERIFY_STYLES, StyleOption } from '../setup/business-setup.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 interface SwatchEntry {
     key: string;
@@ -358,7 +359,7 @@ export class BusinessProjectDetailComponent implements OnInit, OnDestroy {
             next: (p) => {
                 this.project.set(p);
                 this.loading.set(false);
-                if (!p) this.errorKey.set('smartBusiness.detail.projectNotFound');
+                if (!p) this.errorKey.set(PROJECT_NOT_IN_ACCOUNT_KEY);
             },
             error: () => {
                 this.loading.set(false);
