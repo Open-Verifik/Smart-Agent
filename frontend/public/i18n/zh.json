@@ -11804,8 +11804,6 @@
             "heroTitleInitial": "人脸核验",
             "heroSubtitleComplete": "结果见下方。重置可再次核验。",
             "heroSubtitleInitial": "按 ID 对已注册人员进行 1:1 核验。",
-            "personIdLabel": "人员 ID",
-            "personPlaceholder": "已注册人员 ID",
             "minScoreLabel": "最低分数 {{score}}",
             "searchModeLabel": "检索模式",
             "collectionIdLabel": "人脸库 ID",

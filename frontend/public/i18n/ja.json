@@ -11804,8 +11804,6 @@
             "heroTitleInitial": "顔を認証する",
             "heroSubtitleComplete": "結果を以下に示します。リセットして再度確認します。",
             "heroSubtitleInitial": "IDによる登録者との1対1の認証。",
-            "personIdLabel": "個人ID",
-            "personPlaceholder": "登録者ID",
             "minScoreLabel": "最小スコア {{score}}",
             "searchModeLabel": "検索モード",
             "collectionIdLabel": "コレクションID",

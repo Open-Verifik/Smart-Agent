@@ -11804,8 +11804,6 @@
             "heroTitleInitial": "Verificar face",
             "heroSubtitleComplete": "O resultado aparece abaixo. Redefina para verificar de novo.",
             "heroSubtitleInitial": "Verificação 1:1 contra uma pessoa cadastrada pelo ID.",
-            "personIdLabel": "ID da pessoa",
-            "personPlaceholder": "ID da pessoa cadastrada",
             "minScoreLabel": "Pontuação mín. {{score}}",
             "searchModeLabel": "Modo de busca",
             "collectionIdLabel": "ID da coleção",
