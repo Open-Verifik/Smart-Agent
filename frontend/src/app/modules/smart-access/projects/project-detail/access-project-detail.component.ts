@@ -1670,6 +1670,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         return this._fb.group({
             name: [proj.name ?? ''],
             projectFlow: this._fb.group({
+                onboardingSettings: this._fb.group({ verifyStyle: [flow?.onboardingSettings?.verifyStyle || 'a'] }),
                 loginSettings: this._fb.group({
                     email: [!!ls.email],
                     emailGateway: [ls.emailGateway || 'none'],

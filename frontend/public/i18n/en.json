@@ -6781,7 +6781,7 @@
             "title_1": "Welcome",
             "title_2": "Sign in",
             "no_account": "Don't have an account yet?",
-            "register_here": "Register here",
+            "register_here": "Create one",
             "email_label": "Email",
             "phone_label": "Phone",
             "country_code": "Code",
@@ -6789,9 +6789,12 @@
             "sms": "SMS",
             "whatsapp": "WhatsApp",
             "or_continue": "Or continue with",
-            "use_biometrics": "Face verification",
-            "use_passkey": "Sign in with passkey",
+            "use_biometrics": "Continue with Face Biometrics",
+            "use_passkey": "Sign in with a passkey",
             "no_methods": "Enable at least one login method to see the sign-in preview.",
+            "use_human_id": "Continue with HumanID",
+            "passkey_helper": "Use Face ID / Touch ID — no codes to type",
+            "secured_by": "Secured by Verifik",
             "send_magic_link": "Send magic link"
         },
         "staff": {
