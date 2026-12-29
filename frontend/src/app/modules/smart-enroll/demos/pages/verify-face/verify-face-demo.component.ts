@@ -12,9 +12,15 @@ import {
     DEFAULT_FACE_COMPARE_MIN_SCORE,
     FACE_COMPARE_SCORE_PRESETS,
     type ApiErrorResponse,
+    type PersonListItem,
 } from '../../services/biometrics-demo.types';
 import { BiometricsDemoApiService } from '../../services/biometrics-demo-api.service';
-import { filesToImagesAndPreviews, removeGalleryImageAt } from '../../services/biometrics-demo.util';
+import {
+    filesToImagesAndPreviews,
+    mapPersonDocsToListItems,
+    normalizePersonsListPayload,
+    removeGalleryImageAt,
+} from '../../services/biometrics-demo.util';
 import { DemoCapturePanelComponent, type CaptureMethod } from '../../shared/demo-capture-panel.component';
 import { DemoPageShellComponent } from '../../shared/demo-page-shell.component';
 import { DemoScoreSliderComponent } from '../../shared/demo-score-slider.component';
@@ -22,6 +28,7 @@ import { DemoSearchModeToggleComponent } from '../../shared/demo-search-mode-tog
 import { DemoStageCardComponent } from '../../shared/demo-stage-card.component';
 import { DemoStageHeroComponent } from '../../shared/demo-stage-hero.component';
 import { DemoRelatedDocsSectionComponent } from '../../shared/demo-related-docs-section.component';
+import { PersonSingleSelectComponent } from '../../shared/person-single-select.component';
 import type { DemoRelatedDocItem } from '../../shared/demo-related-docs-section.types';
 
 const DOCS_BASE = 'https://docs.verifik.co';
@@ -49,6 +56,7 @@ const RELATED_DOC_HREFS = [
         DemoScoreSliderComponent,
         DemoSearchModeToggleComponent,
         DemoRelatedDocsSectionComponent,
+        PersonSingleSelectComponent,
     ],
     templateUrl: './verify-face-demo.component.html',
     styleUrl: '../../styles/_demos-theme.scss',
@@ -63,7 +71,10 @@ export class VerifyFaceDemoComponent implements OnInit {
 
     authChecked = false;
     captureMode: CaptureMethod = 'upload';
-    personId = '';
+    personId: string | null = null;
+    personRows: PersonListItem[] = [];
+    personsLoading = false;
+    personsError: string | null = null;
     images: string[] = [];
     previews: string[] = [];
     minScore = DEFAULT_FACE_COMPARE_MIN_SCORE;
@@ -81,6 +92,27 @@ export class VerifyFaceDemoComponent implements OnInit {
         }
         this.authChecked = true;
         this.relatedDocs = this.buildRelatedDocs();
+        this.loadPersons();
+    }
+
+    loadPersons(): void {
+        this.personsLoading = true;
+        this.personsError = null;
+
+        this._api.getPersons({ page: 1, limit: 200 }).subscribe({
+            next: (data) => {
+                const body = data as { data?: unknown } | undefined;
+                this.personRows = mapPersonDocsToListItems(normalizePersonsListPayload(body?.data));
+                this.personsLoading = false;
+                this._cdr.markForCheck();
+            },
+            error: (err: ApiErrorResponse) => {
+                this.personsError = err.error ?? err.message ?? 'Failed to load people';
+                this.personRows = [];
+                this.personsLoading = false;
+                this._cdr.markForCheck();
+            },
+        });
     }
 
     get showApiReference(): boolean {
@@ -139,7 +171,7 @@ export class VerifyFaceDemoComponent implements OnInit {
     }
 
     reset(): void {
-        this.personId = '';
+        this.personId = null;
         this.collectionId = '';
         this.images = [];
         this.previews = [];
