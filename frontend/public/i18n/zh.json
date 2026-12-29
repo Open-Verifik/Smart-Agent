@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "收到 API 请求后，每日柱状图将自动显示在此处。",
             "openPostman": "打开 Postman Studio",
             "leadingShare": "最高占比",
-            "requestsShort": "次"
+            "requestsShort": "次",
+            "thisWeek": "本周"
         },
         "shortcuts": {
             "title": "快捷访问",
@@ -8728,7 +8729,9 @@
         "hero": {
             "title": "适用于 Verifik 所有流程的积分",
             "subtitle": "积分可用于 SmartCheck、SmartEnroll、API 请求以及 Verifik 平台上的身份验证流程。"
-        }
+        },
+        "breadcrumbBilling": "账单",
+        "validityBadge": "12 个月内有效"
     },
     "paymentReturn": {
         "title": "付款状态",
@@ -15602,5 +15605,96 @@
         "someSkipped": "使用 {{documentType}} 时，将执行 {{ok}} 个步骤，跳过 {{skipped}} 个",
         "viewStepDetails": "查看各步骤详情",
         "defaultBatchName": "快速验证"
+    },
+    "billingNews": {
+        "eyebrow": "账单新动态",
+        "title": "一个订阅涵盖全部产品，生物识别价格更低",
+        "plansBody": "一个套餐即可享受 SmartCheck、SmartFleet、SmartEnroll、SmartAccess、HumanID 和 SmartBusiness 的折扣，无需再为每个产品单独订阅。",
+        "homeBody": "HumanID（低至 $0.070）和 Scan Agent（低至 $0.025）降价，SmartAccess 每月 50,000 人免费，充值积分 12 个月有效，旧账户的人脸存储再延长 60 天。",
+        "pillRates": "HumanID 低至 $0.070，Scan Agent 低至 $0.025",
+        "pillTopUp": "充值积分 12 个月有效",
+        "pillStorage": "旧账户的人脸存储再延长 60 天",
+        "cta": "查看套餐和价格",
+        "dismiss": "关闭账单动态"
+    },
+    "unifiedCredits": {
+        "label": "统一积分",
+        "payg": "按量付费",
+        "fromOnPlans": "订阅套餐低至 {{price}}",
+        "plansAndPricing": "套餐与价格",
+        "addCredits": "添加积分",
+        "unit": {
+            "smartEnroll": "流程",
+            "smartAccess": "人（超出免费的 50,000 人后）",
+            "humanId": "次验证",
+            "smartBusiness": "次查询",
+            "smartFleet": "次验证"
+        },
+        "flow": {
+            "smartEnroll": "基础 KYC 流程（Scan Agent + HumanID 活体检测 + 1:1 人脸比对）",
+            "smartAccess": "通行密钥、OIDC 或魔法链接登录 · 所有套餐每月 50,000 人免费 · HumanID 活跃用户免收",
+            "humanId": "HumanID 验证",
+            "smartBusiness": "官方企业登记查询（KYB）",
+            "smartFleet": "自动核查车辆和驾驶员登记信息，按套餐 API 单价计费 · 无监控费"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "注册",
+        "completed": "已完成",
+        "perEnrollment": "每次注册",
+        "finishSetup": "完成设置后即可查看每次注册的费用。",
+        "carrierRate": "短信 / WhatsApp 按运营商费率另计",
+        "items": {
+            "emailOtp": "邮箱验证码",
+            "phoneOtp": "短信 / WhatsApp 验证码",
+            "documentScan": "证件扫描",
+            "documentLiveness": "证件真实性检测",
+            "liveness": "HumanID 活体检测",
+            "faceMatch": "人脸比对（自拍与证件）",
+            "identityLookup": "官方身份查询",
+            "backgroundCheck": "背景调查",
+            "amlScreening": "反洗钱与制裁筛查",
+            "humanId": "HumanID 签发",
+            "humanIdSession": "HumanID 会话（含自拍）",
+            "humanIdActiveUser": "HumanID 活跃用户（每月）"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "关闭 HumanID 提示",
+        "titleBefore": "确认对方是真人，每次仅",
+        "titleAfter": "。",
+        "body": "HumanID 将实时自拍转换为由用户自己保管的加密凭证。我们从不存储人脸图像或生物特征模板，因此没有可被攻破的生物特征数据库。",
+        "tilePrice": "每次验证，按量付费",
+        "tileStored": "存储的生物特征",
+        "tileMinimum": "每月最低消费",
+        "setUp": "设置 HumanID 流程",
+        "tryDemo": "试用演示",
+        "fromOnPlans": "订阅套餐低至 {{price}}",
+        "tableCaption": "HumanID 与一般身份验证服务商的比较",
+        "tableFeature": "项目",
+        "tableTypical": "一般 KYC 服务商",
+        "rows": {
+            "fullCheck": {
+                "label": "完整身份验证（证件、活体、人脸比对）",
+                "humanId": "{{price}}",
+                "typical": "{{low}} 至 {{high}}"
+            },
+            "minimum": {
+                "label": "每月最低消费",
+                "humanId": "无",
+                "typical": "最高 {{max}}"
+            },
+            "images": {
+                "label": "人脸图像与模板",
+                "humanId": "从不存储",
+                "typical": "通常由服务商保留"
+            },
+            "holder": {
+                "label": "身份由谁持有",
+                "humanId": "您的用户，以加密凭证形式",
+                "typical": "服务商"
+            }
+        },
+        "footnote": "按量付费标价（美元）。其他服务商数据为截至 2026 年 12 月的公开标价。"
     }
 }

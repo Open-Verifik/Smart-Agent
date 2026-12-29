@@ -2415,7 +2415,8 @@
             "weeklyUsageEmptyBody": "As colunas diárias aparecerão conforme as requisições chegarem.",
             "openPostman": "Abrir Postman Studio",
             "leadingShare": "Maior fatia",
-            "requestsShort": "req."
+            "requestsShort": "req.",
+            "thisWeek": "Esta semana"
         },
         "shortcuts": {
             "title": "Acesso rápido",
@@ -8728,7 +8729,9 @@
         "hero": {
             "title": "Créditos para todos os fluxos da Verifik",
             "subtitle": "Use créditos no SmartCheck, SmartEnroll, solicitações de API e fluxos de verificação de identidade na plataforma Verifik."
-        }
+        },
+        "breadcrumbBilling": "Faturamento",
+        "validityBadge": "Válidos por 12 meses"
     },
     "paymentReturn": {
         "title": "Status do pagamento",
@@ -8764,7 +8767,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "Benefícios",
         "biometrics": "Biometria",
-        "chairs": "Cadeiras",
+        "chairs": "Assentos",
         "communication": "Comunicação",
         "dedicatedServer": "Servidor dedicado",
         "documentBasicAntiFraud": "Anti-fraude em Documentos",
@@ -15602,5 +15605,96 @@
         "someSkipped": "Com {{documentType}}, {{ok}} etapas serão executadas e {{skipped}} serão ignoradas",
         "viewStepDetails": "Ver detalhes por etapa",
         "defaultBatchName": "Validação rápida"
+    },
+    "billingNews": {
+        "eyebrow": "Novidades no seu faturamento",
+        "title": "Uma única assinatura para tudo e biometria mais barata",
+        "plansBody": "Um único plano dá descontos em SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID e SmartBusiness. Você não precisa mais de uma assinatura por produto.",
+        "homeBody": "HumanID mais barato (a partir de $0.070) e Scan Agent (a partir de $0.025), 50.000 pessoas por mês grátis no SmartAccess, recargas válidas por 12 meses e 60 dias a mais de armazenamento de rostos para contas antigas.",
+        "pillRates": "HumanID a partir de $0.070 e Scan Agent a partir de $0.025",
+        "pillTopUp": "Recargas válidas por 12 meses",
+        "pillStorage": "60 dias a mais de armazenamento de rostos para contas antigas",
+        "cta": "Ver planos e preços",
+        "dismiss": "Fechar as novidades de faturamento"
+    },
+    "unifiedCredits": {
+        "label": "Créditos unificados",
+        "payg": "Pagamento por uso",
+        "fromOnPlans": "a partir de {{price}} com um plano",
+        "plansAndPricing": "Planos e preços",
+        "addCredits": "Adicionar créditos",
+        "unit": {
+            "smartEnroll": "fluxo",
+            "smartAccess": "pessoa além das 50.000 grátis",
+            "humanId": "verificação",
+            "smartBusiness": "consulta",
+            "smartFleet": "verificação"
+        },
+        "flow": {
+            "smartEnroll": "Fluxo KYC básico (Scan Agent + prova de vida HumanID + comparação facial 1:1)",
+            "smartAccess": "Login com passkey, OIDC ou link mágico · 50.000 pessoas grátis por mês em todos os planos · sem custo para usuários ativos do HumanID",
+            "humanId": "Verificação HumanID",
+            "smartBusiness": "Consulta no registro oficial de empresas (KYB)",
+            "smartFleet": "Verificação automática de veículos e motoristas, ao preço de API do seu plano · sem custo de monitoramento"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Cadastros",
+        "completed": "Concluídos",
+        "perEnrollment": "Por cadastro",
+        "finishSetup": "Termine a configuração para ver quanto custa cada cadastro.",
+        "carrierRate": "mais SMS / WhatsApp na tarifa da operadora",
+        "items": {
+            "emailOtp": "Código por e-mail",
+            "phoneOtp": "Código por SMS / WhatsApp",
+            "documentScan": "Leitura do documento",
+            "documentLiveness": "Prova de documento real",
+            "liveness": "Prova de vida HumanID",
+            "faceMatch": "Comparação facial (selfie e documento)",
+            "identityLookup": "Consulta oficial de identidade",
+            "backgroundCheck": "Verificação de antecedentes",
+            "amlScreening": "Verificação de listas AML e sanções",
+            "humanId": "HumanID emitido",
+            "humanIdSession": "Sessão HumanID (selfie incluída)",
+            "humanIdActiveUser": "Usuário ativo HumanID (mensal)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Fechar o aviso do HumanID",
+        "titleBefore": "Comprove que alguém é uma pessoa real por",
+        "titleAfter": "por verificação.",
+        "body": "O HumanID transforma uma selfie ao vivo em uma prova criptografada que fica com o seu usuário. Nunca guardamos a imagem do rosto nem um modelo biométrico, então não há banco de dados biométrico para invadir.",
+        "tilePrice": "por verificação, pagamento por uso",
+        "tileStored": "dados biométricos guardados",
+        "tileMinimum": "mínimo mensal",
+        "setUp": "Configurar um fluxo HumanID",
+        "tryDemo": "Testar a demo",
+        "fromOnPlans": "A partir de {{price}} com um plano",
+        "tableCaption": "HumanID comparado a provedores típicos de verificação de identidade",
+        "tableFeature": "Característica",
+        "tableTypical": "Provedores de KYC típicos",
+        "rows": {
+            "fullCheck": {
+                "label": "Verificação completa (documento, prova de vida e rosto)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} a {{high}}"
+            },
+            "minimum": {
+                "label": "Mínimo mensal",
+                "humanId": "Nenhum",
+                "typical": "Até {{max}}"
+            },
+            "images": {
+                "label": "Imagens e modelos do rosto",
+                "humanId": "Nunca são guardados",
+                "typical": "O provedor costuma guardar"
+            },
+            "holder": {
+                "label": "Quem fica com a identidade",
+                "humanId": "Seu usuário, como prova criptografada",
+                "typical": "O provedor"
+            }
+        },
+        "footnote": "Preços de tabela por uso, em USD. Os de outros provedores são preços publicados em dezembro de 2026."
     }
 }
