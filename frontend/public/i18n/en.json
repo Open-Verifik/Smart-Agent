@@ -6844,6 +6844,13 @@
             "channelsSubtitle": "Authentication methods your users can use to sign in.",
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
+            "notInThisAccount": "We can't open this project from the account you're signed in to. It may belong to another account, or it may have been deleted. Switch accounts and try again.",
+            "redirectSave": {
+                "saved": "Saved. People go to this address after they sign in.",
+                "cleared": "Saved. People now stay on the confirmation page after they sign in.",
+                "failed": "It was not saved. Check your connection and try again.",
+                "noSettings": "It was not saved. This project has no sign-in settings yet. Finish its setup first, then add the address."
+            },
             "oldRedirect": {
                 "title": "This project only has an older saved address",
                 "body": "Check that it is still yours: people may go there after signing in, together with their sign-in token. Use it to confirm it, or edit to set another one.",
@@ -7421,7 +7428,6 @@
                 "manageWebhook": "Edit or rotate secret",
                 "connectWebhookCta": "Connect webhook",
                 "connectedToast": "Webhook connected to project",
-                "redirectSavedToast": "Redirect URL updated",
                 "saveRedirect": "Save URL",
                 "wizardSubtitle": "Paste your HTTPS callback URL directly below, or pick an existing webhook from your account.",
                 "pickOne": "Select a webhook to attach.",

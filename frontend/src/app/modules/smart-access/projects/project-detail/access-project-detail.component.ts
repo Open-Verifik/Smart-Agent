@@ -163,6 +163,8 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     redirectUrlDraft = signal('');
     redirectSaving = signal(false);
     redirectUrlError = signal(false);
+    /** Result of the last attempt to save the redirect address, shown next to the field. */
+    redirectSaveResult = signal<'saved' | 'cleared' | 'failed' | 'noSettings' | null>(null);
     editingWebhookSection = signal(false);
     authProtectionConfig = signal<SmartAccessAuthProtectionConfig | null>(null);
     authProtectionForm = signal<FormGroup | null>(null);
@@ -451,7 +453,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
             this._projectsService.getProject(id).subscribe({
                 next: (proj) => {
                     if (!proj) {
-                        this.errorKey.set('smartAccessProjects.projectNotFound');
+                        this.errorKey.set('smartAccessProjects.detail.notInThisAccount');
                     } else {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
@@ -924,6 +926,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     startEditPostLoginRedirect(): void {
         const nextOpen = !this.editingRedirectUrl();
         this.redirectUrlError.set(false);
+        this.redirectSaveResult.set(null);
         this.redirectUrlDraft.set(this.integrationsPreview().redirectUrl || '');
         this.editingRedirectUrl.set(nextOpen);
     }
@@ -938,6 +941,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     useTestCallbackForRedirect(saveImmediately = false): void {
         const url = this.testCallbackUrl();
         this.redirectUrlError.set(false);
+        this.redirectSaveResult.set(null);
         this.redirectUrlDraft.set(url);
         if (saveImmediately) {
             this.savePostLoginRedirectUrl();
@@ -969,8 +973,13 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     savePostLoginRedirectUrl(): void {
+        if (this.redirectSaving()) return;
+        this.redirectSaveResult.set(null);
         const flow = this.flow();
-        if (!flow?._id || this.redirectSaving()) return;
+        if (!flow?._id) {
+            this.redirectSaveResult.set('noSettings');
+            return;
+        }
         const cleanUrl = this.redirectUrlDraft().trim();
         if (cleanUrl && !isValidWebhookUrl(cleanUrl)) {
             this.redirectUrlError.set(true);
@@ -989,19 +998,11 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 });
                 this.redirectSaving.set(false);
                 this.editingRedirectUrl.set(false);
-                this._snack.open(
-                    this._transloco.translate('smartAccessProjects.developerKit.webhookConnect.redirectSavedToast'),
-                    this._transloco.translate('close'),
-                    { duration: 2500 }
-                );
+                this.redirectSaveResult.set(cleanUrl ? 'saved' : 'cleared');
             },
             error: () => {
                 this.redirectSaving.set(false);
-                this._snack.open(
-                    this._transloco.translate('smartAccessProjects.setup.api_error'),
-                    this._transloco.translate('close'),
-                    { duration: 3000 }
-                );
+                this.redirectSaveResult.set('failed');
             },
         });
     }
