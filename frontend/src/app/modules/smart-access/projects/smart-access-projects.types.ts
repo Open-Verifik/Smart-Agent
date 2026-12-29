@@ -418,6 +418,7 @@ export interface AccessProjectFlow {
     integrations?: SmartAccessFlowIntegrations;
     security?: SmartAccessSecurity;
     linkedProjectsMeta?: LinkedProjectMeta[];
+    onboardingSettings?: { verifyStyle?: string };
     emailTemplates?: Record<string, Record<string, unknown>>;
     emailTemplateDesign?: 'standard' | 'custom' | 'tcc';
     isTccOtpEmailClient?: boolean;

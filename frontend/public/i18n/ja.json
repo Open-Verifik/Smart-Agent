@@ -6479,9 +6479,12 @@
             "sms": "SMS",
             "whatsapp": "WhatsApp",
             "or_continue": "または次で続行",
-            "use_biometrics": "顔認証",
+            "use_biometrics": "顔認証で続行",
             "use_passkey": "パスキーでサインイン",
             "no_methods": "サインインプレビューを表示するには、ログイン方法を1つ以上有効にしてください。",
+            "use_human_id": "HumanIDで続行",
+            "passkey_helper": "Face ID / Touch IDを使用、コード入力は不要",
+            "secured_by": "Verifikによる保護",
             "send_magic_link": "マジックリンクを送信"
         },
         "staff": {
