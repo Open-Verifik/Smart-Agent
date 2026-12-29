@@ -32,12 +32,6 @@ export interface RecentItem {
     link: string[];
 }
 
-export interface MonthUsage {
-    total: number;
-    found: number;
-    notFound: number;
-}
-
 /** What the review page's question is made of, plus the selfie of this one person. */
 const { informationValidation: _allOfTheForm, ...QUEUE_SELECTS } = REVIEW_QUEUE_POPULATE_SELECTS;
 export const WAITING_POPULATE_SELECTS: Record<string, string> = {

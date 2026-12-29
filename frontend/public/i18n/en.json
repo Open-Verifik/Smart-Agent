@@ -2565,7 +2565,7 @@
         },
         "onboarding": {
             "title": "Explore and obtain credits",
-            "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $12.00 USD total). Rewards will be credited to your account balance.",
+            "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $23.00 USD total). Rewards will be credited to your account balance.",
             "progressBar": "Checklist Progress: {{completed}} / {{total}} tasks completed",
             "verify": "Verify",
             "verifying": "Checking...",
@@ -2581,8 +2581,8 @@
                 "test_humanauthn_creation": "Create a HumanID Proof",
                 "test_humanauthn_decryption": "Decrypt a HumanID Proof",
                 "test_humanauthn_preview": "Preview a HumanID Proof",
-                "subscribe_smart_access": "Subscribe to free Smart Access & create first project",
-                "subscribe_smart_enroll": "Subscribe to free Smart Enroll & create first project",
+                "subscribe_smart_access": "Create your first SmartAccess project",
+                "subscribe_smart_enroll": "Create your first SmartEnroll project",
                 "add_billing_details": "Add billing details",
                 "complete_kyc": "Verify identity (KYC)"
             },
@@ -2621,12 +2621,12 @@
                     "requirement": "Go to Smart Enroll demos, select the Preview HumanID Proof demo, and preview the proof metadata."
                 },
                 "subscribe_smart_access": {
-                    "description": "Set up a decentralized passwordless authentication gateway for your users.",
-                    "requirement": "Follow these steps to complete the setup:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Go to <strong>Smart Access Projects</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>).</li><li>Click on the card prompt indicating you need a subscription plan to go to <strong>Plans</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Subscribe to the <strong>Free Plan</strong> (Free: <em>Try a Free solution! Get 200 EMAIL LOGINS. Experiment with a Free solution in which you can test the functionalities of our service! Purchase the free plan and get 200 Email Logins who can access from emails. You can test additional features of our products for a small additional fee.</em>).</li><li>Return to <strong>Smart Access Projects</strong> and configure your first active passwordless authentication project (make sure the project status is <strong>Active</strong>, not Draft)!</li></ol>"
+                    "description": "Set up a sign-in without passwords for your users.",
+                    "requirement": "Open SmartAccess Projects, create a project and set it to <strong>Active</strong> (a draft doesn't count). You don't need a plan."
                 },
                 "subscribe_smart_enroll": {
-                    "description": "Set up a biometric identity enrollment flow for onboarding users.",
-                    "requirement": "Follow these steps to complete the setup:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Go to <strong>Smart Enroll Projects</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>).</li><li>Click on the card prompt indicating you need a subscription plan to go to <strong>Plans</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Subscribe to the <strong>Free Plan</strong> ($0/month, 25 smartEnrolls: <em>Get 25 Basic Enrolls per month, forever. You can test additional features of our products for an additional fee.</em>).</li><li>Return to <strong>Smart Enroll Projects</strong> and create your first active custom project (make sure the project status is <strong>Active</strong>, not Draft)!</li></ol>"
+                    "description": "Set up how you check who your users are when they sign up.",
+                    "requirement": "Open SmartEnroll Projects, create a project of your own and set it to <strong>Active</strong> (a draft doesn't count). You don't need a plan, and the demo project we give you doesn't count."
                 },
                 "add_billing_details": {
                     "description": "Configure your billing settings profile to set up your payment context, choosing between a personal or corporate account. This is required for invoicing, payment validation, and regulatory compliance.",
@@ -2635,6 +2635,9 @@
                 "complete_kyc": {
                     "description": "Verify your developer identity to comply with security requirements and activate production mode.",
                     "requirement": "Click 'Verify identity (KYC)' on the top banner or complete identity verification to unlock real API access."
+                },
+                "demo": {
+                    "requirement": "Open the demo, run it and wait for the result. It counts by itself the next time you open Home."
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2648,7 +2651,10 @@
                 "allDoneTitle": "All quests complete",
                 "allDoneBody": "You finished the whole checklist. Your rewards are on the way.",
                 "rewardPending": "Pending approval",
-                "rewardActive": "Active in your balance"
+                "rewardActive": "Active in your balance",
+                "showFewer": "Show fewer quests",
+                "needsStorage": "Needs Face Storage ($10 per GB a month), because this demo works with saved faces.",
+                "turnOnStorage": "Turn it on"
             },
             "statusLabels": {
                 "NOT_STARTED": "Not started",
@@ -2886,9 +2892,6 @@
             },
             "month": {
                 "title": "{{month}} so far",
-                "total": "Checks run",
-                "found": "Found",
-                "notFound": "Not found or failed",
                 "credits": "Credits left",
                 "showCharts": "Show the globe and charts",
                 "hideCharts": "Hide the globe and charts",
@@ -2903,13 +2906,6 @@
                 "all": "All tools",
                 "hideAll": "Hide all tools",
                 "go": "Start"
-            },
-            "steps": {
-                "title": "Earn credits while you learn",
-                "reward": "${{amount}} in credits",
-                "done": "First steps: {{done}} of {{total}} done.",
-                "waiting": "${{amount}} in credits is waiting for approval.",
-                "goOn": "Go on"
             },
             "developers": {
                 "title": "For developers",
