@@ -13827,7 +13827,9 @@
             "loadError": "Erro ao carregar projeto SmartBusiness",
             "demoLoaded": "Valores de demonstração KYB carregados com sucesso",
             "savedSuccess": "Projeto SmartBusiness salvo com sucesso",
-            "savedSandbox": "Projeto SmartBusiness salvo em modo sandbox local",
+            "saveFailed": "Não foi possível salvar o projeto e nada mudou. Tente de novo.",
+            "saveNeedsDocument": "Ainda não foi salvo. Escolha pelo menos um documento para um dos países e salve de novo.",
+            "saveNameTaken": "Ainda não foi salvo. Outro projeto já tem este nome. Mude-o e salve de novo.",
             "stepXof6": "Passo {{step}} de 6",
             "steps": {
                 "basic_setup": "Configuração",

@@ -13827,7 +13827,9 @@
             "loadError": "Erreur lors du chargement du projet SmartBusiness",
             "demoLoaded": "Valeurs de démonstration KYB chargées avec succès",
             "savedSuccess": "Projet SmartBusiness enregistré avec succès",
-            "savedSandbox": "Projet SmartBusiness enregistré en mode bac à sable local",
+            "saveFailed": "Impossible d'enregistrer le projet, rien n'a changé. Réessayez.",
+            "saveNeedsDocument": "Pas encore enregistré. Choisissez au moins un document pour l'un des pays, puis enregistrez à nouveau.",
+            "saveNameTaken": "Pas encore enregistré. Un autre projet porte déjà ce nom. Modifiez-le, puis enregistrez à nouveau.",
             "stepXof6": "Étape {{step}} sur 6",
             "steps": {
                 "basic_setup": "Configuration",

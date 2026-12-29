@@ -14110,7 +14110,9 @@
             "loadError": "Failed to load SmartBusiness project",
             "demoLoaded": "Sample KYB values loaded successfully",
             "savedSuccess": "SmartBusiness project saved successfully",
-            "savedSandbox": "SmartBusiness project saved in local sandbox mode",
+            "saveFailed": "We couldn't save the project, so nothing changed. Try again.",
+            "saveNeedsDocument": "Not saved yet. Choose at least one document for one of the countries, then save again.",
+            "saveNameTaken": "Not saved yet. Another project already has this name. Change it, then save again.",
             "stepXof6": "Step {{step}} of 6",
             "steps": {
                 "basic_setup": "Configuration",
