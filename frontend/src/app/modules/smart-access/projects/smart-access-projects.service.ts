@@ -136,7 +136,8 @@ export class SmartAccessProjectsService {
                 headers: this.authHeaders,
             })
             .pipe(
-                map((res) => res?.data ?? null),
+                // The server answers a project this account can't open with an empty object, not an error.
+                map((res) => (res?.data?._id ? res.data : null)),
                 catchError((err) => {
                     console.error('Error loading Smart Access project:', err);
                     return throwError(() => err);
