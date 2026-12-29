@@ -10,6 +10,8 @@ export interface UnifiedPricingRow {
     label: string;
     code?: string;
     badge?: string;
+    /** Products whose live price fills this row (added up). Defaults to `code`. */
+    priceFrom?: string[];
     payg: string;
     basic: string;
     plus: string;
@@ -17,6 +19,10 @@ export interface UnifiedPricingRow {
     enterprise: string;
 }
 
+/**
+ * Rows of the table. The page shows the prices of the database (`withLivePrices`); the ones written here
+ * are what people see until those load, so keep them equal to production.
+ */
 export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow[]> = {
     smartcheck: [
         {
@@ -32,6 +38,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'Official Government ID & Citizen Lookups (51+ countries)',
             code: 'identity_validation (e.g. CO Cédula, MX CURP, PE DNI)',
+            priceFrom: ['colombia_api_identity_lookup'],
             payg: '$0.300',
             basic: '$0.250',
             plus: '$0.200',
@@ -41,6 +48,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'Business & KYB Official Registry Lookups (RUES, SAT, etc.)',
             code: 'business_validation',
+            priceFrom: ['colombia_api_rues_v3'],
             payg: '$0.300',
             basic: '$0.250',
             plus: '$0.200',
@@ -50,6 +58,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'Background & Criminal Record Checks',
             code: 'background_check',
+            priceFrom: ['colombia_api_criminal_history'],
             payg: '$0.300',
             basic: '$0.250',
             plus: '$0.200',
@@ -59,6 +68,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'Vehicle, License Plate & Driver Lookups (RUNT, SIMIT, etc.)',
             code: 'vehicle_validation',
+            priceFrom: ['colombia_api_vehicle'],
             payg: '$0.300',
             basic: '$0.250',
             plus: '$0.200',
@@ -67,12 +77,13 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         },
         {
             label: 'Global AML / Sanctions & PEP Screening (OFAC, UN, Interpol)',
-            code: 'world_api_aml_screening',
-            payg: '$0.120',
-            basic: '$0.100',
+            code: 'world_api_ofac, world_api_onu, world_api_interpol',
+            priceFrom: ['world_api_ofac'],
+            payg: '$0.100',
+            basic: '$0.090',
             plus: '$0.080',
-            business: '$0.060',
-            enterprise: '$0.040',
+            business: '$0.070',
+            enterprise: '$0.060',
         },
         {
             label: 'Global Phone Number Lookup & Carrier Intelligence',
@@ -227,6 +238,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
             label: 'Document OCR — Scan Agent',
             code: 'ocr_scan_agent',
             badge: 'Recommended',
+            priceFrom: ['ocr_scan_gpt'],
             payg: '$0.070',
             basic: '$0.060',
             plus: '$0.050',
@@ -281,6 +293,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'Core KYC Stack (Scan Agent + HumanID Liveness + Face 1:1)',
             badge: 'Best value',
+            priceFrom: ['ocr_scan_gpt', 'human-id-liveness-one-time', 'face_recognition_compare'],
             payg: '$0.200',
             basic: '$0.180',
             plus: '$0.155',
@@ -316,6 +329,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         },
         {
             label: 'Official Government ID Lookup (51+ countries)',
+            priceFrom: ['colombia_api_identity_lookup'],
             payg: '$0.300',
             basic: '$0.250',
             plus: '$0.200',
@@ -324,11 +338,12 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         },
         {
             label: 'Global AML / Sanctions Screening',
-            payg: '$0.120',
-            basic: '$0.100',
+            priceFrom: ['world_api_ofac'],
+            payg: '$0.100',
+            basic: '$0.090',
             plus: '$0.080',
-            business: '$0.060',
-            enterprise: '$0.040',
+            business: '$0.070',
+            enterprise: '$0.060',
         },
     ],
     access: [
@@ -362,6 +377,7 @@ export const UNIFIED_PRICING_TABLES: Record<UnifiedPricingTab, UnifiedPricingRow
         {
             label: 'Biometric Step-Up (HumanID One-Time Liveness)',
             code: 'smart_access_biometric_step_up',
+            priceFrom: ['human-id-liveness-one-time'],
             payg: '$0.100',
             basic: '$0.095',
             plus: '$0.085',
