@@ -6146,18 +6146,12 @@
             "decline": "거절",
             "askNewPhoto": "새 사진 요청",
             "undoHint": "10초 동안 취소할 수 있습니다",
-            "otherResult": "메모 추가 또는 다른 결과 선택",
             "approvedHere": "이 가입을 승인했습니다",
             "declinedHere": "이 가입을 거절했습니다",
-            "backToQueue": "검토 대기열로 돌아가기",
-            "backToRecords": "기록으로 돌아가기",
-            "backToDecision": "결정 화면으로 돌아가기",
             "sent": "{{when}} 제출",
             "sealsCount": "{{total}}개 중 {{done}}개의 확인 도장이 찍혔습니다.",
             "faceMatches": "얼굴이 신분증 사진과 일치합니다({{score}}%).",
-            "seeEverything": "모든 확인 항목 보기",
             "seeBackground": "각 출처의 응답 보기",
-            "queue": "대기 중 {{total}}건 중 {{current}}번째",
             "onlyOne": "이 부분만 확인하면 됩니다. 나머지는 모두 통과했습니다.",
             "also": "이것도 확인하세요:",
             "noReason": "저장된 사유가 없습니다. 결정하기 전에 모든 확인 항목을 살펴보세요.",
@@ -15735,5 +15729,10 @@
         "someSkipped": "{{documentType}}(으)로 {{ok}}개 단계가 실행되고 {{skipped}}개는 건너뜁니다",
         "viewStepDetails": "단계별 상세 보기",
         "defaultBatchName": "빠른 검증"
+    },
+    "designSwitch": {
+        "label": "이 페이지의 디자인",
+        "today": "현재",
+        "new": "새 디자인"
     }
 }

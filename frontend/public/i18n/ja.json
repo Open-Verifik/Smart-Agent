@@ -6146,18 +6146,12 @@
             "decline": "却下",
             "askNewPhoto": "新しい写真を依頼",
             "undoHint": "10秒間は元に戻せます",
-            "otherResult": "メモを追加、または別の結果を選ぶ",
             "approvedHere": "この登録を承認しました",
             "declinedHere": "この登録を却下しました",
-            "backToQueue": "レビュー待ち一覧に戻る",
-            "backToRecords": "記録一覧に戻る",
-            "backToDecision": "判断の画面に戻る",
             "sent": "{{when}}に送信",
             "sealsCount": "{{total}}個中{{done}}個のシールがそろっています。",
             "faceMatches": "顔は身分証の写真と一致しています（{{score}}%）。",
-            "seeEverything": "すべての確認を見る",
             "seeBackground": "各情報源の回答を見る",
-            "queue": "あなたの判断待ち {{total}}件中{{current}}件目",
             "onlyOne": "確認が必要なのはこの点だけです。ほかはすべて合格しています。",
             "also": "こちらも確認してください：",
             "noReason": "理由は保存されていません。すべての確認を見てから判断してください。",
@@ -15735,5 +15729,10 @@
         "someSkipped": "{{documentType}}では{{ok}}件のステップが実行され、{{skipped}}件はスキップされます",
         "viewStepDetails": "ステップごとの詳細を表示",
         "defaultBatchName": "クイック検証"
+    },
+    "designSwitch": {
+        "label": "このページのデザイン",
+        "today": "現在",
+        "new": "新しいデザイン"
     }
 }

@@ -6146,18 +6146,12 @@
             "decline": "拒绝",
             "askNewPhoto": "要求重新拍照",
             "undoHint": "10 秒内可以撤销",
-            "otherResult": "添加备注或选择其他结果",
             "approvedHere": "您已批准此注册",
             "declinedHere": "您已拒绝此注册",
-            "backToQueue": "返回审核队列",
-            "backToRecords": "返回记录",
-            "backToDecision": "返回决定页面",
             "sent": "{{when}}提交",
             "sealsCount": "{{total}} 个印章中已盖 {{done}} 个。",
             "faceMatches": "人脸与证件照片一致（{{score}}%）。",
-            "seeEverything": "查看所有核验",
             "seeBackground": "查看各来源的结果",
-            "queue": "待您处理：第 {{current}} 个，共 {{total}} 个",
             "onlyOne": "只有这一项需要查看，其余均已通过。",
             "also": "还请查看：",
             "noReason": "没有保存原因。请查看所有核验后再决定。",
@@ -15735,5 +15729,10 @@
         "someSkipped": "使用 {{documentType}} 时，将执行 {{ok}} 个步骤，跳过 {{skipped}} 个",
         "viewStepDetails": "查看各步骤详情",
         "defaultBatchName": "快速验证"
+    },
+    "designSwitch": {
+        "label": "此页面的设计",
+        "today": "当前",
+        "new": "新设计"
     }
 }

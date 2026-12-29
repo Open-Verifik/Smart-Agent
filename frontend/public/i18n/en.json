@@ -6456,18 +6456,12 @@
             "decline": "Decline",
             "askNewPhoto": "Ask for a new photo",
             "undoHint": "You can undo for 10 seconds",
-            "otherResult": "Add a note or choose another result",
             "approvedHere": "You approved this sign-up",
             "declinedHere": "You declined this sign-up",
-            "backToQueue": "Back to the review queue",
-            "backToRecords": "Back to the records",
-            "backToDecision": "Back to the decision",
             "sent": "Sent {{when}}",
             "sealsCount": "{{done}} of {{total}} seals are in place.",
             "faceMatches": "The face matches the photo on the ID ({{score}}%).",
-            "seeEverything": "See every check",
             "seeBackground": "See what each source answered",
-            "queue": "{{current}} of {{total}} waiting for you",
             "onlyOne": "Only this needs a look. Everything else passed.",
             "also": "Look at this too:",
             "noReason": "No reason was saved. Look through every check before you decide.",
@@ -15715,5 +15709,10 @@
         "someSkipped": "{{ok}} steps will run and {{skipped}} will be skipped with {{documentType}}",
         "viewStepDetails": "View per-step details",
         "defaultBatchName": "Quick validation"
+    },
+    "designSwitch": {
+        "label": "Design of this page",
+        "today": "Today",
+        "new": "New design"
     }
 }

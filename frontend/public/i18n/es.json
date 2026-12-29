@@ -6456,18 +6456,12 @@
             "decline": "Rechazar",
             "askNewPhoto": "Pedir una foto nueva",
             "undoHint": "Puedes deshacer durante 10 segundos",
-            "otherResult": "Añadir una nota o elegir otro resultado",
             "approvedHere": "Aprobaste este registro",
             "declinedHere": "Rechazaste este registro",
-            "backToQueue": "Volver a la cola de revisión",
-            "backToRecords": "Volver a los registros",
-            "backToDecision": "Volver a la decisión",
             "sent": "Enviado {{when}}",
             "sealsCount": "{{done}} de {{total}} sellos están en su lugar.",
             "faceMatches": "La cara coincide con la foto del documento ({{score}}%).",
-            "seeEverything": "Ver todas las verificaciones",
             "seeBackground": "Ver qué respondió cada fuente",
-            "queue": "{{current}} de {{total}} esperando por ti",
             "onlyOne": "Solo esto necesita una revisión. Todo lo demás pasó.",
             "also": "Mira también esto:",
             "noReason": "No se guardó un motivo. Mira todas las verificaciones antes de decidir.",
@@ -15715,5 +15709,10 @@
         "someSkipped": "{{ok}} pasos se ejecutarán y {{skipped}} se omitirán con {{documentType}}",
         "viewStepDetails": "Ver detalle por paso",
         "defaultBatchName": "Validación rápida"
+    },
+    "designSwitch": {
+        "label": "Diseño de esta página",
+        "today": "Actual",
+        "new": "Nuevo diseño"
     }
 }

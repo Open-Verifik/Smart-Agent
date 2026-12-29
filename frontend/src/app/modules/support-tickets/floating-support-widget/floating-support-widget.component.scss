@@ -154,9 +154,7 @@
 
 /* A page with a decision bar keeps that corner for its buttons. */
 :host-context(body.has-decision-bar) .support-launcher-fab {
-    bottom: 11rem;
-
-    @media (max-width: 767px) {
+    @media (max-width: 1279px) {
         display: none;
     }
 }
