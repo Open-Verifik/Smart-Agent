@@ -1,0 +1,505 @@
+/* The new KYB design: a white company file on a solid color, and yellow only where the client has to act. */
+$act: #ffd23f;
+$brand: #24388f;
+$file-ink: #0c0a08;
+$file-line: #dfdcd8;
+$file-muted: #5c5b5a;
+
+@mixin focus($color: currentColor) {
+    &:focus-visible {
+        outline: 3px solid $color;
+        outline-offset: 3px;
+        box-shadow: none;
+    }
+}
+
+:host {
+    --ink: #0c0a08;
+    --muted: #5c5b5a;
+    --line: #dfdcd8;
+    --edge: #8a8682;
+    --chosen: #eceef8;
+    --page: #fff;
+    display: block;
+    container-type: inline-size;
+    color: var(--ink);
+}
+
+:host-context(.dark) {
+    --ink: #f8fafc;
+    --muted: #b6c0ce;
+    --line: #334155;
+    --edge: #8494a8;
+    --chosen: #232f52;
+    --page: #1e293b;
+}
+
+h4,
+p,
+ul {
+    margin: 0;
+    padding: 0;
+}
+
+ul {
+    list-style: none;
+}
+
+h4 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+}
+
+svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.checks {
+    display: grid;
+    /* Long words must wrap instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+}
+
+.setting__copy {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+
+    strong {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink);
+    }
+}
+
+.error {
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #b3261e;
+
+    :host-context(.dark) & {
+        color: #fca5a5;
+    }
+}
+
+.switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 3rem;
+    height: 1.75rem;
+    margin: 0;
+    border: 2px solid var(--edge);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+    @include focus(var(--ink));
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0.25rem;
+        left: 0.25rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--edge);
+        transition: transform 160ms ease;
+    }
+
+    &:checked,
+    &:checked:hover,
+    &:checked:focus {
+        border-color: var(--ink);
+        background: var(--ink);
+    }
+
+    &:checked::before {
+        transform: translateX(1.25rem);
+        background: var(--page);
+    }
+}
+
+.switch--act {
+    border-color: #fff;
+    @include focus(#fff);
+
+    &::before {
+        background: #fff;
+    }
+
+    &:checked,
+    &:checked:hover,
+    &:checked:focus {
+        border-color: $act;
+        background: $act;
+    }
+
+    &:checked::before {
+        background: $file-ink;
+    }
+}
+
+.live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin: 1.25rem 0 0.75rem;
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    background: $brand;
+    color: #fff;
+}
+
+.live__ask {
+    display: grid;
+    align-content: center;
+    gap: 0.75rem;
+
+    h4 {
+        font-size: 1.5rem;
+        line-height: 1.2;
+    }
+
+    p {
+        font-size: 0.9375rem;
+        line-height: 1.5;
+    }
+}
+
+.live__switch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.live__note {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.file {
+    color: $file-ink;
+}
+
+.file__tab {
+    width: fit-content;
+    max-width: 80%;
+    padding: 0.5rem 1.25rem 1.25rem;
+    margin-bottom: -0.75rem;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: #d3d9ea;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.file__page {
+    position: relative;
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: #fff;
+}
+
+.file__label {
+    font-size: 0.8125rem;
+    color: $file-muted;
+}
+
+.file__total {
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+.file__people {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+
+    span {
+        flex: 1;
+    }
+
+    output {
+        min-width: 1.5rem;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 1.5px solid #8a8682;
+        border-radius: 50%;
+        @include focus($file-ink);
+
+        &:disabled {
+            opacity: 0.35;
+        }
+    }
+
+    svg {
+        width: 1.125rem;
+    }
+}
+
+.file__lines {
+    margin-top: 0.75rem;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0;
+        border-top: 1px solid $file-line;
+        font-size: 0.875rem;
+        line-height: 1.35;
+    }
+
+    li > span {
+        flex: 1;
+        min-width: 0;
+    }
+
+    li:last-child {
+        padding-bottom: 0;
+    }
+
+    small {
+        display: block;
+        font-size: 0.8125rem;
+        color: $file-muted;
+    }
+
+    strong {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Outlined while a reviewer does the check, filled when it runs on its own. Green stays for checks that passed. */
+.seal {
+    flex: none;
+    width: 2.5rem;
+    color: #4f5874;
+}
+
+.seal__shape {
+    fill: #f4f5fb;
+    stroke: #a3abc4;
+    stroke-dasharray: 3.5 3;
+}
+
+.is-on .seal {
+    color: #fff;
+}
+
+.is-on .seal__shape {
+    fill: $brand;
+    stroke: $brand;
+    stroke-dasharray: none;
+}
+
+.countries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+
+    button {
+        min-height: 2.75rem;
+        padding: 0.5rem 1.125rem;
+        border: 1.5px solid var(--edge);
+        border-radius: 999px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        @include focus(var(--ink));
+
+        &[aria-pressed='true'] {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: var(--page);
+        }
+    }
+}
+
+.records {
+    padding: 1.25rem 0 0.75rem;
+
+    > p {
+        margin-top: 0.2rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--muted);
+    }
+
+    > ul {
+        margin-top: 0.75rem;
+    }
+}
+
+.records__all {
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    @include focus(var(--ink));
+}
+
+.record {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 6.5rem;
+    gap: 0.875rem;
+    align-items: start;
+    padding: 0.875rem;
+    border-radius: 0.875rem;
+
+    & + & {
+        margin-top: 0.25rem;
+    }
+
+    &:hover {
+        box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    &.is-chosen {
+        background: var(--chosen);
+    }
+}
+
+.record__copy {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+
+    label {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+
+        /* The whole row ticks the box. */
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    button {
+        position: relative;
+        margin-top: 0.25rem;
+        padding: 0.125rem 0;
+        font-size: 0.8125rem;
+        text-align: left;
+        text-decoration: underline;
+        text-decoration-color: var(--edge);
+        text-underline-offset: 0.25em;
+        @include focus(var(--ink));
+    }
+}
+
+.record__price {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-align: right;
+    color: var(--muted);
+
+    strong {
+        display: block;
+        font-size: 0.9375rem;
+        color: var(--ink);
+    }
+}
+
+.tick {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border: 2px solid var(--edge);
+    border-radius: 0.4rem;
+    background: var(--page);
+    cursor: pointer;
+    @include focus(var(--ink));
+
+    &:checked,
+    &:checked:hover,
+    &:checked:focus {
+        border-color: $brand;
+        background: $brand url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.5L19 7.5'/%3E%3C/svg%3E") center / 100% no-repeat;
+    }
+
+    :host-context(.dark) &:checked {
+        border-color: #aab8f5;
+    }
+}
+
+@container (min-width: 32rem) {
+    .live {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .live__note {
+        grid-column: 1 / -1;
+    }
+}
+
+@container (max-width: 26rem) {
+    .live {
+        padding: 1.25rem;
+    }
+
+    .record {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 0.875rem 0.625rem;
+    }
+
+    .record__price {
+        grid-column: 2;
+        text-align: left;
+
+        strong {
+            display: inline;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch::before {
+        transition: none;
+    }
+}

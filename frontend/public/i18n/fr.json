@@ -13830,14 +13830,28 @@
                 "live": {
                     "title": "Vérifier les entreprises automatiquement",
                     "description": "Interroge les registres officiels et les listes choisies ci-dessous, et utilise vos crédits. Une entreprise qui réussit tout est approuvée sans réviseur.",
-                    "costTitle": "Coût maximal d'une entreprise avec {{people}} personnes, au prix catalogue",
-                    "registry": "Registre : {{amount}}",
                     "noRegistry": "Pas de recherche au registre par numéro fiscal : un réviseur s'en charge",
-                    "companyLists": "Listes pour l'entreprise ({{count}}) : {{amount}}",
-                    "personLists": "Listes pour chaque personne ({{count}}) : {{amount}}",
                     "total": "{{amount}} crédits",
                     "note": "Votre forfait peut modifier ces prix. Une source qui ne répond pas n'est pas facturée. Si l'entreprise recherche un autre numéro fiscal, cette recherche est aussi facturée, jusqu'à cinq.",
-                    "byReviewer": "Non automatique : un réviseur s'en charge"
+                    "byReviewer": "Non automatique : un réviseur s'en charge",
+                    "off": "Désactivé. Un réviseur vérifie chaque entreprise.",
+                    "on": "Activé. Un réviseur ne voit que les entreprises qui ne réussissent pas tout.",
+                    "most": "Coût maximal d'une entreprise, au prix catalogue",
+                    "people": "Personnes dans l'entreprise",
+                    "fewer": "Une personne de moins",
+                    "more": "Une personne de plus",
+                    "registryLine": "Registre",
+                    "companyLine": "Listes pour l'entreprise",
+                    "peopleLine": "Listes pour chaque personne",
+                    "lists": "Listes : {{count}}",
+                    "oneRegistry": "Si vous choisissez plusieurs registres, seul le premier qui répond est facturé.",
+                    "showAll": "Afficher les {{count}} listes",
+                    "showChosen": "Afficher uniquement les listes choisies",
+                    "for": {
+                        "company": "par entreprise",
+                        "person": "par personne",
+                        "both": "par entreprise et par personne"
+                    }
                 }
             },
             "reps": {
