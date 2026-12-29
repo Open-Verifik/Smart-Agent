@@ -107,6 +107,9 @@ function mapStepStateToChecklistTone(state: StepState): ChecklistTone {
 
 const CHECKLIST_KEY = 'smartEnrollProjects.recordDetail.checklist';
 
+/** Nothing else will run on these by itself, so a check without a result isn't pending any more. */
+const FINISHED_STATUSES = ['COMPLETED', 'COMPLETED_WITHOUT_KYC', 'FAILED', 'EXPIRED'];
+
 export interface RecordChecklistInputs {
     consentState: StepState;
     emailState: StepState;
@@ -223,7 +226,21 @@ export function buildRecordChecklist(
         });
     }
 
-    return items;
+    if (!FINISHED_STATUSES.includes(statusUpper)) return items;
+
+    return items.map((item) =>
+        item.tone === 'pending' && !item.detail
+            ? {
+                  ...item,
+                  detail: {
+                      key:
+                          item.key === 'humanId'
+                              ? `${CHECKLIST_KEY}.humanIdNotIssued`
+                              : 'smartEnrollProjects.records.stageState.notChecked',
+                  },
+              }
+            : item
+    );
 }
 
 /** The reviewer's decision behind the status the record has now, or `null` when no person decided it. */

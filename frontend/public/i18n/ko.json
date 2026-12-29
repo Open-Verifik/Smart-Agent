@@ -5103,7 +5103,8 @@
                 "faceMatchScore": "얼굴 일치 {{score}}%",
                 "livenessScore": "라이브니스 {{score}}%",
                 "humanIdFaceMismatch": "발급됨, 얼굴 불일치",
-                "background": "신원 조회"
+                "background": "신원 조회",
+                "humanIdNotIssued": "발급 안 됨"
             },
             "humanIdCard": {
                 "title": "영지식 HumanID",
@@ -6077,7 +6078,8 @@
                 "failed": "실패",
                 "review": "검토",
                 "pending": "대기",
-                "skipped": "건너뜀"
+                "skipped": "건너뜀",
+                "notChecked": "확인 안 됨"
             },
             "showingRange": "총 {{total}}건 중 {{start}}–{{end}}건 표시",
             "rowsPerPage": "행",
