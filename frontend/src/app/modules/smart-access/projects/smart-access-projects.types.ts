@@ -33,6 +33,10 @@ export type SmartAccessLoginSettings = {
     humanId?: boolean;
     /** How HumanID sign-ins are charged. Missing means per active user. */
     humanIdBilling?: 'active_user' | 'per_check';
+    /** One sign-in that asks for the passkey and a live HumanID. Needs both methods on. */
+    combinedSignIn?: 'off' | 'passkey_and_humanid';
+    /** With the combined sign-in, a person without a passkey saves their first one after their HumanID. */
+    combinedSignInFirstPasskey?: boolean;
     magicLink?: boolean;
     magicLinkTtlSeconds?: number;
     magicLinkSameBrowser?: boolean;

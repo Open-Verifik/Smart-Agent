@@ -759,6 +759,13 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                         allowDirectHumanIdInput: [flowLogin?.humanId === true],
                         humanId: [flowLogin?.humanId === true],
                         humanIdBilling: [normalizeHumanIdBilling(flowLogin?.humanIdBilling)],
+                        // Only when the project has the setting. The sign-in step adds it when it is turned on.
+                        ...(flowLogin?.combinedSignIn
+                            ? {
+                                  combinedSignIn: [flowLogin.combinedSignIn],
+                                  combinedSignInFirstPasskey: [flowLogin.combinedSignInFirstPasskey === true],
+                              }
+                            : {}),
                         signInDesign: [flowLogin?.signInDesign === 'door' ? 'door' : 'classic'],
                         rememberLastSignIn: [flowLogin?.rememberLastSignIn !== false],
                         neutralSignInMessages: [flowLogin?.neutralSignInMessages === true],

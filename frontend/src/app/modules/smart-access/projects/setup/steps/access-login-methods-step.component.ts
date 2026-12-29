@@ -205,6 +205,16 @@ export class AccessLoginMethodsStepComponent implements OnInit {
                 this._cdr.markForCheck();
             });
 
+        // The combined sign-in can't stay on without both of its methods.
+        for (const method of ['allowPasskeys', 'humanId']) {
+            this.loginSettings
+                .get(method)
+                ?.valueChanges.pipe(takeUntilDestroyed(this._destroyRef))
+                .subscribe((on: boolean) => {
+                    if (!on && this.combinedOn) this.setCombined(false);
+                });
+        }
+
         this.loginSettings.valueChanges
             .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe(() => this._cdr.markForCheck());
@@ -257,6 +267,43 @@ export class AccessLoginMethodsStepComponent implements OnInit {
 
     get humanAuthnOn(): boolean {
         return !!this.loginSettings.get('humanId')?.value;
+    }
+
+    /** The passkey and a live HumanID are asked for together, and nothing else opens the app. */
+    get combinedOn(): boolean {
+        return this.loginSettings.get('combinedSignIn')?.value === 'passkey_and_humanid';
+    }
+
+    get canCombine(): boolean {
+        return this.passkeysOn && this.humanAuthnOn;
+    }
+
+    get firstPasskeyOn(): boolean {
+        return this.loginSettings.get('combinedSignInFirstPasskey')?.value === true;
+    }
+
+    /** Other ways to sign in that are on, but not offered while the combined sign-in is on. */
+    get combinedHidesMethods(): boolean {
+        return this.phoneOn || this.emailOn || this.magicLinkOn || this.faceLivenessOn;
+    }
+
+    /** Saving a first passkey starts on, so nobody without a passkey is locked out by surprise. */
+    setCombined(on: boolean): void {
+        if (on && !this.canCombine) return;
+        this._setLoginSetting('combinedSignIn', on ? 'passkey_and_humanid' : 'off');
+        if (on) this._setLoginSetting('combinedSignInFirstPasskey', true);
+    }
+
+    setFirstPasskey(on: boolean): void {
+        this._setLoginSetting('combinedSignInFirstPasskey', on);
+    }
+
+    private _setLoginSetting(name: string, value: unknown): void {
+        if (!this.loginSettings.get(name)) this.loginSettings.addControl(name, new FormControl(value));
+        const control = this.loginSettings.get(name);
+        control?.setValue(value);
+        control?.markAsDirty();
+        this._cdr.markForCheck();
     }
 
     get selectedHumanIdSource(): HumanIdSourceOption | null {
