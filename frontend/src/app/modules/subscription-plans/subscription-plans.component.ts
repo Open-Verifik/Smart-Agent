@@ -27,6 +27,7 @@ import { BillingRequiredDialogComponent } from './billing-required-dialog/billin
 import { PlanChangeDialogComponent } from './plan-change-dialog/plan-change-dialog.component';
 import { UnifiedPricingMatrixComponent } from './unified-pricing-matrix/unified-pricing-matrix.component';
 import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
+import { computeCatalogPriceForPlan } from '../pricing/pricing-page.util';
 import {
     applyApiRequestDiscountToBasePrice,
     formatBenefitRowsFromChanges,
@@ -223,6 +224,8 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     // API breakdown view
     showApiBreakdown = false;
     appFeatures: AppFeature[] = [];
+    /** Every public product, also the ones that aren't API requests (HumanID, document scans, codes). */
+    catalogFeatures: AppFeature[] = [];
     loadingFeatures = false;
     apiBreakdownSearchQuery = '';
     apiBreakdownCountryFilter = '';
@@ -276,6 +279,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
         this._loadUsageBaseline();
         this._loadCurrentSubscription();
         this._checkBillingSetup();
+        this._loadApiFeatures();
         this._confirmSessionIfPresent();
     }
 
@@ -552,13 +556,11 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Public catalog row × plan column: apply each plan's apiRequest discount from changesInPrices.
+     * Public catalog row × plan column, with the rule the server charges with: the plan's own price for
+     * the product when it has one, its general API discount otherwise.
      */
     getCompareTablePriceForApi(feature: AppFeature, plan: SubscriptionPlan): number {
-        return applyApiRequestDiscountToBasePrice(
-            this.getCatalogBasePriceForApi(feature, plan),
-            plan.discount
-        );
+        return computeCatalogPriceForPlan(feature, plan);
     }
 
     private _loadApiFeatures(): void {
@@ -568,6 +570,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
             try {
                 const parsed = JSON.parse(cached) as AppFeature[];
                 if (Array.isArray(parsed) && parsed.length > 0) {
+                    this.catalogFeatures = parsed;
                     this.appFeatures = parsed.filter((f) => f.group === 'apiRequest');
                     return;
                 }
@@ -588,6 +591,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                         // Ignore storage errors
                     }
                 }
+                this.catalogFeatures = list;
                 this.appFeatures = list.filter((f: AppFeature) => f.group === 'apiRequest');
                 this.loadingFeatures = false;
             },
@@ -1403,7 +1407,8 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                         this._formatCurrentSubscription();
                         this.currentView = 'current';
                         this._loadMyListFeatures();
-                        this._prefetchPlansIfNeededForDiscountCta();
+                        // The price table needs the plans too, not only the page that compares them.
+                        if (!this.plans.length) this._loadPlans();
                     } else {
                         this.currentView = 'explore';
                         this._loadPlans();
@@ -1721,13 +1726,5 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                 block: 'start',
             });
         }, 280);
-    }
-
-    private _prefetchPlansIfNeededForDiscountCta(): void {
-        if (!this.currentSubscription?.subscriptionPlan) return;
-        const sp = this.currentSubscription.subscriptionPlan;
-        const hasRows = (sp.changesLeft?.length || 0) + (sp.changesRight?.length || 0) > 0;
-        if (hasRows || this.plans.length > 0) return;
-        this._loadPlans();
     }
 }
