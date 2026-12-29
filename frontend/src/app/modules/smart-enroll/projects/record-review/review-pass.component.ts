@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import type { SafeUrl } from '@angular/platform-browser';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
-import type { RecordReview } from './record-review.util';
+import type { RecordReview, ReviewOutcome } from './record-review.util';
 import type { ReviewPhotoOpened } from './review-question.component';
 
 /** Twelve soft points, the seal of the Verifik passes. */
@@ -30,6 +30,8 @@ export class ReviewPassComponent {
     readonly name = input.required<string>();
     readonly selfie = input<SafeUrl | string>('');
     readonly createdAt = input<string | undefined>();
+
+    readonly outcome = input<ReviewOutcome | null>(null);
 
     readonly openPhoto = output<ReviewPhotoOpened>();
 

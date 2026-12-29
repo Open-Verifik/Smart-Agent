@@ -4,11 +4,24 @@
     container: pass / inline-size;
 }
 
-/* White paper on blue in both schemes. */
-.blue {
+/* White paper on color in both schemes: blue while it waits, green when approved, black when declined. */
+.field {
+    --field: #2440ff;
+    --shadow: #1a30c9;
+
     padding: 20px;
-    background: #2440ff;
+    background: var(--field);
     color: #fff;
+}
+
+.field--approved {
+    --field: #1f7a3d;
+    --shadow: #155a2c;
+}
+
+.field--declined {
+    --field: #0b0b0c;
+    --shadow: #3a3b40;
 }
 
 .pass {
@@ -17,7 +30,7 @@
     border-radius: 16px;
     background: #fff;
     color: #0b0b0c;
-    box-shadow: 6px 7px 0 #1a30c9;
+    box-shadow: 6px 7px 0 var(--shadow);
 }
 
 .pass__person {
@@ -100,6 +113,11 @@
     stroke-linejoin: round;
 }
 
+.seal__shape--accepted {
+    fill: #fff;
+    stroke-width: 2.5;
+}
+
 .seal__check,
 .seal__mark {
     fill: none;
@@ -107,6 +125,10 @@
     stroke-width: 3.6;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+.seal__check--accepted {
+    stroke: #1f7a3d;
 }
 
 .seal__mark {
@@ -126,9 +148,17 @@
     line-height: 1.5;
 }
 
+.words__outcome {
+    margin-bottom: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
 /* Between a phone and a wide window the card is wide, so the words go next to the pass. */
 @container pass (min-width: 560px) {
-    .blue {
+    .field {
         display: flex;
         align-items: center;
         gap: 32px;

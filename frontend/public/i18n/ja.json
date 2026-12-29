@@ -6182,7 +6182,8 @@
                 "name": "氏名",
                 "background": "経歴",
                 "passed": "合格",
-                "open": "要確認"
+                "open": "要確認",
+                "accepted": "担当者が承認"
             },
             "photo": {
                 "selfie": "セルフィー",
@@ -6269,6 +6270,18 @@
                     "email": "{{name}}さんに新しい写真をメールで依頼しました",
                     "link": "{{name}}さん用のリンクをコピーしました。送信して撮り直しを依頼してください。"
                 }
+            },
+            "decided": {
+                "approved": "この登録は承認済みです",
+                "declined": "この登録は却下済みです",
+                "approvedShort": "承認済み",
+                "declinedShort": "却下済み",
+                "by": "{{who}}が{{when}}に決定しました。",
+                "byReviewer": "担当者が{{when}}に決定しました。",
+                "note": "メモ：{{note}}",
+                "needed": "確認が必要だった点：",
+                "accepted": "残っていた点は担当者が承認しました。",
+                "change": "決定を変更する"
             }
         }
     },

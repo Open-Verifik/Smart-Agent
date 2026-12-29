@@ -6182,7 +6182,8 @@
                 "name": "이름",
                 "background": "이력",
                 "passed": "통과",
-                "open": "확인 필요"
+                "open": "확인 필요",
+                "accepted": "검토자가 승인함"
             },
             "photo": {
                 "selfie": "셀카",
@@ -6269,6 +6270,18 @@
                     "email": "{{name}} 님에게 이메일로 새 사진을 요청했습니다",
                     "link": "{{name}} 님의 링크를 복사했습니다. 보내서 새 사진을 요청하세요."
                 }
+            },
+            "decided": {
+                "approved": "이 가입은 승인되었습니다",
+                "declined": "이 가입은 거절되었습니다",
+                "approvedShort": "승인됨",
+                "declinedShort": "거절됨",
+                "by": "{{who}} 님이 {{when}}에 결정했습니다.",
+                "byReviewer": "검토자가 {{when}}에 결정했습니다.",
+                "note": "메모: {{note}}",
+                "needed": "확인이 필요했던 항목:",
+                "accepted": "남아 있던 항목은 검토자가 승인했습니다.",
+                "change": "결정 변경"
             }
         }
     },
