@@ -1,0 +1,43 @@
+{
+    "smartAccessSignIn": {
+        "design": {
+            "title": "登录页面的外观",
+            "subtitle": "使用您的徽标和颜色，可随时更改。",
+            "classic": "经典",
+            "classic_detail": "所有选项都在一个屏幕上的表单。",
+            "door": "门",
+            "door_detail": "一次只问一个问题。登录成功后门会打开。",
+            "looks_hint": "下方的验证样式仅用于经典页面。门使用您的按钮颜色和徽标。"
+        },
+        "greeting": {
+            "title": "问候再次登录的人",
+            "detail": "在用过的浏览器上一步即可登录。共用电脑请关闭此项。"
+        },
+        "neutral": {
+            "title": "中性的登录提示",
+            "detail": "页面对所有人给出相同的答复。您可以在登录记录中查看详情。"
+        },
+        "save": "保存登录页面",
+        "saving": "正在保存",
+        "saved": "登录页面已保存。",
+        "save_failed": "保存失败，请重试。",
+        "preview": {
+            "app": "您的应用",
+            "title": "您想怎样登录？",
+            "face": "我的面容",
+            "passkey": "通行密钥",
+            "code": "验证码",
+            "link": "链接"
+        },
+        "refused": {
+            "title": "被拒绝的登录",
+            "detail": "最近被您的访问规则拒绝的尝试。",
+            "not_in_whitelist": "不在您的访问名单中",
+            "auth_user_blocked": "已被屏蔽的人",
+            "method_email": "邮件验证码",
+            "method_phone": "手机验证码",
+            "method_magicLink": "邮件链接",
+            "method_other": "其他"
+        }
+    }
+}

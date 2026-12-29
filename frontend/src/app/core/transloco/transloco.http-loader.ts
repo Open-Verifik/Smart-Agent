@@ -141,6 +141,23 @@ const mergeSmartAccessBillingPatch = (
     .pipe(
       map((patch) => deepMergeTranslations(merged, patch)),
       catchError(() => of(merged)),
+      switchMap((withBilling) => mergeSmartAccessSignInPatch(http, lang, withBilling)),
+    );
+
+/** SmartAccess sign-in page copy: design choice, its preview and refused sign-ins. */
+const mergeSmartAccessSignInPatch = (
+  http: HttpClient,
+  lang: string,
+  merged: Translation,
+): Observable<Translation> =>
+  http
+    .get<Translation>(`./i18n/patches/smart-access-sign-in-${lang}.json`, {
+      responseType: 'json',
+      observe: 'body',
+    })
+    .pipe(
+      map((patch) => deepMergeTranslations(merged, patch)),
+      catchError(() => of(merged)),
     );
 
 /** Optional patch files for AppFeature URL strings (avoids editing root-owned features-*.json). */

@@ -1,0 +1,43 @@
+{
+    "smartAccessSignIn": {
+        "design": {
+            "title": "Como fica sua página de entrada",
+            "subtitle": "Usa seu logo e suas cores. Você pode mudar quando quiser.",
+            "classic": "Clássico",
+            "classic_detail": "Um formulário com todas as opções em uma tela.",
+            "door": "A porta",
+            "door_detail": "Uma pergunta por vez. A porta se abre quando a pessoa entra.",
+            "looks_hint": "Os estilos de verificação abaixo são para a página clássica. A porta usa a cor do seu botão e seu logo."
+        },
+        "greeting": {
+            "title": "Receber quem volta",
+            "detail": "Entram com uma só ação em um navegador que já usaram. Desative em computadores compartilhados."
+        },
+        "neutral": {
+            "title": "Mensagens de entrada neutras",
+            "detail": "A página dá a todos a mesma resposta. Você vê os detalhes nos registros de entrada."
+        },
+        "save": "Salvar página de entrada",
+        "saving": "Salvando",
+        "saved": "Página de entrada salva.",
+        "save_failed": "Não conseguimos salvar. Tente de novo.",
+        "preview": {
+            "app": "Seu app",
+            "title": "Como você quer entrar?",
+            "face": "Meu rosto",
+            "passkey": "Chave de acesso",
+            "code": "Um código",
+            "link": "Um link"
+        },
+        "refused": {
+            "title": "Entradas recusadas",
+            "detail": "As últimas tentativas que suas regras de acesso recusaram.",
+            "not_in_whitelist": "Não está na sua lista de acesso",
+            "auth_user_blocked": "Pessoa bloqueada",
+            "method_email": "Código por e-mail",
+            "method_phone": "Código por telefone",
+            "method_magicLink": "Link por e-mail",
+            "method_other": "Outro"
+        }
+    }
+}
