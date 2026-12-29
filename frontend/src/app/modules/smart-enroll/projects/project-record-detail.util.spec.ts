@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 import {
-    currentReviewerDecision,
     buildRecordChecklist,
+    currentReviewerDecision,
     humanizeDocumentFieldValue,
     resolveRecordVerdict,
     resolveTabDotTone,
@@ -94,6 +94,20 @@ describe('project-record-detail.util', () => {
         );
         expect(judge('NEEDS_MANUAL_VERIFICATION').verdict.titleKey).toBe(headline('review'));
         expect(judge('COMPLETED', { nameState: null }).row('names')).toBeUndefined();
+    });
+
+    it('says a check never ran once the sign-up is finished, and pending only while it can still run', () => {
+        const never: Partial<RecordChecklistInputs> = { nameState: 'pending', humanIdIssued: false };
+        const notChecked = { tone: 'pending', detail: { key: 'smartEnrollProjects.records.stageState.notChecked' } };
+
+        expect(judge('COMPLETED', never).row('names')).toMatchObject(notChecked);
+        expect(judge('EXPIRED', never).row('names')).toMatchObject(notChecked);
+        expect(judge('COMPLETED', never).row('humanId')).toMatchObject({
+            tone: 'pending',
+            detail: { key: 'smartEnrollProjects.recordDetail.checklist.humanIdNotIssued' },
+        });
+        expect(judge('ONGOING', never).row('names')?.detail).toBeUndefined();
+        expect(judge('COMPLETED', never).verdict.tone).toBe('ok');
     });
 
     it('credits a reviewer only for the status they set', () => {

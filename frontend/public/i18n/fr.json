@@ -5103,7 +5103,8 @@
                 "faceMatchScore": "Visage {{score}} %",
                 "livenessScore": "Preuve de vie {{score}} %",
                 "humanIdFaceMismatch": "Émis, visage non concordant",
-                "background": "Vérification des antécédents"
+                "background": "Vérification des antécédents",
+                "humanIdNotIssued": "Non émis"
             },
             "humanIdCard": {
                 "title": "HumanID à Divulgation Nulle",
@@ -6077,7 +6078,8 @@
                 "failed": "Échoué",
                 "review": "Révision",
                 "pending": "En attente",
-                "skipped": "Ignoré"
+                "skipped": "Ignoré",
+                "notChecked": "Non vérifié"
             },
             "showingRange": "Affichage {{start}}–{{end}} sur {{total}}",
             "rowsPerPage": "Lignes",
