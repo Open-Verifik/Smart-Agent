@@ -1,0 +1,401 @@
+<ng-container *transloco="let t; prefix: 'smartBusiness.review'">
+    <ng-container *transloco="let all">
+        <ng-template #seal>
+            <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
+                <path class="seal__shape" [attr.d]="sealShape" />
+                <path class="seal__tick" d="M16.5 24.5l5 5 10-11" />
+            </svg>
+        </ng-template>
+        <ng-template #pill let-verdict="verdict" let-text="text">
+            <span [class]="verdictClass(verdict)">{{ text }}</span>
+        </ng-template>
+
+        <div class="review">
+            <div class="top">
+                <header class="head">
+                    <button class="back" type="button" (click)="leave.emit()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                        {{ t('back') }}
+                    </button>
+                    <p class="state" [class]="'state state--' + state">{{ t('state.' + state) }}</p>
+                    <h1 id="company-dossier-heading" tabindex="-1">{{ dossier.company.legalName || t('noName') }}</h1>
+                    <p class="facts">{{ facts }}</p>
+                    <p class="summary">{{ t('summary.' + summaryKey, { count: findings.length }) }}</p>
+                </header>
+
+                @if (findings.length) {
+                    <section class="part" aria-labelledby="review-look-title">
+                        <h2 id="review-look-title">{{ t(isDecided ? 'lookedTitle' : 'lookTitle') }}</h2>
+                        <ul class="looks" [class.is-calm]="isDecided || state === 'filling'">
+                            @for (finding of findings; track $index) {
+                                <li class="look">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="sectionIcons[finding.section]" /></svg>
+                                    <div class="look__copy">
+                                        <h3>{{ t('find.' + finding.id + '.title', finding.params) }}</h3>
+                                        <p>{{ t('find.' + finding.id + '.text', finding.params) }}</p>
+                                        @if (finding.canAskAgain) {
+                                            <p>{{ t('askAgainHint') }}</p>
+                                        }
+                                    </div>
+                                    @if (finding.canAskAgain) {
+                                        <button class="solid" type="button" [disabled]="isAsking" (click)="askAgain.emit()">
+                                            {{ t(isAsking ? 'asking' : 'askAgain') }}
+                                        </button>
+                                    } @else {
+                                        <button
+                                            class="solid"
+                                            type="button"
+                                            [attr.aria-label]="t('lookAt') + ': ' + t('find.' + finding.id + '.title', finding.params)"
+                                            (click)="show(finding.section)"
+                                        >
+                                            {{ t('lookAt') }}
+                                        </button>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (passed.length) {
+                    <section class="part" aria-labelledby="review-passed-title">
+                        <h2 id="review-passed-title">{{ t('passedTitle') }}</h2>
+                        <ul class="passed">
+                            @for (part of passed; track part.id) {
+                                <li>
+                                    <ng-container [ngTemplateOutlet]="seal" />
+                                    <h3>{{ t('passed.' + part.id + '.title') }}</h3>
+                                    <p>{{ t('passed.' + part.id + '.text', part.params) }}</p>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+
+            <aside class="side" *hasStaffPermission="'smartBusinessRecords.approve'" aria-labelledby="review-decision-title">
+                <form class="decision" novalidate (submit)="$event.preventDefault(); send()">
+                    <div class="decision__head">
+                        @if (mode !== 'choose') {
+                            <button class="round" type="button" [attr.aria-label]="t('decide.back')" [disabled]="isSaving" (click)="start('choose')">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                            </button>
+                        }
+                        <h2 id="review-decision-title" tabindex="-1">
+                            {{ t(mode === 'choose' && isDecided ? 'decide.decided.' + state : 'decide.title.' + mode) }}
+                        </h2>
+                    </div>
+
+                    @if (mode === 'choose') {
+                        @if (isDecided) {
+                            @if (lastDecision; as decision) {
+                                <p class="quiet">{{ date(decision.at) }}</p>
+                                @if (decision.note) {
+                                    <blockquote>{{ decision.note }}</blockquote>
+                                }
+                            }
+                            <p class="quiet">{{ t('decide.changeHint') }}</p>
+                        } @else if (state === 'filling') {
+                            <p class="quiet">{{ t('decide.filling') }}</p>
+                        } @else if (openRequests.length) {
+                            <div class="waiting">
+                                <p>{{ t('decide.askedFor') }}</p>
+                                <ul>
+                                    @for (paper of openRequests; track $index) {
+                                        <li>
+                                            <strong>{{ readable(paper.documentType) }}</strong>
+                                            {{ paper.reason }}
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="choices">
+                            @if (state !== 'approved') {
+                                <button type="button" (click)="start('approve')">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
+                                    <span>
+                                        <strong>{{ t('decide.approve') }}</strong>
+                                        <span>{{ t(needsReason ? 'decide.approveByHand' : 'decide.approveChecked') }}</span>
+                                    </span>
+                                </button>
+                            }
+                            @if (canAsk) {
+                                <button type="button" (click)="start('ask')">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="sectionIcons.papers" /></svg>
+                                    <span>
+                                        <strong>{{ t('decide.ask') }}</strong>
+                                        <span>{{ t('decide.askHint') }}</span>
+                                    </span>
+                                </button>
+                            }
+                            @if (state !== 'declined') {
+                                <button type="button" (click)="start('decline')">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                                    <span>
+                                        <strong>{{ t('decide.decline') }}</strong>
+                                        <span>{{ t('decide.declineHint') }}</span>
+                                    </span>
+                                </button>
+                            }
+                        </div>
+                    } @else {
+                        @if (mode === 'ask') {
+                            <fieldset
+                                [attr.aria-describedby]="error === 'paper' ? 'review-error' : null"
+                            >
+                                <legend class="unseen">{{ t('decide.title.ask') }}</legend>
+                                @for (paper of papers; track paper) {
+                                    <label class="check">
+                                        <input
+                                            type="checkbox"
+                                            [checked]="chosen.includes(paper)"
+                                            [attr.aria-invalid]="error === 'paper' ? true : null"
+                                            (change)="toggle(paper)"
+                                        />
+                                        {{ t('paper.' + paper) }}
+                                    </label>
+                                }
+                            </fieldset>
+                            @if (chosen.includes('other')) {
+                                <div class="field">
+                                    <label for="review-other">{{ t('decide.otherLabel') }}</label>
+                                    <input
+                                        id="review-other"
+                                        type="text"
+                                        maxlength="120"
+                                        [value]="otherPaper"
+                                        [attr.aria-invalid]="error === 'other' ? true : null"
+                                        [attr.aria-describedby]="error === 'other' ? 'review-error' : null"
+                                        (input)="write('otherPaper', $event)"
+                                    />
+                                </div>
+                            }
+                        } @else {
+                            <p class="quiet">{{ t(mode === 'decline' ? 'decide.declineText' : needsReason ? 'decide.byHandText' : 'decide.approveText') }}</p>
+                        }
+
+                        <div class="field">
+                            <label for="review-reason">{{ t(mode === 'ask' ? 'decide.whyLabel' : mode === 'approve' && needsReason ? 'decide.reasonLabel' : 'decide.noteLabel') }}</label>
+                            <textarea
+                                id="review-reason"
+                                rows="3"
+                                maxlength="500"
+                                [value]="reason"
+                                [attr.aria-invalid]="error === 'why' || error === 'reason' ? true : null"
+                                [attr.aria-describedby]="error === 'why' || error === 'reason' ? 'review-error' : 'review-reads'"
+                                (input)="write('reason', $event)"
+                            ></textarea>
+                            <p id="review-reads" class="quiet">{{ t(mode === 'ask' ? 'decide.companyReads' : 'decide.teamReads') }}</p>
+                        </div>
+
+                        @if (error) {
+                            <p id="review-error" class="error" role="alert">{{ t('decide.error.' + error) }}</p>
+                        }
+                        <button class="act" type="submit" [disabled]="isSaving">
+                            {{ t(isSaving ? 'decide.saving' : 'decide.send.' + mode) }}
+                        </button>
+                    }
+                </form>
+            </aside>
+
+            <div class="evidence">
+                <section id="review-compare" class="card" tabindex="-1" aria-labelledby="review-compare-title">
+                    <h2 id="review-compare-title">{{ t('compare.title') }}</h2>
+                    <p class="quiet">{{ t('compare.text') }}</p>
+                    <div class="table table--compare" role="table" aria-labelledby="review-compare-title">
+                        <div class="row row--head" role="row">
+                            <span role="columnheader" class="unseen">{{ t('compare.fact') }}</span>
+                            <span role="columnheader">{{ t('compare.registry') }}</span>
+                            <span role="columnheader">{{ t('compare.paper') }}</span>
+                            <span role="columnheader">{{ t('compare.company') }}</span>
+                            <span role="columnheader" class="unseen">{{ t('compare.result') }}</span>
+                        </div>
+                        @for (row of compared; track row.fact) {
+                            <div class="row" role="row">
+                                <strong role="rowheader">{{ t('compare.' + row.fact) }}</strong>
+                                <span role="cell" [attr.data-label]="t('compare.registry')" [class.blank]="!row.registry">{{ row.registry || t('compare.nothing') }}</span>
+                                <span role="cell" [attr.data-label]="t('compare.paper')" [class.blank]="!row.paper">{{ row.paper || t('compare.nothing') }}</span>
+                                <span role="cell" [attr.data-label]="t('compare.company')" [class.blank]="!row.company">{{ row.company || t('compare.nothing') }}</span>
+                                <span role="cell">
+                                    @if (row.verdict !== 'none') {
+                                        <ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: row.verdict, text: t(row.verdict === 'ok' ? 'compare.same' : 'compare.different') }" />
+                                    }
+                                </span>
+                            </div>
+                        }
+                    </div>
+                    <dl class="details">
+                        @for (detail of details; track detail.key) {
+                            <div>
+                                <dt>{{ t('details.' + detail.key) }}</dt>
+                                <dd>{{ detail.value }}</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+
+                <section id="review-owners" class="card" tabindex="-1" aria-labelledby="review-owners-title">
+                    <h2 id="review-owners-title">{{ t('owners.title') }}</h2>
+                    @if (people.length) {
+                        <ul class="people">
+                            @for (person of people; track person.member._id) {
+                                <li class="person">
+                                    <div class="person__who">
+                                        @if (person.member.isUBO) {
+                                            <span class="share">{{ person.member.ownershipPercentage || 0 }}%</span>
+                                        } @else {
+                                            <span class="share share--none" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18c3-1 4-11 7-11 2.5 0-1 8 1.5 8 1.5 0 2-2 3.5-2s1 2 4 2M4 21h16" /></svg></span>
+                                        }
+                                        <div>
+                                            <h3>{{ person.name }}</h3>
+                                            <p class="quiet">
+                                                {{ t(person.member.isUBO ? 'owners.owner' : 'owners.signer') }}
+                                                @if (person.member.isUBO && (person.member.isPrimary || person.member.role === 'legal_representative')) {
+                                                    · {{ t('owners.signs') }}
+                                                }
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <dl class="person__checks">
+                                        <div>
+                                            <dt>{{ t('owners.identity') }}</dt>
+                                            <dd><ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: person.identity, text: t('owners.identityIs.' + person.identity) }" /></dd>
+                                        </div>
+                                        <div>
+                                            <dt>{{ t('owners.lists') }}</dt>
+                                            <dd><ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: person.lists, text: t('owners.listsAre.' + person.lists) }" /></dd>
+                                        </div>
+                                    </dl>
+                                    @if (person.member.failedTries) {
+                                        <p class="person__note">{{ t('owners.failedTries', { count: person.member.failedTries }) }}</p>
+                                    }
+                                    @if (person.member.ownAnswer?.answer === 'confirmed') {
+                                        <p class="person__note">{{ t('owners.confirmed') }}</p>
+                                    }
+                                    <div class="person__do">
+                                        <button class="plain" type="button" [attr.aria-label]="t('owners.open') + ': ' + person.name" (click)="openPerson.emit(person.member)">
+                                            {{ t('owners.open') }}
+                                        </button>
+                                        @if (hasLink(person.member)) {
+                                            <button class="plain" type="button" [attr.aria-label]="t('owners.resend') + ': ' + person.name" (click)="resendLink.emit(person.member)">
+                                                {{ t('owners.resend') }}
+                                            </button>
+                                            @if (person.member.inviteUrl) {
+                                                <button class="plain" type="button" [attr.aria-label]="t('owners.copy') + ': ' + person.name" (click)="copyLink.emit(person.member)">
+                                                    {{ t('owners.copy') }}
+                                                </button>
+                                            }
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    } @else {
+                        <p class="quiet">{{ t('owners.none') }}</p>
+                    }
+                </section>
+
+                <section id="review-papers" class="card" tabindex="-1" aria-labelledby="review-papers-title">
+                    <h2 id="review-papers-title">{{ t('papers.title') }}</h2>
+                    @if (dossier.documents.length) {
+                        <ul class="papers">
+                            @for (paper of dossier.documents; track paper._id) {
+                                <li class="paper">
+                                    <svg class="paper__drawing" viewBox="0 0 64 84" aria-hidden="true">
+                                        <path class="paper__sheet" d="M3 2h42l16 16v64H3Z" />
+                                        <path class="paper__fold" d="M45 2v16h16" />
+                                        <path d="M12 30h40M12 39h40M12 48h28" />
+                                        <path [attr.d]="paper.category === 'proof_of_address' ? 'M12 72V62l8-6 8 6v10Z' : paper.category === 'bank_document' ? 'M12 62h22M14 72h18M16 62v10M23 62v10M30 62v10M12 62l11-6 11 6' : paper.category === 'tax_document' ? 'M12 58h16v14H12ZM16 62l8 6M24 62l-8 6' : 'M13 70c5-2 6-12 10-12 3 0-1 9 3 9 2 0 3-2 5-2s2 2 6 2'" />
+                                    </svg>
+                                    <div>
+                                        <h3>{{ paperName(paper) }}</h3>
+                                        <p class="quiet">{{ date(paper.uploadedAt) }}</p>
+                                        @if (paper.status === 'REJECTED') {
+                                            <ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: 'bad', text: t('papers.rejected') }" />
+                                        }
+                                        @if (isWebLink(paper.fileUrl)) {
+                                            <a class="plain" [href]="paper.fileUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t('papers.open') + ': ' + paperName(paper)">{{ t('papers.open') }}</a>
+                                        } @else if (paper.fileUrl) {
+                                            <button class="plain" type="button" [attr.aria-label]="t('papers.open') + ': ' + paperName(paper)" (click)="openPaper.emit(paper)">{{ t('papers.open') }}</button>
+                                        }
+                                    </div>
+                                    @if (paper.ocrData?.fields?.length) {
+                                        <details>
+                                            <summary>{{ t('papers.read') }}</summary>
+                                            <dl>
+                                                @for (field of paper.ocrData?.fields; track $index) {
+                                                    @if (field.value) {
+                                                        <div>
+                                                            <dt>{{ field.name || readable(field.mapKey || '') }}</dt>
+                                                            <dd>{{ field.value }}</dd>
+                                                        </div>
+                                                    }
+                                                }
+                                            </dl>
+                                        </details>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    } @else {
+                        <p class="quiet">{{ t('papers.none') }}</p>
+                    }
+                </section>
+
+                <section id="review-sources" class="card" tabindex="-1" aria-labelledby="review-sources-title">
+                    <h2 id="review-sources-title">{{ t('sources.title') }}</h2>
+                    @if (sources.length) {
+                        <p class="quiet">{{ t('sources.text') }}</p>
+                        <div class="table table--sources" role="table" aria-labelledby="review-sources-title">
+                            <div class="row row--head" role="row">
+                                <span role="columnheader">{{ t('sources.source') }}</span>
+                                <span role="columnheader">{{ t('sources.about') }}</span>
+                                <span role="columnheader">{{ t('sources.asked') }}</span>
+                                <span role="columnheader">{{ t('sources.answer') }}</span>
+                            </div>
+                            @for (row of sources; track $index) {
+                                <div class="row" role="row">
+                                    <strong role="rowheader">{{ row.code ? (listTitleKey(row.code) ? all(listTitleKey(row.code)) : readable(row.code)) : t('sources.registry') }}</strong>
+                                    <span role="cell" [attr.data-label]="t('sources.about')">{{ row.names.join(', ') }}</span>
+                                    <span role="cell" [attr.data-label]="t('sources.asked')">{{ date(row.at) || t('sources.noDate') }}</span>
+                                    <span role="cell">
+                                        <ng-container [ngTemplateOutlet]="pill" [ngTemplateOutletContext]="{ verdict: row.verdict === 'none' ? 'look' : row.verdict, text: t((row.code ? 'sources.list.' : 'sources.registryIs.') + row.verdict) }" />
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <p class="quiet">{{ t('sources.none') }}</p>
+                    }
+                    @if (dossier.officialRegistryChecks?.sanctionsScreening?.status === 'FLAGGED' && dossier.riskAssessment?.reasons?.length) {
+                        <h3>{{ t('sources.said') }}</h3>
+                        <ul class="said">
+                            @for (line of dossier.riskAssessment?.reasons; track $index) {
+                                <li>{{ line }}</li>
+                            }
+                        </ul>
+                    }
+                </section>
+
+                @if (history.length) {
+                    <section class="card" aria-labelledby="review-history-title">
+                        <h2 id="review-history-title">{{ t('history.title') }}</h2>
+                        <ol class="history">
+                            @for (entry of history; track $index) {
+                                <li>
+                                    <h3>{{ entry.kind === 'other' ? readable(entry.action) : t('history.' + entry.kind) }}</h3>
+                                    <p class="quiet">{{ date(entry.at) }}</p>
+                                    @if (entry.note && !['sent', 'asked', 'checks'].includes(entry.kind)) {
+                                        <p>{{ entry.note }}</p>
+                                    }
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
+            </div>
+        </div>
+    </ng-container>
+</ng-container>
