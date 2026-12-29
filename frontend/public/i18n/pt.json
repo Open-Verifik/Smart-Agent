@@ -6537,6 +6537,11 @@
             "channelsSubtitle": "Métodos de autenticação que os utilizadores podem usar para iniciar sessão.",
             "integrationsTitle": "Após o início de sessão",
             "integrationsSubtitle": "Para onde os utilizadores são redirecionados depois de um início de sessão bem-sucedido.",
+            "oldRedirect": {
+                "title": "Este projeto só tem um endereço antigo salvo",
+                "body": "Confirme que ele ainda é seu: as pessoas podem ir para lá depois de entrar, junto com o token de login. Use-o para confirmar ou edite para definir outro.",
+                "use": "Usar este endereço"
+            },
             "securityTitle": "Ligar base de dados",
             "securitySubtitle": "Como o Smart Access verifica a identidade do utilizador antes de conceder acesso.",
             "previewTitle": "Pré-visualização do início de sessão",

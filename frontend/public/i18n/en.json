@@ -6847,6 +6847,11 @@
             "channelsSubtitle": "Authentication methods your users can use to sign in.",
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
+            "oldRedirect": {
+                "title": "This project only has an older saved address",
+                "body": "Check that it is still yours: people may go there after signing in, together with their sign-in token. Use it to confirm it, or edit to set another one.",
+                "use": "Use this address"
+            },
             "securityTitle": "Connect database",
             "securitySubtitle": "How Smart Access verifies a user's identity before granting access.",
             "previewTitle": "Sign-in preview",
