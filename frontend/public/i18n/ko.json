@@ -13496,7 +13496,9 @@
             "loadError": "SmartBusiness 프로젝트를 불러오지 못했습니다",
             "demoLoaded": "KYB 데모 데이터가 성공적으로 로드되었습니다",
             "savedSuccess": "SmartBusiness 프로젝트가 성공적으로 저장되었습니다",
-            "savedSandbox": "SmartBusiness 프로젝트가 로컬 샌드박스 모드로 저장되었습니다",
+            "saveFailed": "프로젝트를 저장하지 못해 변경된 내용이 없습니다. 다시 시도하세요.",
+            "saveNeedsDocument": "아직 저장되지 않았습니다. 국가 중 하나에 서류를 하나 이상 선택한 뒤 다시 저장하세요.",
+            "saveNameTaken": "아직 저장되지 않았습니다. 같은 이름의 프로젝트가 있습니다. 이름을 바꾼 뒤 다시 저장하세요.",
             "stepXof6": "6단계 중 {{step}}단계",
             "steps": {
                 "basic_setup": "기본 설정",

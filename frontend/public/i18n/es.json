@@ -13779,7 +13779,9 @@
             "loadError": "Error al cargar proyecto SmartBusiness",
             "demoLoaded": "Valores de prueba KYB cargados exitosamente",
             "savedSuccess": "Proyecto SmartBusiness guardado con éxito",
-            "savedSandbox": "Proyecto SmartBusiness guardado en modo local sandbox",
+            "saveFailed": "No pudimos guardar el proyecto y nada cambió. Inténtalo de nuevo.",
+            "saveNeedsDocument": "Aún no se guardó. Elige al menos un documento para uno de los países y guarda de nuevo.",
+            "saveNameTaken": "Aún no se guardó. Otro proyecto ya tiene este nombre. Cámbialo y guarda de nuevo.",
             "stepXof6": "Paso {{step}} de 6",
             "steps": {
                 "basic_setup": "Configuración",

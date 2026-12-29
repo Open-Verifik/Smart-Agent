@@ -222,13 +222,18 @@ describe('BusinessSetupHostComponent', () => {
         expect(saved()).toBe(false);
     });
 
-    it('should handle save error gracefully with sandbox message', () => {
-        setupServiceMock.saveProject.mockReturnValue(throwError(() => new Error('Save failed')));
+    it('says why the project was not saved, and stays on the page', () => {
         component.ngOnInit();
-        component.saveProject();
+        const messageFor = (error: object) => {
+            setupServiceMock.saveProject.mockReturnValue(throwError(() => ({ error })));
+            component.saveProject();
+            return snackMock.open.mock.lastCall[0];
+        };
 
+        expect(messageFor({ details: [{ type: 'at_least_one_active_configuration_required' }], message: 'business_validation_failed' })).toBe('smartBusiness.setup.saveNeedsDocument');
+        expect(messageFor({ message: 'duplicated_project_name' })).toBe('smartBusiness.setup.saveNameTaken');
+        expect(messageFor({ message: 'business_validation_failed' })).toBe('smartBusiness.setup.saveFailed');
         expect(component.saving()).toBe(false);
-        expect(snackMock.open).toHaveBeenCalledWith('smartBusiness.setup.savedSandbox', 'OK', { duration: 3000 });
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/smart-business/projects']);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
     });
 });
