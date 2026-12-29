@@ -63,14 +63,14 @@ describe('AccessSignInDesignComponent', () => {
         fixture.detectChanges();
     });
 
-    it('offers the two designs as one group and saves the one picked', () => {
+    it('offers the new design first, as one group, and saves the one picked', () => {
         const radios = [...page().querySelectorAll<HTMLInputElement>('input[type="radio"]')];
 
         expect(radios).toHaveLength(2);
         expect(new Set(radios.map((radio) => radio.name)).size).toBe(1);
-        expect(radios[0].checked).toBe(true);
+        expect(radios.map((radio) => radio.checked)).toEqual([false, true]);
 
-        radios[1].click();
+        radios[0].click();
         fixture.detectChanges();
         expect(settings.value.signInDesign).toBe('door');
         expect(settings.get('signInDesign')?.dirty).toBe(true);

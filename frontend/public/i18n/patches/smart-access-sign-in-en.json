@@ -5,6 +5,7 @@
             "subtitle": "It uses your logo and colors. You can change it at any time.",
             "classic": "Classic",
             "classic_detail": "A form with every option on one screen.",
+            "new": "New",
             "door": "The door",
             "door_detail": "One question at a time. The door opens when the person gets in.",
             "looks_hint": "The verification looks below are for the classic page. The door uses your button color and logo."

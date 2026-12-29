@@ -60,7 +60,12 @@ let nextId = 0;
                             </span>
                             <span class="flex items-start justify-between gap-2">
                                 <span>
-                                    <span class="block text-sm font-semibold text-zinc-900 dark:text-white">{{ t('smartAccessSignIn.design.' + design) }}</span>
+                                    <span class="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
+                                        {{ t('smartAccessSignIn.design.' + design) }}
+                                        @if (design === 'door') {
+                                            <span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white dark:bg-indigo-500">{{ t('smartAccessSignIn.design.new') }}</span>
+                                        }
+                                    </span>
                                     <span class="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{{ t('smartAccessSignIn.design.' + design + '_detail') }}</span>
                                 </span>
                                 @if (chosen === design) {
@@ -103,7 +108,8 @@ export class AccessSignInDesignComponent implements OnInit {
         this.palette = doorPalette(value);
     }
 
-    readonly designs = ['classic', 'door'] as const;
+    /** The new design comes first, as in SmartEnroll. */
+    readonly designs = ['door', 'classic'] as const;
     readonly groupName = `sign-in-design-${nextId++}`;
     palette = doorPalette('');
 
