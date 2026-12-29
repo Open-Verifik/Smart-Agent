@@ -16320,5 +16320,135 @@
             }
         },
         "footnote": "Preços de tabela por uso, em USD. Os de outros provedores são preços publicados em dezembro de 2026."
+    },
+    "reportsStart": {
+        "title": "O que você quer verificar?",
+        "kind": {
+            "citizen": "Pessoa",
+            "vehicle": "Veículo",
+            "company": "Empresa"
+        },
+        "report": {
+            "citizen": "Relatório de pessoa",
+            "vehicle": "Relatório de veículo",
+            "company": "Relatório de empresa"
+        },
+        "level": {
+            "basic": "Básico",
+            "standard": "Padrão",
+            "full": "Completo"
+        },
+        "howMuch": "Quanto consultar",
+        "country": "País",
+        "document": {
+            "citizen": "Documento da pessoa",
+            "vehicle": "Documento do dono",
+            "company": "Identificação fiscal",
+            "checkDigit": "Dígito verificador"
+        },
+        "types": {
+            "CC": "Cédula de cidadania (CC)",
+            "CE": "Cédula de estrangeiro (CE)",
+            "PA": "Passaporte (PA)",
+            "NIT": "Identificação fiscal (NIT)",
+            "PEP": "Permissão especial de permanência (PEP)",
+            "PPT": "Permissão de proteção temporária (PPT)"
+        },
+        "oneSource": "1 fonte",
+        "sources": "{{count}} fontes",
+        "get": "Obter o relatório por {{price}}",
+        "choose": "Escolher as fontes você mesmo",
+        "includes": "O que o relatório inclui",
+        "sample": "Ver um exemplo grátis",
+        "sampleTitle": "Relatório de exemplo",
+        "sampleNote": "Os dados são inventados. Nada é cobrado.",
+        "sampleLoading": "Preparando o exemplo…",
+        "sampleFailed": "Não foi possível carregar o exemplo. Feche e tente de novo.",
+        "close": "Fechar",
+        "missing": "Preencha o campo vazio para obter o relatório.",
+        "credits": "Faltam {{amount}} em créditos para este relatório.",
+        "addCredits": "Adicionar créditos",
+        "newPrice": "O preço deste relatório agora é {{amount}}. Aperte o botão de novo para aceitar.",
+        "noLevels": "Ainda não há um relatório pronto deste tipo para {{country}}. Você pode escolher as fontes.",
+        "loading": "Carregando as fontes e os preços",
+        "loadFailed": "Não foi possível carregar as fontes.",
+        "retry": "Tentar de novo",
+        "latest": "Últimos relatórios",
+        "more": "Ver mais",
+        "open": "Abrir",
+        "records": "{{count}} registros",
+        "state": {
+            "ready": "Pronto",
+            "missing": "Faltam dados",
+            "checking": "Consultando",
+            "waiting": "Não iniciado",
+            "paused": "Pausado",
+            "stopped": "Interrompido",
+            "failed": "Falhou"
+        },
+        "list": {
+            "title": "Muitos de uma vez:",
+            "text": "envie uma planilha e receba este relatório para cada linha.",
+            "action": "Enviar uma lista"
+        },
+        "saved": {
+            "title": "Consultas salvas:",
+            "one": "1 conjunto de fontes que você pode usar de novo.",
+            "text": "{{count}} conjuntos de fontes que você pode usar de novo.",
+            "action": "Ver"
+        },
+        "design": {
+            "title": "Design do relatório:",
+            "ready": "{{count}} prontos para usar. Escolha o que ele mostra.",
+            "logo": "Você pode adicionar seu logo.",
+            "logoPrice": "Seu logo custa {{price}} a mais por relatório.",
+            "action": "Ver os designs"
+        },
+        "about": {
+            "co_citizen_basic": "Nome e cédula no registro civil",
+            "co_citizen_standard": "Para contratar ou alugar: polícia, tribunais, dívidas e saúde",
+            "co_citizen_full": "Para compliance: soma listas de sanções, cargos públicos e notícias",
+            "co_vehicle_basic": "O registro oficial do RUNT",
+            "co_vehicle_standard": "Multas, acidentes, sinistros e valor de mercado",
+            "co_vehicle_full": "Tudo do Padrão, mais os donos anteriores",
+            "co_company_basic": "NIT e razão social na DIAN",
+            "co_company_standard": "Para fornecedores novos: faturamento e dívidas com o Estado",
+            "co_company_full": "Para compliance: soma três órgãos de supervisão",
+            "pe_citizen_basic": "Nome e DNI no RENIEC",
+            "pe_citizen_standard": "Soma a carteira de motorista e os cargos públicos",
+            "pe_citizen_full": "Para compliance: soma listas globais",
+            "pe_vehicle_basic": "O registro da SUNARP",
+            "pe_vehicle_standard": "Soma o seguro obrigatório (SOAT)",
+            "pe_vehicle_full": "Soma a inspeção e as ordens de apreensão"
+        },
+        "items": {
+            "identity_core": "Identidade",
+            "identity": "Identidade",
+            "police_records": "Antecedentes policiais",
+            "judicial_disciplinary": "Processos judiciais e disciplinares",
+            "financial_risk": "Devedores do Estado",
+            "labor_social": "Plano de saúde público",
+            "compliance_local": "Prisão, notícias e contratos públicos",
+            "pep_screening": "Cargos públicos e notícias",
+            "politically_exposed": "Cargos públicos",
+            "global_sanctions_core": "Listas de sanções: OFAC, ONU, UE, Reino Unido, Interpol",
+            "global_watchlists": "Listas de sanções e mais procurados",
+            "global_enforcement_edd": "Listas de mais procurados e inabilitados",
+            "vehicle_registry": "Dados do veículo",
+            "traffic_fines": "Multas do veículo e do dono",
+            "bogota_records": "Bogotá: acidentes, multas e impostos",
+            "medellin_fines": "Medellín: multas",
+            "claims_value": "Sinistros e valor de mercado",
+            "owner_history": "Donos anteriores",
+            "company_registry": "Registro fiscal",
+            "supplier_risk": "Faturamento e fornecedores fictícios",
+            "supervision": "Órgãos de supervisão",
+            "driver_profile": "Carteira de motorista",
+            "insurance": "Seguro obrigatório (SOAT)",
+            "inspection_capture": "Inspeção e ordens de apreensão",
+            "background": "Antecedentes e registros oficiais",
+            "watchlists_media": "Listas de controle e notícias",
+            "other": "Outras fontes"
+        }
     }
 }

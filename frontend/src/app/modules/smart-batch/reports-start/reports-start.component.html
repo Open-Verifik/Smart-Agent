@@ -1,0 +1,326 @@
+@let T = 'reportsStart.';
+@let picked = level();
+@let shown = subject();
+@let problem = notice();
+
+<ng-template #icon let-name>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        @switch (name) {
+            @case ('citizen') {
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4.5 20.5c.6-4 3.6-6 7.500-6s6.900 2 7.500 6" />
+            }
+            @case ('vehicle') {
+                <path
+                    d="M3.500 17v-4.200L5.600 7.400A2 2 0 0 1 7.500 6h9a2 2 0 0 1 1.900 1.400l2.100 5.400V17a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1zM3.700 12.500h16.600M7 15.300h1.200M15.800 15.300H17M6 18v1.800M18 18v1.800"
+                />
+            }
+            @case ('company') {
+                <path
+                    d="M4.500 20.500V5a1.500 1.500 0 0 1 1.500-1.500h7A1.500 1.500 0 0 1 14.500 5v15.500M14.500 9.500H18a1.500 1.500 0 0 1 1.500 1.500v9.500M3 20.500h18M8 7.500h3M8 11.500h3M8 15.500h3"
+                />
+            }
+            @case ('down') {
+                <path d="M6 9l6 6 6-6" />
+            }
+            @case ('check') {
+                <path d="M5 12.500l4.500 4.500L19 7.500" />
+            }
+            @default {
+                <path d="M7 3.500h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20zM14 3.500V8h4M10 12h5M10 15.500h5" />
+            }
+        }
+    </svg>
+</ng-template>
+
+<header class="top">
+    <div class="top__words">
+        <p class="top__hello">SmartReports</p>
+        <h1>{{ T + 'title' | transloco }}</h1>
+    </div>
+    <design-switch class="top__switch" />
+</header>
+
+<div class="desk">
+    <form class="form" novalidate (submit)="$event.preventDefault(); getReport()">
+        <fieldset class="kinds">
+            <legend class="sr-only">{{ T + 'title' | transloco }}</legend>
+            @for (option of kinds; track option) {
+                <label class="kind" [class.is-on]="kind() === option">
+                    <input
+                        type="radio"
+                        name="report-kind"
+                        class="sr-only"
+                        [value]="option"
+                        [checked]="kind() === option"
+                        (change)="chooseKind(option)"
+                    />
+                    <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: option }" />
+                    {{ T + 'kind.' + option | transloco }}
+                </label>
+            }
+        </fieldset>
+
+        @if (failed()) {
+            <div class="gap" role="alert">
+                <p>{{ T + 'loadFailed' | transloco }}</p>
+                <button type="button" class="button" (click)="retry.emit()">{{ T + 'retry' | transloco }}</button>
+            </div>
+        } @else if (loading() && !features().length) {
+            <div class="waiting" role="status">
+                <span class="sr-only">{{ T + 'loading' | transloco }}</span>
+                <i></i><i></i>
+            </div>
+        } @else {
+            <div class="fields" [class.fields--two]="boxes().length === 1" [class.fields--plate]="kind() === 'vehicle' && boxes().length === 2">
+                <div class="field">
+                    <label for="rs-country">{{ T + 'country' | transloco }}</label>
+                    <div class="box">
+                        @if (flag(iso()); as src) {
+                            <img class="flag" [src]="src" alt="" (error)="$any($event.target).hidden = true" (load)="$any($event.target).hidden = false" />
+                        }
+                        <span class="box__text">{{ countryName() }}</span>
+                        <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'down' }" />
+                        <select id="rs-country" (change)="chooseCountry($event)">
+                            @for (country of countries(); track country.iso) {
+                                <option [value]="country.iso" [selected]="country.iso === iso()">{{ country.name }}</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                @for (box of boxes(); track box.field.key) {
+                    @let wrong = isMissing(box.field);
+                    <div class="field">
+                        <label [for]="'rs-' + box.field.key">{{ label(box) }}</label>
+                        <div class="box" [class.is-wrong]="wrong">
+                            @if (box.type; as type) {
+                                @if ((type.options?.length ?? 0) > 1) {
+                                    <div class="kind-of">
+                                        <span aria-hidden="true">{{ value(type) }}</span>
+                                        <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'down' }" />
+                                        <select [attr.aria-label]="'visitaGuide.paramFieldDocumentType' | transloco" (change)="typeIn(type, $event)">
+                                            @for (option of type.options; track option) {
+                                                <option [value]="option" [selected]="option === value(type)">{{ typeName(option) }}</option>
+                                            }
+                                        </select>
+                                    </div>
+                                }
+                            }
+                            @if (box.field.options?.length) {
+                                <span class="box__text">{{ value(box.field) || ('visitaGuide.paramFieldSelectPlaceholder' | transloco) }}</span>
+                                <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'down' }" />
+                                <select [id]="'rs-' + box.field.key" [attr.aria-invalid]="wrong" (change)="typeIn(box.field, $event)">
+                                    <option value=""></option>
+                                    @for (option of box.field.options; track option) {
+                                        <option [value]="option" [selected]="option === value(box.field)">{{ option }}</option>
+                                    }
+                                </select>
+                            } @else {
+                                <input
+                                    type="text"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    [id]="'rs-' + box.field.key"
+                                    [class.is-plate]="box.field.key === 'plate' || box.field.key === 'vin'"
+                                    [attr.placeholder]="box.field.dateFormat ?? null"
+                                    [attr.aria-invalid]="wrong"
+                                    [attr.aria-describedby]="wrong ? 'rs-notice' : null"
+                                    [value]="value(box.field)"
+                                    (input)="typeIn(box.field, $event)"
+                                />
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (picked) {
+                <fieldset class="levels">
+                    <legend class="sr-only">{{ T + 'howMuch' | transloco }}</legend>
+                    @for (item of levels(); track item.id) {
+                        <label class="level" [class.is-on]="item === picked">
+                            <input
+                                type="radio"
+                                name="report-level"
+                                [value]="item.id"
+                                [checked]="item === picked"
+                                (change)="chooseLevel(item.id)"
+                            />
+                            <span class="level__words">
+                                <strong>{{ T + 'level.' + item.id | transloco }}</strong>
+                                <span>{{ about(item) }}</span>
+                            </span>
+                            <span class="level__price">
+                                <strong>{{ price(item.price) }}</strong>
+                                <span>{{ T + (item.features.length === 1 ? 'oneSource' : 'sources') | transloco: { count: item.features.length } }}</span>
+                            </span>
+                        </label>
+                    }
+                </fieldset>
+
+                <div id="rs-notice" class="notice" aria-live="polite">
+                    @if (problem) {
+                        @switch (problem.kind) {
+                            @case ('missing') {
+                                <p>{{ T + 'missing' | transloco }}</p>
+                            }
+                            @case ('credits') {
+                                <p>
+                                    {{ T + 'credits' | transloco: { amount: price($any(problem).missing) } }}
+                                    <a class="link link--inline" routerLink="/add-credits">{{ T + 'addCredits' | transloco }}</a>
+                                </p>
+                            }
+                            @case ('price') {
+                                <p>{{ T + 'newPrice' | transloco: { amount: price($any(problem).price) } }}</p>
+                            }
+                        }
+                    } @else if (runError()) {
+                        <p>{{ runError() }}</p>
+                    }
+                </div>
+
+                <div class="go">
+                    <button type="submit" class="button button--main" [disabled]="busy()">
+                        {{ T + 'get' | transloco: { price: price(problem?.kind === 'price' ? $any(problem).price : picked.price) } }}
+                    </button>
+                    <button type="button" class="link" (click)="openSources()">{{ T + 'choose' | transloco }}</button>
+                </div>
+            } @else {
+                <div class="gap">
+                    <p>{{ T + 'noLevels' | transloco: { country: countryName() } }}</p>
+                    <button type="button" class="button button--main" (click)="openSources()">{{ T + 'choose' | transloco }}</button>
+                </div>
+            }
+        }
+    </form>
+
+    <aside class="side" [attr.aria-label]="T + 'includes' | transloco">
+        <div class="paper">
+            <div class="paper__head">
+                <strong>{{ T + 'report.' + kind() | transloco }}</strong>
+                @if (picked) {
+                    <span>{{ T + 'level.' + picked.id | transloco }}</span>
+                }
+            </div>
+            <div class="object" [class.is-example]="!shown.typed" aria-hidden="true">
+                @if (kind() === 'vehicle' && shown.box?.field?.key !== 'vin') {
+                    <div class="plate" [class.is-yellow]="iso() === 'co'">
+                        <b>{{ shown.text || 'JKX 482' }}</b>
+                        <span>{{ countryName() }}</span>
+                    </div>
+                } @else {
+                    <div class="card">
+                        <div class="card__photo" [class.is-company]="kind() !== 'citizen'">
+                            <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: kind() }" />
+                        </div>
+                        <p>
+                            <span>{{ shown.box ? label(shown.box) : '' }}</span>
+                            <b>{{ shown.text }}</b>
+                            <span>{{ countryName() }}</span>
+                        </p>
+                    </div>
+                }
+            </div>
+            @if (picked) {
+                <ul>
+                    @for (item of picked.items; track item.id) {
+                        <li>
+                            <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'check' }" />
+                            {{ itemName(item) }}
+                        </li>
+                    }
+                </ul>
+                <div class="paper__foot">
+                    <span>{{ T + (picked.features.length === 1 ? 'oneSource' : 'sources') | transloco: { count: picked.features.length } }}</span>
+                    <span>PDF</span>
+                </div>
+            }
+        </div>
+        @if (picked) {
+            <button type="button" class="side__sample" (click)="openSample()">{{ T + 'sample' | transloco }}</button>
+        }
+    </aside>
+</div>
+
+@if (latest().length) {
+    <section aria-labelledby="rs-latest">
+        <div class="latest__head">
+            <h2 id="rs-latest">{{ T + 'latest' | transloco }}</h2>
+            @if (hasMore()) {
+                <button type="button" class="link" (click)="latestAll.set(true)">{{ T + 'more' | transloco }}</button>
+            }
+        </div>
+        <ul class="latest">
+            @for (report of latest(); track report.id) {
+                <li class="row">
+                    <span class="row__icon">
+                        <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: iconOf(report) }" />
+                    </span>
+                    <strong class="row__name">{{ reportName(report) }}</strong>
+                    <span class="row__kind">{{
+                        report.records > 1 ? (T + 'records' | transloco: { count: report.records }) : reportDetail(report)
+                    }}</span>
+                    <span class="row__day">{{ report.createdAt ? day(report.createdAt) : '' }}</span>
+                    <span class="row__state" [class.is-ready]="report.state === 'ready'">{{
+                        T + 'state.' + report.state | transloco
+                    }}</span>
+                    <a class="link row__open" [routerLink]="link(report)" [attr.aria-label]="(T + 'open' | transloco) + ': ' + reportName(report)">{{
+                        T + 'open' | transloco
+                    }}</a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<ul class="foot">
+    @if (picked) {
+        <li>
+            <p><strong>{{ T + 'list.title' | transloco }}</strong> {{ T + 'list.text' | transloco }}</p>
+            <button type="button" class="link" (click)="uploadList()">{{ T + 'list.action' | transloco }}</button>
+        </li>
+    }
+    @if (lookups()) {
+        <li>
+            <p>
+                <strong>{{ T + 'saved.title' | transloco }}</strong>
+                {{ T + (lookups() === 1 ? 'saved.one' : 'saved.text') | transloco: { count: lookups() } }}
+            </p>
+            <a class="link" routerLink="/smart-reports/batch">{{ T + 'saved.action' | transloco }}</a>
+        </li>
+    }
+    <li>
+        <p>
+            <strong>{{ T + 'design.title' | transloco }}</strong>
+            @if (designs()) {
+                {{ T + 'design.ready' | transloco: { count: designs() } }}
+            }
+            @if (brand(); as logo) {
+                {{ T + (logo.included || !logo.addonUsd ? 'design.logo' : 'design.logoPrice') | transloco: { price: whole(logo.addonUsd) } }}
+            }
+        </p>
+        <a class="link" routerLink="/smart-reports/templates">{{ T + 'design.action' | transloco }}</a>
+    </li>
+</ul>
+
+<dialog #sampleDialog class="sample" aria-labelledby="rs-sample" (close)="closeSample()" (click)="$event.target === sampleDialog && closeSample()">
+    @if (sampleOpen()) {
+        <div class="sample__body">
+            <div class="sample__head">
+                <div>
+                    <h2 id="rs-sample">{{ T + 'sampleTitle' | transloco }}</h2>
+                    <p>{{ T + 'sampleNote' | transloco }}</p>
+                </div>
+                <button type="button" class="button" (click)="closeSample()">{{ T + 'close' | transloco }}</button>
+            </div>
+            @if (sample(); as ready) {
+                <system-dossier-preview-frame [template]="ready.template" [sampleData]="ready.data" [language]="reportLanguage()" />
+            } @else if (sampleFailed()) {
+                <p class="sample__wait" role="alert">{{ T + 'sampleFailed' | transloco }}</p>
+            } @else {
+                <p class="sample__wait" role="status">{{ T + 'sampleLoading' | transloco }}</p>
+            }
+        </div>
+    }
+</dialog>
