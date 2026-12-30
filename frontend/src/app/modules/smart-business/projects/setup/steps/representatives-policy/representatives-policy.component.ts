@@ -26,6 +26,7 @@ import {
     DEFAULT_ARCFACE_COMPARE_MIN_SCORE,
     FACE_COMPARE_THRESHOLD_PRESETS,
 } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
+import { PersonChecksComponent } from './person-checks/person-checks.component';
 
 let nextRepSliderId = 0;
 
@@ -43,6 +44,7 @@ let nextRepSliderId = 0;
         MatSelectModule,
         MatSlideToggleModule,
         MatSliderModule,
+        PersonChecksComponent,
         TranslocoModule,
     ],
     templateUrl: './representatives-policy.component.html',
@@ -95,13 +97,6 @@ export class RepresentativesPolicyComponent implements OnInit, OnChanges {
 
     get uboThreshold(): number {
         return Number(this.repsPolicyGroup?.get('uboOwnershipThreshold')?.value || 25);
-    }
-
-    get enabledKycChecksCount(): number {
-        return (
-            (this.repsPolicyGroup?.get('requireDocumentScan')?.value ? 1 : 0) +
-            (this.repsPolicyGroup?.get('requireLiveness')?.value ? 1 : 0)
-        );
     }
 
     get livenessMinScoreDisplay(): string {

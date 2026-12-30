@@ -244,6 +244,15 @@ const listFindings = ({ officialRegistryChecks, review, unansweredChecks }: Busi
     ];
 };
 
+/** What the company gave and what the ID says. The reader may put more after a bar. */
+const idFacts = (member: BusinessMemberKYCRecord): Finding['params'] => {
+    const { documentNumber, OCRExtraction: read } = member.documentValidation || {};
+    const nameRead = read?.['fullName'] || [read?.['firstName'], read?.['lastName']].filter(Boolean).join(' ');
+    const numberRead = String(read?.['documentNumber'] || documentNumber || '').split('|')[0];
+
+    return { given: [nameOf(member), member.documentNumber].filter(Boolean).join(', '), read: [nameRead, numberRead].filter(Boolean).join(', ') };
+};
+
 const personFinding = (member: BusinessMemberKYCRecord): Finding[] => {
     const name = nameOf(member);
     const share = member.ownershipPercentage || 0;
@@ -261,6 +270,7 @@ const personFinding = (member: BusinessMemberKYCRecord): Finding[] => {
                   : [];
 
     if (member.kycStatus === 'FAILED') return [...said, about('personFailed')];
+    if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION' && member.idMatch?.isMismatch) return [...said, about('idAnother', idFacts(member))];
     if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION') return [...said, about('personToReview')];
 
     return said;

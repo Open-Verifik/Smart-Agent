@@ -67,27 +67,10 @@
                             <h3>{{ t('smartBusiness.setup.reps.kycStandardTitle') }}</h3>
                             <p>{{ t('smartBusiness.setup.reps.kycStandardSubtitle') }}</p>
                         </div>
-                        <span class="kyb-panel__status">
-                            {{ enabledKycChecksCount }}/2
-                        </span>
                     </header>
 
                     <div class="panel-body">
-                        <div class="setting-row">
-                            <div>
-                                <strong>{{ t('smartBusiness.setup.reps.docScanTitle') }}</strong>
-                                <p>{{ t('smartBusiness.setup.reps.docScanDesc') }}</p>
-                            </div>
-                            <mat-slide-toggle formControlName="requireDocumentScan"></mat-slide-toggle>
-                        </div>
-
-                        <div class="setting-row">
-                            <div>
-                                <strong>{{ t('smartBusiness.setup.reps.livenessTitle') }}</strong>
-                                <p>{{ t('smartBusiness.setup.reps.livenessDesc') }}</p>
-                            </div>
-                            <mat-slide-toggle formControlName="requireLiveness"></mat-slide-toggle>
-                        </div>
+                        <person-checks [policy]="repsPolicyGroup" />
                     </div>
                 </section>
             </li>
