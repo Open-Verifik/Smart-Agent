@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './home.component';
+import { HomePageComponent } from './home-page.component';
 
 export default [
     {
         path: '',
-        component: HomeComponent,
+        component: HomePageComponent,
     },
 ] as Routes;
