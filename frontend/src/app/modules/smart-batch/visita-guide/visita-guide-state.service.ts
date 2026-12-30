@@ -23,6 +23,7 @@ import { emptyFlowGraph, endpointNodes, flowOptionalSeedFields, flowSeedFields, 
 import {
     buildInputRow,
     GuideEntity,
+    GuideInputField,
     GuideIntent,
     GuideMode,
     GuideStepId,
@@ -39,6 +40,30 @@ export interface GuideIncludeItem {
 }
 
 export type GuideTemplateChoice = 'visita' | 'mine' | 'scratch';
+
+/** What the flow still needs from the person: the fields no earlier source can fill in. */
+const inputSeeds = (features: AppFeature[], graph: FlowGraph): { seed?: string[]; optional?: string[] } => {
+    const profiles = Object.fromEntries(
+        features.filter((feature) => feature._id).map((feature) => [feature._id, chainProfileForFeature(feature)])
+    );
+    const hydrated = hydrateFlowGraph(graph, features);
+    const hasNodes = endpointNodes(hydrated).length > 0;
+    const seeds = flowSeedFields(hydrated, profiles);
+    return {
+        seed: hasNodes || seeds.length ? seeds : undefined,
+        optional: hasNodes ? flowOptionalSeedFields(hydrated, profiles) : undefined,
+    };
+};
+
+export const guideInputFields = (
+    entities: GuideEntity[],
+    iso: string,
+    features: AppFeature[],
+    graph: FlowGraph
+): GuideInputField[] => {
+    const { seed, optional } = inputSeeds(features, graph);
+    return inputFieldsFor(entities, iso, features, seed, optional);
+};
 
 @Injectable({ providedIn: 'root' })
 export class VisitaGuideStateService {
@@ -132,18 +157,9 @@ export class VisitaGuideStateService {
     /** Layout asked for another consult: country, category, then the endpoint flow. */
     addingConsult = signal(false);
 
-    inputFields = computed(() => {
-        const features = this.selectedFeatures();
-        const graph = this.flowGraph();
-        const profiles = Object.fromEntries(
-            features.filter((feature) => feature._id).map((feature) => [feature._id, chainProfileForFeature(feature)])
-        );
-        const hydrated = hydrateFlowGraph(graph, features);
-        const seeds = flowSeedFields(hydrated, profiles);
-        const seed = endpointNodes(hydrated).length || seeds.length ? seeds : undefined;
-        const optional = endpointNodes(hydrated).length ? flowOptionalSeedFields(hydrated, profiles) : undefined;
-        return inputFieldsFor(this.entities(), this.countryIsos()[0] ?? 'co', features, seed, optional);
-    });
+    inputFields = computed(() =>
+        guideInputFields(this.entities(), this.countryIsos()[0] ?? 'co', this.selectedFeatures(), this.flowGraph())
+    );
 
     isMixed = computed(() => this.entities().length > 1);
 
@@ -202,14 +218,7 @@ export class VisitaGuideStateService {
 
     buildRow(): Record<string, string> {
         const features = this.selectedFeatures();
-        const graph = this.flowGraph();
-        const profiles = Object.fromEntries(
-            features.filter((feature) => feature._id).map((feature) => [feature._id, chainProfileForFeature(feature)])
-        );
-        const hydrated = hydrateFlowGraph(graph, features);
-        const seeds = flowSeedFields(hydrated, profiles);
-        const seed = endpointNodes(hydrated).length || seeds.length ? seeds : undefined;
-        const optional = endpointNodes(hydrated).length ? flowOptionalSeedFields(hydrated, profiles) : undefined;
+        const { seed, optional } = inputSeeds(features, this.flowGraph());
         return buildInputRow(
             this.entities(),
             this.countryIsos()[0] ?? 'co',

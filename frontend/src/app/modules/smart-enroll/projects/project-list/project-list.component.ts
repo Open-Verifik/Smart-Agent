@@ -37,7 +37,6 @@ import {
 import { DateTime } from 'luxon';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { OnboardingService } from 'app/core/services/onboarding.service';
 import {
     UsageQuotaPreviewComponent,
     type EnrollUsagePlanPreview,
@@ -99,7 +98,6 @@ export class ProjectListComponent implements OnInit {
     private _dialog = inject(MatDialog);
     private _snackBar = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
-    private _onboardingService = inject(OnboardingService);
     private readonly _permissions = inject(StaffPermissionService);
 
     projects = signal<EnrollProject[]>([]);
@@ -250,10 +248,6 @@ export class ProjectListComponent implements OnInit {
                 this.activePlan.set(
                     showLegacyQuota ? ((rows[0] as EnrollUsagePlanPreview) ?? null) : null
                 );
-
-                if (rows.length > 0) {
-                    this._onboardingService.markTaskCompletedLocally('subscribe_smart_enroll');
-                }
 
                 // UX-2: Unified Credits accounts (and default new accounts) can create projects
                 // immediately without a per-product SmartEnroll subscription wall.

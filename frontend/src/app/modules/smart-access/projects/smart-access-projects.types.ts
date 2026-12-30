@@ -33,6 +33,10 @@ export type SmartAccessLoginSettings = {
     humanId?: boolean;
     /** How HumanID sign-ins are charged. Missing means per active user. */
     humanIdBilling?: 'active_user' | 'per_check';
+    /** One sign-in that asks for the passkey and a live HumanID. Needs both methods on. */
+    combinedSignIn?: 'off' | 'passkey_and_humanid';
+    /** With the combined sign-in, a person without a passkey saves their first one after their HumanID. */
+    combinedSignInFirstPasskey?: boolean;
     magicLink?: boolean;
     magicLinkTtlSeconds?: number;
     magicLinkSameBrowser?: boolean;
@@ -416,8 +420,11 @@ export interface AccessProjectFlow {
     loginSettings?: SmartAccessLoginSettings;
     sessionSettings?: SmartAccessSessionSettings;
     integrations?: SmartAccessFlowIntegrations;
+    /** Where older projects kept the address. The owner's current choice is `integrations.redirectUrl`. */
+    redirectUrl?: string;
     security?: SmartAccessSecurity;
     linkedProjectsMeta?: LinkedProjectMeta[];
+    onboardingSettings?: { verifyStyle?: string };
     emailTemplates?: Record<string, Record<string, unknown>>;
     emailTemplateDesign?: 'standard' | 'custom' | 'tcc';
     isTccOtpEmailClient?: boolean;

@@ -109,6 +109,15 @@ export const peopleRows = (dossier: BusinessRegistrationDossier): PersonRow[] =>
         };
     });
 
+/** The papers that count. One that the company replaced is only evidence of what it sent before. */
+const currentPapers = ({ documents }: BusinessRegistrationDossier): CorporateDocumentRecord[] => (documents || []).filter(({ isReplaced }) => !isReplaced);
+
+/** The replaced ones go last. */
+export const papersInOrder = (dossier: BusinessRegistrationDossier): CorporateDocumentRecord[] => [
+    ...currentPapers(dossier),
+    ...(dossier.documents || []).filter(({ isReplaced }) => isReplaced),
+];
+
 const readOf = (documents: CorporateDocumentRecord[], key: 'legalName' | 'taxId'): string =>
     documents.map(({ ocrData }) => ocrData?.[key] || '').find(Boolean) || '';
 
@@ -147,13 +156,18 @@ const sameAddress = (one: string, other: string): boolean => isWithin(plain(one)
 
 /** What the registry, the papers and the company each say. A source that says nothing is left blank, not marked. */
 export const compareRows = (dossier: BusinessRegistrationDossier): CompareRow[] => {
-    const { company, documents = [], review } = dossier;
+    const { company, review } = dossier;
+    const documents = currentPapers(dossier);
     const registry = review?.registry;
     const signer = signerOf(dossier);
     const taxId = [company.taxId, company.checkDigit].filter(Boolean).join('-');
     const address = [company.address, company.city].filter((part, index) => part && (!index || !plain(company.address).includes(plain(part)))).join(', ');
     const signers = registry?.representatives || [];
-    const readSigners = documents.flatMap(({ ocrData }) => ocrData?.legalRepresentatives || []);
+    const readSigners = documents.flatMap(({ ocrData }) => {
+        const read = ocrData?.legalRepresentatives?.length ? ocrData.legalRepresentatives : [extracted([{ ocrData } as CorporateDocumentRecord], 'legalRepresentativeName')];
+
+        return read.filter(Boolean);
+    });
     const signerName = signer ? nameOf(signer) : '';
     const signerIsIn = (names: string[]): boolean => names.some((name) => isWithin(plain(name), plain(signerName)));
     const knownSigners = [signers, readSigners].filter((names) => names.length);
@@ -168,7 +182,7 @@ export const compareRows = (dossier: BusinessRegistrationDossier): CompareRow[] 
             registry: isoDay(registry?.foundedOn || ''),
             verdict: 'none',
         },
-        { company: signerName, fact: 'signs', paper: readSigners.join(', '), registry: signers.join(', '), verdict: 'none' },
+        { company: signerName, fact: 'signs', paper: [...new Set(readSigners)].join(', '), registry: signers.join(', '), verdict: 'none' },
     ];
     const isSame: Record<CompareRow['fact'], (one: string, other: string) => boolean> = {
         address: sameAddress,
@@ -230,6 +244,15 @@ const listFindings = ({ officialRegistryChecks, review, unansweredChecks }: Busi
     ];
 };
 
+/** What the company gave and what the ID says. The reader may put more after a bar. */
+const idFacts = (member: BusinessMemberKYCRecord): Finding['params'] => {
+    const { documentNumber, OCRExtraction: read } = member.documentValidation || {};
+    const nameRead = read?.['fullName'] || [read?.['firstName'], read?.['lastName']].filter(Boolean).join(' ');
+    const numberRead = String(read?.['documentNumber'] || documentNumber || '').split('|')[0];
+
+    return { given: [nameOf(member), member.documentNumber].filter(Boolean).join(', '), read: [nameRead, numberRead].filter(Boolean).join(', ') };
+};
+
 const personFinding = (member: BusinessMemberKYCRecord): Finding[] => {
     const name = nameOf(member);
     const share = member.ownershipPercentage || 0;
@@ -247,10 +270,19 @@ const personFinding = (member: BusinessMemberKYCRecord): Finding[] => {
                   : [];
 
     if (member.kycStatus === 'FAILED') return [...said, about('personFailed')];
+    if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION' && member.idMatch?.isMismatch) return [...said, about('idAnother', idFacts(member))];
     if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION') return [...said, about('personToReview')];
 
     return said;
 };
+
+/** A paper that names another company, or gives another tax number. */
+const isAboutAnother = ({ company }: BusinessRegistrationDossier, { ocrData }: CorporateDocumentRecord): boolean =>
+    Boolean(ocrData?.legalName && company.legalName && !isWithin(plainName(ocrData.legalName), plainName(company.legalName))) ||
+    Boolean(ocrData?.taxId && company.taxId && !sameNumber(company.taxId, ocrData.taxId));
+
+/** The reader is off, failed, or couldn't make out the file. */
+const isUnread = ({ ocrData }: CorporateDocumentRecord): boolean => !ocrData?.fields?.length && !ocrData?.legalName && !ocrData?.taxId;
 
 /** Everything that keeps the reviewer from saying yes at a glance, the gravest first. */
 export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
@@ -259,7 +291,7 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
     const pending = people.filter(({ kycStatus }) => ['PENDING', 'INVITED', 'IN_PROGRESS'].includes(kycStatus)).map(nameOf);
     const address = compareRows(dossier).find(({ fact, verdict }) => fact === 'address' && verdict === 'look');
     const signs = compareRows(dossier).find(({ fact, verdict }) => fact === 'signs' && verdict === 'look');
-    const papers = dossier.documents || [];
+    const papers = currentPapers(dossier);
     const lists = listFindings(dossier);
 
     if (registry?.id === 'registryNotAsked' && lists[0]?.id === 'listsNotAsked') {
@@ -272,6 +304,18 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
         ...people.flatMap(personFinding),
         ...(registry ? [registry] : []),
         ...lists.filter(({ id }) => !id.startsWith('listHit')),
+        ...papers
+            .filter((paper) => paper.status === 'PENDING' && isAboutAnother(dossier, paper))
+            .map(
+                (paper): Finding => ({
+                    id: 'paperAnother',
+                    params: { paper: paperName(paper), said: [paper.ocrData?.legalName, paper.ocrData?.taxId].filter(Boolean).join(', ') },
+                    section: 'papers',
+                })
+            ),
+        ...papers
+            .filter((paper) => paper.status === 'PENDING' && isUnread(paper))
+            .map((paper): Finding => ({ id: 'paperUnread', params: { paper: paperName(paper) }, section: 'papers' })),
         ...(signs ? [{ id: 'signer', params: { name: signs.company }, section: 'compare' as const }] : []),
         ...(address
             ? [{ id: 'address', params: { company: address.company, other: address.registry || address.paper }, section: 'compare' as const }]
@@ -281,7 +325,7 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
             .filter(({ status }) => status === 'REJECTED')
             .map((paper): Finding => ({ id: 'paperRejected', params: { paper: paperName(paper) }, section: 'papers' })),
         ...(dossier.review?.missingPapers || []).map(
-            ({ documentType, reason }): Finding => ({ id: reason ? 'paperWithoutReason' : 'paperWithout', params: { paper: readable(documentType), reason }, section: 'papers' })
+            ({ documentType, reason }): Finding => ({ id: reason ? 'paperWithout' : 'paperWithoutReason', params: { paper: readable(documentType), reason }, section: 'papers' })
         ),
         ...(papers.length ? [] : [{ id: 'noPapers', params: {}, section: 'papers' as const }]),
     ];

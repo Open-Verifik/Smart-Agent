@@ -76,6 +76,7 @@ import {
 import { AccessBasicSetupStepComponent } from './steps/access-basic-setup-step.component';
 import { AccessLoginMethodsStepComponent } from './steps/access-login-methods-step.component';
 import { AccessWhitelistStepComponent } from './steps/access-whitelist-step.component';
+import { PROJECT_NOT_IN_ACCOUNT_KEY, openableProject } from 'app/core/projects/openable-project.util';
 
 /** Step-local form control paths validated before save/navigate. */
 const BASIC_KEYS = [
@@ -611,21 +612,25 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this.loading.set(true);
         this._setup.requestProject(id).subscribe({
             next: (res) => {
-                const proj = res?.data as AccessProjectLike | null;
-                this.project = proj ?? (this._setup.getDefaultProjectShell() as AccessProjectLike);
+                const proj = openableProject(res?.data);
+                if (!proj) {
+                    this._leaveUnopened(PROJECT_NOT_IN_ACCOUNT_KEY);
+                    return;
+                }
+                this.project = proj;
                 this._initForm();
                 this.loading.set(false);
                 this._cdr.markForCheck();
             },
-            error: () => {
-                this._snack.open(this._t('smartAccessProjects.setup.api_error'), this._t('close'), {
-                    duration: 3000,
-                });
-                this.project = this._setup.getDefaultProjectShell() as AccessProjectLike;
-                this._initForm();
-                this.loading.set(false);
-            },
+            error: () => this._leaveUnopened('smartAccessProjects.loadError'),
         });
+    }
+
+    /** A blank form here would look like the project and could not be saved to it. */
+    private _leaveUnopened(key: string): void {
+        this._snack.open(this._t(key), this._t('close'), { duration: 8000 });
+        this.form?.markAsPristine();
+        this.returnToProjects();
     }
 
     private _loginFlow(raw: AccessProjectLike) {
@@ -759,6 +764,13 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                         allowDirectHumanIdInput: [flowLogin?.humanId === true],
                         humanId: [flowLogin?.humanId === true],
                         humanIdBilling: [normalizeHumanIdBilling(flowLogin?.humanIdBilling)],
+                        // Only when the project has the setting. The sign-in step adds it when it is turned on.
+                        ...(flowLogin?.combinedSignIn
+                            ? {
+                                  combinedSignIn: [flowLogin.combinedSignIn],
+                                  combinedSignInFirstPasskey: [flowLogin.combinedSignInFirstPasskey === true],
+                              }
+                            : {}),
                         signInDesign: [flowLogin?.signInDesign === 'door' ? 'door' : 'classic'],
                         rememberLastSignIn: [flowLogin?.rememberLastSignIn !== false],
                         neutralSignInMessages: [flowLogin?.neutralSignInMessages === true],

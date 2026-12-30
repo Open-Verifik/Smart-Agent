@@ -22,6 +22,7 @@ import {
     SmartLinkUpdateSessionPayload,
     SmartLinkVerifyStyle,
 } from './smart-links.types';
+import { openableProject } from 'app/core/projects/openable-project.util';
 
 export const SMART_LINK_STYLE_DEFAULTS: Record<SmartLinkVerifyStyle, SmartLinkBranding> = {
     a: {
@@ -237,7 +238,7 @@ export class SmartLinksService {
                 },
                 headers: this.authHeaders,
             })
-            .pipe(map((res) => res?.data ?? null));
+            .pipe(map((res) => openableProject(res?.data)));
     }
 
     createSmartLinkProject(payload: SmartLinkProject): Observable<SmartLinkProject> {

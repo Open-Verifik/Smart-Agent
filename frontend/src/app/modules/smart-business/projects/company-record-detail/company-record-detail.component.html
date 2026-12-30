@@ -432,7 +432,9 @@
                                 <div class="rounded-xl border border-stone-200/80 bg-stone-50 p-3.5 text-xs dark:border-gray-800 dark:bg-gray-800/40">
                                     <div class="flex items-center justify-between">
                                         <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Declared vs OCR Cross-Check</span>
-                                        @if (member.documentValidation?.namesMatch === true) {
+                                        @if (member.idMatch?.isMismatch) {
+                                            <span class="rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800 dark:bg-red-950/70 dark:text-red-300">{{ 'smartBusiness.review.owners.idDiffers' | transloco }}</span>
+                                        } @else if (member.idMatch?.name === 'match' || member.documentValidation?.namesMatch === true) {
                                             <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">MATCH</span>
                                         } @else if (member.documentValidation?.OCRExtraction) {
                                             <span class="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">EXTRACTED</span>

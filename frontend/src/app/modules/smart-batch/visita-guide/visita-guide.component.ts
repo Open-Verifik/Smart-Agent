@@ -248,6 +248,11 @@ import {
     writeStoredFlow,
 } from './visita-guide-flow-draft';
 import { guideStepPath, isGuideStep, parseGuideUrl, serializeGuideUrl } from './visita-guide-url';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
+import { ReportsStartComponent } from '../reports-start/reports-start.component';
+import { ReportsStartState } from '../reports-start/reports-start.state';
+import { nameFromResults, plainDesign, renameSubject, type ReportOrder } from '../reports-start/reports-start.util';
 import {
     availableCountries,
     countryIsoFromHint,
@@ -519,6 +524,8 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
         IdCheckPanelComponent,
+        DesignSwitchComponent,
+        ReportsStartComponent,
     ],
     templateUrl: './visita-guide.component.html',
     styleUrls: ['./visita-guide.component.scss'],
@@ -637,6 +644,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _desktopHint = inject(DesktopRecommendedService);
     private _dialog = inject(MatDialog);
     private _confirm = inject(FuseConfirmationService);
+    private readonly _screen = inject(ScreenDesignService);
+    private readonly _start = inject(ReportsStartState);
     private _destroyRef = inject(DestroyRef);
     private _layoutLeaveConfirmed = false;
     private _layoutLeavePrompt: Promise<boolean> | null = null;
@@ -663,6 +672,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     addingConsult = this._state.addingConsult;
     /** Endpoint chain opened from the report designer; continuing returns there. */
     editingEndpointsFromLayout = signal(false);
+    /** The new start page takes the place of this guide's first step. */
+    readonly onNewStart = computed(() => this.step() === 'intent' && this._screen.isNew());
+    /** The report asked for on the start page, while it runs. */
+    private _order: ReportOrder | null = null;
     /** Screens the user actually left, so Back follows that path. */
     private _stepTrail: GuideStepId[] = [];
     /** Set when País is opened from a later screen and must return there. */
@@ -2149,6 +2162,117 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._state.wantsReport.set(intent === 'report');
         this._state.applyDeductions();
         this.goNext();
+    }
+
+    /** The start page has everything the run needs, so the steps in between are skipped. */
+    runFromStart(order: ReportOrder): void {
+        this._takeOrder(order);
+        this._start.order.set(order);
+        this.step.set('consult');
+    }
+
+    chooseSourcesFromStart(order: ReportOrder): void {
+        this._takeOrder(order);
+        // One or many records is asked after the sources, as always.
+        this._state.mode.set(null);
+        this.step.set('endpoints');
+    }
+
+    private _takeOrder(order: ReportOrder): void {
+        this._clearStepTrail();
+        this._stopPoll();
+        this._state.resetAll();
+        const intents: Record<GuideEntity, GuideIntent> = { citizen: 'person', vehicle: 'vehicle', company: 'company' };
+        this._state.intent.set(intents[order.entity]);
+        this._state.entities.set([order.entity]);
+        this._state.countryIsos.set([order.iso]);
+        this._state.mode.set(order.mode);
+        this._state.executor.set(order.mode === 'batch' ? 'queue' : 'browser');
+        this._state.reportTitle.set(order.lookupName);
+        this._state.inputValues.set(order.values);
+        this._state.selectedFeatures.set(order.features);
+        if (order.graph) this._state.flowGraph.set(order.graph);
+        this._start.handedOver.set(true);
+    }
+
+    /** Each step of the guide is a new page: this one goes on with what the start page asked for. */
+    private _continueFromStart(): void {
+        if (!this._start.handedOver()) return;
+        const order = this._start.order();
+        this._start.handedOver.set(false);
+        this._start.order.set(null);
+        this._stepTrail = ['intent'];
+        if (!order || this.step() !== 'consult') return;
+        this._order = order;
+        this._pendingFeatureIds = [];
+        this._state.configId.set(order.configId);
+        void this.runConsult();
+        void this.confirmAndRunConsult();
+    }
+
+    private async _finishOrder(order: ReportOrder, batch: SmartBatch): Promise<void> {
+        this._order = null;
+        const configId = this._state.configId();
+        const batchId = batch._id;
+        if (!configId || !batchId) {
+            this.step.set('results');
+            return;
+        }
+        const [templateId] = await Promise.all([
+            this._designFor(order, configId),
+            this._nameRunAfterSubject(order, batch, batchId),
+        ]);
+        if (!this._alive || this.step() !== 'consult') return;
+        this.isWorking.set(false);
+        const row = batch.rows?.[0];
+        // With a source missing, the results come first: they can be asked again there.
+        if (batch.status === 'failed' || row?.status !== 'completed' || row.errors?.length) {
+            this.step.set('results');
+            return;
+        }
+        this._start.clearValues(order.entity);
+        const section = this._router.url.startsWith('/smart-reports') ? '/smart-reports' : '/smart-batch';
+        void this._router.navigate([section, configId, 'batch', batchId, 'report'], {
+            queryParams: templateId ? { templateId } : {},
+            replaceUrl: true,
+        });
+    }
+
+    /** Every kind of report has one plain design in the account, made the first time. The report opens without it too. */
+    private async _designFor(order: ReportOrder, configId: string): Promise<string | null> {
+        try {
+            const own = this.templates().length
+                ? this.templates()
+                : await firstValueFrom(this._reports.getTemplates());
+            const design =
+                plainDesign(own, order.designName, order.entity, order.language) ??
+                (await firstValueFrom(
+                    this._reports.createTemplate({
+                        name: order.designName,
+                        type: 'client',
+                        category: order.entity,
+                        renderMode: 'system_dossier',
+                        language: order.language,
+                        sections: [],
+                    })
+                ));
+            if (!design?._id) return null;
+            await firstValueFrom(this._batch.updateConfiguration(configId, { preferredReportTemplate: design._id }));
+            return design._id;
+        } catch {
+            return null;
+        }
+    }
+
+    /** "Andrea Ruiz" says more in the list than the document number the run started with. */
+    private async _nameRunAfterSubject(order: ReportOrder, batch: SmartBatch, batchId: string): Promise<void> {
+        const name = nameFromResults(order.entity, batch.rows?.[0]?.results);
+        if (!name) return;
+        try {
+            await firstValueFrom(this._batch.updateSmartBatch(batchId, { name: renameSubject(order.runName, name) }));
+        } catch {
+            // It keeps the document number.
+        }
     }
 
     toggleEntity(entity: GuideEntity): void {
@@ -12193,7 +12317,9 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             const created = await firstValueFrom(
                 this._batch.createSmartBatch({
                     batchConfiguration: resolved.configId,
-                    name: `${pipelineName(this.entities())} — ${new Date().toISOString().slice(0, 16)}`,
+                    name:
+                        this._order?.runName ||
+                        `${pipelineName(this.entities())} — ${new Date().toISOString().slice(0, 16)}`,
                     rows: [row],
                     ...(this.idCheckFields() && this.idCheck() ? { idCheckId: this.idCheck()!.id } : {}),
                 })
@@ -12324,9 +12450,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     if (status === 'completed' || status === 'failed') {
                         this._consultRunBatchId = null;
                         this._stopPoll();
-                        this.isWorking.set(false);
                         this.retryingSequences.set([]);
                         this.ensureIncludeItems();
+                        if (this._order) {
+                            void this._finishOrder(this._order, res.data);
+                            return;
+                        }
+                        this.isWorking.set(false);
                         if (this.consultThenReturnToLayout()) {
                             this._returnToLayoutAfterConsult();
                             return;
@@ -12457,6 +12587,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
         this._applyPendingFeatureIds();
         this._guideUrlReady = true;
+        this._continueFromStart();
     }
 
     private _resumeScratchTemplate(): void {

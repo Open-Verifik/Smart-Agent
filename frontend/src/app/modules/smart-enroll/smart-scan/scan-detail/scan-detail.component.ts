@@ -20,6 +20,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey, projectIdFromRef } from 'app/core/data-retention/manual-erase.util';
 import { DateTime } from 'luxon';
@@ -51,6 +53,7 @@ import {
     type SmartCheckResult,
 } from '../smart-scan.types';
 import { isEphemeral, isNoStorage, isPurged } from '../smart-scan-retention.util';
+import { ScanResultComponent, type CheckFailure } from './scan-result/scan-result.component';
 
 const SUMMARY_RING_RADIUS = 34;
 const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
@@ -66,7 +69,9 @@ const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
         MatIconModule,
         MatMenuModule,
         BarcodeValidationPanelComponent,
+        DesignSwitchComponent,
         DocumentLivenessForensicsPanelComponent,
+        ScanResultComponent,
         ScanToolSmartCheckResultComponent,
         MatProgressSpinnerModule,
         MatSnackBarModule,
@@ -89,6 +94,8 @@ export class ScanDetailComponent implements OnInit {
     private _transloco = inject(TranslocoService);
     private _highlightService = inject(FuseHighlightService);
     private _domSanitizer = inject(DomSanitizer);
+
+    readonly screen = inject(ScreenDesignService);
 
     readonly ringRadius = SUMMARY_RING_RADIUS;
     readonly ringCircumference = SUMMARY_RING_CIRCUMFERENCE;
@@ -118,6 +125,9 @@ export class ScanDetailComponent implements OnInit {
     livenessConfig = signal<DocumentLivenessRunConfig>(buildDefaultLivenessConfig(true));
     livenessLoading = signal<boolean>(false);
     livenessError = signal<string | null>(null);
+    /** The scan only has the id of its check, so the result can't be told before it arrives. */
+    savedCheck = signal<'loading' | 'ready' | 'failed'>('ready');
+    checkFailure = signal<CheckFailure | null>(null);
 
     // Native top-layer <dialog> lightbox state
     lightboxSrc: string | null = null;
@@ -154,15 +164,21 @@ export class ScanDetailComponent implements OnInit {
 
     private hydrateLivenessIfNeeded(): void {
         const raw = this.scan?.documentLiveness;
+        this.savedCheck.set('ready');
         if (typeof raw === 'string' && raw.trim()) {
+            this.savedCheck.set('loading');
             this._scanService.getDocumentLiveness(raw).subscribe({
                 next: (res) => {
+                    this.savedCheck.set(res?.data ? 'ready' : 'failed');
                     if (this.scan && res?.data) {
                         this.scan = { ...this.scan, documentLiveness: res.data };
                         this._cdr.markForCheck();
                     }
                 },
-                error: () => {},
+                error: () => {
+                    this.savedCheck.set('failed');
+                    this._cdr.markForCheck();
+                },
             });
         }
     }
@@ -223,6 +239,7 @@ export class ScanDetailComponent implements OnInit {
         this.livenessConfig.set({ ...cfg, enabled: true });
         this.livenessLoading.set(true);
         this.livenessError.set(null);
+        this.checkFailure.set(null);
 
         const payload = buildLivenessRequestPayload(this.scan.url, cfg, this.scan._id);
         this._scanService.runDocumentLiveness(payload).subscribe({
@@ -245,6 +262,7 @@ export class ScanDetailComponent implements OnInit {
                     err?.message ||
                     this._transloco.translate('smartScan.liveness.failedToast');
                 this.livenessError.set(String(rawMsg).replace(/^\d{3}:\s*/, ''));
+                this.checkFailure.set(err?.status === 403 && /credits/i.test(String(rawMsg)) ? 'credits' : 'other');
                 this.livenessLoading.set(false);
                 this._cdr.markForCheck();
             },

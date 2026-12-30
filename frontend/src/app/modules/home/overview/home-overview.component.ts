@@ -6,7 +6,6 @@ import {
     effect,
     inject,
     input,
-    output,
     signal,
     type TemplateRef,
     untracked,
@@ -14,10 +13,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
-import type { Onboarding } from 'app/core/services/onboarding.service';
 import { SEAL_PATH } from 'app/modules/smart-enroll/projects/record-review/seal-path';
 import { catchError, map, of, switchMap } from 'rxjs';
+import type { UsageTotals } from '../home.service';
 import { HomeOverviewService } from './home-overview.service';
 import { isRecentAccount, lastTouched, waitedFor, type RecentItem } from './home-overview.util';
 
@@ -32,11 +30,10 @@ export interface HomeOffer {
 /** What the top of the page says. `plain` is only a greeting: nobody waits, or it isn't known. */
 export type HomeMoment = 'loading' | 'waiting' | 'clear' | 'first' | 'plain';
 
-type Panel = 'charts' | 'tools' | 'steps' | 'news';
+type Panel = 'charts' | 'tools' | 'news';
 
 const LOW_CREDITS = 25;
 const FREE_SIGN_INS = 50_000;
-const NEXT_STEPS = 3;
 
 const signedInUserId = (): string => {
     try {
@@ -46,11 +43,11 @@ const signedInUserId = (): string => {
     }
 };
 
-/** Home in the new design: who is waiting, what you were doing and how much you used. */
+/** Home of a signed-in account: who is waiting, how much you used, what you were doing and the quests. */
 @Component({
     selector: 'home-overview',
     standalone: true,
-    imports: [DecimalPipe, DesignSwitchComponent, NgTemplateOutlet, RouterLink, TranslocoPipe],
+    imports: [DecimalPipe, NgTemplateOutlet, RouterLink, TranslocoPipe],
     templateUrl: './home-overview.component.html',
     styleUrls: ['./home-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,21 +59,19 @@ export class HomeOverviewComponent {
 
     readonly name = input('');
     readonly credits = input<number | null>(null);
+    /** This month: `undefined` while it loads, `null` when it can't be loaded. */
+    readonly stats = input<UsageTotals | null | undefined>(undefined);
     readonly accountCreatedAt = input<string | null>(null);
     readonly openTickets = input(0);
-    readonly onboarding = input<Onboarding | null>(null);
-    readonly taskLink = input.required<(taskId: string) => string>();
     readonly offer = input<HomeOffer | null>(null);
     readonly news = input<HomeNews | null>(null);
 
-    /** Parts of today's page, shown in place when they are asked for. */
+    /** Bigger parts of the page. Charts, tools and news open in place when they are asked for. */
     readonly verificationPanel = input<TemplateRef<unknown> | null>(null);
+    readonly questsPanel = input<TemplateRef<unknown> | null>(null);
     readonly chartsPanel = input.required<TemplateRef<unknown>>();
     readonly toolsPanel = input.required<TemplateRef<unknown>>();
-    readonly stepsPanel = input.required<TemplateRef<unknown>>();
     readonly newsPanel = input.required<TemplateRef<unknown>>();
-
-    readonly startVerification = output<void>();
 
     /** Active language, emitted only after that language's catalog has loaded. */
     readonly lang = toSignal(
@@ -94,7 +89,6 @@ export class HomeOverviewComponent {
     /** `undefined` while a call is on its way. */
     readonly waiting = toSignal(this._overview.waiting());
     readonly recent = toSignal(this._overview.recent(signedInUserId()));
-    readonly month = toSignal(this._overview.month());
 
     readonly sealPath = SEAL_PATH;
     readonly freeSignIns = FREE_SIGN_INS;
@@ -107,9 +101,9 @@ export class HomeOverviewComponent {
         const recent = this.recent();
         if (recent === undefined) return 'loading';
         if (!recent.items.length && isRecentAccount(this.accountCreatedAt())) {
-            const month = this.month();
-            if (month === undefined) return 'loading';
-            if (month?.total === 0) return 'first';
+            const stats = this.stats();
+            if (stats === undefined) return 'loading';
+            if (stats?.total === 0) return 'first';
         }
         return waiting && recent.latestProjectId ? 'clear' : 'plain';
     });
@@ -133,21 +127,6 @@ export class HomeOverviewComponent {
         new Intl.DateTimeFormat(this.lang(), { month: 'long' }).format(new Date())
     );
     readonly lowCredits = computed(() => (this.credits() ?? LOW_CREDITS) < LOW_CREDITS);
-
-    readonly steps = computed(() => {
-        const tasks = this.onboarding()?.tasks ?? [];
-        const open = tasks.filter((task) => task.status !== 'COMPLETED');
-        return {
-            total: tasks.length,
-            done: tasks.length - open.length,
-            next: open.slice(0, NEXT_STEPS),
-        };
-    });
-    /** Credits earned with the first steps that aren't in the balance yet. */
-    readonly pendingReward = computed(() => {
-        const onboarding = this.onboarding();
-        return onboarding && !onboarding.isActivated ? onboarding.totalRewardedAmount : 0;
-    });
 
     readonly offerEnds = computed(() => {
         const ends = Date.parse(this.offer()?.expiresAt ?? '');
@@ -190,11 +169,6 @@ export class HomeOverviewComponent {
         // The chat opens on the conversation saved here.
         if (item.kind === 'chat') localStorage.setItem('currentConversationId', item.id);
         void this._router.navigate(item.link);
-    }
-
-    startStep(taskId: string): void {
-        if (taskId === 'complete_kyc') this.startVerification.emit();
-        else void this._router.navigateByUrl(this.taskLink()(taskId));
     }
 
     private _inWords(count: number): string {

@@ -291,9 +291,9 @@ export const KYC_STACK_MODULES: StackModuleDef[] = [
     {
         id: 'aml',
         labelKey: 'pricingPage.stack.modules.aml',
-        code: 'world_api_aml_screening',
+        code: 'world_api_ofac',
         defaultEnabled: false,
-        prices: { payg: 0.12, basic: 0.1, plus: 0.08, business: 0.06, enterprise: 0.04 },
+        prices: { payg: 0.1, basic: 0.09, plus: 0.08, business: 0.07, enterprise: 0.06 },
     },
     {
         id: 'emailOtp',

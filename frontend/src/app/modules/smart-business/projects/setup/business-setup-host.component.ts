@@ -33,6 +33,7 @@ import { CorporateDocsComponent } from './steps/corporate-docs/corporate-docs.co
 import { BusinessIntegrationsComponent } from './steps/integrations/business-integrations.component';
 import { RepresentativesPolicyComponent } from './steps/representatives-policy/representatives-policy.component';
 import { BusinessUserInterfaceComponent } from './steps/user-interface/business-user-interface.component';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 /** What the person can do about the reason the server gives for not saving. */
 const saveProblemKey = (answer?: { details?: unknown; message?: string }): string => {
@@ -333,6 +334,8 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                     requireDocumentScan: [
                         defaultFlow.representativesPolicy?.requireDocumentScan ?? true,
                     ],
+                    // It costs credits, so it stays off until the client turns it on.
+                    documentLiveness: [false],
                     notificationChannel: [
                         defaultFlow.representativesPolicy?.notificationChannel || 'both',
                     ],
@@ -360,6 +363,10 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
         this.loading.set(true);
         this._setup.requestProject(id).subscribe({
             next: (proj) => {
+                if (!proj) {
+                    this._leaveUnopened(PROJECT_NOT_IN_ACCOUNT_KEY, "We can't open this project from this account.");
+                    return;
+                }
                 this.project = proj;
                 this._setup.project = proj;
                 if (proj) {
@@ -513,17 +520,16 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                 this.loading.set(false);
                 this._cdr.markForCheck();
             },
-            error: () => {
-                this._snack.open(
-                    this._transloco?.translate('smartBusiness.setup.loadError') ||
-                        'Failed to load SmartBusiness project',
-                    'OK',
-                    { duration: 3000 }
-                );
-                this.loading.set(false);
-                this._cdr.markForCheck();
-            },
+            error: () =>
+                this._leaveUnopened('smartBusiness.setup.loadError', 'Failed to load SmartBusiness project'),
         });
+    }
+
+    /** A blank form here would look like the project and could not be saved to it. */
+    private _leaveUnopened(key: string, fallback: string): void {
+        this._snack.open(this._transloco?.translate(key) || fallback, 'OK', { duration: 8000 });
+        this.form?.markAsPristine();
+        this.returnToProjects();
     }
 
     fillDevSample(): void {
@@ -681,6 +687,14 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                 screening: Boolean(rawValue.projectFlow?.business?.screening ?? true),
                 liveChecks: Boolean(usesLiveChecks),
                 officialRegistryChecks: endpointsToLegacyRegistryChecks(bizEndpoints),
+            },
+            representativesPolicy: {
+                ...(rawValue.projectFlow?.representativesPolicy || {}),
+                // Hidden while no ID is asked for, so it can't stay on where nobody sees it.
+                documentLiveness: Boolean(
+                    rawValue.projectFlow?.representativesPolicy?.requireDocumentScan &&
+                        rawValue.projectFlow?.representativesPolicy?.documentLiveness
+                ),
             },
             onboardingSettings: {
                 ...(rawValue.projectFlow?.onboardingSettings || {}),

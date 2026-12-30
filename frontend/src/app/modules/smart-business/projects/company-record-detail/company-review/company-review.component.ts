@@ -18,6 +18,7 @@ import {
     findingsOf,
     historyKind,
     paperName,
+    papersInOrder,
     passedParts,
     peopleRows,
     readable,
@@ -86,6 +87,7 @@ export class CompanyReviewComponent implements OnChanges {
 
     chosen: PaperCategory[] = [];
     compared: CompareRow[] = [];
+    sentPapers: CorporateDocumentRecord[] = [];
     error = '';
     findings: Finding[] = [];
     history: (ReviewLogEntry & { kind: HistoryKind })[] = [];
@@ -102,6 +104,7 @@ export class CompanyReviewComponent implements OnChanges {
         if (!dossier) return;
 
         this.compared = compareRows(this.dossier);
+        this.sentPapers = papersInOrder(this.dossier);
         // Nothing can be asked for a sample company: the server refuses it.
         this.findings = findingsOf(this.dossier).map((finding) => (this.dossier.isDemo ? { ...finding, canAskAgain: false } : finding));
         this.history = (this.dossier.review?.log || [])
@@ -133,11 +136,15 @@ export class CompanyReviewComponent implements OnChanges {
         return this.dossier.review?.requestedPapers.filter(({ isOpen }) => isOpen) || [];
     }
 
-    /** One short line: tax number, country and city. */
-    get facts(): string {
+    /** What tells this company apart from another one with a similar name. */
+    get facts(): { key: string; value: string }[] {
         const { checkDigit, city, country, entityType, taxId } = this.dossier.company;
 
-        return [[taxId, checkDigit].filter(Boolean).join('-'), entityType, city, this._country(country)].filter(Boolean).join(' · ');
+        return [
+            { key: 'compare.taxNumber', value: [taxId, checkDigit].filter(Boolean).join('-') },
+            { key: 'facts.type', value: entityType || '' },
+            { key: 'facts.place', value: [city, this._country(country)].filter(Boolean).join(', ') },
+        ].filter(({ value }) => value);
     }
 
     get details(): { key: string; value: string }[] {
@@ -150,6 +157,11 @@ export class CompanyReviewComponent implements OnChanges {
             { key: 'website', value: website || '' },
             { key: 'fileId', value: this.dossier._id },
         ].filter(({ value }) => value);
+    }
+
+    /** The count belongs to the list it counts. Any other summary belongs to the company. */
+    get isCount(): boolean {
+        return this.summaryKey === 'one' || this.summaryKey === 'many';
     }
 
     get summaryKey(): string {
@@ -165,6 +177,15 @@ export class CompanyReviewComponent implements OnChanges {
         if (!at || Number.isNaN(at.getTime())) return '';
 
         return new Intl.DateTimeFormat(this._lang, { dateStyle: 'long', timeStyle: 'short' }).format(at);
+    }
+
+    /** Every source gives the day its own way; the table shows them all alike. */
+    shown({ fact }: CompareRow, value: string): string {
+        if (fact !== 'founded' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+
+        const day = new Date(`${value}T00:00:00Z`);
+
+        return Number.isNaN(day.getTime()) ? value : new Intl.DateTimeFormat(this._lang, { dateStyle: 'long', timeZone: 'UTC' }).format(day);
     }
 
     listTitleKey(code: string): string {

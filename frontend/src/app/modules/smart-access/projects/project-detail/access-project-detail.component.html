@@ -13,7 +13,7 @@
                     </a>
                     <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
                     <span class="cursor-default font-semibold text-zinc-900 dark:text-white">
-                        {{ project()?.name || project()?._id || t('smartAccessProjects.detail.untitled') }}
+                        {{ project()?.name || project()?._id }}
                     </span>
                 </div>
 
@@ -79,7 +79,10 @@
                     </div>
                 } @else if (errorKey()) {
                     <div class="rounded-2xl border border-rose-200/90 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
-                        {{ t(errorKey()!) }}
+                        <p role="alert">{{ t(errorKey()!) }}</p>
+                        <a routerLink="/smart-access/projects" class="mt-2 inline-block font-semibold underline underline-offset-4">
+                            {{ t('smartAccessProjects.backToList') }}
+                        </a>
                     </div>
                 } @else if (project()) {
                     @let brand = brandingPreview();
@@ -893,6 +896,7 @@
                                     <access-sign-in-preview
                                         [form]="form"
                                         [branding]="brandingPreview()"
+                                        [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
                                     ></access-sign-in-preview>
                                 </div>
                             </section>
@@ -1693,7 +1697,7 @@
                                                 name="redirectUrlDraft"
                                                 placeholder="https://app.yourapp.com/auth/callback"
                                                 [ngModel]="redirectUrlDraft()"
-                                                (ngModelChange)="redirectUrlDraft.set($event); redirectUrlError.set(false)"
+                                                (ngModelChange)="redirectUrlDraft.set($event); redirectUrlError.set(false); redirectSaveResult.set(null)"
                                                 class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 dark:border-gray-700 dark:bg-gray-950 dark:text-stone-100"
                                             />
                                             @if (redirectUrlError()) {
@@ -1713,7 +1717,7 @@
                                                 >
                                                     Use Verifik Test Callback
                                                 </button>
-                                                <button mat-button type="button" class="!min-h-[30px] !text-xs" (click)="editingRedirectUrl.set(false)">
+                                                <button mat-button type="button" class="!min-h-[30px] !text-xs" (click)="startEditPostLoginRedirect()">
                                                     {{ t('smartAccessProjects.developerKit.webhookConnect.cancel') }}
                                                 </button>
                                             </div>
@@ -1747,6 +1751,34 @@
                                                 (click)="useTestCallbackForRedirect(true)"
                                             >
                                                 Use Verifik Test Callback
+                                            </button>
+                                        </div>
+                                    }
+                                    <p
+                                        role="status"
+                                        class="text-xs font-medium"
+                                        [class]="
+                                            redirectSaveResult() === 'saved' || redirectSaveResult() === 'cleared'
+                                                ? 'text-emerald-700 dark:text-emerald-400'
+                                                : 'text-rose-600 dark:text-rose-400'
+                                        "
+                                    >
+                                        @if (redirectSaveResult(); as result) {
+                                            {{ t('smartAccessProjects.detail.redirectSave.' + result) }}
+                                        }
+                                    </p>
+                                    @if (oldRedirectUrl(); as oldUrl) {
+                                        <div class="mt-2 flex flex-col items-start gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-xs text-stone-600 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-stone-300">
+                                            <p class="font-semibold text-stone-900 dark:text-stone-50">{{ t('smartAccessProjects.detail.oldRedirect.title') }}</p>
+                                            <p class="break-all font-mono text-stone-800 dark:text-stone-100">{{ oldUrl }}</p>
+                                            <p>{{ t('smartAccessProjects.detail.oldRedirect.body') }}</p>
+                                            <button
+                                                type="button"
+                                                class="rounded-lg border border-blue-300 bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-gray-900 dark:text-blue-200 dark:hover:bg-gray-800"
+                                                [disabled]="redirectSaving()"
+                                                (click)="useOldRedirectUrl()"
+                                            >
+                                                {{ t('smartAccessProjects.detail.oldRedirect.use') }}
                                             </button>
                                         </div>
                                     }

@@ -420,7 +420,7 @@
         "paramFilterClear": "Clear filters",
         "paramFieldDocumentType": "Document type",
         "paramFieldDocumentNumber": "Document number",
-        "paramFieldPlate": "Plate",
+        "paramFieldPlate": "车牌号",
         "paramFieldDateOfBirth": "Date of birth",
         "paramFieldIssueDate": "Issue date",
         "paramFieldExpirationDate": "Expiration date",
@@ -2262,7 +2262,7 @@
         },
         "onboarding": {
             "title": "探索并获取积分",
-            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $12.00 USD）。奖励将记入您的账户余额中。",
+            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $23.00 USD）。奖励将记入您的账户余额中。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
             "verify": "验证",
             "verifying": "正在检查...",
@@ -2278,8 +2278,8 @@
                 "test_humanauthn_creation": "创建 HumanID 证明",
                 "test_humanauthn_decryption": "解密 HumanID 证明",
                 "test_humanauthn_preview": "预览 HumanID 证明",
-                "subscribe_smart_access": "订阅免费 the Smart Access 计划并创建第一个项目",
-                "subscribe_smart_enroll": "订阅免费 the Smart Enroll 计划并创建第一个项目",
+                "subscribe_smart_access": "创建您的第一个 SmartAccess 项目",
+                "subscribe_smart_enroll": "创建您的第一个 SmartEnroll 项目",
                 "add_billing_details": "添加账单详情",
                 "complete_kyc": "验证身份 (KYC)"
             },
@@ -2318,12 +2318,12 @@
                     "requirement": "前往 Smart Enroll 演示，选择“预览 HumanID 证明”演示，然后预览证明元数据。"
                 },
                 "subscribe_smart_access": {
-                    "description": "为您的用户设置去中心化无密码身份验证网关。",
-                    "requirement": "请按照以下步骤完成设置：<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>前往 <strong>Smart Access 项目</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>)。</li><li>点击提示您需要订阅计划的卡片以跳转到 <strong>计划</strong> 页面 (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>)。</li><li>订阅 <strong>免费计划</strong> (免费：<em>尝试免费方案！获得 200 次邮箱登录。使用免费方案体验我们可以测试我们服务的功能！购买免费计划并获得 200 次允许通过邮件登录的额度。您可以支付小额额外费用测试我们产品的其他功能。</em>)。</li><li>返回 <strong>Smart Access 项目</strong> 并配置您的第一个处于活跃状态的无密码身份验证项目（确保项目状态为 <strong>已启用 (Active)</strong>，而非草稿 (Draft)）！</li></ol>"
+                    "description": "为您的用户设置无密码登录。",
+                    "requirement": "打开 SmartAccess 项目，创建一个项目并将其设为<strong>启用</strong>（草稿不计入）。无需订阅计划。"
                 },
                 "subscribe_smart_enroll": {
-                    "description": "为用户识别身份注册流程设置人脸识别。",
-                    "requirement": "请按照以下步骤完成设置：<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>前往 <strong>Smart Enroll 项目</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>)。</li><li>点击提示您需要订阅计划的卡片以跳转到 <strong>计划</strong> 页面 (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>)。</li><li>订阅 <strong>免费计划</strong> ($0/月, 25次 smartEnrolls：<em>每月永久免费获得 25 次基础注册。您可以支付额外费用测试我们产品的其他功能。</em>)。</li><li>返回 <strong>Smart Enroll 项目</strong> 并创建您的第一个处于活跃状态的自定义项目（确保项目状态为 <strong>已启用 (Active)</strong>，而非草稿 (Draft)）！</li></ol>"
+                    "description": "设置用户注册时如何核验身份。",
+                    "requirement": "打开 SmartEnroll 项目，创建您自己的项目并将其设为<strong>启用</strong>（草稿不计入）。无需订阅计划，系统提供的演示项目不计入。"
                 },
                 "add_billing_details": {
                     "description": "配置您的账单设置个人资料以设置您的付款环境，在个人或公司账户之间进行选择。这是发票开具、付款验证和合规性所必需的。",
@@ -2332,6 +2332,9 @@
                 "complete_kyc": {
                     "description": "验证您的开发者身份，以符合安全要求并启用生产模式。",
                     "requirement": "点击顶部横幅上的“验证身份”或完成 KYC 身份验证表单，以解锁真实的生产 API 访问权限。"
+                },
+                "demo": {
+                    "requirement": "打开演示，运行并等待结果。下次打开主页时会自动计入。"
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2345,7 +2348,10 @@
                 "allDoneTitle": "全部任务已完成",
                 "allDoneBody": "您已完成整个清单，奖励即将发放。",
                 "rewardPending": "待批准",
-                "rewardActive": "已计入余额"
+                "rewardActive": "已计入余额",
+                "showFewer": "收起部分任务",
+                "needsStorage": "此演示使用已保存的人脸，需要开启人脸存储（每 GB 每月 $10）。",
+                "turnOnStorage": "开启"
             },
             "statusLabels": {
                 "NOT_STARTED": "未开始",
@@ -2583,9 +2589,6 @@
             },
             "month": {
                 "title": "{{month}}至今",
-                "total": "已执行的查询",
-                "found": "已找到",
-                "notFound": "未找到或失败",
                 "credits": "剩余额度",
                 "showCharts": "显示地球仪和图表",
                 "hideCharts": "隐藏地球仪和图表",
@@ -2600,13 +2603,6 @@
                 "all": "所有工具",
                 "hideAll": "隐藏工具",
                 "go": "开始"
-            },
-            "steps": {
-                "title": "边学边赚额度",
-                "reward": "${{amount}} 额度",
-                "done": "入门步骤：已完成 {{done}}/{{total}}。",
-                "waiting": "${{amount}} 额度等待批准。",
-                "goOn": "继续"
             },
             "developers": {
                 "title": "面向开发者",
@@ -4062,7 +4058,8 @@
                 "image_is_required": "扫描器未收到图像",
                 "insecure_image_url": "无法获取图像",
                 "prompt_template_not_found": "此证件没有扫描模板",
-                "reverify_document_mismatch": "新证件属于他人"
+                "reverify_document_mismatch": "新证件属于他人",
+                "document_type_mismatch": "照片显示的是其他证件"
             }
         }
     },
@@ -4821,7 +4818,8 @@
                 "scan_failed": "扫描失败。",
                 "unspecified": "扫描失败且未记录原因。",
                 "document_liveness_failed": "该证件看起来不是实体原件。",
-                "reverify_document_mismatch": "用于重新验证的证件与已存档的证件不一致。"
+                "reverify_document_mismatch": "用于重新验证的证件与已存档的证件不一致。",
+                "document_type_mismatch": "照片显示的是其他证件，而不是所选的证件。"
             },
             "livenessBand": {
                 "nearMiss": "略低于阈值：更像是真人但采集条件稍差，值得重拍一次。",
@@ -6470,18 +6468,21 @@
         "signIn": {
             "title_1": "欢迎",
             "title_2": "登录",
-            "no_account": "还没有账号？",
-            "register_here": "在此注册",
+            "no_account": "还没有账户？",
+            "register_here": "立即创建",
             "email_label": "邮箱",
             "phone_label": "手机",
             "country_code": "区号",
-            "send_email": "发送邮件",
+            "send_email": "发送电子邮件",
             "sms": "短信",
             "whatsapp": "WhatsApp",
-            "or_continue": "或使用以下方式继续",
-            "use_biometrics": "人脸验证",
+            "or_continue": "或继续使用",
+            "use_biometrics": "继续使用人脸生物识别",
             "use_passkey": "使用通行密钥登录",
             "no_methods": "请至少启用一种登录方式以预览登录界面。",
+            "use_human_id": "继续使用HumanID",
+            "passkey_helper": "使用 Face ID / Touch ID — 无需输入验证码",
+            "secured_by": "由 Verifik 保护",
             "send_magic_link": "发送免密登录链接"
         },
         "staff": {
@@ -6538,6 +6539,19 @@
             "channelsSubtitle": "用户可用于登录的身份验证方式。",
             "integrationsTitle": "登录后",
             "integrationsSubtitle": "登录成功后用户将被重定向到的地址。",
+            "notInThisAccount": "当前登录的账户无法打开此项目。它可能属于其他账户，或已被删除。请切换账户后重试。",
+            "noSignInSettings": "未做任何更改。此项目还没有登录设置。请先完成项目设置。",
+            "redirectSave": {
+                "saved": "已保存。用户登录后将前往此地址。",
+                "cleared": "已保存。用户登录后将停留在确认页面。",
+                "failed": "未保存。请检查网络连接后重试。",
+                "noSettings": "未保存。此项目还没有登录设置。请先完成项目设置，再添加地址。"
+            },
+            "oldRedirect": {
+                "title": "此项目只有一个以前保存的地址",
+                "body": "请确认它仍属于您：用户登录后可能会带着登录令牌前往该地址。使用即表示确认，也可以编辑并设置其他地址。",
+                "use": "使用此地址"
+            },
             "securityTitle": "连接数据库",
             "securitySubtitle": "Smart Access 在授予访问前如何核验用户身份。",
             "previewTitle": "登录预览",
@@ -7110,7 +7124,6 @@
                 "manageWebhook": "编辑或轮换密钥",
                 "connectWebhookCta": "连接 Webhook",
                 "connectedToast": "Webhook 已连接到项目",
-                "redirectSavedToast": "重定向 URL 已更新",
                 "saveRedirect": "保存 URL",
                 "wizardSubtitle": "在下方直接粘贴 HTTPS 回调地址，或从账号中选择已有 Webhook。",
                 "pickOne": "请选择一个 Webhook 进行绑定。",
@@ -9083,6 +9096,85 @@
         }
     },
     "subscriptionPlans": {
+        "overview": {
+            "yourPlan": "你的套餐",
+            "loading": "正在加载你的套餐",
+            "title": {
+                "save": "换成 {{plan}}，每月可省 {{amount}}",
+                "ending": "{{plan}} 将于 {{date}} 结束",
+                "cheapest": "你用的就是最省钱的套餐",
+                "unknown": "你正在使用 {{plan}}",
+                "none": "每次核验都更便宜"
+            },
+            "priceMonth": "每月 {{amount}}",
+            "priceYear": "每年 {{amount}}",
+            "creditsOf": "剩余积分 {{left}} / {{total}}",
+            "creditsLeft": "剩余 {{left}} 积分",
+            "renewsOn": "{{date}} 续订",
+            "endsOn": "{{date}} 结束",
+            "band": {
+                "endingMore": "没有套餐时，同样的核验量每月要多付 {{amount}}",
+                "endingMoreBody": "{{checks}} 次核验：使用 {{plan}} 为 {{now}}，没有套餐为 {{without}}。",
+                "ending": "到期后不会续订",
+                "endingBody": "到那天之前仍可使用。之后，大多数核验每次 {{price}}。",
+                "use": "你每月大约核验 {{checks}} 次",
+                "since": "这是自{{month}}以来的平均值。",
+                "month": "这是{{month}}的用量。",
+                "saveBody": "使用 {{plan}} 为 {{now}}，使用 {{best}} 为 {{then}}。",
+                "cheapestBody": "按这个用量，没有更便宜的套餐。",
+                "noPlanBody": "没有套餐为 {{now}}，使用 {{best}} 为 {{then}}。",
+                "unknown": "看看哪个套餐最省钱",
+                "unknownBody": "设置每月的核验次数，并比较下方的套餐。"
+            },
+            "changeTo": "换成 {{plan}}",
+            "keep": "保留 {{plan}}",
+            "compare": "比较套餐",
+            "period": "计费周期",
+            "plansFailed": "无法加载套餐。",
+            "retry": "重试",
+            "checks": "每月核验次数",
+            "valueText": "{{checks}} 次，最省钱的是 {{plan}}",
+            "cheapestUpTo": "{{checks}} 次以内最省",
+            "cheapestAbove": "超过 {{checks}} 次最省",
+            "rangeUpTo": "{{checks}} 次以内",
+            "rangeAbove": "超过 {{checks}} 次",
+            "payMonth": "每月付款",
+            "payYear": "每年付款",
+            "comesBack": "全部转为积分，可用于任何产品。",
+            "withoutPlan": "没有套餐：{{amount}}，每次 {{price}}。",
+            "aMonth": "每月",
+            "aYear": "每年",
+            "planChecks": "最多 {{checks}} 次核验",
+            "planChecksYear": "每月最多 {{checks}} 次核验",
+            "choose": "选择 {{plan}}",
+            "oneCheck": "单次核验价格",
+            "search": "按国家或核验项目搜索",
+            "firstResults": "共 {{total}} 条结果，显示前 {{shown}} 条。均为单次价格。",
+            "results": "共 {{total}} 条结果。均为单次价格。",
+            "groups": "要显示的产品",
+            "group": {
+                "used": "你最常用的",
+                "common": "最常用",
+                "documents": "身份证件",
+                "humanId": "HumanID",
+                "vehicles": "车辆",
+                "smartAccess": "SmartAccess"
+            },
+            "product": "产品",
+            "noPlan": "无套餐",
+            "more": "再显示 {{count}} 条",
+            "noResults": "没有找到“{{query}}”。试试国家名称，或“驾照”这样的词。",
+            "pricesLoading": "正在加载价格…",
+            "credits": {
+                "label": "积分：",
+                "body": "先使用套餐积分。另外购买的积分有效期为 12 个月。",
+                "link": "积分使用说明"
+            },
+            "access": {
+                "body": "所有套餐每月都有 {{people}} 人免费登录。",
+                "link": "超出部分的价格"
+            }
+        },
         "badge": "订阅计划",
         "title": "选择您的计划",
         "subtitle": "简单、透明的定价，随您的业务扩展。",
@@ -9100,6 +9192,7 @@
         "activePlan": "当前计划",
         "started": "开始日期",
         "renews": "续费日期",
+        "ends": "结束日期",
         "status": "状态",
         "statusActive": "活跃",
         "statusCanceling": "取消中",
@@ -9113,7 +9206,7 @@
         "credits": "积分",
         "monthly": "月付",
         "yearly": "年付",
-        "save20": "节省20%",
+        "yearlySaving": "免费2个月",
         "popular": "热门",
         "payAsYouGo": "按需付费",
         "payAsYouGoDesc": "只为使用的部分付费",
@@ -11808,8 +11901,6 @@
             "heroTitleInitial": "人脸核验",
             "heroSubtitleComplete": "结果见下方。重置可再次核验。",
             "heroSubtitleInitial": "按 ID 对已注册人员进行 1:1 核验。",
-            "personIdLabel": "人员 ID",
-            "personPlaceholder": "已注册人员 ID",
             "minScoreLabel": "最低分数 {{score}}",
             "searchModeLabel": "检索模式",
             "collectionIdLabel": "人脸库 ID",
@@ -14100,7 +14191,8 @@
                         "company": "每家公司",
                         "person": "每人",
                         "both": "每家公司和每人"
-                    }
+                    },
+                    "peopleNext": "每个人的证件与人脸核验价格见下一步。"
                 }
             },
             "reps": {
@@ -14127,7 +14219,38 @@
                 "notificationChannelDesc": "当法定代表人不在现场时，用于向其发送远程验证链接的渠道。",
                 "whatsappDirect": "WhatsApp 直发",
                 "emailChannel": "电子邮件",
-                "whatsappAndEmailRecommended": "WhatsApp 与电子邮件（推荐）"
+                "whatsappAndEmailRecommended": "WhatsApp 与电子邮件（推荐）",
+                "person": {
+                    "title": "每个人的费用",
+                    "text": "您开启的每项核验，每次有人进行时都会使用您的积分，价格与 SmartEnroll 相同。只开启您需要的即可。",
+                    "tab": "证件与人脸",
+                    "each": "每位一次通过的人员",
+                    "perPerson": "每人",
+                    "credits": "{{amount}} 积分",
+                    "people": "公司人数",
+                    "fewer": "减少一人",
+                    "more": "增加一人",
+                    "together": "{{count}} 人：{{amount}} 积分",
+                    "plan": "您的套餐价格：{{plan}}",
+                    "note": "即使未通过，核验也会收费；重做会再次收费。我们未能完成的核验不收费。",
+                    "compared": "我们还会免费将证件上的姓名和号码与公司提供的进行比对。如不一致，由审核人员决定。",
+                    "scan": {
+                        "title": "读取证件",
+                        "text": "读取证件内容，并检查证件来自哪个国家。"
+                    },
+                    "fakes": {
+                        "title": "查找伪造证件",
+                        "text": "查找翻拍屏幕、打印件、被替换的头像或经过编辑的图片。"
+                    },
+                    "face": {
+                        "title": "人脸核验",
+                        "text": "确认镜头前是真人。"
+                    },
+                    "match": {
+                        "title": "将人脸与证件比对",
+                        "plus": "与证件比对另加 {{amount}}。"
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "第 4 步：系统集成、Webhook 与跳转链接",
@@ -14232,6 +14355,10 @@
                 "approved": "该公司已获批准。证据保留在此。",
                 "declined": "该公司未获批准。证据保留在此。"
             },
+            "facts": {
+                "type": "类型",
+                "place": "所在地"
+            },
             "lookTitle": "请先查看这些",
             "lookedTitle": "曾需查看的事项",
             "passedTitle": "已通过的项目",
@@ -14304,6 +14431,10 @@
                     "title": "{{name}} 未通过证件和人脸核验",
                     "text": "打开核验记录查看原因。"
                 },
+                "idAnother": {
+                    "title": "{{name}} 使用的证件内容不一致",
+                    "text": "公司提供的是 {{given}}。证件上是 {{read}}。"
+                },
                 "personToReview": {
                     "title": "{{name}} 的身份核验需要人工查看",
                     "text": "请将照片与证件比对。"
@@ -14335,6 +14466,14 @@
                 "noPapers": {
                     "title": "公司未提交任何文件",
                     "text": "没有可与其填写内容对照的资料。"
+                },
+                "paperAnother": {
+                    "title": "{{paper}}属于另一家公司",
+                    "text": "我们读取到的内容：{{said}}。"
+                },
+                "paperUnread": {
+                    "title": "无法读取：{{paper}}",
+                    "text": "请打开文件，确认它属于这家公司。"
                 }
             },
             "passed": {
@@ -14403,14 +14542,16 @@
                 "open": "查看核验",
                 "resend": "重新发送链接",
                 "copy": "复制链接",
-                "none": "公司尚未添加任何人。"
+                "none": "公司尚未添加任何人。",
+                "idDiffers": "不一致"
             },
             "papers": {
                 "title": "文件",
                 "open": "打开",
                 "read": "从中读取的内容",
                 "rejected": "已拒绝",
-                "none": "公司未提交任何文件。"
+                "none": "公司未提交任何文件。",
+                "replaced": "已被较新的文件替换"
             },
             "sources": {
                 "title": "信息来源",
@@ -16231,5 +16372,331 @@
             }
         },
         "footnote": "按量付费标价（美元）。其他服务商数据为截至 2026 年 12 月的公开标价。"
+    },
+    "reportsStart": {
+        "title": "您想查什么？",
+        "kind": {
+            "citizen": "个人",
+            "vehicle": "车辆",
+            "company": "企业"
+        },
+        "report": {
+            "citizen": "个人报告",
+            "vehicle": "车辆报告",
+            "company": "企业报告"
+        },
+        "level": {
+            "basic": "基础",
+            "standard": "标准",
+            "full": "完整"
+        },
+        "howMuch": "查询范围",
+        "country": "国家",
+        "document": {
+            "citizen": "证件号码",
+            "vehicle": "车主证件号码",
+            "company": "税号",
+            "checkDigit": "校验位"
+        },
+        "types": {
+            "CC": "公民身份证 (CC)",
+            "CE": "外国人身份证 (CE)",
+            "PA": "护照 (PA)",
+            "NIT": "税号 (NIT)",
+            "PEP": "特别居留许可 (PEP)",
+            "PPT": "临时保护许可 (PPT)"
+        },
+        "oneSource": "1 个来源",
+        "sources": "{{count}} 个来源",
+        "get": "以 {{price}} 获取报告",
+        "choose": "自行选择来源",
+        "includes": "报告内容",
+        "sample": "免费查看示例",
+        "sampleTitle": "示例报告",
+        "sampleNote": "数据为虚构，不收取任何费用。",
+        "sampleLoading": "正在准备示例…",
+        "sampleFailed": "无法加载示例。请关闭后重试。",
+        "close": "关闭",
+        "missing": "请填写空白栏以获取报告。",
+        "credits": "获取此报告还差 {{amount}} 额度。",
+        "addCredits": "充值额度",
+        "newPrice": "此报告的价格现为 {{amount}}。如接受，请再次点击按钮。",
+        "noLevels": "{{country}}尚无此类现成报告。您可以自行选择来源。",
+        "loading": "正在加载来源和价格",
+        "loadFailed": "无法加载来源。",
+        "retry": "重试",
+        "latest": "最近的报告",
+        "more": "查看更多",
+        "open": "打开",
+        "records": "{{count}} 条记录",
+        "state": {
+            "ready": "已完成",
+            "missing": "部分数据缺失",
+            "checking": "查询中",
+            "waiting": "未开始",
+            "paused": "已暂停",
+            "stopped": "已停止",
+            "failed": "失败"
+        },
+        "list": {
+            "title": "批量查询：",
+            "text": "上传电子表格，为每一行获取此报告。",
+            "action": "上传名单"
+        },
+        "saved": {
+            "title": "已保存的查询：",
+            "one": "1 组可再次使用的来源。",
+            "text": "{{count}} 组可再次使用的来源。",
+            "action": "查看"
+        },
+        "design": {
+            "title": "报告样式：",
+            "ready": "{{count}} 种现成样式，可选择显示内容。",
+            "logo": "可添加您的徽标。",
+            "logoPrice": "添加徽标每份报告另收 {{price}}。",
+            "action": "查看样式"
+        },
+        "about": {
+            "co_citizen_basic": "民事登记处的姓名和证件",
+            "co_citizen_standard": "用于招聘或租赁：警方、法院、债务和医保",
+            "co_citizen_full": "用于合规：增加制裁名单、公职人员和新闻",
+            "co_vehicle_basic": "RUNT 官方登记信息",
+            "co_vehicle_standard": "罚款、事故、理赔和市场价值",
+            "co_vehicle_full": "标准版全部内容，另加历任车主",
+            "co_company_basic": "DIAN 登记的税号和法定名称",
+            "co_company_standard": "用于新供应商：开票情况和国家债务",
+            "co_company_full": "用于合规：增加三家监管机构",
+            "pe_citizen_basic": "RENIEC 登记的姓名和 DNI",
+            "pe_citizen_standard": "增加驾照和公职信息",
+            "pe_citizen_full": "用于合规：增加全球观察名单",
+            "pe_vehicle_basic": "SUNARP 登记信息",
+            "pe_vehicle_standard": "增加强制保险 (SOAT)",
+            "pe_vehicle_full": "增加年检和扣押令"
+        },
+        "items": {
+            "identity_core": "身份",
+            "identity": "身份",
+            "police_records": "警方记录",
+            "judicial_disciplinary": "法院和纪律处分记录",
+            "financial_risk": "国家债务人",
+            "labor_social": "医疗保险",
+            "compliance_local": "监狱记录、新闻和政府合同",
+            "pep_screening": "公职人员和新闻",
+            "politically_exposed": "公职",
+            "global_sanctions_core": "制裁名单：OFAC、联合国、欧盟、英国、国际刑警",
+            "global_watchlists": "制裁和通缉名单",
+            "global_enforcement_edd": "通缉和禁入名单",
+            "vehicle_registry": "车辆登记",
+            "traffic_fines": "车辆和车主的罚款",
+            "bogota_records": "波哥大：事故、罚款和税费",
+            "medellin_fines": "麦德林：罚款",
+            "claims_value": "理赔和市场价值",
+            "owner_history": "历任车主",
+            "company_registry": "税务登记",
+            "supplier_risk": "开票情况和虚假供应商",
+            "supervision": "监管机构",
+            "driver_profile": "驾照",
+            "insurance": "强制保险 (SOAT)",
+            "inspection_capture": "年检和扣押令",
+            "background": "背景和官方记录",
+            "watchlists_media": "观察名单和新闻",
+            "other": "其他来源"
+        }
+    },
+    "scanResult": {
+        "failed": {
+            "title": "无法打开此扫描",
+            "text": "它可能已被删除，或属于其他账户。",
+            "check": "无法加载核验结果。请重新加载页面。",
+            "list": "查看所有扫描"
+        },
+        "loading": "正在打开扫描",
+        "title": {
+            "notChosen": "这张照片不是您选择的证件",
+            "otherDocument": "这是另一种证件",
+            "numberUnread": "无法读取证件号码",
+            "typeUnknown": "无法识别该证件",
+            "failed": "无法读取该证件",
+            "rejected": "该证件未通过",
+            "erased": "照片和数据已删除",
+            "sidesMismatch": "正面和背面不一致",
+            "duplicate": "另一条记录已使用此号码",
+            "otherPerson": "这是另一个人的证件",
+            "screen": "这是翻拍屏幕的照片",
+            "copy": "这是打印的复印件",
+            "face": "证件上的人像疑似被替换",
+            "edited": "这张图片疑似被修改",
+            "notReal": "这看起来不是证件原件",
+            "barcodeMismatch": "条形码的内容不一致",
+            "review": "需要人工查看",
+            "expired": "该证件已过期",
+            "notFound": "官方登记中没有该证件",
+            "unchecked": "证件已读取。是原件吗？",
+            "uncheckedPaper": "文件已读取。是原件吗？",
+            "uncheckable": "证件已读取",
+            "almost": "是原件，但还有核验未完成",
+            "passed": "该证件通过了全部 {{total}} 项核验",
+            "passedPaper": "该文件通过了全部 {{total}} 项核验"
+        },
+        "text": {
+            "notChosen": "您选择了“{{document}}”，但照片中没有。",
+            "chose": "您选择了“{{document}}”。",
+            "otherDocument": "您选择了“{{document}}”，但照片显示的是“{{found}}”。",
+            "numberUnread": "照片可能模糊、不完整，或拍到了其他东西。",
+            "typeUnknown": "我们无法判断这是哪种证件。",
+            "failed": "请用更清晰的照片重试。",
+            "rejected": "此扫描被标记为失败，没有保存原因。",
+            "erased": "仅保留了扫描记录。",
+            "sidesMismatch": "它们来自两份不同的证件。",
+            "duplicate": "相同的证件号码之前已被使用。",
+            "otherPerson": "与之前核验的不是同一个人。",
+            "screen": "镜头前并不是证件本身。请要求提供原件照片。",
+            "copy": "镜头前并不是证件本身。请要求提供原件照片。",
+            "face": "可能有另一张照片覆盖了原照片。",
+            "edited": "文字或照片可能被电脑修改过。",
+            "notReal": "请要求重新拍摄证件原件。",
+            "barcodeMismatch": "正面与条形码的内容应一致。请查看下方标记的项目。",
+            "review": "核验结果不足以作出决定。",
+            "expired": "请要求提供有效的证件。",
+            "notFound": "请将下方号码与照片对比，可能读取有误。",
+            "unchecked": "尚未核验。我们会检查是否为翻拍屏幕、打印复印件、替换人像或修改过的图片。",
+            "uncheckable": "由于未保存照片，无法核验是否为原件。",
+            "almostBarcode": "无法读取条形码，因此未与正面对比。",
+            "almostRegistry": "官方登记未返回结果。",
+            "passed": "是您选择的证件，且为原件。",
+            "passedBarcode": "是证件原件，条形码与正面内容一致。"
+        },
+        "action": {
+            "again": "重新扫描",
+            "choose": "选择其他证件",
+            "another": "扫描另一份",
+            "check": "以 {{price}} 核验证件",
+            "checkPaper": "以 {{price}} 核验文件",
+            "checkFree": "核验是否为原件",
+            "checking": "正在核验，需要几秒钟…",
+            "report": "获取此人的报告",
+            "reportCompany": "获取此公司的报告",
+            "signUp": "查看此人的注册"
+        },
+        "error": {
+            "credits": "您的额度不足以进行此核验。",
+            "addCredits": "充值额度",
+            "check": "核验未完成。请几分钟后重试。"
+        },
+        "sandbox": {
+            "before": "您处于 Sandbox 模式：结果仅为示例，不收取费用。",
+            "after": "这是 Sandbox 模式的示例结果，照片并未真正核验。"
+        },
+        "tips": {
+            "title": "如何拍好照片",
+            "real": "证件原件",
+            "realText": "不要拍屏幕或复印件",
+            "corners": "四个角都要拍到",
+            "cornersText": "周围留一点空间",
+            "shine": "避免反光",
+            "shineText": "倾斜证件直到能看清全部内容"
+        },
+        "looked": {
+            "title": "检查内容",
+            "found": "已发现",
+            "clear": "未发现",
+            "skipped": "未检查",
+            "screen": "屏幕",
+            "copy": "打印复印件",
+            "face": "替换的人像",
+            "edited": "修改过的图片",
+            "screenText": "照片带有屏幕的痕迹，例如像素或边框。",
+            "copyText": "照片带有纸张或油墨的痕迹，而非证件原件。",
+            "faceText": "人像与证件其他部分不协调。",
+            "editedText": "部分文字或区域与图片其他部分不一致。"
+        },
+        "data": {
+            "title": "证件内容",
+            "titlePaper": "文件内容",
+            "copy": "全部复制",
+            "copied": "已复制",
+            "barcode": "条形码显示：{{value}}",
+            "empty": "此扫描没有保存数据。"
+        },
+        "field": {
+            "name": "姓名",
+            "firstName": "名",
+            "lastName": "姓",
+            "number": "证件号码",
+            "born": "出生日期",
+            "birthplace": "出生地",
+            "gender": "性别",
+            "blood": "血型",
+            "nationality": "国籍",
+            "issued": "签发日期",
+            "expires": "有效期至",
+            "address": "地址",
+            "plate": "车牌",
+            "license": "驾照类别"
+        },
+        "seal": {
+            "document": "证件",
+            "real": "原件",
+            "realPaper": "原件",
+            "barcode": "条形码",
+            "registry": "官方登记",
+            "passed": "已通过",
+            "open": "需要查看"
+        },
+        "side": {
+            "count": "{{total}} 个印章中已盖 {{done}} 个",
+            "chosen": "是您选择的证件。",
+            "notThere": "数据来自证件，但镜头前没有原件。",
+            "doubt": "在看到原件之前，请勿依赖这些数据。",
+            "checkedOn": "核验日期：{{date}}。",
+            "nothing": "未读取任何内容"
+        },
+        "photo": {
+            "notSaved": "此扫描未保存照片。",
+            "deleted": "照片已于 {{date}} 删除。",
+            "noStorage": "您的账户设置为不保存照片。",
+            "broken": "无法打开照片。请重新加载页面。",
+            "enlarge": "放大照片",
+            "front": "正面",
+            "back": "背面"
+        },
+        "row": {
+            "close": "收起",
+            "data": {
+                "action": "查看数据"
+            },
+            "note": {
+                "title": "读取备注"
+            },
+            "checks": {
+                "title": "所有核验",
+                "text": "分数、阈值和提示。",
+                "action": "查看详情"
+            },
+            "registry": {
+                "title": "官方登记",
+                "text": "来源的答复。"
+            },
+            "dev": {
+                "title": "开发者",
+                "text": "扫描 {{id}}，完整 JSON 响应。",
+                "action": "查看 JSON",
+                "copyId": "复制扫描 ID",
+                "cost": "费用：{{amount}}"
+            },
+            "another": {
+                "title": "更多证件",
+                "text": "再扫描一份同类证件。"
+            },
+            "privacy": {
+                "title": "隐私",
+                "both": "您可以删除此扫描，或仅删除照片。",
+                "scan": "您可以删除此扫描。",
+                "until": "照片将于 {{date}} 自动删除。",
+                "action": "删除",
+                "photos": "仅删除照片",
+                "all": "删除整个扫描"
+            }
+        }
     }
 }

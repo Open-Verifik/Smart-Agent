@@ -88,6 +88,16 @@ const isHttpUrl = (value: unknown): boolean => {
 const asRecord = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
+/** The combined sign-in needs both of its methods, so it is sent as off when one of them is off. */
+const safeCombinedSignIn = (src: Record<string, unknown>): Record<string, unknown> => {
+    if (!src['combinedSignIn']) return {};
+    const on = src['combinedSignIn'] === 'passkey_and_humanid' && !!src['allowPasskeys'] && src['humanId'] === true;
+    return {
+        combinedSignIn: on ? 'passkey_and_humanid' : 'off',
+        combinedSignInFirstPasskey: src['combinedSignInFirstPasskey'] === true,
+    };
+};
+
 /** Login settings that pass the v3 flow schema, including an untouched step. */
 export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
     const src = asRecord(raw);
@@ -104,6 +114,7 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         allowDirectHumanIdInput: !!src['allowDirectHumanIdInput'],
         ...(typeof src['humanId'] === 'boolean' ? { humanId: src['humanId'] } : {}),
         allowPasskeys: !!src['allowPasskeys'],
+        ...safeCombinedSignIn(src),
         email: !!src['email'],
         emailGateway,
         faceLiveness: !!src['faceLiveness'],

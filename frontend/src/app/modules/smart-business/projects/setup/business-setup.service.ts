@@ -194,7 +194,7 @@ export class BusinessSetupService {
         brandingGroup.markAsDirty();
     }
 
-    requestProject(id: string): Observable<BusinessProject> {
+    requestProject(id: string): Observable<BusinessProject | null> {
         return this._businessService.getProject(id);
     }
 

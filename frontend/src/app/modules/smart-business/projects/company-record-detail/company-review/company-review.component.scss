@@ -166,8 +166,15 @@ button {
     line-height: 1.35;
 }
 
-.state {
-    margin: 0.5rem 0;
+.marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.state--demo {
+    background: #e6e8fb;
+    color: #312e81;
 }
 
 .pill--ok,
@@ -187,32 +194,46 @@ button {
     color: #8c1d18;
 }
 
-.demo {
-    max-width: 44rem;
+.card--company {
+    gap: 0.75rem;
+    width: 100%;
     margin-top: 0.5rem;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-
-    strong {
-        margin-right: 0.25rem;
-        padding: 0.1875rem 0.625rem;
-        border-radius: 0.5rem;
-        background: #e6e8fb;
-        color: #312e81;
-        font-size: 0.875rem;
-    }
 }
 
 .facts {
-    margin-top: 0.5rem;
-    font-size: 0.9375rem;
-    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem 2.5rem;
+    margin-top: 0.375rem;
+    padding-top: 1.125rem;
+    border-top: 1.5px solid var(--line);
+
+    dt {
+        font-size: 0.875rem;
+        color: var(--muted);
+    }
+
+    dd {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
 }
 
 .summary {
     max-width: 44rem;
-    margin-top: 0.75rem;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--muted);
+}
+
+.demo {
+    margin-top: 0.375rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--chosen);
+    font-size: 0.9375rem;
     line-height: 1.45;
 }
 

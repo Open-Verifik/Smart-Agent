@@ -11,6 +11,7 @@ import type {
     RegistryCheckStatus,
     RequestedPaper,
 } from './smart-business.types';
+import { openableProject } from 'app/core/projects/openable-project.util';
 
 @Injectable({ providedIn: 'root' })
 export class SmartBusinessService {
@@ -60,7 +61,7 @@ export class SmartBusinessService {
             );
     }
 
-    getProject(id: string): Observable<BusinessProject> {
+    getProject(id: string): Observable<BusinessProject | null> {
         return this._http
             .get<{ data: BusinessProject }>(`${this.v3Url}/projects/${id}`, {
                 headers: this.authHeaders,
@@ -70,7 +71,7 @@ export class SmartBusinessService {
                 },
             })
             .pipe(
-                map((res) => res.data),
+                map((res) => openableProject(res?.data)),
                 catchError((err) => throwError(() => err))
             );
     }
@@ -345,6 +346,7 @@ export class SmartBusinessService {
                           }
                         : undefined,
                     uploadedAt: d?.uploadedAt || src?.createdAt || new Date().toISOString(),
+                    isReplaced: Boolean(d?.supersededAt),
                 };
             }),
             representatives: rawMembers.map((m: any) => {
@@ -422,6 +424,7 @@ export class SmartBusinessService {
                         : null,
                     failedTries: Array.isArray(m?.failedKycAppRegistrations) ? m.failedKycAppRegistrations.length : 0,
                     documentValidation: kd.documentValidation || null,
+                    idMatch: m?.idMatch || null,
                     inviteSentAt: m?.inviteSentAt || m?.invitedAt,
                     verifiedAt: kd.verifiedAt || m?.verifiedAt || m?.completedAt,
                     inviteUrl:

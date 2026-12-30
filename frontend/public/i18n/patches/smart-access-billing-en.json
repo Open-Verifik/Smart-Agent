@@ -90,5 +90,15 @@
         "key_note": "Once you save this, new HumanIDs from that project can only be opened through Verifik sign-in. If you open that project's HumanIDs yourself through the API, do not link it here.",
         "option_demo_mode": "demo mode",
         "demo_mode": "{{name}} is in demo mode, where a fixed test code is accepted instead of a real one, so it can't decide who signs in. Turn off demo mode in that project, then refresh the list."
+    },
+    "smartAccessCombinedSignIn": {
+        "title": "Passkey and live face together",
+        "subtitle": "Every sign-in asks for the person's passkey and then a live selfie with their HumanID. Both must pass.",
+        "needs_both": "Turn on passkeys and HumanID sign-in to use this.",
+        "only_way": "This is the only way to sign in while it is on.",
+        "others_hidden": "This is the only way to sign in while it is on. The other methods you turned on are not offered.",
+        "first_passkey_title": "Let people save their first passkey here",
+        "first_passkey_on": "Someone with no passkey yet signs in with their HumanID and a live selfie, and saves one before the app opens.",
+        "first_passkey_off": "Someone with no passkey yet can't sign in to this project."
     }
 }

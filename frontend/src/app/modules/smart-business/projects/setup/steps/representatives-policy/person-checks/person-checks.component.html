@@ -1,0 +1,72 @@
+<ng-container *transloco="let t; prefix: 'smartBusiness.setup.reps.person'">
+    <div class="checks" [formGroup]="policy">
+        @for (setting of settings; track setting.check) {
+            @if (setting.check !== 'fakes' || asksForId) {
+                <label class="setting">
+                    <span class="setting__copy">
+                        <strong>{{ t(setting.check + '.title') }}</strong>
+                        <span>
+                            {{ t(setting.check + '.text') }}
+                            @if (setting.check === 'face' && asksForId) {
+                                {{ t('match.plus', { amount: t('credits', { amount: priceOf('match') }) }) }}
+                            }
+                        </span>
+                    </span>
+                    <span class="setting__end">
+                        <span class="setting__price">
+                            <strong>{{ t('credits', { amount: priceOf(setting.check) }) }}</strong>
+                            {{ t('perPerson') }}
+                        </span>
+                        <input class="switch" type="checkbox" role="switch" [formControlName]="setting.control" />
+                    </span>
+                </label>
+            }
+        }
+
+        <p class="free">{{ t('compared') }}</p>
+
+        <section class="live">
+            <div class="live__ask">
+                <h4>{{ t('title') }}</h4>
+                <p>{{ t('text') }}</p>
+                <p>
+                    <strong>{{ t('plan', { plan: plan.label }) }}</strong>
+                </p>
+            </div>
+
+            <div class="file">
+                <div class="file__tab">{{ t('tab') }}</div>
+                <div class="file__page">
+                    <p class="file__label">{{ t('each') }}</p>
+                    <p class="file__total" aria-live="polite">{{ t('credits', { amount: perPerson }) }}</p>
+
+                    <ul class="file__lines">
+                        @for (cost of costs; track cost.check) {
+                            <li>
+                                <svg class="line-icon" viewBox="0 0 24 24" width="24" aria-hidden="true"><path [attr.d]="icons[cost.check]" /></svg>
+                                <span>{{ t(cost.check + '.title') }}</span>
+                                <strong>{{ cost.amount }}</strong>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="file__people" role="group" [attr.aria-label]="t('people')">
+                        <span>{{ t('people') }}</span>
+                        <button type="button" [disabled]="people === 1" [attr.aria-label]="t('fewer')" (click)="changePeople(-1)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+                        </button>
+                        <output>{{ people }}</output>
+                        <button type="button" [disabled]="people === mostPeople" [attr.aria-label]="t('more')" (click)="changePeople(1)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+                        </button>
+                    </div>
+                    <p aria-live="polite">
+                        <strong>{{ t('together', { amount: total, count: people }) }}</strong>
+                    </p>
+                </div>
+            </div>
+
+            <p class="live__note">{{ t('note') }}</p>
+        </section>
+    </div>
+</ng-container>

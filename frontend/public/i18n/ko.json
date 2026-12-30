@@ -420,7 +420,7 @@
         "paramFilterClear": "Clear filters",
         "paramFieldDocumentType": "Document type",
         "paramFieldDocumentNumber": "Document number",
-        "paramFieldPlate": "Plate",
+        "paramFieldPlate": "차량 번호판",
         "paramFieldDateOfBirth": "Date of birth",
         "paramFieldIssueDate": "Issue date",
         "paramFieldExpirationDate": "Expiration date",
@@ -2262,7 +2262,7 @@
         },
         "onboarding": {
             "title": "살펴보고 크레딧 받기",
-            "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $12.00 USD). 리워드는 계정 잔액으로 지급됩니다.",
+            "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $23.00 USD). 리워드는 계정 잔액으로 지급됩니다.",
             "progressBar": "체크리스트 진행률: {{completed}} / {{total}} 작업 완료",
             "verify": "인증하기",
             "verifying": "확인 중...",
@@ -2278,8 +2278,8 @@
                 "test_humanauthn_creation": "HumanID 증명 생성하기",
                 "test_humanauthn_decryption": "HumanID 증명 복호화하기",
                 "test_humanauthn_preview": "HumanID 증명 미리보기",
-                "subscribe_smart_access": "무료 Smart Access 플랜 구독 및 첫 프로젝트 생성하기",
-                "subscribe_smart_enroll": "무료 Smart Enroll 플랜 구독 및 첫 프로젝트 생성하기",
+                "subscribe_smart_access": "첫 SmartAccess 프로젝트 만들기",
+                "subscribe_smart_enroll": "첫 SmartEnroll 프로젝트 만들기",
                 "add_billing_details": "결제 정보 추가하기",
                 "complete_kyc": "신원 인증 (KYC)"
             },
@@ -2318,12 +2318,12 @@
                     "requirement": "Smart Enroll 데모로 이동하여 'HumanID 증명 미리보기' 데모를 선택하고 메타데이터를 미리 봅니다."
                 },
                 "subscribe_smart_access": {
-                    "description": "사용자를 위한 분산형 패스워드리스 인증 게이트웨이를 설정합니다.",
-                    "requirement": "설정을 완료하려면 다음 단계를 따르세요:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li><strong>Smart Access Projects</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>) 화면으로 이동합니다.</li><li>구독 플랜이 필요하다는 카드 프롬프트를 클릭하여 <strong>요금제</strong> 페이지 (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>)로 이동합니다.</li><li><strong>무료 플랜</strong> (무료: <em>무료 솔루션을 사용해 보세요! 200회 이메일 로그인 제공. 저희 서비스의 기능을 테스트할 수 있는 무료 솔루션으로 실험해 보세요! 무료 요금제를 구매하면 이메일을 통해 로그인할 수 있는 이메일 로그인 200회를 드립니다. 소정의 추가 비용으로 제품의 추가 기능을 테스트할 수 있습니다.</em>)을 구독합니다.</li><li><strong>Smart Access Projects</strong> 화면으로 돌아와 첫 번째 활성(Active) 패스워드리스 인증 프로젝트를 구성합니다 (프로젝트 상태가 초안(Draft)이 아닌 <strong>활성(Active)</strong> 상태인지 확인하십시오)!</li></ol>"
+                    "description": "사용자를 위한 비밀번호 없는 로그인을 설정합니다.",
+                    "requirement": "SmartAccess 프로젝트를 열고 프로젝트를 만든 다음 <strong>활성</strong>으로 설정하세요(초안은 인정되지 않습니다). 플랜은 필요하지 않습니다."
                 },
                 "subscribe_smart_enroll": {
-                    "description": "사용자를 위한 바이오메트릭 신원 등록 가입 플로우를 설정합니다.",
-                    "requirement": "설정을 완료하려면 다음 단계를 따르세요:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li><strong>Smart Enroll Projects</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>) 화면으로 이동합니다.</li><li>구독 플랜이 필요하다는 카드 프롬프트를 클릭하여 <strong>요금제</strong> 페이지 (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>)로 이동합니다.</li><li><strong>무료 플랜</strong> ($0/월, 25 smartEnrolls: <em>매월 25회의 기본 가입 등록이 영구 무료로 제공됩니다. 추가 요금을 지불하여 제품의 추가 기능을 테스트할 수 있습니다.</em>)을 구독합니다.</li><li><strong>Smart Enroll Projects</strong> 화면으로 돌아와 첫 번째 활성(Active) 맞춤형 프로젝트를 생성합니다 (프로젝트 상태가 초안(Draft)이 아닌 <strong>활성(Active)</strong> 상태인지 확인하십시오)!</li></ol>"
+                    "description": "가입할 때 사용자의 신원을 확인하는 방법을 설정합니다.",
+                    "requirement": "SmartEnroll 프로젝트를 열고 직접 프로젝트를 만든 다음 <strong>활성</strong>으로 설정하세요(초안은 인정되지 않습니다). 플랜은 필요하지 않으며, 기본으로 제공되는 데모 프로젝트는 인정되지 않습니다."
                 },
                 "add_billing_details": {
                     "description": "개인 또는 기업 계정 중에서 선택하여 결제 설정 프로필을 구성합니다. 이는 청구서 발행, 결제 검증 및 규정 준수를 위해 필요합니다.",
@@ -2332,6 +2332,9 @@
                 "complete_kyc": {
                     "description": "프로덕션 API 접근을 위해 개발자 신원 인증을 완료합니다.",
                     "requirement": "상단 배너의 '인증하기' 버튼을 누르거나 KYC 신원 인증 폼 작성을 완료하여 실거래 모드를 활성화합니다."
+                },
+                "demo": {
+                    "requirement": "데모를 열어 실행하고 결과를 기다리세요. 다음에 홈을 열면 자동으로 반영됩니다."
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2345,7 +2348,10 @@
                 "allDoneTitle": "모든 퀘스트 완료",
                 "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다.",
                 "rewardPending": "승인 대기 중",
-                "rewardActive": "잔액에 반영됨"
+                "rewardActive": "잔액에 반영됨",
+                "showFewer": "퀘스트 간단히 보기",
+                "needsStorage": "저장된 얼굴을 사용하는 데모이므로 얼굴 저장 기능(GB당 월 $10)이 필요합니다.",
+                "turnOnStorage": "켜기"
             },
             "statusLabels": {
                 "NOT_STARTED": "시작 전",
@@ -2583,9 +2589,6 @@
             },
             "month": {
                 "title": "{{month}} 현황",
-                "total": "실행한 조회",
-                "found": "찾음",
-                "notFound": "찾지 못함 또는 실패",
                 "credits": "남은 크레딧",
                 "showCharts": "지구본과 차트 보기",
                 "hideCharts": "지구본과 차트 숨기기",
@@ -2600,13 +2603,6 @@
                 "all": "모든 도구",
                 "hideAll": "도구 숨기기",
                 "go": "시작"
-            },
-            "steps": {
-                "title": "배우면서 크레딧 받기",
-                "reward": "${{amount}} 크레딧",
-                "done": "첫 단계: {{total}}개 중 {{done}}개 완료.",
-                "waiting": "${{amount}} 크레딧이 승인을 기다리고 있습니다.",
-                "goOn": "계속하기"
             },
             "developers": {
                 "title": "개발자용",
@@ -4062,7 +4058,8 @@
                 "image_is_required": "스캐너에 이미지가 도착하지 않았습니다",
                 "insecure_image_url": "이미지를 가져올 수 없습니다",
                 "prompt_template_not_found": "이 문서의 스캔 템플릿이 없습니다",
-                "reverify_document_mismatch": "새 문서가 다른 사람의 것입니다"
+                "reverify_document_mismatch": "새 문서가 다른 사람의 것입니다",
+                "document_type_mismatch": "사진에 다른 문서가 있습니다"
             }
         }
     },
@@ -4821,7 +4818,8 @@
                 "scan_failed": "스캔이 실패했습니다.",
                 "unspecified": "스캔이 실패했고 사유가 기록되지 않았습니다.",
                 "document_liveness_failed": "문서가 실물 원본으로 보이지 않았습니다.",
-                "reverify_document_mismatch": "재확인을 위해 보낸 문서가 등록된 문서와 일치하지 않습니다."
+                "reverify_document_mismatch": "재확인을 위해 보낸 문서가 등록된 문서와 일치하지 않습니다.",
+                "document_type_mismatch": "사진에 선택한 것과 다른 문서가 있습니다."
             },
             "livenessBand": {
                 "nearMiss": "기준을 살짝 밑돌았습니다. 실제 사람이지만 촬영 상태가 조금 나빴을 가능성이 높아 재촬영할 만합니다.",
@@ -6471,17 +6469,20 @@
             "title_1": "환영합니다",
             "title_2": "로그인",
             "no_account": "아직 계정이 없으신가요?",
-            "register_here": "여기에서 가입",
+            "register_here": "계정 만들기",
             "email_label": "이메일",
             "phone_label": "전화",
             "country_code": "국가 번호",
             "send_email": "이메일 보내기",
             "sms": "SMS",
             "whatsapp": "WhatsApp",
-            "or_continue": "또는 다음으로 계속",
-            "use_biometrics": "안면 인증",
+            "or_continue": "또는 다음으로 계속하기",
+            "use_biometrics": "얼굴 생체 인식으로 계속",
             "use_passkey": "패스키로 로그인",
             "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요.",
+            "use_human_id": "HumanID로 계속",
+            "passkey_helper": "Face ID / Touch ID 사용 — 입력할 코드 없음",
+            "secured_by": "Verifik 보안 적용",
             "send_magic_link": "매직 링크 보내기"
         },
         "staff": {
@@ -6538,6 +6539,19 @@
             "channelsSubtitle": "사용자가 로그인할 때 사용할 수 있는 인증 방법입니다.",
             "integrationsTitle": "로그인 후",
             "integrationsSubtitle": "로그인 성공 후 사용자가 리디렉션되는 위치입니다.",
+            "notInThisAccount": "현재 로그인한 계정으로는 이 프로젝트를 열 수 없습니다. 다른 계정의 프로젝트이거나 삭제되었을 수 있습니다. 계정을 전환한 후 다시 시도해 주세요.",
+            "noSignInSettings": "변경된 내용이 없습니다. 이 프로젝트에는 아직 로그인 설정이 없습니다. 먼저 설정을 완료해 주세요.",
+            "redirectSave": {
+                "saved": "저장되었습니다. 로그인 후 이 주소로 이동합니다.",
+                "cleared": "저장되었습니다. 이제 로그인 후 확인 페이지에 머무릅니다.",
+                "failed": "저장되지 않았습니다. 연결을 확인하고 다시 시도해 주세요.",
+                "noSettings": "저장되지 않았습니다. 이 프로젝트에는 아직 로그인 설정이 없습니다. 먼저 설정을 완료한 후 주소를 추가해 주세요."
+            },
+            "oldRedirect": {
+                "title": "이 프로젝트에는 예전에 저장된 주소만 있습니다",
+                "body": "아직 본인의 주소인지 확인하세요. 로그인한 사람이 로그인 토큰과 함께 이 주소로 이동할 수 있습니다. 사용하려면 확인하고, 바꾸려면 편집하세요.",
+                "use": "이 주소 사용"
+            },
             "securityTitle": "데이터베이스 연결",
             "securitySubtitle": "Smart Access가 액세스를 허용하기 전에 사용자 신원을 확인하는 방법입니다.",
             "previewTitle": "로그인 미리 보기",
@@ -7110,7 +7124,6 @@
                 "manageWebhook": "편집 또는 시크릿 교체",
                 "connectWebhookCta": "웹훅 연결",
                 "connectedToast": "프로젝트에 웹훅이 연결되었습니다",
-                "redirectSavedToast": "리디렉션 URL이 업데이트되었습니다",
                 "saveRedirect": "URL 저장",
                 "wizardSubtitle": "아래에 HTTPS 콜백 URL을 바로 붙여넣거나 계정의 기존 웹훅을 선택하세요.",
                 "pickOne": "연결할 웹훅을 선택하세요.",
@@ -9083,6 +9096,85 @@
         }
     },
     "subscriptionPlans": {
+        "overview": {
+            "yourPlan": "이용 중인 플랜",
+            "loading": "플랜을 불러오는 중",
+            "title": {
+                "save": "{{plan}}이면 매달 {{amount}}를 아낄 수 있어요",
+                "ending": "{{plan}}은(는) {{date}}에 끝나요",
+                "cheapest": "가장 저렴한 플랜을 쓰고 있어요",
+                "unknown": "{{plan}} 이용 중",
+                "none": "확인 한 건당 비용을 줄이세요"
+            },
+            "priceMonth": "월 {{amount}}",
+            "priceYear": "연 {{amount}}",
+            "creditsOf": "크레딧 {{total}} 중 {{left}} 남음",
+            "creditsLeft": "크레딧 {{left}} 남음",
+            "renewsOn": "{{date}} 갱신",
+            "endsOn": "{{date}} 종료",
+            "band": {
+                "endingMore": "플랜이 없으면 같은 건수에 매달 {{amount}}를 더 내게 돼요",
+                "endingMoreBody": "{{checks}}건은 {{plan}}으로 {{now}}, 플랜 없이는 {{without}}예요.",
+                "ending": "자동으로 갱신되지 않아요",
+                "endingBody": "그날까지 쓸 수 있어요. 그 뒤에는 대부분의 확인이 건당 {{price}}예요.",
+                "use": "매달 약 {{checks}}건을 확인하고 있어요",
+                "since": "{{month}}부터의 평균이에요.",
+                "month": "{{month}}에 쓴 건수예요.",
+                "saveBody": "{{plan}}으로는 {{now}}, {{best}}로는 {{then}}예요.",
+                "cheapestBody": "이 건수에서는 더 저렴한 플랜이 없어요.",
+                "noPlanBody": "플랜 없이는 {{now}}, {{best}}로는 {{then}}예요.",
+                "unknown": "어떤 플랜이 가장 저렴한지 확인하세요",
+                "unknownBody": "한 달 확인 건수를 정하고 아래 플랜을 비교해 보세요."
+            },
+            "changeTo": "{{plan}}으로 변경",
+            "keep": "{{plan}} 유지하기",
+            "compare": "플랜 비교",
+            "period": "결제 주기",
+            "plansFailed": "플랜을 불러오지 못했어요.",
+            "retry": "다시 시도",
+            "checks": "한 달 확인 건수",
+            "valueText": "{{checks}}건, 가장 저렴한 플랜은 {{plan}}",
+            "cheapestUpTo": "{{checks}}건까지 가장 저렴",
+            "cheapestAbove": "{{checks}}건 초과 시 가장 저렴",
+            "rangeUpTo": "{{checks}}건까지",
+            "rangeAbove": "{{checks}}건 초과",
+            "payMonth": "매달 내는 금액",
+            "payYear": "매년 내는 금액",
+            "comesBack": "같은 금액이 크레딧으로 들어와 모든 제품에 쓸 수 있어요.",
+            "withoutPlan": "플랜 없이: {{amount}} (건당 {{price}})",
+            "aMonth": "매월",
+            "aYear": "매년",
+            "planChecks": "최대 {{checks}}건",
+            "planChecksYear": "매월 최대 {{checks}}건",
+            "choose": "{{plan}} 선택",
+            "oneCheck": "확인 한 건의 가격",
+            "search": "국가나 확인 이름으로 검색",
+            "firstResults": "결과 {{total}}개 중 {{shown}}개. 건당 가격이에요.",
+            "results": "결과 {{total}}개. 건당 가격이에요.",
+            "groups": "표시할 제품",
+            "group": {
+                "used": "가장 많이 쓰는 것",
+                "common": "많이 쓰는 것",
+                "documents": "신분증",
+                "humanId": "HumanID",
+                "vehicles": "차량",
+                "smartAccess": "SmartAccess"
+            },
+            "product": "제품",
+            "noPlan": "플랜 없음",
+            "more": "{{count}}개 더 보기",
+            "noResults": "“{{query}}”에 대한 결과가 없어요. 국가 이름이나 ‘면허’ 같은 단어로 검색해 보세요.",
+            "pricesLoading": "가격을 불러오는 중…",
+            "credits": {
+                "label": "크레딧:",
+                "body": "플랜 크레딧이 먼저 쓰여요. 추가로 산 크레딧은 12개월 동안 유효해요.",
+                "link": "크레딧 사용 방법"
+            },
+            "access": {
+                "body": "모든 플랜에서 매달 {{people}}명까지 무료로 로그인해요.",
+                "link": "초과분 가격"
+            }
+        },
         "badge": "구독 플랜",
         "title": "플랜 선택",
         "subtitle": "비즈니스에 맞춰 확장되는 간단하고 투명한 가격.",
@@ -9100,6 +9192,7 @@
         "activePlan": "활성 플랜",
         "started": "시작일",
         "renews": "갱신일",
+        "ends": "종료일",
         "status": "상태",
         "statusActive": "활성",
         "statusCanceling": "취소 중",
@@ -9113,7 +9206,7 @@
         "credits": "크레딧",
         "monthly": "월간",
         "yearly": "연간",
-        "save20": "20% 절약",
+        "yearlySaving": "2개월 무료",
         "popular": "인기",
         "payAsYouGo": "사용한 만큼 지불",
         "payAsYouGoDesc": "사용한 만큼만 지불",
@@ -11808,8 +11901,6 @@
             "heroTitleInitial": "얼굴 인증",
             "heroSubtitleComplete": "결과는 아래와 같습니다. 다시 확인하려면 재설정하세요.",
             "heroSubtitleInitial": "ID를 통해 가입한 본인을 1:1로 인증합니다.",
-            "personIdLabel": "개인 ID",
-            "personPlaceholder": "가입인 아이디",
             "minScoreLabel": "최소 점수 {{score}}",
             "searchModeLabel": "검색 모드",
             "collectionIdLabel": "컬렉션 ID",
@@ -14100,7 +14191,8 @@
                         "company": "회사당",
                         "person": "1인당",
                         "both": "회사당, 1인당"
-                    }
+                    },
+                    "peopleNext": "각 사람의 신분증과 얼굴 확인 가격은 다음 단계에 나옵니다."
                 }
             },
             "reps": {
@@ -14127,7 +14219,38 @@
                 "notificationChannelDesc": "대표자가 현장에 없을 때 본인 확인 링크를 발송할 채널을 선택합니다.",
                 "whatsappDirect": "WhatsApp 다이렉트",
                 "emailChannel": "이메일",
-                "whatsappAndEmailRecommended": "WhatsApp 및 이메일 모두 (권장)"
+                "whatsappAndEmailRecommended": "WhatsApp 및 이메일 모두 (권장)",
+                "person": {
+                    "title": "1인당 비용",
+                    "text": "켜 놓은 확인은 누군가 진행할 때마다 크레딧을 사용하며, 가격은 SmartEnroll과 같습니다. 필요한 것만 켜세요.",
+                    "tab": "신분증과 얼굴",
+                    "each": "한 번에 통과한 사람 1명당",
+                    "perPerson": "1인당",
+                    "credits": "{{amount}}크레딧",
+                    "people": "회사 구성원 수",
+                    "fewer": "한 명 줄이기",
+                    "more": "한 명 늘리기",
+                    "together": "{{count}}명: {{amount}}크레딧",
+                    "plan": "내 요금제 가격: {{plan}}",
+                    "note": "확인은 통과하지 못해도 청구되고, 다시 하면 또 청구됩니다. 진행하지 못한 확인은 청구되지 않습니다.",
+                    "compared": "신분증의 이름과 번호를 회사가 입력한 것과 무료로 비교합니다. 다르면 검토자가 결정합니다.",
+                    "scan": {
+                        "title": "신분증 읽기",
+                        "text": "신분증의 내용을 읽고 어느 나라 것인지 확인합니다."
+                    },
+                    "fakes": {
+                        "title": "위조 신분증 찾기",
+                        "text": "화면을 찍은 사진, 인쇄본, 바뀐 얼굴 사진, 편집된 이미지를 찾습니다."
+                    },
+                    "face": {
+                        "title": "얼굴 확인",
+                        "text": "카메라 앞에 실제 사람이 있는지 확인합니다."
+                    },
+                    "match": {
+                        "title": "얼굴과 신분증 비교",
+                        "plus": "신분증과 비교하는 데 {{amount}}가 추가됩니다."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "4단계: 외부 연동, 웹훅 및 리다이렉트",
@@ -14232,6 +14355,10 @@
                 "approved": "이 회사는 승인되었습니다. 증거 자료는 여기에 남습니다.",
                 "declined": "이 회사는 승인되지 않았습니다. 증거 자료는 여기에 남습니다."
             },
+            "facts": {
+                "type": "유형",
+                "place": "소재지"
+            },
             "lookTitle": "먼저 확인하세요",
             "lookedTitle": "확인이 필요했던 사항",
             "passedTitle": "문제없는 항목",
@@ -14304,6 +14431,10 @@
                     "title": "{{name}} 님이 신분증 및 얼굴 확인을 통과하지 못했습니다",
                     "text": "확인 결과를 열어 무슨 일이 있었는지 보세요."
                 },
+                "idAnother": {
+                    "title": "{{name}} 님이 사용한 신분증의 내용이 다릅니다",
+                    "text": "회사가 입력한 내용: {{given}}. 신분증: {{read}}."
+                },
                 "personToReview": {
                     "title": "{{name}} 님의 신원 확인은 사람이 검토해야 합니다",
                     "text": "사진과 신분증을 비교하세요."
@@ -14335,6 +14466,14 @@
                 "noPapers": {
                     "title": "회사가 보낸 서류가 없습니다",
                     "text": "입력한 내용과 비교할 자료가 없습니다."
+                },
+                "paperAnother": {
+                    "title": "{{paper}}: 다른 회사의 서류입니다",
+                    "text": "서류에서 읽은 내용: {{said}}."
+                },
+                "paperUnread": {
+                    "title": "읽지 못한 서류: {{paper}}",
+                    "text": "열어서 이 회사의 서류인지 확인하세요."
                 }
             },
             "passed": {
@@ -14403,14 +14542,16 @@
                 "open": "확인 결과 보기",
                 "resend": "링크 다시 보내기",
                 "copy": "링크 복사",
-                "none": "회사가 아직 아무도 추가하지 않았습니다."
+                "none": "회사가 아직 아무도 추가하지 않았습니다.",
+                "idDiffers": "불일치"
             },
             "papers": {
                 "title": "서류",
                 "open": "열기",
                 "read": "읽은 내용",
                 "rejected": "거부됨",
-                "none": "회사가 보낸 서류가 없습니다."
+                "none": "회사가 보낸 서류가 없습니다.",
+                "replaced": "새 서류로 교체됨"
             },
             "sources": {
                 "title": "조회 출처",
@@ -16231,5 +16372,331 @@
             }
         },
         "footnote": "종량제 정가(USD). 타 업체 수치는 2026년 12월 기준 공개 정가입니다."
+    },
+    "reportsStart": {
+        "title": "무엇을 확인할까요?",
+        "kind": {
+            "citizen": "개인",
+            "vehicle": "차량",
+            "company": "기업"
+        },
+        "report": {
+            "citizen": "개인 보고서",
+            "vehicle": "차량 보고서",
+            "company": "기업 보고서"
+        },
+        "level": {
+            "basic": "기본",
+            "standard": "표준",
+            "full": "전체"
+        },
+        "howMuch": "조회 범위",
+        "country": "국가",
+        "document": {
+            "citizen": "신분증 번호",
+            "vehicle": "소유자 신분증 번호",
+            "company": "사업자 세무 번호",
+            "checkDigit": "검증 번호"
+        },
+        "types": {
+            "CC": "시민 신분증 (CC)",
+            "CE": "외국인 신분증 (CE)",
+            "PA": "여권 (PA)",
+            "NIT": "세무 번호 (NIT)",
+            "PEP": "특별 체류 허가 (PEP)",
+            "PPT": "임시 보호 허가 (PPT)"
+        },
+        "oneSource": "출처 1곳",
+        "sources": "출처 {{count}}곳",
+        "get": "{{price}}에 보고서 받기",
+        "choose": "출처 직접 선택",
+        "includes": "보고서 내용",
+        "sample": "무료 예시 보기",
+        "sampleTitle": "보고서 예시",
+        "sampleNote": "데이터는 가상이며 요금이 청구되지 않습니다.",
+        "sampleLoading": "예시를 준비하고 있습니다…",
+        "sampleFailed": "예시를 불러오지 못했습니다. 닫고 다시 시도하세요.",
+        "close": "닫기",
+        "missing": "보고서를 받으려면 빈칸을 채우세요.",
+        "credits": "이 보고서에는 크레딧 {{amount}}이(가) 더 필요합니다.",
+        "addCredits": "크레딧 추가",
+        "newPrice": "이 보고서의 가격이 {{amount}}(으)로 바뀌었습니다. 동의하면 버튼을 다시 누르세요.",
+        "noLevels": "{{country}}에는 아직 이 유형의 준비된 보고서가 없습니다. 출처를 직접 선택할 수 있습니다.",
+        "loading": "출처와 가격을 불러오는 중",
+        "loadFailed": "출처를 불러오지 못했습니다.",
+        "retry": "다시 시도",
+        "latest": "최근 보고서",
+        "more": "더 보기",
+        "open": "열기",
+        "records": "{{count}}건",
+        "state": {
+            "ready": "완료",
+            "missing": "일부 데이터 없음",
+            "checking": "조회 중",
+            "waiting": "시작 전",
+            "paused": "일시 중지",
+            "stopped": "중지됨",
+            "failed": "실패"
+        },
+        "list": {
+            "title": "한 번에 여러 건:",
+            "text": "스프레드시트를 올리면 각 행마다 이 보고서를 받습니다.",
+            "action": "목록 올리기"
+        },
+        "saved": {
+            "title": "저장한 조회:",
+            "one": "다시 실행할 수 있는 출처 모음 1개.",
+            "text": "다시 실행할 수 있는 출처 모음 {{count}}개.",
+            "action": "보기"
+        },
+        "design": {
+            "title": "보고서 디자인:",
+            "ready": "준비된 디자인 {{count}}개. 표시할 내용을 고르세요.",
+            "logo": "로고를 추가할 수 있습니다.",
+            "logoPrice": "로고 추가는 보고서당 {{price}}입니다.",
+            "action": "디자인 보기"
+        },
+        "about": {
+            "co_citizen_basic": "시민 등록부의 이름과 신분증",
+            "co_citizen_standard": "채용·임대용: 경찰, 법원, 채무, 건강보험",
+            "co_citizen_full": "컴플라이언스용: 제재 목록, 공직자, 뉴스 추가",
+            "co_vehicle_basic": "RUNT 공식 등록 정보",
+            "co_vehicle_standard": "벌금, 사고, 보험 청구, 시세",
+            "co_vehicle_full": "표준의 모든 내용과 이전 소유자",
+            "co_company_basic": "DIAN의 세무 번호와 법인명",
+            "co_company_standard": "신규 공급업체용: 청구 발행과 국가 채무",
+            "co_company_full": "컴플라이언스용: 감독 기관 3곳 추가",
+            "pe_citizen_basic": "RENIEC의 이름과 DNI",
+            "pe_citizen_standard": "운전면허와 공직 추가",
+            "pe_citizen_full": "컴플라이언스용: 글로벌 감시 목록 추가",
+            "pe_vehicle_basic": "SUNARP 등록 정보",
+            "pe_vehicle_standard": "의무 보험(SOAT) 추가",
+            "pe_vehicle_full": "정기 검사와 압류 명령 추가"
+        },
+        "items": {
+            "identity_core": "신원",
+            "identity": "신원",
+            "police_records": "경찰 기록",
+            "judicial_disciplinary": "법원 및 징계 기록",
+            "financial_risk": "국가 채무자",
+            "labor_social": "건강보험",
+            "compliance_local": "수감 기록, 뉴스, 국가 계약",
+            "pep_screening": "공직자와 뉴스",
+            "politically_exposed": "공직",
+            "global_sanctions_core": "제재 목록: OFAC, UN, EU, 영국, 인터폴",
+            "global_watchlists": "제재 및 지명수배 목록",
+            "global_enforcement_edd": "지명수배 및 자격 제한 목록",
+            "vehicle_registry": "차량 등록",
+            "traffic_fines": "차량과 소유자의 벌금",
+            "bogota_records": "보고타: 사고, 벌금, 세금",
+            "medellin_fines": "메데인: 벌금",
+            "claims_value": "보험 청구와 시세",
+            "owner_history": "이전 소유자",
+            "company_registry": "세무 등록",
+            "supplier_risk": "청구 발행과 허위 공급업체",
+            "supervision": "감독 기관",
+            "driver_profile": "운전면허",
+            "insurance": "의무 보험(SOAT)",
+            "inspection_capture": "정기 검사와 압류 명령",
+            "background": "배경 및 공식 기록",
+            "watchlists_media": "감시 목록과 뉴스",
+            "other": "기타 출처"
+        }
+    },
+    "scanResult": {
+        "failed": {
+            "title": "이 스캔을 열 수 없습니다",
+            "text": "삭제되었거나 다른 계정의 스캔일 수 있습니다.",
+            "check": "확인 결과를 불러오지 못했습니다. 페이지를 새로고침하세요.",
+            "list": "모든 스캔 보기"
+        },
+        "loading": "스캔을 여는 중",
+        "title": {
+            "notChosen": "이 사진은 선택한 신분증이 아닙니다",
+            "otherDocument": "다른 문서입니다",
+            "numberUnread": "문서 번호를 읽지 못했습니다",
+            "typeUnknown": "문서를 인식하지 못했습니다",
+            "failed": "문서를 읽지 못했습니다",
+            "rejected": "이 문서는 통과하지 못했습니다",
+            "erased": "사진과 데이터가 삭제되었습니다",
+            "sidesMismatch": "앞면과 뒷면이 일치하지 않습니다",
+            "duplicate": "다른 기록에 같은 번호가 있습니다",
+            "otherPerson": "다른 사람의 문서입니다",
+            "screen": "화면을 찍은 사진입니다",
+            "copy": "인쇄된 사본입니다",
+            "face": "얼굴 사진이 바뀐 것으로 보입니다",
+            "edited": "편집된 이미지로 보입니다",
+            "notReal": "원본이 아닌 것으로 보입니다",
+            "barcodeMismatch": "바코드의 내용이 다릅니다",
+            "review": "담당자의 확인이 필요합니다",
+            "expired": "만료된 문서입니다",
+            "notFound": "공식 등록부에 없는 문서입니다",
+            "unchecked": "신분증을 읽었습니다. 진짜 카드일까요?",
+            "uncheckedPaper": "문서를 읽었습니다. 원본일까요?",
+            "uncheckable": "문서를 읽었습니다",
+            "almost": "진짜이지만 남은 확인이 있습니다",
+            "passed": "{{total}}가지 확인을 모두 통과했습니다",
+            "passedPaper": "{{total}}가지 확인을 모두 통과했습니다"
+        },
+        "text": {
+            "notChosen": "“{{document}}”을(를) 선택했지만 사진에 없습니다.",
+            "chose": "“{{document}}”을(를) 선택했습니다.",
+            "otherDocument": "“{{document}}”을(를) 선택했지만 사진에는 “{{found}}”이(가) 있습니다.",
+            "numberUnread": "사진이 흐리거나 잘렸거나 다른 것이 찍혔을 수 있습니다.",
+            "typeUnknown": "어떤 종류의 문서인지 알 수 없었습니다.",
+            "failed": "더 선명한 사진으로 다시 시도하세요.",
+            "rejected": "이 스캔은 실패로 표시되어 있습니다. 저장된 사유가 없습니다.",
+            "erased": "스캔 기록만 남아 있습니다.",
+            "sidesMismatch": "서로 다른 두 문서의 사진입니다.",
+            "duplicate": "같은 문서 번호가 이전에 사용되었습니다.",
+            "otherPerson": "이전에 확인한 사람이 아닙니다.",
+            "screen": "문서가 카메라 앞에 있지 않았습니다. 실물 사진을 요청하세요.",
+            "copy": "문서가 카메라 앞에 있지 않았습니다. 실물 사진을 요청하세요.",
+            "face": "원래 사진 위에 다른 사진을 붙였을 수 있습니다.",
+            "edited": "컴퓨터로 글자나 사진을 바꿨을 수 있습니다.",
+            "notReal": "실물 문서의 새 사진을 요청하세요.",
+            "barcodeMismatch": "앞면과 바코드의 내용은 같아야 합니다. 아래에 표시된 항목을 확인하세요.",
+            "review": "확인 결과만으로는 결정할 수 없었습니다.",
+            "expired": "유효한 문서를 요청하세요.",
+            "notFound": "아래 번호를 사진과 비교하세요. 잘못 읽었을 수 있습니다.",
+            "unchecked": "아직 확인하지 않았습니다. 화면 사진, 인쇄 사본, 바뀐 얼굴, 편집된 이미지를 찾아냅니다.",
+            "uncheckable": "사진이 저장되어 있지 않아 진짜인지 확인할 수 없습니다.",
+            "almostBarcode": "바코드를 읽지 못해 앞면과 비교하지 못했습니다.",
+            "almostRegistry": "공식 등록부에서 결과를 받지 못했습니다.",
+            "passed": "선택한 문서이며 진짜입니다.",
+            "passedBarcode": "진짜 카드이며 바코드의 내용이 앞면과 같습니다."
+        },
+        "action": {
+            "again": "다시 스캔",
+            "choose": "다른 문서 선택",
+            "another": "다른 문서 스캔",
+            "check": "{{price}}에 카드 확인",
+            "checkPaper": "{{price}}에 문서 확인",
+            "checkFree": "진짜인지 확인",
+            "checking": "확인 중, 몇 초 걸립니다…",
+            "report": "이 사람의 보고서 받기",
+            "reportCompany": "이 회사의 보고서 받기",
+            "signUp": "이 사람의 가입 보기"
+        },
+        "error": {
+            "credits": "이 확인에 필요한 크레딧이 부족합니다.",
+            "addCredits": "크레딧 추가",
+            "check": "확인을 마치지 못했습니다. 몇 분 후 다시 시도하세요."
+        },
+        "sandbox": {
+            "before": "Sandbox 모드입니다. 결과는 예시이며 요금이 청구되지 않습니다.",
+            "after": "Sandbox 모드의 예시 결과입니다. 사진을 실제로 확인하지 않았습니다."
+        },
+        "tips": {
+            "title": "잘 찍는 방법",
+            "real": "실물 문서",
+            "realText": "화면이나 사본은 안 됩니다",
+            "corners": "네 모서리 모두",
+            "cornersText": "주변에 약간의 여백",
+            "shine": "빛 반사 없이",
+            "shineText": "모두 읽힐 때까지 기울이세요"
+        },
+        "looked": {
+            "title": "확인한 내용",
+            "found": "발견됨",
+            "clear": "발견되지 않음",
+            "skipped": "확인하지 않음",
+            "screen": "화면",
+            "copy": "인쇄 사본",
+            "face": "바뀐 얼굴",
+            "edited": "편집된 이미지",
+            "screenText": "픽셀이나 테두리 같은 화면의 흔적이 있습니다.",
+            "copyText": "실물이 아닌 종이나 잉크의 흔적이 있습니다.",
+            "faceText": "얼굴 사진이 문서의 다른 부분과 어울리지 않습니다.",
+            "editedText": "일부 글자나 영역이 이미지의 다른 부분과 맞지 않습니다."
+        },
+        "data": {
+            "title": "신분증의 내용",
+            "titlePaper": "문서의 내용",
+            "copy": "모두 복사",
+            "copied": "복사됨",
+            "barcode": "바코드: {{value}}",
+            "empty": "이 스캔에 저장된 데이터가 없습니다."
+        },
+        "field": {
+            "name": "이름",
+            "firstName": "이름",
+            "lastName": "성",
+            "number": "문서 번호",
+            "born": "생년월일",
+            "birthplace": "출생지",
+            "gender": "성별",
+            "blood": "혈액형",
+            "nationality": "국적",
+            "issued": "발급일",
+            "expires": "만료일",
+            "address": "주소",
+            "plate": "차량 번호판",
+            "license": "면허 종류"
+        },
+        "seal": {
+            "document": "문서",
+            "real": "진짜 카드",
+            "realPaper": "원본",
+            "barcode": "바코드",
+            "registry": "공식 등록부",
+            "passed": "통과",
+            "open": "확인 필요"
+        },
+        "side": {
+            "count": "{{total}}개 중 {{done}}개의 도장이 찍혔습니다",
+            "chosen": "선택한 문서입니다.",
+            "notThere": "데이터는 문서에서 나왔지만 실물은 없었습니다.",
+            "doubt": "실물을 보기 전에는 이 데이터를 믿지 마세요.",
+            "checkedOn": "확인일: {{date}}",
+            "nothing": "읽은 내용이 없습니다"
+        },
+        "photo": {
+            "notSaved": "이 스캔에는 사진이 저장되지 않았습니다.",
+            "deleted": "사진이 {{date}}에 삭제되었습니다.",
+            "noStorage": "계정 설정에 따라 사진을 저장하지 않습니다.",
+            "broken": "사진을 열지 못했습니다. 페이지를 새로고침하세요.",
+            "enlarge": "사진 확대",
+            "front": "앞면",
+            "back": "뒷면"
+        },
+        "row": {
+            "close": "숨기기",
+            "data": {
+                "action": "데이터 보기"
+            },
+            "note": {
+                "title": "판독 메모"
+            },
+            "checks": {
+                "title": "모든 확인",
+                "text": "점수, 기준, 경고",
+                "action": "자세히 보기"
+            },
+            "registry": {
+                "title": "공식 등록부",
+                "text": "출처의 응답"
+            },
+            "dev": {
+                "title": "개발자용",
+                "text": "스캔 {{id}}, 전체 응답(JSON)",
+                "action": "JSON 보기",
+                "copyId": "스캔 ID 복사",
+                "cost": "비용: {{amount}}"
+            },
+            "another": {
+                "title": "다른 문서",
+                "text": "같은 종류를 하나 더 스캔하세요."
+            },
+            "privacy": {
+                "title": "개인정보",
+                "both": "이 스캔 전체 또는 사진만 삭제할 수 있습니다.",
+                "scan": "이 스캔을 삭제할 수 있습니다.",
+                "until": "사진은 {{date}}에 자동으로 삭제됩니다.",
+                "action": "삭제",
+                "photos": "사진만 삭제",
+                "all": "스캔 전체 삭제"
+            }
+        }
     }
 }
