@@ -1,3 +1,4 @@
+import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from '../../setup/steps/corporate-docs/kyb-check-catalog.util';
 import type { BusinessMemberKYCRecord, BusinessRegistrationDossier, CorporateDocumentRecord, ListCheck } from '../../../smart-business.types';
 
 /** What a check came to. `look` needs the reviewer's eyes and `none` means nobody asked. */
@@ -9,6 +10,12 @@ export interface Finding {
     /** Set on the one that can be asked again. */
     canAskAgain?: boolean;
     id: string;
+    /** Who it is about. */
+    member?: BusinessMemberKYCRecord;
+    /** The paper it is about. */
+    paper?: CorporateDocumentRecord;
+    /** Kind of paper, when the company only left a code for it. */
+    paperKind?: string;
     params: Record<string, string | number>;
     section: Section;
 }
@@ -39,14 +46,21 @@ export interface PersonRow {
     name: string;
 }
 
-export interface PassedPart {
-    id: 'company' | 'lists' | 'owners' | 'signer';
-    params: Record<string, string | number>;
+export type SealId = 'company' | 'lists' | 'owners' | 'signer' | 'papers';
+
+export interface FileSeal {
+    id: SealId;
+    isOk: boolean;
 }
+
+const LIST_TITLES = new Map([...Object.values(KYB_COUNTRY_CHECKS).flat(), ...KYB_INTERNATIONAL_CHECKS].map(({ titleKey, value }) => [value, titleKey]));
+
+/** Translation key of a list's name. Empty for one that the catalog doesn't have. */
+export const listTitleKey = (code: string): string => LIST_TITLES.get(code) || '';
 
 const LOW_WORDS = /\b(s\s*a\s*s|s\s*a|s\s*de\s*r\s*l|de\s*c\s*v|ltda|inc|llc|corp|ltd)\b/g;
 
-const plain = (value: string): string =>
+export const plain = (value: string): string =>
     String(value || '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -81,6 +95,10 @@ export const stateOf = ({ review, status }: BusinessRegistrationDossier): FileSt
     return status === 'NEEDS_MANUAL_REVIEW' || review?.isSent !== false ? 'waiting' : 'filling';
 };
 
+/** Only someone who hasn't finished has a link to use, and nothing is ever sent for a sample company. */
+export const hasLink = (dossier: BusinessRegistrationDossier, { kycStatus }: BusinessMemberKYCRecord): boolean =>
+    !dossier.isDemo && !['approved', 'declined'].includes(stateOf(dossier)) && ['PENDING', 'INVITED', 'IN_PROGRESS'].includes(kycStatus);
+
 const worst = (checks: ListCheck[]): Verdict => {
     if (!checks.length) return 'none';
     if (checks.some(({ answer }) => answer === 'hit')) return 'bad';
@@ -97,17 +115,18 @@ const IDENTITY: Partial<Record<BusinessMemberKYCRecord['kycStatus'], Verdict>> =
 const checksAbout = (dossier: BusinessRegistrationDossier, name: string): ListCheck[] =>
     (dossier.review?.checks || []).filter((check) => check.kind === 'person' && plain(check.name) === plain(name));
 
-export const peopleRows = (dossier: BusinessRegistrationDossier): PersonRow[] =>
-    peopleOf(dossier).map((member) => {
-        const name = nameOf(member);
+export const personRow = (dossier: BusinessRegistrationDossier, member: BusinessMemberKYCRecord): PersonRow => {
+    const name = nameOf(member);
 
-        return {
-            identity: IDENTITY[member.kycStatus] || 'none',
-            lists: worst(checksAbout(dossier, name)),
-            member,
-            name,
-        };
-    });
+    return {
+        identity: IDENTITY[member.kycStatus] || 'none',
+        lists: worst(checksAbout(dossier, name)),
+        member,
+        name,
+    };
+};
+
+export const peopleRows = (dossier: BusinessRegistrationDossier): PersonRow[] => peopleOf(dossier).map((member) => personRow(dossier, member));
 
 /** The papers that count. One that the company replaced is only evidence of what it sent before. */
 const currentPapers = ({ documents }: BusinessRegistrationDossier): CorporateDocumentRecord[] => (documents || []).filter(({ isReplaced }) => !isReplaced);
@@ -139,7 +158,7 @@ const compare = (values: string[], isSame: (one: string, other: string) => boole
     return known.every((value) => isSame(known[0], value)) ? 'ok' : 'look';
 };
 
-const sameNumber = (one: string, other: string): boolean => {
+export const sameNumber = (one: string, other: string): boolean => {
     const [a, b] = [digits(one), digits(other)];
 
     // One source may add the check digit at the end.
@@ -223,10 +242,16 @@ const registryFinding = ({ officialRegistryChecks, review, unansweredChecks }: B
     return at('registryNotAsked');
 };
 
-const listFindings = ({ officialRegistryChecks, review, unansweredChecks }: BusinessRegistrationDossier): Finding[] => {
+const listFindings = (dossier: BusinessRegistrationDossier): Finding[] => {
+    const { officialRegistryChecks, review, unansweredChecks } = dossier;
     const checks = review?.checks || [];
     const namesWith = (answer: ListCheck['answer']): string[] => [...new Set(checks.filter((one) => one.answer === answer).map(({ name }) => name))];
-    const hits = namesWith('hit').map((name): Finding => ({ id: 'listHit', params: { name }, section: 'sources' }));
+    const hits = namesWith('hit').map((name): Finding => ({
+        id: 'listHit',
+        member: peopleOf(dossier).find((member) => plain(nameOf(member)) === plain(name)),
+        params: { name },
+        section: 'sources',
+    }));
     const silent = namesWith('noAnswer');
     const status = officialRegistryChecks?.sanctionsScreening?.status;
 
@@ -244,23 +269,13 @@ const listFindings = ({ officialRegistryChecks, review, unansweredChecks }: Busi
     ];
 };
 
-/** What the company gave and what the ID says. The reader may put more after a bar. */
-const idFacts = (member: BusinessMemberKYCRecord): Finding['params'] => {
-    const { documentNumber, OCRExtraction: read } = member.documentValidation || {};
-    const nameRead = read?.['fullName'] || [read?.['firstName'], read?.['lastName']].filter(Boolean).join(' ');
-    const numberRead = String(read?.['documentNumber'] || documentNumber || '').split('|')[0];
-
-    return { given: [nameOf(member), member.documentNumber].filter(Boolean).join(', '), read: [nameRead, numberRead].filter(Boolean).join(', ') };
-};
-
 const personFinding = (member: BusinessMemberKYCRecord): Finding[] => {
     const name = nameOf(member);
-    const share = member.ownershipPercentage || 0;
-    const about = (id: string, more: Finding['params'] = {}): Finding => ({ id, params: { name, ...more }, section: 'owners' });
+    const about = (id: string, more: Finding['params'] = {}): Finding => ({ id, member, params: { name, ...more }, section: 'owners' });
     const answer = member.ownAnswer?.answer;
     const said =
         answer === 'different_share'
-            ? [about('saysShare', { share, stated: member.ownAnswer?.statedShare ?? 0 })]
+            ? [about('saysShare', { share: member.ownershipPercentage || 0, stated: member.ownAnswer?.statedShare ?? 0 })]
             : answer === 'not_owner'
               ? [about('saysNotOwner')]
               : answer === 'wrong_person'
@@ -270,7 +285,7 @@ const personFinding = (member: BusinessMemberKYCRecord): Finding[] => {
                   : [];
 
     if (member.kycStatus === 'FAILED') return [...said, about('personFailed')];
-    if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION' && member.idMatch?.isMismatch) return [...said, about('idAnother', idFacts(member))];
+    if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION' && member.idMatch?.isMismatch) return [...said, about('idAnother')];
     if (member.kycStatus === 'NEEDS_MANUAL_VERIFICATION') return [...said, about('personToReview')];
 
     return said;
@@ -309,23 +324,27 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
             .map(
                 (paper): Finding => ({
                     id: 'paperAnother',
-                    params: { paper: paperName(paper), said: [paper.ocrData?.legalName, paper.ocrData?.taxId].filter(Boolean).join(', ') },
+                    paper,
+                    params: { paper: paperName(paper) },
                     section: 'papers',
                 })
             ),
         ...papers
             .filter((paper) => paper.status === 'PENDING' && isUnread(paper))
-            .map((paper): Finding => ({ id: 'paperUnread', params: { paper: paperName(paper) }, section: 'papers' })),
+            .map((paper): Finding => ({ id: 'paperUnread', paper, params: { paper: paperName(paper) }, section: 'papers' })),
         ...(signs ? [{ id: 'signer', params: { name: signs.company }, section: 'compare' as const }] : []),
-        ...(address
-            ? [{ id: 'address', params: { company: address.company, other: address.registry || address.paper }, section: 'compare' as const }]
-            : []),
+        ...(address ? [{ id: 'address', params: {}, section: 'compare' as const }] : []),
         ...(pending.length ? [{ id: 'peoplePending', params: { names: pending.join(', ') }, section: 'owners' as const }] : []),
         ...papers
             .filter(({ status }) => status === 'REJECTED')
-            .map((paper): Finding => ({ id: 'paperRejected', params: { paper: paperName(paper) }, section: 'papers' })),
+            .map((paper): Finding => ({ id: 'paperRejected', paper, params: { paper: paperName(paper) }, section: 'papers' })),
         ...(dossier.review?.missingPapers || []).map(
-            ({ documentType, reason }): Finding => ({ id: reason ? 'paperWithout' : 'paperWithoutReason', params: { paper: readable(documentType), reason }, section: 'papers' })
+            ({ category, documentType, reason }): Finding => ({
+                id: reason ? 'paperWithout' : 'paperWithoutReason',
+                ...(category && readable(documentType) !== documentType ? { paperKind: category } : {}),
+                params: { paper: readable(documentType), reason },
+                section: 'papers',
+            })
         ),
         ...(papers.length ? [] : [{ id: 'noPapers', params: {}, section: 'papers' as const }]),
     ];
@@ -357,18 +376,33 @@ export const sourceRows = ({ company, officialRegistryChecks, review }: Business
     return rows;
 };
 
-/** Only what really passed. */
-export const passedParts = (dossier: BusinessRegistrationDossier): PassedPart[] => {
-    const people = peopleOf(dossier).filter(({ isUBO }) => isUBO);
+/** The findings that keep each seal open. Whoever hasn't passed keeps the owners' or the representative's open too. */
+const SEALS_OPENED: Record<string, SealId> = {
+    address: 'company',
+    listHit: 'lists',
+    listHitUnnamed: 'lists',
+    listsNotAsked: 'lists',
+    listsSilent: 'lists',
+    signer: 'signer',
+};
+
+/** One for each part of the file, in place only when that part passed and nothing about it is left to look at. */
+export const sealsOf = (dossier: BusinessRegistrationDossier, findings = findingsOf(dossier)): FileSeal[] => {
+    const owners = peopleOf(dossier).filter(({ isUBO }) => isUBO);
     const signer = signerOf(dossier);
-    const parts: (PassedPart | false | undefined)[] = [
-        dossier.officialRegistryChecks?.dianStatus === 'ACTIVE' && { id: 'company', params: {} },
-        dossier.officialRegistryChecks?.sanctionsScreening?.status === 'CLEAN' && { id: 'lists', params: {} },
-        people.length > 0 && people.every(({ kycStatus }) => kycStatus === 'COMPLETED') && { id: 'owners', params: { count: people.length } },
-        signer?.kycStatus === 'COMPLETED' && { id: 'signer', params: { name: nameOf(signer) } },
+    const isOpen = (seal: SealId): boolean => findings.some(({ id, section }) => (section === 'papers' ? 'papers' : SEALS_OPENED[id]) === seal);
+    const isFine = (member: BusinessMemberKYCRecord): boolean =>
+        member.kycStatus === 'COMPLETED' && !findings.some((finding) => finding.section === 'owners' && finding.member === member);
+    const seals: FileSeal[] = [
+        { id: 'company', isOk: dossier.officialRegistryChecks?.dianStatus === 'ACTIVE' },
+        { id: 'lists', isOk: dossier.officialRegistryChecks?.sanctionsScreening?.status === 'CLEAN' },
+        // A company that names no owners has no owners' seal to earn.
+        ...(owners.length ? [{ id: 'owners' as const, isOk: owners.every(isFine) }] : []),
+        { id: 'signer', isOk: Boolean(signer && isFine(signer)) },
+        { id: 'papers', isOk: true },
     ];
 
-    return parts.filter((part): part is PassedPart => Boolean(part));
+    return seals.map(({ id, isOk }) => ({ id, isOk: isOk && !isOpen(id) }));
 };
 
 /** A code as people would write it. */

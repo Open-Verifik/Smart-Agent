@@ -14431,8 +14431,7 @@
                     "text": "Ouvrez le contrôle pour voir ce qui s'est passé."
                 },
                 "idAnother": {
-                    "title": "La pièce utilisée par {{name}} dit autre chose",
-                    "text": "L'entreprise a donné {{given}}. La pièce dit {{read}}."
+                    "title": "La pièce utilisée par {{name}} dit autre chose"
                 },
                 "personToReview": {
                     "title": "Le contrôle d'identité de {{name}} doit être revu par une personne",
@@ -14447,8 +14446,7 @@
                     "text": "Le registre ou un document désigne quelqu'un d'autre."
                 },
                 "address": {
-                    "title": "Les adresses ne correspondent pas",
-                    "text": "L'entreprise indique {{company}}. Nous avons aussi trouvé {{other}}."
+                    "title": "Les adresses ne correspondent pas"
                 },
                 "paperRejected": {
                     "title": "{{paper}} : refusé",
@@ -14467,30 +14465,11 @@
                     "text": "Il n'y a rien à comparer avec ce qu'elle a écrit."
                 },
                 "paperAnother": {
-                    "title": "{{paper}} : concerne une autre entreprise",
-                    "text": "Voici ce que nous y avons lu : {{said}}."
+                    "title": "{{paper}} : concerne une autre entreprise"
                 },
                 "paperUnread": {
                     "title": "Nous n'avons pas pu lire : {{paper}}",
                     "text": "Ouvrez-le et vérifiez qu'il concerne bien cette entreprise."
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "Entreprise",
-                    "text": "Le registre officiel la confirme."
-                },
-                "lists": {
-                    "title": "Listes de sanctions",
-                    "text": "Aucune correspondance."
-                },
-                "owners": {
-                    "title": "Propriétaires",
-                    "text": "Vérifiés : {{count}} sur {{count}}"
-                },
-                "signer": {
-                    "title": "Représentant",
-                    "text": "{{name}} a réussi le contrôle d'identité et du visage."
                 }
             },
             "compare": {
@@ -14639,6 +14618,43 @@
                 "bylaws": "Document indiquant les propriétaires",
                 "bank_document": "Attestation bancaire",
                 "other": "Autre chose"
+            },
+            "seal": {
+                "company": "Entreprise",
+                "lists": "Listes",
+                "owners": "Propriétaires",
+                "signer": "Représentant",
+                "papers": "Documents"
+            },
+            "proof": {
+                "idSays": "La pièce dit",
+                "ownerSays": "Le propriétaire dit",
+                "paperSays": "Ce document dit",
+                "share": "Part",
+                "noPhotos": "Il n’y a pas de photos de ce contrôle."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} a réussi le contrôle d'identité et du visage",
+                    "look": "Le contrôle d'identité de {{name}} doit être revu par une personne",
+                    "bad": "{{name}} n'a pas réussi le contrôle d'identité et du visage",
+                    "none": "{{name}} n'a pas terminé le contrôle d'identité et du visage",
+                    "another": "La pièce utilisée par {{name}} dit autre chose"
+                },
+                "text": "Ce que l'entreprise a écrit, à côté de ce que dit la pièce d'identité.",
+                "notYet": "Les photos et la pièce d'identité s'affichent ici une fois le contrôle terminé.",
+                "more": "Ce que dit aussi la pièce d'identité",
+                "finished": "Vérification",
+                "field": {
+                    "birthplace": "Lieu de naissance",
+                    "nationality": "Nationalité",
+                    "issued": "Délivrance",
+                    "expires": "Expiration",
+                    "sex": "Sexe",
+                    "blood": "Groupe sanguin",
+                    "height": "Taille"
+                },
+                "yes": "Oui"
             }
         }
     },

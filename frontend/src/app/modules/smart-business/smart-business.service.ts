@@ -219,6 +219,7 @@ export class SmartBusinessService {
                 note: one?.note || '',
             })),
             missingPapers: list(src?.missingDocumentNotes).map((one) => ({
+                category: one?.category || '',
                 documentType: one?.documentType || one?.category || '',
                 reason: one?.reason || one?.note || '',
             })),

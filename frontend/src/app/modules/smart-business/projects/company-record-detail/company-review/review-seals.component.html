@@ -1,0 +1,20 @@
+<p class="count">{{ 'smartEnrollProjects.review.sealsCount' | transloco: { done: inPlace(), total: seals().length } }}</p>
+<ul [class.is-even]="seals().length === 4">
+    @for (seal of seals(); track seal.labelKey) {
+        <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+                @if (seal.isOk || isAccepted()) {
+                    <path class="shape" [class.shape--accepted]="!seal.isOk" [attr.d]="shape" />
+                    <path class="tick" [class.tick--accepted]="!seal.isOk" d="M16.5 24.5l5 5 10-11" />
+                } @else {
+                    <circle class="ring" cx="24" cy="24" r="20" />
+                    <path class="mark" d="M24 14.5v12M24 33v.5" />
+                }
+            </svg>
+            <span>{{ seal.labelKey | transloco }}</span>
+            <span class="unseen">{{
+                'smartEnrollProjects.review.seal.' + (seal.isOk ? 'passed' : isAccepted() ? 'accepted' : 'open') | transloco
+            }}</span>
+        </li>
+    }
+</ul>

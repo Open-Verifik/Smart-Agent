@@ -14431,8 +14431,7 @@
                     "text": "확인 결과를 열어 무슨 일이 있었는지 보세요."
                 },
                 "idAnother": {
-                    "title": "{{name}} 님이 사용한 신분증의 내용이 다릅니다",
-                    "text": "회사가 입력한 내용: {{given}}. 신분증: {{read}}."
+                    "title": "{{name}} 님이 사용한 신분증의 내용이 다릅니다"
                 },
                 "personToReview": {
                     "title": "{{name}} 님의 신원 확인은 사람이 검토해야 합니다",
@@ -14447,8 +14446,7 @@
                     "text": "등기소나 서류에는 다른 사람이 적혀 있습니다."
                 },
                 "address": {
-                    "title": "주소가 일치하지 않습니다",
-                    "text": "회사는 {{company}}라고 했지만 {{other}}도 확인되었습니다."
+                    "title": "주소가 일치하지 않습니다"
                 },
                 "paperRejected": {
                     "title": "{{paper}}: 거부됨",
@@ -14467,30 +14465,11 @@
                     "text": "입력한 내용과 비교할 자료가 없습니다."
                 },
                 "paperAnother": {
-                    "title": "{{paper}}: 다른 회사의 서류입니다",
-                    "text": "서류에서 읽은 내용: {{said}}."
+                    "title": "{{paper}}: 다른 회사의 서류입니다"
                 },
                 "paperUnread": {
                     "title": "읽지 못한 서류: {{paper}}",
                     "text": "열어서 이 회사의 서류인지 확인하세요."
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "회사",
-                    "text": "공식 등기소에서 확인되었습니다."
-                },
-                "lists": {
-                    "title": "제재 명단",
-                    "text": "일치 항목 없음."
-                },
-                "owners": {
-                    "title": "소유자",
-                    "text": "확인됨: {{count}}/{{count}}"
-                },
-                "signer": {
-                    "title": "대표자",
-                    "text": "{{name}} 님이 신분증 및 얼굴 확인을 통과했습니다."
                 }
             },
             "compare": {
@@ -14639,6 +14618,43 @@
                 "bylaws": "소유자를 보여주는 서류",
                 "bank_document": "은행 증명서",
                 "other": "기타"
+            },
+            "seal": {
+                "company": "회사",
+                "lists": "명단",
+                "owners": "소유자",
+                "signer": "대표자",
+                "papers": "서류"
+            },
+            "proof": {
+                "idSays": "신분증 내용",
+                "ownerSays": "소유자의 답변",
+                "paperSays": "이 서류의 내용",
+                "share": "지분",
+                "noPhotos": "이 확인에는 사진이 없습니다."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} 님이 신분증 및 얼굴 확인을 통과했습니다",
+                    "look": "{{name}} 님의 신원 확인은 사람이 검토해야 합니다",
+                    "bad": "{{name}} 님이 신분증 및 얼굴 확인을 통과하지 못했습니다",
+                    "none": "{{name}} 님이 신분증 및 얼굴 확인을 아직 마치지 않았습니다",
+                    "another": "{{name}} 님이 사용한 신분증의 내용이 다릅니다"
+                },
+                "text": "회사가 입력한 내용과 신분증 내용을 나란히 보여 줍니다.",
+                "notYet": "확인을 마치면 사진과 신분증이 여기에 표시됩니다.",
+                "more": "신분증의 다른 내용",
+                "finished": "확인 날짜",
+                "field": {
+                    "birthplace": "출생지",
+                    "nationality": "국적",
+                    "issued": "발급일",
+                    "expires": "만료일",
+                    "sex": "성별",
+                    "blood": "혈액형",
+                    "height": "키"
+                },
+                "yes": "예"
             }
         }
     },

@@ -14728,8 +14728,7 @@
                     "text": "Abre la revisión para ver qué pasó."
                 },
                 "idAnother": {
-                    "title": "El documento que usó {{name}} dice otra cosa",
-                    "text": "La empresa dio {{given}}. El documento dice {{read}}."
+                    "title": "El documento que usó {{name}} dice otra cosa"
                 },
                 "personToReview": {
                     "title": "La revisión de identidad de {{name}} necesita a una persona",
@@ -14744,8 +14743,7 @@
                     "text": "El registro o un documento nombra a otra persona."
                 },
                 "address": {
-                    "title": "Las direcciones no coinciden",
-                    "text": "La empresa dice {{company}}. También encontramos {{other}}."
+                    "title": "Las direcciones no coinciden"
                 },
                 "paperRejected": {
                     "title": "{{paper}}: rechazado",
@@ -14764,30 +14762,11 @@
                     "text": "No hay con qué comparar lo que escribió."
                 },
                 "paperAnother": {
-                    "title": "{{paper}}: es de otra empresa",
-                    "text": "Esto es lo que leímos: {{said}}."
+                    "title": "{{paper}}: es de otra empresa"
                 },
                 "paperUnread": {
                     "title": "No pudimos leer: {{paper}}",
                     "text": "Ábrelo y comprueba que sea de esta empresa."
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "Empresa",
-                    "text": "El registro oficial la confirma."
-                },
-                "lists": {
-                    "title": "Listas de sanciones",
-                    "text": "Sin coincidencias."
-                },
-                "owners": {
-                    "title": "Dueños",
-                    "text": "Verificados: {{count}} de {{count}}"
-                },
-                "signer": {
-                    "title": "Representante",
-                    "text": "{{name}} pasó la revisión de identidad y rostro."
                 }
             },
             "compare": {
@@ -14936,6 +14915,43 @@
                 "bylaws": "Documento que muestre a los dueños",
                 "bank_document": "Certificado bancario",
                 "other": "Otra cosa"
+            },
+            "seal": {
+                "company": "Empresa",
+                "lists": "Listas",
+                "owners": "Dueños",
+                "signer": "Representante",
+                "papers": "Documentos"
+            },
+            "proof": {
+                "idSays": "El documento dice",
+                "ownerSays": "El dueño dice",
+                "paperSays": "Este documento dice",
+                "share": "Participación",
+                "noPhotos": "No hay fotos de esta revisión."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} pasó la revisión de identidad y rostro",
+                    "look": "La revisión de identidad de {{name}} necesita a una persona",
+                    "bad": "{{name}} no pasó la revisión de identidad y rostro",
+                    "none": "{{name}} no ha terminado la revisión de identidad y rostro",
+                    "another": "El documento que usó {{name}} dice otra cosa"
+                },
+                "text": "Lo que escribió la empresa junto a lo que dice el documento.",
+                "notYet": "Las fotos y el documento aparecen aquí cuando termine.",
+                "more": "Qué más dice el documento",
+                "finished": "Fecha de verificación",
+                "field": {
+                    "birthplace": "Lugar de nacimiento",
+                    "nationality": "Nacionalidad",
+                    "issued": "Expedición",
+                    "expires": "Vencimiento",
+                    "sex": "Sexo",
+                    "blood": "Tipo de sangre",
+                    "height": "Estatura"
+                },
+                "yes": "Sí"
             }
         }
     },

@@ -1,0 +1,96 @@
+<ng-container *transloco="let t; prefix: 'smartBusiness.review'">
+    <ng-container *transloco="let all">
+        @let who = person();
+
+        <review-header
+            headingId="rep-kyc-heading"
+            [backLabel]="dossier().company.legalName || t('noName')"
+            [companyName]="dossier().company.legalName || t('noName')"
+            [facts]="facts()"
+            [name]="who.name"
+            [projectId]="projectId()"
+            (back)="leave.emit()"
+        >
+            <span [class]="'pill pill--' + who.identity">{{ t('owners.identityIs.' + who.identity) }}</span>
+            @if (dossier().isDemo) {
+                <span class="state state--demo">{{ all('smartBusiness.common.demo') }}</span>
+            }
+        </review-header>
+
+        <div class="check page">
+            <aside class="side" aria-labelledby="person-seals-title">
+                <section class="card">
+                    <h2 id="person-seals-title">{{ t('passedTitle') }}</h2>
+                    <review-seals [seals]="seals()" />
+                    @if (likeness(); as score) {
+                        <p class="quiet">{{ all('smartEnrollProjects.review.faceMatches', { score }) }}</p>
+                    }
+                    @if (member().failedTries) {
+                        <p class="quiet">{{ t('owners.failedTries', { count: member().failedTries }) }}</p>
+                    }
+                    @if (canResend() || canCopy()) {
+                        <div class="links">
+                            @if (canResend()) {
+                                <button class="line" type="button" (click)="resendLink.emit(member())">{{ t('owners.resend') }}</button>
+                            }
+                            @if (canCopy()) {
+                                <button class="line" type="button" (click)="copyLink.emit(member())">{{ t('owners.copy') }}</button>
+                            }
+                        </div>
+                    }
+                </section>
+            </aside>
+
+            <div class="evidence">
+                @for (look of looks(); track look.id) {
+                    <section class="look">
+                        <h2>{{ t('find.' + look.id + '.title', look.params) }}</h2>
+                        <p>{{ t('find.' + look.id + '.text', look.params) }}</p>
+                    </section>
+                }
+
+                <section class="card" aria-labelledby="person-proof-title">
+                    <h2 id="person-proof-title">{{ t('person.title.' + headline(), { name: who.name }) }}</h2>
+                    @if (hasIdData()) {
+                        <p class="quiet">{{ t('person.text') }}</p>
+                        <review-proof class="proof" [proof]="proof()" (openPhoto)="showPhoto($event)" />
+                    } @else {
+                        <p class="quiet">{{ t(who.identity === 'none' ? 'person.notYet' : 'proof.noPhotos') }}</p>
+                    }
+                </section>
+
+                @if (more().length) {
+                    <section class="card" aria-labelledby="person-more-title">
+                        <h2 id="person-more-title">{{ t('person.more') }}</h2>
+                        <dl class="more">
+                            @for (field of more(); track field.key) {
+                                <div>
+                                    <dt>{{ t('person.field.' + field.key) }}</dt>
+                                    <dd>{{ field.value }}</dd>
+                                </div>
+                            }
+                        </dl>
+                    </section>
+                }
+
+                <section class="card" aria-labelledby="person-lists-title">
+                    <h2 id="person-lists-title">{{ t('owners.lists') }}</h2>
+                    @if (lists().length) {
+                        <ul class="lists">
+                            @for (list of lists(); track $index) {
+                                <li>
+                                    <strong>{{ listTitleKey(list.code) ? all(listTitleKey(list.code)) : readable(list.code) }}</strong>
+                                    <span [class]="'pill pill--' + (list.answer === 'clear' ? 'ok' : list.answer === 'hit' ? 'bad' : 'look')">{{
+                                        t('sources.list.' + (list.answer === 'clear' ? 'ok' : list.answer === 'hit' ? 'bad' : 'none'))
+                                    }}</span>
+                                </li>
+                            }
+                        </ul>
+                    } @else {
+                        <p class="quiet">{{ t('owners.listsAre.none') }}</p>
+                    }
+                </section>
+            </div>
+        </div>
+    </ng-container>
+</ng-container>
