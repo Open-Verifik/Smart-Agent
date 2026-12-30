@@ -13611,7 +13611,9 @@
             "required": "Obrigatório",
             "optional": "Opcional",
             "updated": "Atualizado",
-            "continueSetup": "Continuar Configuração"
+            "continueSetup": "Continuar Configuração",
+            "demo": "Demo",
+            "demoNote": "Empresas de exemplo para explorar. Aprove ou rejeite à vontade: nada aqui é real, enviado ou cobrado."
         },
         "list": {
             "badge": "SmartBusiness • KYB Corporativo",
@@ -14351,6 +14353,10 @@
                 "many": "{{count}} coisas precisam da sua atenção antes de decidir.",
                 "approved": "Esta empresa está aprovada. As evidências ficam aqui.",
                 "declined": "Esta empresa não foi aprovada. As evidências ficam aqui."
+            },
+            "facts": {
+                "type": "Tipo",
+                "place": "Localização"
             },
             "lookTitle": "Veja isto primeiro",
             "lookedTitle": "O que precisava de atenção",

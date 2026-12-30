@@ -17,15 +17,41 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
                         {{ t('back') }}
                     </button>
-                    <p class="state" [class]="'state state--' + state">{{ t('state.' + state) }}</p>
-                    <h1 id="company-dossier-heading" tabindex="-1">{{ dossier.company.legalName || t('noName') }}</h1>
-                    <p class="facts">{{ facts }}</p>
-                    <p class="summary">{{ t('summary.' + summaryKey, { count: findings.length }) }}</p>
+                    <div class="card card--company">
+                        <p class="marks">
+                            <span [class]="'state state--' + state">{{ t('state.' + state) }}</span>
+                            @if (dossier.isDemo) {
+                                <span class="state state--demo">{{ all('smartBusiness.common.demo') }}</span>
+                            }
+                        </p>
+                        <h1 id="company-dossier-heading" tabindex="-1">{{ dossier.company.legalName || t('noName') }}</h1>
+                        @if (!isCount) {
+                            <p class="summary">{{ t('summary.' + summaryKey) }}</p>
+                        }
+                        @if (facts.length) {
+                            <dl class="facts">
+                                @for (fact of facts; track fact.key) {
+                                    <div>
+                                        <dt>{{ t(fact.key) }}</dt>
+                                        <dd>{{ fact.value }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        }
+                        @if (dossier.isDemo) {
+                            <p class="demo">{{ all('smartBusiness.common.demoNote') }}</p>
+                        }
+                    </div>
                 </header>
 
                 @if (findings.length) {
                     <section class="part" aria-labelledby="review-look-title">
-                        <h2 id="review-look-title">{{ t(isDecided ? 'lookedTitle' : 'lookTitle') }}</h2>
+                        <div>
+                            <h2 id="review-look-title">{{ t(isDecided ? 'lookedTitle' : 'lookTitle') }}</h2>
+                            @if (isCount) {
+                                <p class="quiet">{{ t('summary.' + summaryKey, { count: findings.length }) }}</p>
+                            }
+                        </div>
                         <ul class="looks" [class.is-calm]="isDecided || state === 'filling'">
                             @for (finding of findings; track $index) {
                                 <li class="look">

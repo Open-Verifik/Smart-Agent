@@ -13611,7 +13611,9 @@
             "required": "Requis",
             "optional": "Optionnel",
             "updated": "Mis à jour",
-            "continueSetup": "Continuer la Configuration"
+            "continueSetup": "Continuer la Configuration",
+            "demo": "Démo",
+            "demoNote": "Entreprises fictives à explorer. Approuvez-les ou rejetez-les librement : rien ici n'est réel, envoyé ni facturé."
         },
         "list": {
             "badge": "SmartBusiness • KYB Entreprise",
@@ -14351,6 +14353,10 @@
                 "many": "{{count}} points demandent votre attention avant de décider.",
                 "approved": "Cette entreprise est approuvée. Les preuves restent ici.",
                 "declined": "Cette entreprise n'est pas approuvée. Les preuves restent ici."
+            },
+            "facts": {
+                "type": "Type",
+                "place": "Lieu"
             },
             "lookTitle": "À regarder en premier",
             "lookedTitle": "Ce qui demandait un coup d'œil",

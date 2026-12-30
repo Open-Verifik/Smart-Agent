@@ -143,6 +143,8 @@ export interface BusinessProject {
     currentStep?: number;
     lastStep?: number;
     projectFlows?: BusinessProjectFlow[];
+    /** Sample project created by Verifik. It holds made-up companies and takes no applicants. */
+    kybDemo?: boolean;
     team?: string | { _id?: string; name?: string; color?: string } | null;
     visibility?: 'team' | 'workspace';
     createdAt?: string;
@@ -357,6 +359,8 @@ export interface CompanyReviewData {
 export interface BusinessRegistrationDossier {
     _id: string;
     projectId: string;
+    /** Made-up company from the demo project. */
+    isDemo?: boolean;
     status: 'COMPLETED' | 'IN_PROGRESS' | 'NEEDS_MANUAL_REVIEW' | 'REJECTED';
     company: {
         legalName: string;

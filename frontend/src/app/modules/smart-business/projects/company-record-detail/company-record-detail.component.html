@@ -75,6 +75,11 @@
                                     <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700 dark:bg-gray-800 dark:text-stone-300">
                                         {{ formatMemberRole(member.role) }}
                                     </span>
+                                    @if (dossier()?.isDemo) {
+                                        <span class="inline-flex shrink-0 items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25">
+                                            {{ t('smartBusiness.common.demo') }}
+                                        </span>
+                                    }
                                     @if (member.isUBO) {
                                         <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">
                                             UBO {{ member.ownershipPercentage ? '(' + member.ownershipPercentage + '%)' : '' }}
@@ -122,23 +127,27 @@
                                 <span>Back to Company Dossier</span>
                             </button>
 
-                            <button
-                                type="button"
-                                (click)="resendInvite(member)"
-                                class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-2xs transition hover:border-emerald-500 hover:text-emerald-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200"
-                            >
-                                <mat-icon class="icon-size-4">send</mat-icon>
-                                <span>Resend KYC Link</span>
-                            </button>
+                            @if (!dossier()?.isDemo) {
+                                <button
+                                    type="button"
+                                    (click)="resendInvite(member)"
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-2xs transition hover:border-emerald-500 hover:text-emerald-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200"
+                                >
+                                    <mat-icon class="icon-size-4">send</mat-icon>
+                                    <span>Resend KYC Link</span>
+                                </button>
+                            }
 
-                            <button
-                                type="button"
-                                (click)="copyInviteUrl(member)"
-                                class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
-                            >
-                                <mat-icon class="icon-size-4">content_copy</mat-icon>
-                                <span>Copy Direct KYC Link</span>
-                            </button>
+                            @if (!dossier()?.isDemo) {
+                                <button
+                                    type="button"
+                                    (click)="copyInviteUrl(member)"
+                                    class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700"
+                                >
+                                    <mat-icon class="icon-size-4">content_copy</mat-icon>
+                                    <span>Copy Direct KYC Link</span>
+                                </button>
+                            }
                         </div>
                     </div>
                 }

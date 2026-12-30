@@ -13611,7 +13611,9 @@
             "required": "필수",
             "optional": "선택",
             "updated": "업데이트",
-            "continueSetup": "설정 계속하기"
+            "continueSetup": "설정 계속하기",
+            "demo": "데모",
+            "demoNote": "살펴볼 수 있는 가상의 샘플 회사입니다. 자유롭게 승인하거나 거절해 보세요. 실제 데이터가 아니며 전송되거나 청구되지 않습니다."
         },
         "list": {
             "badge": "SmartBusiness • 기업 인증 (KYB)",
@@ -14351,6 +14353,10 @@
                 "many": "결정하기 전에 확인할 사항이 {{count}}개 있습니다.",
                 "approved": "이 회사는 승인되었습니다. 증거 자료는 여기에 남습니다.",
                 "declined": "이 회사는 승인되지 않았습니다. 증거 자료는 여기에 남습니다."
+            },
+            "facts": {
+                "type": "유형",
+                "place": "소재지"
             },
             "lookTitle": "먼저 확인하세요",
             "lookedTitle": "확인이 필요했던 사항",

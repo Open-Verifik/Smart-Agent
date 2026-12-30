@@ -105,7 +105,8 @@ export class CompanyReviewComponent implements OnChanges {
 
         this.compared = compareRows(this.dossier);
         this.sentPapers = papersInOrder(this.dossier);
-        this.findings = findingsOf(this.dossier);
+        // Nothing can be asked for a sample company: the server refuses it.
+        this.findings = findingsOf(this.dossier).map((finding) => (this.dossier.isDemo ? { ...finding, canAskAgain: false } : finding));
         this.history = (this.dossier.review?.log || [])
             .map((entry) => ({ ...entry, kind: historyKind(entry.action) }))
             .sort((one, other) => String(other.at).localeCompare(String(one.at)));
@@ -120,7 +121,7 @@ export class CompanyReviewComponent implements OnChanges {
     }
 
     get canAsk(): boolean {
-        return Boolean(this.dossier.review?.isSent) && !this.isDecided;
+        return !this.dossier.isDemo && Boolean(this.dossier.review?.isSent) && !this.isDecided;
     }
 
     get isDecided(): boolean {
@@ -135,11 +136,15 @@ export class CompanyReviewComponent implements OnChanges {
         return this.dossier.review?.requestedPapers.filter(({ isOpen }) => isOpen) || [];
     }
 
-    /** One short line: tax number, country and city. */
-    get facts(): string {
+    /** What tells this company apart from another one with a similar name. */
+    get facts(): { key: string; value: string }[] {
         const { checkDigit, city, country, entityType, taxId } = this.dossier.company;
 
-        return [[taxId, checkDigit].filter(Boolean).join('-'), entityType, city, this._country(country)].filter(Boolean).join(' · ');
+        return [
+            { key: 'compare.taxNumber', value: [taxId, checkDigit].filter(Boolean).join('-') },
+            { key: 'facts.type', value: entityType || '' },
+            { key: 'facts.place', value: [city, this._country(country)].filter(Boolean).join(', ') },
+        ].filter(({ value }) => value);
     }
 
     get details(): { key: string; value: string }[] {
@@ -152,6 +157,11 @@ export class CompanyReviewComponent implements OnChanges {
             { key: 'website', value: website || '' },
             { key: 'fileId', value: this.dossier._id },
         ].filter(({ value }) => value);
+    }
+
+    /** The count belongs to the list it counts. Any other summary belongs to the company. */
+    get isCount(): boolean {
+        return this.summaryKey === 'one' || this.summaryKey === 'many';
     }
 
     get summaryKey(): string {
@@ -183,7 +193,7 @@ export class CompanyReviewComponent implements OnChanges {
     }
 
     hasLink(member: BusinessMemberKYCRecord): boolean {
-        return !this.isDecided && ['PENDING', 'INVITED', 'IN_PROGRESS'].includes(member.kycStatus);
+        return !this.dossier.isDemo && !this.isDecided && ['PENDING', 'INVITED', 'IN_PROGRESS'].includes(member.kycStatus);
     }
 
     verdictClass(verdict: Verdict): string {

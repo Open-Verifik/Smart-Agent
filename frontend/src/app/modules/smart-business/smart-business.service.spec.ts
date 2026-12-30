@@ -55,6 +55,17 @@ describe('SmartBusinessService', () => {
         expect(projects[0].target).toBe('business');
     });
 
+    it('asks for the KYB demo project and marks only demo companies as demo', async () => {
+        httpClientMock.get.mockReturnValue(of({ data: [] }));
+        await firstValueFrom(service.listProjects('team_1'));
+        expect(httpClientMock.get.mock.calls.at(-1)?.[1]?.params).toMatchObject({ includeKybDemo: 'true', team: 'team_1' });
+
+        httpClientMock.get.mockReturnValue(of({ data: [{ _id: 'sample', isDemo: true }, { _id: 'real' }] }));
+        const records = await firstValueFrom(service.getCompanyRecords('p1'));
+        expect(records.find((r) => r._id === 'sample')?.isDemo).toBe(true);
+        expect(records.find((r) => r._id === 'real')?.isDemo).toBe(false);
+    });
+
     it('retrieves company dossiers for a project with OCR data and member KYC records', async () => {
         httpClientMock.get.mockReturnValue(of({ data: null })); // triggers fallback to mock dossiers
 
