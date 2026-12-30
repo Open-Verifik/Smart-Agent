@@ -16655,7 +16655,7 @@
             "open": "Needs a look"
         },
         "side": {
-            "count": "{{done}} of {{total}} seals are in place",
+            "count": "{{done}} of {{total}} checks passed",
             "chosen": "It is the document you chose.",
             "notThere": "The data comes from a document, but the original wasn’t there.",
             "doubt": "Don’t rely on this data until you see the original.",

@@ -16675,7 +16675,7 @@
             "open": "À vérifier"
         },
         "side": {
-            "count": "{{done}} sceaux sur {{total}} sont en place",
+            "count": "{{done}} vérifications réussies sur {{total}}",
             "chosen": "C’est le document choisi.",
             "notThere": "Les données viennent d’un document, mais l’original n’était pas là.",
             "doubt": "Ne vous fiez pas à ces données avant d’avoir vu l’original.",

@@ -2,40 +2,43 @@
 @let is = outcome();
 @let it = scan();
 
-<header class="top">
-    <div class="top__words">
-        <a class="link back" [routerLink]="basePath() + '/list'">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-            {{ 'nav.smart_scan' | transloco }}
-        </a>
-        @if (it) {
-            <p class="top__what">{{ documentName() }}, {{ scannedAt() }}</p>
-        }
-    </div>
-    <design-switch class="top__switch" />
-</header>
+<page-head
+    [name]="it ? documentName() : ('nav.smart_scan' | transloco)"
+    [about]="scannedAt()"
+    [steps]="it ? [{ name: 'nav.smart_scan' | transloco, link: basePath() + '/list' }, { name: documentName() }] : [{ name: 'nav.smart_scan' | transloco, link: basePath() + '/list' }]"
+/>
 
+<div class="body">
 @if (loading()) {
-    <div class="desk desk--plain" role="status">
-        <div class="spinner"></div>
+    <div class="card say" role="status">
+        <i class="spinner"></i>
         <p>{{ T + 'loading' | transloco }}</p>
     </div>
 } @else if (!it || !is || savedCheckFailed()) {
-    <div class="desk desk--plain">
-        <h1>{{ T + 'failed.title' | transloco }}</h1>
+    <div class="card say">
+        <h2>{{ T + 'failed.title' | transloco }}</h2>
         <p>{{ T + (it ? 'failed.check' : 'failed.text') | transloco }}</p>
         <a class="button button--main" [routerLink]="basePath() + '/list'">{{ T + 'failed.list' | transloco }}</a>
     </div>
 } @else {
     <div class="desk">
-        <div class="say" aria-live="polite">
-            <h1 [attr.lang]="lang()">{{ word('title.' + is) | transloco: { total: seals().length } }}</h1>
-            <p class="say__text">{{ text() }}</p>
+        <section class="card verdict" aria-live="polite">
+            <span class="verdict__sign" [class]="'verdict__sign--' + tone()" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    @switch (tone()) {
+                        @case ('good') { <path d="M5 12.5l4.500 4.500L19 7.500" /> }
+                        @case ('bad') { <path d="M7 7l10 10M17 7L7 17" /> }
+                        @default { <path d="M12 6v7.500M12 17.500v.1" /> }
+                    }
+                </svg>
+            </span>
+            <h2 [attr.lang]="lang()">{{ word('title.' + is) | transloco: { total: seals().length } }}</h2>
+            <p class="verdict__text">{{ text() }}</p>
             @if (isExample()) {
-                <p class="say__note">{{ T + 'sandbox.after' | transloco }}</p>
+                <p class="verdict__note">{{ T + 'sandbox.after' | transloco }}</p>
             }
             @if (is === 'unchecked' && checkFailure(); as failure) {
-                <p class="say__problem" role="alert">
+                <p class="problem" role="alert">
                     @if (failure === 'credits') {
                         {{ T + 'error.credits' | transloco }}
                         <a class="link link--inline" routerLink="/add-credits">{{ T + 'error.addCredits' | transloco }}</a>
@@ -48,7 +51,7 @@
                 @for (id of actions(); track id; let main = $first) {
                     <button
                         type="button"
-                        [class]="main ? 'button button--main' : 'link'"
+                        [class]="main ? 'button button--main' : 'button'"
                         [disabled]="id === 'check' && checking()"
                         [attr.data-testid]="'scan-action-' + id"
                         (click)="act(id)"
@@ -58,77 +61,66 @@
                 }
             </div>
             @if (is === 'unchecked' && sandbox()) {
-                <p class="say__note">{{ T + 'sandbox.before' | transloco }}</p>
+                <p class="verdict__note">{{ T + 'sandbox.before' | transloco }}</p>
             }
-        </div>
+        </section>
 
-        <div class="side">
-            @if (noDocument()) {
-                <div class="slot">
-                    <ng-container [ngTemplateOutlet]="emptyCard" />
-                </div>
+        <section class="card side">
+            @if (!noDocument()) {
+                @if (photo(); as src) {
+                    <button
+                        type="button"
+                        class="photo"
+                        [attr.aria-label]="T + 'photo.enlarge' | transloco"
+                        (click)="enlarge()"
+                    >
+                        <img [src]="src" alt="" (error)="photoFailed.emit(shownSide())" />
+                    </button>
+                } @else {
+                    <div class="slot"><ng-container [ngTemplateOutlet]="emptyCard" /></div>
+                }
+                @if (hasPhoto() && hasBack()) {
+                    <div class="sides" role="group">
+                        @for (option of ['front', 'back']; track option) {
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="shownSide() === option"
+                                (click)="side.set($any(option))"
+                            >
+                                {{ T + 'photo.' + option | transloco }}
+                            </button>
+                        }
+                    </div>
+                }
+                <p class="caption">
+                    <b>{{ T + 'side.count' | transloco: { done: sealsInPlace(), total: seals().length } }}</b>
+                    {{ caption() }}
+                </p>
+                <ul class="checks">
+                    @for (seal of seals(); track seal.key) {
+                        <li>
+                            <span>{{
+                                seal.key === 'document' && documentName().length <= longestSeal ? documentName() : (word('seal.' + seal.key) | transloco)
+                            }}</span>
+                            <span class="pill" [class.pill--success]="seal.ok">{{
+                                T + (seal.ok ? 'seal.passed' : 'seal.open') | transloco
+                            }}</span>
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <div class="slot"><ng-container [ngTemplateOutlet]="emptyCard" /></div>
                 <p class="caption">
                     @if (is !== 'erased') {
                         <b>{{ T + 'side.nothing' | transloco }}</b>
                     }
                     {{ caption() }}
                 </p>
-            } @else {
-                <div class="card">
-                    @if (photo(); as src) {
-                        <button
-                            type="button"
-                            class="card__photo"
-                            [attr.aria-label]="T + 'photo.enlarge' | transloco"
-                            (click)="enlarge()"
-                        >
-                            <img [src]="src" alt="" (error)="photoFailed.emit(shownSide())" />
-                        </button>
-                    } @else {
-                        <div class="slot slot--ink"><ng-container [ngTemplateOutlet]="emptyCard" /></div>
-                    }
-                    @if (hasPhoto() && hasBack()) {
-                        <div class="sides" role="group">
-                            @for (option of ['front', 'back']; track option) {
-                                <button
-                                    type="button"
-                                    [attr.aria-pressed]="shownSide() === option"
-                                    (click)="side.set($any(option))"
-                                >
-                                    {{ T + 'photo.' + option | transloco }}
-                                </button>
-                            }
-                        </div>
-                    }
-                    <ul class="seals">
-                        @for (seal of seals(); track seal.key) {
-                            <li [class.seal--open]="!seal.ok">
-                                <svg viewBox="-2 -2 52 52" aria-hidden="true">
-                                    @if (seal.ok) {
-                                        <path class="seal__shape" [attr.d]="sealPath" />
-                                        <path class="seal__check" d="M16 25l6 6 11-13" />
-                                    } @else {
-                                        <circle class="seal__ring" cx="24" cy="24" r="21" />
-                                        <path class="seal__mark" d="M24 14v13M24 33.5v.5" />
-                                    }
-                                </svg>
-                                <span>{{
-                                    seal.key === 'document' && documentName().length <= longestSeal ? documentName() : (word('seal.' + seal.key) | transloco)
-                                }}</span>
-                                <span class="sr-only">{{ T + (seal.ok ? 'seal.passed' : 'seal.open') | transloco }}</span>
-                            </li>
-                        }
-                    </ul>
-                </div>
-                <p class="caption">
-                    <b>{{ T + 'side.count' | transloco: { done: sealsInPlace(), total: seals().length } }}</b>
-                    {{ caption() }}
-                </p>
             }
-        </div>
+        </section>
 
         @if (body(); as part) {
-            <div class="body">
+            <section class="card part">
                 @switch (part) {
                     @case ('tips') {
                         <h2>{{ T + 'tips.title' | transloco }}</h2>
@@ -173,7 +165,7 @@
                             @for (row of looked(); track row.key) {
                                 <li>
                                     <b>{{ T + 'looked.' + row.key | transloco }}</b>
-                                    <span [class.looked__found]="row.state === 'found'">{{
+                                    <span class="pill" [class.pill--failed]="row.state === 'found'">{{
                                         T + 'looked.' + row.state | transloco
                                     }}</span>
                                     @if (row.state === 'found') {
@@ -195,11 +187,11 @@
                         <ng-container [ngTemplateOutlet]="data" />
                     }
                 }
-            </div>
+            </section>
         }
     </div>
 
-    <div class="rows">
+    <div class="card rows">
         @if (note(); as words) {
             <div class="row">
                 <p>
@@ -313,10 +305,12 @@
             </div>
         }
         @if (deleteProblem(); as problem) {
-            <p class="say__problem" role="alert">{{ problem }}</p>
+            <p class="problem" role="alert">{{ problem }}</p>
         }
     </div>
 }
+
+</div>
 
 <ng-template #toggler let-row="row" let-label="label">
     <button type="button" class="link" [attr.aria-expanded]="open() === row" (click)="toggle(row)">

@@ -16655,7 +16655,7 @@
             "open": "Necesita revisión"
         },
         "side": {
-            "count": "{{done}} de {{total}} sellos en su lugar",
+            "count": "{{done}} de {{total}} verificaciones aprobadas",
             "chosen": "Es el documento que elegiste.",
             "notThere": "Los datos vienen de un documento, pero el original no estaba.",
             "doubt": "No confíes en estos datos hasta ver el original.",
