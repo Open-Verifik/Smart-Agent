@@ -15,7 +15,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { UserService } from 'app/core/user/user.service';
 import { catchError, firstValueFrom, from, map, mergeMap, of, Subscription, toArray } from 'rxjs';
 import { countryFlagImageUrl } from '../smart-batch-country.util';
@@ -80,9 +80,9 @@ interface FormBox {
 @Component({
     selector: 'reports-start',
     standalone: true,
-    imports: [DesignSwitchComponent, NgTemplateOutlet, RouterLink, SystemDossierPreviewFrameComponent, TranslocoPipe],
+    imports: [NgTemplateOutlet, PageHeadComponent, RouterLink, SystemDossierPreviewFrameComponent, TranslocoPipe],
     templateUrl: './reports-start.component.html',
-    styleUrls: ['./reports-start.component.scss'],
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './reports-start.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportsStartComponent implements OnInit {
