@@ -2,6 +2,7 @@ import {
     canonicalChainField,
     collectCanonicalScalarValues,
 } from './endpoint-chain.util';
+import { withCurrentOwners } from './current-owner.util';
 
 /**
  * Step params for the in-tab Sync runner. Mirrors FeatureRunner precedence:
@@ -123,7 +124,7 @@ export const resolveStepParams = (options: {
     results?: Record<string, unknown>;
 }): Record<string, unknown> => {
     const inputData = options.inputData || {};
-    const results = options.results || {};
+    const results = withCurrentOwners(options.results || {});
     const context = { input: inputData, inputData, results, steps: results };
     const params: Record<string, unknown> = {};
     const declared = (options.dependencies || []).filter((dependency) => dependency.field);

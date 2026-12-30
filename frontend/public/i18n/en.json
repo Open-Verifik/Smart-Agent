@@ -16419,6 +16419,8 @@
             "PEP": "Special stay permit (PEP)",
             "PPT": "Temporary protection permit (PPT)"
         },
+        "issueDate": "Issue date (optional)",
+        "issueDateHint": "With it the report also checks police corrective measures (RNMC).",
         "oneSource": "1 source",
         "sources": "{{count}} sources",
         "get": "Get the report for {{price}}",
@@ -16431,6 +16433,21 @@
         "sampleFailed": "The sample could not be loaded. Close it and try again.",
         "close": "Close",
         "missing": "Fill in the empty box to get the report.",
+        "wrong": {
+            "plate": "That plate isn’t right. A car has 3 letters and 3 numbers, and a motorcycle 3 letters, 2 numbers and a letter.",
+            "number": "That document number isn’t right. Check it and try again.",
+            "dni": "A DNI has 8 digits.",
+            "residentCard": "A foreign resident card has 9 characters.",
+            "date": "That date isn’t right. Check it and try again."
+        },
+        "stopped": {
+            "vehicle": "No vehicle was found with those details, so the other sources weren’t asked or charged. Check them and try again.",
+            "citizen": "Nobody was found with that document, so the other sources weren’t asked or charged. Check it and try again.",
+            "company": "No company was found with that tax ID, so the other sources weren’t asked or charged. Check it and try again.",
+            "owner": "That document isn’t the current owner’s, so the other sources weren’t asked or charged. Check it, or get the Full report, which only needs the plate.",
+            "source": "The official registry isn’t answering, so the other sources weren’t asked or charged. Try again in a few minutes.",
+            "details": "The official registry doesn’t accept those details as they are written, so the other sources weren’t asked or charged. Check them and try again."
+        },
         "credits": "You need {{amount}} more in credits for this report.",
         "addCredits": "Add credits",
         "newPrice": "The price of this report is now {{amount}}. Press the button again to accept it.",
@@ -16475,7 +16492,7 @@
             "co_citizen_full": "For compliance: adds sanctions lists, public officials and news",
             "co_vehicle_basic": "The official RUNT record",
             "co_vehicle_standard": "Fines, accidents, claims and market value",
-            "co_vehicle_full": "Everything in Standard, plus past owners",
+            "co_vehicle_full": "With the plate alone: everything in Standard, plus past owners",
             "co_company_basic": "Tax ID and legal name with DIAN",
             "co_company_standard": "For new suppliers: invoicing and state debts",
             "co_company_full": "For compliance: adds three supervisory agencies",
@@ -16493,7 +16510,7 @@
             "judicial_disciplinary": "Court and disciplinary records",
             "financial_risk": "State debtors",
             "labor_social": "Health insurance",
-            "compliance_local": "Prison records, news and state contracts",
+            "compliance_local": "Prison records, public positions, news and state contracts",
             "pep_screening": "Public officials and news",
             "politically_exposed": "Public positions",
             "global_sanctions_core": "Sanctions lists: OFAC, UN, EU, UK, Interpol",
@@ -16513,7 +16530,11 @@
             "inspection_capture": "Inspection and capture orders",
             "background": "Background and official records",
             "watchlists_media": "Watchlists and news",
-            "other": "Other sources"
+            "other": "Other sources",
+            "corrective_measures": "Police corrective measures (RNMC)",
+            "disciplinary": "Disciplinary and fiscal records",
+            "positions_news_contracts": "Public positions, news and state contracts",
+            "news": "News about the person"
         }
     },
     "scanResult": {

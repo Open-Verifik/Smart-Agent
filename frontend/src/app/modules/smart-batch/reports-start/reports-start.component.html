@@ -86,7 +86,7 @@
                 </div>
 
                 @for (box of boxes(); track box.field.key) {
-                    @let wrong = isMissing(box.field);
+                    @let wrong = isWrong(box.field);
                     <div class="entry">
                         <label [for]="'rs-' + box.field.key">{{ label(box) }}</label>
                         <div class="box" [class.is-wrong]="wrong">
@@ -114,19 +114,24 @@
                                 </select>
                             } @else {
                                 <input
-                                    type="text"
+                                    [type]="isDate(box.field) ? 'date' : 'text'"
+                                    [attr.min]="isDate(box.field) ? '1900-01-01' : null"
+                                    [attr.max]="isDate(box.field) ? today : null"
                                     autocomplete="off"
                                     spellcheck="false"
                                     [id]="'rs-' + box.field.key"
                                     [class.is-plate]="box.field.key === 'plate' || box.field.key === 'vin'"
                                     [attr.placeholder]="box.field.dateFormat ?? null"
                                     [attr.aria-invalid]="wrong"
-                                    [attr.aria-describedby]="wrong ? 'rs-notice' : null"
+                                    [attr.aria-describedby]="wrong ? 'rs-notice' : box.field.required ? null : 'rs-hint-' + box.field.key"
                                     [value]="value(box.field)"
                                     (input)="typeIn(box.field, $event)"
                                 />
                             }
                         </div>
+                        @if (!box.field.required) {
+                            <p class="hint" [id]="'rs-hint-' + box.field.key">{{ T + 'issueDateHint' | transloco }}</p>
+                        }
                     </div>
                 }
             </div>
@@ -160,6 +165,9 @@
                         @switch (problem.kind) {
                             @case ('missing') {
                                 <p>{{ T + 'missing' | transloco }}</p>
+                            }
+                            @case ('wrong') {
+                                <p>{{ T + 'wrong.' + $any(problem).problem | transloco }}</p>
                             }
                             @case ('credits') {
                                 <p>

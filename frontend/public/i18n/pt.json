@@ -16439,6 +16439,8 @@
             "PEP": "Permissão especial de permanência (PEP)",
             "PPT": "Permissão de proteção temporária (PPT)"
         },
+        "issueDate": "Data de emissão (opcional)",
+        "issueDateHint": "Com ela, o relatório também verifica as medidas corretivas da polícia (RNMC).",
         "oneSource": "1 fonte",
         "sources": "{{count}} fontes",
         "get": "Obter o relatório por {{price}}",
@@ -16451,6 +16453,21 @@
         "sampleFailed": "Não foi possível carregar o exemplo. Feche e tente de novo.",
         "close": "Fechar",
         "missing": "Preencha o campo vazio para obter o relatório.",
+        "wrong": {
+            "plate": "Essa placa não está certa. Um carro tem 3 letras e 3 números, e uma moto 3 letras, 2 números e uma letra.",
+            "number": "Esse número de documento não está certo. Verifique e tente de novo.",
+            "dni": "O DNI tem 8 dígitos.",
+            "residentCard": "O cartão de residente estrangeiro tem 9 caracteres.",
+            "date": "Essa data não está certa. Verifique e tente de novo."
+        },
+        "stopped": {
+            "vehicle": "Nenhum veículo foi encontrado com esses dados, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "citizen": "Ninguém foi encontrado com esse documento, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "company": "Nenhuma empresa foi encontrada com essa identificação fiscal, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "owner": "Esse documento não é do dono atual, por isso as outras fontes não foram consultadas nem cobradas. Verifique, ou peça o relatório Completo, que só precisa da placa.",
+            "source": "O registro oficial não está respondendo, por isso as outras fontes não foram consultadas nem cobradas. Tente de novo em alguns minutos.",
+            "details": "O registro oficial não aceita esses dados como estão escritos, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo."
+        },
         "credits": "Faltam {{amount}} em créditos para este relatório.",
         "addCredits": "Adicionar créditos",
         "newPrice": "O preço deste relatório agora é {{amount}}. Aperte o botão de novo para aceitar.",
@@ -16495,7 +16512,7 @@
             "co_citizen_full": "Para compliance: soma listas de sanções, cargos públicos e notícias",
             "co_vehicle_basic": "O registro oficial do RUNT",
             "co_vehicle_standard": "Multas, acidentes, sinistros e valor de mercado",
-            "co_vehicle_full": "Tudo do Padrão, mais os donos anteriores",
+            "co_vehicle_full": "Só com a placa: tudo do Padrão, mais os donos anteriores",
             "co_company_basic": "NIT e razão social na DIAN",
             "co_company_standard": "Para fornecedores novos: faturamento e dívidas com o Estado",
             "co_company_full": "Para compliance: soma três órgãos de supervisão",
@@ -16513,7 +16530,7 @@
             "judicial_disciplinary": "Processos judiciais e disciplinares",
             "financial_risk": "Devedores do Estado",
             "labor_social": "Plano de saúde público",
-            "compliance_local": "Prisão, notícias e contratos públicos",
+            "compliance_local": "Prisão, cargos públicos, notícias e contratos com o Estado",
             "pep_screening": "Cargos públicos e notícias",
             "politically_exposed": "Cargos públicos",
             "global_sanctions_core": "Listas de sanções: OFAC, ONU, UE, Reino Unido, Interpol",
@@ -16533,7 +16550,11 @@
             "inspection_capture": "Inspeção e ordens de apreensão",
             "background": "Antecedentes e registros oficiais",
             "watchlists_media": "Listas de controle e notícias",
-            "other": "Outras fontes"
+            "other": "Outras fontes",
+            "corrective_measures": "Medidas corretivas da polícia (RNMC)",
+            "disciplinary": "Antecedentes disciplinares e fiscais",
+            "positions_news_contracts": "Cargos públicos, notícias e contratos com o Estado",
+            "news": "Notícias sobre a pessoa"
         }
     },
     "scanResult": {

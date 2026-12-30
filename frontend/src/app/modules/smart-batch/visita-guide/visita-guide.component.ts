@@ -252,7 +252,7 @@ import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.comp
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { ReportsStartComponent } from '../reports-start/reports-start.component';
 import { ReportsStartState } from '../reports-start/reports-start.state';
-import { nameFromResults, plainDesign, renameSubject, type ReportOrder } from '../reports-start/reports-start.util';
+import { nameFromResults, plainDesign, renameSubject, stopReason, type ReportOrder } from '../reports-start/reports-start.util';
 import {
     availableCountries,
     countryIsoFromHint,
@@ -2214,6 +2214,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._order = null;
         const configId = this._state.configId();
         const batchId = batch._id;
+        const stopped = this._whyItStopped(order, batch);
+        if (stopped) {
+            this.isWorking.set(false);
+            this._state.consultError.set(this._transloco.translate(`reportsStart.stopped.${stopped}`));
+            await this.goBack();
+            return;
+        }
         if (!configId || !batchId) {
             this.step.set('results');
             return;
@@ -2236,6 +2243,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             queryParams: templateId ? { templateId } : {},
             replaceUrl: true,
         });
+    }
+
+    /** The first source gave nothing, so nothing else was asked: back to the form, which keeps what was typed. */
+    private _whyItStopped(order: ReportOrder, batch: SmartBatch): string | null {
+        const config = this.configuration();
+        const first = prepareStepsForRun(config?.steps ?? [], config).find((step) => step.primary);
+        const error = first && batch.rows?.[0]?.errors?.find((item) => Number(item.step) === first.sequence);
+        return error ? stopReason(order.entity, error) : null;
     }
 
     /** Every kind of report has one plain design in the account, made the first time. The report opens without it too. */

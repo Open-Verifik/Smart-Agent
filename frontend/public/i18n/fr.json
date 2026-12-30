@@ -16439,6 +16439,8 @@
             "PEP": "Permis spécial de séjour (PEP)",
             "PPT": "Permis de protection temporaire (PPT)"
         },
+        "issueDate": "Date de délivrance (facultatif)",
+        "issueDateHint": "Avec elle, le rapport vérifie aussi les mesures correctives de la police (RNMC).",
         "oneSource": "1 source",
         "sources": "{{count}} sources",
         "get": "Obtenir le rapport pour {{price}}",
@@ -16451,6 +16453,21 @@
         "sampleFailed": "L’exemple n’a pas pu être chargé. Fermez-le et réessayez.",
         "close": "Fermer",
         "missing": "Remplissez le champ vide pour obtenir le rapport.",
+        "wrong": {
+            "plate": "Cette plaque n’est pas correcte. Une voiture a 3 lettres et 3 chiffres, une moto 3 lettres, 2 chiffres et une lettre.",
+            "number": "Ce numéro de document n’est pas correct. Vérifiez-le et réessayez.",
+            "dni": "Un DNI a 8 chiffres.",
+            "residentCard": "Une carte de résident étranger a 9 caractères.",
+            "date": "Cette date n’est pas correcte. Vérifiez-la et réessayez."
+        },
+        "stopped": {
+            "vehicle": "Aucun véhicule n’a été trouvé avec ces données : les autres sources n’ont été ni consultées ni facturées. Vérifiez-les et réessayez.",
+            "citizen": "Personne n’a été trouvé avec ce document : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le et réessayez.",
+            "company": "Aucune entreprise n’a été trouvée avec cet identifiant fiscal : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le et réessayez.",
+            "owner": "Ce document n’est pas celui du propriétaire actuel : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le, ou demandez le rapport Complet, qui n’a besoin que de la plaque.",
+            "source": "Le registre officiel ne répond pas : les autres sources n’ont été ni consultées ni facturées. Réessayez dans quelques minutes.",
+            "details": "Le registre officiel n’accepte pas ces données telles qu’elles sont écrites : les autres sources n’ont été ni consultées ni facturées. Vérifiez-les et réessayez."
+        },
         "credits": "Il vous manque {{amount}} de crédits pour ce rapport.",
         "addCredits": "Ajouter des crédits",
         "newPrice": "Le prix de ce rapport est maintenant de {{amount}}. Appuyez de nouveau sur le bouton pour l’accepter.",
@@ -16495,7 +16512,7 @@
             "co_citizen_full": "Pour la conformité : ajoute sanctions, fonctions publiques et presse",
             "co_vehicle_basic": "Le registre officiel RUNT",
             "co_vehicle_standard": "Amendes, accidents, sinistres et valeur",
-            "co_vehicle_full": "Tout le Standard, plus les anciens propriétaires",
+            "co_vehicle_full": "Avec la plaque seule : tout le Standard, plus les anciens propriétaires",
             "co_company_basic": "Numéro fiscal et raison sociale à la DIAN",
             "co_company_standard": "Pour les nouveaux fournisseurs : facturation et dettes publiques",
             "co_company_full": "Pour la conformité : ajoute trois autorités de contrôle",
@@ -16513,7 +16530,7 @@
             "judicial_disciplinary": "Dossiers judiciaires et disciplinaires",
             "financial_risk": "Débiteurs de l’État",
             "labor_social": "Assurance santé",
-            "compliance_local": "Prison, presse et contrats publics",
+            "compliance_local": "Prison, fonctions publiques, actualités et contrats publics",
             "pep_screening": "Fonctions publiques et presse",
             "politically_exposed": "Fonctions publiques",
             "global_sanctions_core": "Sanctions : OFAC, ONU, UE, Royaume-Uni, Interpol",
@@ -16533,7 +16550,11 @@
             "inspection_capture": "Contrôle technique et ordres de saisie",
             "background": "Antécédents et registres officiels",
             "watchlists_media": "Listes de surveillance et presse",
-            "other": "Autres sources"
+            "other": "Autres sources",
+            "corrective_measures": "Mesures correctives de la police (RNMC)",
+            "disciplinary": "Antécédents disciplinaires et fiscaux",
+            "positions_news_contracts": "Fonctions publiques, actualités et contrats publics",
+            "news": "Actualités sur la personne"
         }
     },
     "scanResult": {

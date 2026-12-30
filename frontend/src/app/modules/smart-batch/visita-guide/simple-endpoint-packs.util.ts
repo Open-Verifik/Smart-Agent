@@ -25,6 +25,7 @@ import {
 } from '../endpoint-flow-graph.util';
 import { requiredVisibleFields } from '../endpoint-param-highlight.util';
 import { featureGroup } from '../feature-group.util';
+import { CURRENT_OWNER_KEY } from '../current-owner.util';
 import { QueryMode, queryModesForFeature } from '../query-modes.util';
 import { isWorldCountry } from '../smart-batch-country.util';
 import { AppFeature } from '../smart-batch.service';
@@ -119,13 +120,12 @@ export const SIMPLE_USE_CASES: readonly SimpleUseCase[] = [
             'financial_risk',
             'labor_social',
             'compliance_local',
-            'pep_screening',
-            'global_sanctions_core',
+            'global_watchlists',
         ],
         label: { es: 'Compliance / SARLAFT', en: 'Compliance / AML' },
         hint: {
-            es: 'Incluye INPEC, PACO, medios adversos, PEP (local + global) y sanciones Tier-1 (OFAC, ONU, UE, UK, INTERPOL, CSL)',
-            en: 'Includes INPEC, PACO, adverse media, PEP (local + global) & Tier-1 sanctions (OFAC, UN, EU, UK, INTERPOL, CSL)',
+            es: 'Incluye INPEC, medios adversos, SECOP, PEP (local + global) y listas globales (OFAC, ONU, INTERPOL, FBI, DEA, Banco Mundial)',
+            en: 'Includes INPEC, adverse media, SECOP, PEP (local + global) & global lists (OFAC, UN, INTERPOL, FBI, DEA, World Bank)',
         },
     },
     {
@@ -168,6 +168,21 @@ const GLOBAL_ENFORCEMENT_EDD_SLOTS: readonly CodeSlot[] = [
     'world_api_offshore_leaks',
 ];
 
+/** The lists of the full person reports of reports.verifik.co. */
+const GLOBAL_WATCHLIST_SLOTS: readonly CodeSlot[] = [
+    'world_api_ofac',
+    'world_api_onu',
+    'world_api_interpol',
+    'world_api_fbi',
+    'world_api_dea',
+    'world_api_pep',
+    'world_api_world_bank',
+];
+
+/**
+ * Same groups as the Colombian person reports of reports.verifik.co. What depends on the document or its
+ * issue date (Registraduría, its validity and RNMC) is added by `reports-start/report-rules.ts`.
+ */
 const CO_CITIZEN_BLOCK_SPECS: readonly CuratedBlockSpec[] = [
     {
         id: 'identity_core',
@@ -208,15 +223,14 @@ const CO_CITIZEN_BLOCK_SPECS: readonly CuratedBlockSpec[] = [
             en: 'Disciplinary, Fiscal & Court Records',
         },
         description: {
-            es: 'Sanciones disciplinarias, responsabilidad fiscal, procesos judiciales y JEPMS.',
-            en: 'Disciplinary sanctions, fiscal liability, court cases & sentencing records.',
+            es: 'Sanciones disciplinarias, responsabilidad fiscal y procesos judiciales.',
+            en: 'Disciplinary sanctions, fiscal liability & court cases.',
         },
         required: false,
         slots: [
             'colombia_api_criminal_history',
             'colombia_api_contraloria_certificate',
             'colombia_api_judicial_processes',
-            'colombia_api_rama_jepms',
         ],
     },
     {
@@ -248,59 +262,68 @@ const CO_CITIZEN_BLOCK_SPECS: readonly CuratedBlockSpec[] = [
     {
         id: 'compliance_local',
         label: {
-            es: 'Compliance Colombia (INPEC, PACO, Medios, SECOP)',
-            en: 'Colombia Compliance (INPEC, PACO, Adverse Media, SECOP)',
+            es: 'Compliance Colombia (INPEC, PEP, Medios, SECOP)',
+            en: 'Colombia Compliance (INPEC, PEP, Adverse Media, SECOP)',
         },
         description: {
-            es: 'Registro penitenciario, sanciones anticorrupción, prensa adversa y contratos estatales.',
-            en: 'Correctional status, anti-corruption sanctions, adverse news & state contracts.',
+            es: 'Registro penitenciario, cargos públicos, prensa adversa y contratos estatales.',
+            en: 'Correctional status, public positions, adverse news & state contracts.',
         },
         required: false,
         slots: [
             'colombia_inpec_lookup',
-            'colombia_api_paco_sanctions',
+            'colombia_pep_lookup',
             ['colombia_api_adverse_media', 'world_api_adverse_media'],
             'api_colombia_contracts',
         ],
     },
     {
-        id: 'pep_screening',
+        id: 'global_watchlists',
         label: {
-            es: 'Screening PEP (Global + Colombia)',
-            en: 'PEP Screening (Global + Colombia)',
+            es: 'Listas globales (OFAC, ONU, INTERPOL, FBI, DEA, PEP)',
+            en: 'Global Watchlists (OFAC, UN, INTERPOL, FBI, DEA, PEP)',
         },
         description: {
-            es: 'Personas Expuestas Políticamente en listas internacionales y registro nacional.',
-            en: 'Politically Exposed Persons across international & national registries.',
+            es: 'Sanciones y personas buscadas, Banco Mundial y PEP de otros países.',
+            en: 'Sanctions, wanted people, World Bank and PEP from other countries.',
         },
         required: false,
-        slots: ['world_api_pep', 'colombia_pep_lookup'],
+        slots: GLOBAL_WATCHLIST_SLOTS,
     },
     {
-        id: 'global_sanctions_core',
+        id: 'global_watchlists_extended',
         label: {
-            es: 'Sanciones globales · Tier-1 AML (OFAC, ONU, UE, UK, INTERPOL, CSL)',
-            en: 'Global Sanctions · Tier-1 AML (OFAC, UN, EU, UK OFSI, INTERPOL, CSL)',
+            es: 'Más listas globales (UE, Reino Unido, CSL, Europol, BID, Offshore)',
+            en: 'More Global Watchlists (EU, UK, CSL, Europol, IADB, Offshore)',
         },
         description: {
-            es: 'Listas restrictivas internacionales clave encadenadas automáticamente por nombre.',
-            en: 'Core international AML sanctions auto-chained by verified full name.',
+            es: 'Sanciones de la Unión Europea y Reino Unido, terrorismo, inhabilitados del BID y sociedades offshore (opcional).',
+            en: 'EU and UK sanctions, terrorism, IADB debarment and offshore companies (optional).',
         },
         required: false,
-        slots: GLOBAL_SANCTIONS_CORE_SLOTS,
+        slots: [
+            'world_api_eu_fsf',
+            'world_api_ofsi',
+            'world_api_csl',
+            'world_api_us_terrorists',
+            'world_api_eu_terrorists',
+            'world_api_europol',
+            'world_api_iadb',
+            'world_api_offshore_leaks',
+        ],
     },
     {
-        id: 'global_enforcement_edd',
+        id: 'integrity_public',
         label: {
-            es: 'Listas extendidas y EDD (FBI, DEA, Europol, Banco Mundial, BID, Offshore)',
-            en: 'Extended Enforcement & EDD (FBI, DEA, Europol, World Bank, IADB, Offshore)',
+            es: 'Penas, corrupción y servidores públicos',
+            en: 'Sentences, Corruption & Public Servants',
         },
         description: {
-            es: 'Agencias de seguridad, bancos multilaterales y filtraciones offshore (opcional).',
-            en: 'Law enforcement, multilateral debarment & offshore leaks screening (optional).',
+            es: 'Ejecución de penas en Bogotá, sanciones en PACO y cargos en SIGEP (opcional).',
+            en: 'Sentence enforcement in Bogotá, PACO sanctions and SIGEP positions (optional).',
         },
         required: false,
-        slots: GLOBAL_ENFORCEMENT_EDD_SLOTS,
+        slots: ['colombia_api_rama_jepms', 'colombia_api_paco_sanctions', 'colombia_sigep_by_number'],
     },
     {
         id: 'rnmc_premium',
@@ -360,8 +383,7 @@ const CO_TIER_BLOCK_IDS: Record<SimpleTierId, readonly string[]> = {
         'financial_risk',
         'labor_social',
         'compliance_local',
-        'pep_screening',
-        'global_sanctions_core',
+        'global_watchlists',
     ],
 };
 
@@ -389,8 +411,8 @@ const CO_TIER_COPY: Record<
         badge: { es: '360° COMPLIANCE', en: '360° COMPLIANCE' },
         name: { es: 'Completo 360° · Compliance y Global', en: 'Full 360° · Compliance & Global' },
         description: {
-            es: 'Estándar + INPEC, PACO, Medios Adversos, SECOP, PEP (local y global) y sanciones Tier-1 (OFAC, ONU, UE, UK, INTERPOL, CSL).',
-            en: 'Standard + INPEC, PACO, Adverse Media, SECOP, PEP (local & global) & Tier-1 sanctions (OFAC, UN, EU, UK OFSI, INTERPOL, CSL).',
+            es: 'Estándar + INPEC, Medios Adversos, SECOP, PEP (local y global) y listas globales (OFAC, ONU, INTERPOL, FBI, DEA, Banco Mundial).',
+            en: 'Standard + INPEC, Adverse Media, SECOP, PEP (local & global) & global lists (OFAC, UN, INTERPOL, FBI, DEA, World Bank).',
         },
     },
 };
@@ -593,6 +615,18 @@ const CO_VEHICLE_PACK: CuratedPackSpec = {
     entity: 'vehicle',
     useCases: [],
     blocks: [
+        // First: the current owner it finds is the one the other sources are asked about.
+        {
+            id: 'owner_history',
+            label: { es: 'Historial de propietarios (RUNT)', en: 'Ownership History (RUNT)' },
+            description: {
+                es: 'Dueño actual y dueños anteriores del vehículo.',
+                en: 'Current and previous owners of the vehicle.',
+            },
+            required: false,
+            // Two codes for the same lookup: never charge both.
+            slots: [['colombia_api_runt_owners', 'colombia_api_vehicle_owners']],
+        },
         {
             id: 'vehicle_registry',
             label: { es: 'Datos del vehículo (RUNT)', en: 'Vehicle Record (RUNT)' },
@@ -656,28 +690,17 @@ const CO_VEHICLE_PACK: CuratedPackSpec = {
                 'colombia_api_vehicle_valuation_sibga',
             ],
         },
-        {
-            id: 'owner_history',
-            label: { es: 'Historial de propietarios (RUNT)', en: 'Ownership History (RUNT)' },
-            description: {
-                es: 'Dueño actual y dueños anteriores del vehículo.',
-                en: 'Current and previous owners of the vehicle.',
-            },
-            required: false,
-            // Two codes for the same lookup: never charge both.
-            slots: [['colombia_api_runt_owners', 'colombia_api_vehicle_owners']],
-        },
     ],
     tierBlockIds: {
         basic: ['vehicle_registry'],
         standard: ['vehicle_registry', 'traffic_fines', 'bogota_records', 'medellin_fines', 'claims_value'],
         full: [
+            'owner_history',
             'vehicle_registry',
             'traffic_fines',
             'bogota_records',
             'medellin_fines',
             'claims_value',
-            'owner_history',
         ],
     },
     tierCopy: {
@@ -701,8 +724,8 @@ const CO_VEHICLE_PACK: CuratedPackSpec = {
             badge: { es: 'CON HISTORIAL', en: 'WITH HISTORY' },
             name: { es: 'Completo · Historial de dueños', en: 'Full · Ownership History' },
             description: {
-                es: 'Todo el Estándar más el historial de propietarios en RUNT.',
-                en: 'Everything in Standard plus the RUNT ownership history.',
+                es: 'Solo con la placa: todo el Estándar más el historial de propietarios en RUNT.',
+                en: 'With the plate alone: everything in Standard plus the RUNT ownership history.',
             },
         },
     },
@@ -851,15 +874,7 @@ const PE_CITIZEN_PACK: CuratedPackSpec = {
                 en: 'Sanctions and wanted persons, World Bank, and PEPs from other countries.',
             },
             required: false,
-            slots: [
-                'world_api_ofac',
-                'world_api_onu',
-                'world_api_interpol',
-                'world_api_fbi',
-                'world_api_dea',
-                'world_api_pep',
-                'world_api_world_bank',
-            ],
+            slots: GLOBAL_WATCHLIST_SLOTS,
         },
         {
             id: 'research_profile',
@@ -1396,6 +1411,17 @@ const findPlateSourceNode = (
         return profile.inputs.includes('plate') && profile.outputs.includes('vin');
     }) ?? null;
 
+const OWNER_LOOKUP_CODES = ['colombia_api_runt_owners', 'colombia_api_vehicle_owners'];
+
+/** The lookup that finds the owner from the plate, so nobody has to type the owner's document. */
+const findOwnerSourceNode = (nodes: readonly FlowGraphNode[]): FlowGraphNode | null =>
+    nodes.find((node) => OWNER_LOOKUP_CODES.includes(node.feature?.code ?? '')) ?? null;
+
+const connectOwner = (graph: FlowGraph, ownerId: string, nodeId: string, field: string): FlowGraph =>
+    connectPorts(graph, ownerId, field, nodeId, field, undefined, `${CURRENT_OWNER_KEY}.${field}`);
+
+const isOwnerDocumentField = (field: string): boolean => field === 'documentType' || field === 'documentNumber';
+
 const modeDocumentTypeEnums = (mode: QueryMode): string[] => {
     const docTypeField = mode.fields.find(
         (field) => canonicalChainField(field.field) === 'documentType'
@@ -1461,6 +1487,7 @@ const chooseLowestFrictionMode = (
  * - Selects the lowest-friction queryMode on multi-mode endpoints (preferring
  *   auto-chained `fullName` from an identity lookup so watchlists require zero extra inputs).
  * - Auto-wires `firstSurname` (e.g. INPEC) and `fullName` from the identity node when present.
+ * - Takes the owner's document from the ownership lookup when the flow has one, so the plate is enough.
  * - Wires remaining strictly required inputs from `flow-start` (never optional shared params).
  */
 export const autoChainSimpleFlow = (
@@ -1491,6 +1518,7 @@ export const autoChainSimpleFlow = (
     );
 
     const plateNode = findPlateSourceNode(nodes, resolvedProfiles);
+    const ownerNode = findOwnerSourceNode(nodes);
 
     const singleModeDocumentNodes = nodes.filter((node) => {
         if (!node.feature || queryModesForFeature(node.feature).length >= 2) return false;
@@ -1537,6 +1565,16 @@ export const autoChainSimpleFlow = (
                   ),
               ];
         const openInputs = resolvedProfiles[node.id]?.inputs ?? [];
+        // Also where the document is optional: with it the source finds more.
+        if (ownerNode && node.id !== ownerNode.id && openInputs.includes('plate')) {
+            for (const field of openInputs.filter(isOwnerDocumentField)) {
+                graph = connectOwner(graph, ownerNode.id, node.id, field);
+            }
+        } else if (!ownerNode && hasOtherDocumentEndpoints && openInputs.includes('plate')) {
+            for (const field of openInputs.filter(isOwnerDocumentField)) {
+                graph = connectPorts(graph, FLOW_START_ID, field, node.id, field);
+            }
+        }
         // A list that requires nothing is searched by name: its other inputs would only make the form longer.
         const byNameOnly =
             !requiredFields.length && isWatchlistFeature(feature) && openInputs.includes('fullName');
@@ -1572,6 +1610,11 @@ export const autoChainSimpleFlow = (
                 (identityCanFeedFirstSurname || feature.code === 'colombia_inpec_lookup')
             ) {
                 graph = connectPorts(graph, identityNode.id, 'firstSurname', node.id, 'firstSurname');
+                continue;
+            }
+
+            if (ownerNode && node.id !== ownerNode.id && isOwnerDocumentField(port)) {
+                graph = connectOwner(graph, ownerNode.id, node.id, port);
                 continue;
             }
 
@@ -1719,6 +1762,7 @@ export const isCustomAdvancedFlowGraph = (graph: FlowGraph | null | undefined): 
 
     const simpleAutoPorts = new Set(['fullName', 'firstSurname', 'vin']);
     for (const edge of graph.edges) {
+        if (edge.fromPath?.startsWith(`${CURRENT_OWNER_KEY}.`)) continue;
         if (edge.fromIndex != null || edge.fromPath) return true;
         if (edge.from === FLOW_START_ID || edge.to === FLOW_RESULT_ID || edge.toPort === '*') {
             continue;

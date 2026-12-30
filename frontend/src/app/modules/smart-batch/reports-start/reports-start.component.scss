@@ -87,6 +87,13 @@
     }
 }
 
+.hint {
+    margin: 5px 0 0;
+    color: var(--soft);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 .box {
     position: relative;
     display: flex;

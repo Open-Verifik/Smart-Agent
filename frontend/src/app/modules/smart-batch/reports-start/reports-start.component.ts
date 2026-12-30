@@ -30,6 +30,7 @@ import { SystemDossierPreviewFrameComponent } from '../system-dossier/system-dos
 import type { SimpleTierId } from '../visita-guide/simple-endpoint-packs.util';
 import { countryNameForIso, type GuideEntity, type GuideInputField } from '../visita-guide/visita-guide.catalog';
 import { ReportsStartState } from './reports-start.state';
+import { documentTypesFor, isPastDate, problemWith, type FormProblem } from './report-rules';
 import {
     cleanValue,
     countriesFor,
@@ -37,12 +38,15 @@ import {
     fieldsFor,
     flowForLevel,
     formatPrice,
+    isCalendarDate,
     latestReport,
+    levelForDocument,
     levelsFor,
     matchingLookup,
     REPORT_KINDS,
     reportLink,
     runName,
+    slashDate,
     sourcesFor,
     type LatestReport,
     type ReportLevel,
@@ -66,6 +70,7 @@ const EXAMPLES: Record<string, string> = {
 /** Why the report didn't start. */
 type Notice =
     | { kind: 'missing' }
+    | { kind: 'wrong'; problem: FormProblem }
     | { kind: 'credits'; missing: number }
     | { kind: 'price'; price: number }
     | null;
@@ -128,7 +133,19 @@ export class ReportsStartComponent implements OnInit {
         () => this.countries().find((country) => country.iso === this.iso())?.name ?? countryNameForIso(this.iso())
     );
 
-    readonly levels = computed(() => levelsFor(sourcesFor(this.features(), this.iso(), this.kind()), this.iso(), this.kind()));
+    private readonly _sources = computed(() => sourcesFor(this.features(), this.iso(), this.kind()));
+    /** The levels whatever the document is. A list uses these, because each of its rows can have another one. */
+    private readonly _anyLevels = computed(() => levelsFor(this._sources(), this.iso(), this.kind()));
+    private readonly _documentType = computed(() => {
+        const types = documentTypesFor(this.iso(), this.kind());
+        const typed = this.state.values()[this.kind()]?.['documentType'] ?? '';
+        return types.includes(typed) ? typed : (types[0] ?? '');
+    });
+    private readonly _hasIssueDate = computed(() => isPastDate(this.state.values()[this.kind()]?.['date'] ?? ''));
+    readonly levels = computed(() => {
+        const typed = { type: this._documentType(), issueDate: this._hasIssueDate() };
+        return this._anyLevels().map((level) => levelForDocument(level, this._sources(), this.iso(), this.kind(), typed));
+    });
     readonly level = computed<ReportLevel | null>(() => {
         const levels = this.levels();
         const chosen = this.state.levels()[this.kind()] ?? 'standard';
@@ -141,7 +158,7 @@ export class ReportsStartComponent implements OnInit {
     readonly fields = computed<GuideInputField[]>(() => {
         const level = this.level();
         const graph = this._graph();
-        return level && graph ? fieldsFor(level, graph, this.iso(), this.kind()) : [];
+        return level && graph ? fieldsFor(level, graph, this.iso(), this.kind(), this._documentType()) : [];
     });
     readonly boxes = computed<FormBox[]>(() => {
         const fields = this.fields();
@@ -207,7 +224,7 @@ export class ReportsStartComponent implements OnInit {
 
     typeIn(field: GuideInputField, event: Event): void {
         this.state.type(field.key, (event.target as HTMLInputElement | HTMLSelectElement).value);
-        if (this.notice()?.kind === 'missing') this.notice.set(null);
+        this.notice.set(null);
     }
 
     value(field: GuideInputField): string {
@@ -217,8 +234,23 @@ export class ReportsStartComponent implements OnInit {
         return options.includes(typed) ? typed : (options[0] ?? '');
     }
 
-    isMissing(field: GuideInputField): boolean {
-        return this.checked() && !this.value(field).trim();
+    isWrong(field: GuideInputField): boolean {
+        return this.checked() && this._problem(field) !== null;
+    }
+
+    readonly isDate = isCalendarDate;
+    readonly today = new Date().toISOString().slice(0, 10);
+
+    /** What stops the report: an empty box, or something no source would recognize. */
+    private _problem(field: GuideInputField): FormProblem | 'missing' | null {
+        const value = this._clean(field);
+        if (!value) return field.required ? 'missing' : null;
+        if (isCalendarDate(field)) return isPastDate(this.value(field)) ? null : 'date';
+        return problemWith(field.key, value, this._documentType(), this.iso(), this.kind());
+    }
+
+    private _clean(field: GuideInputField): string {
+        return isCalendarDate(field) ? slashDate(this.value(field)) : cleanValue(field.key, this.value(field), this.iso());
     }
 
     label(box: FormBox): string {
@@ -229,6 +261,7 @@ export class ReportsStartComponent implements OnInit {
             const only = type?.options?.length === 1 ? documentName(type.options[0]) : '';
             return only ? `${name} (${only})` : name;
         }
+        if (field.key === 'date') return t('reportsStart.issueDate');
         if (field.key === 'dv') return t('reportsStart.document.checkDigit');
         return field.labelText ? t(field.labelKey, { field: field.labelText }) : t(field.labelKey);
     }
@@ -299,7 +332,8 @@ export class ReportsStartComponent implements OnInit {
     }
 
     async uploadList(): Promise<void> {
-        const level = this.level();
+        const chosen = this.level();
+        const level = this._anyLevels().find((item) => item.id === chosen?.id);
         if (!level || this.busy()) return;
         this.busy.set(true);
         const order = await this._withLookup(this._order(level, 'batch'));
@@ -414,7 +448,7 @@ export class ReportsStartComponent implements OnInit {
         const kindName = t(`kind.${kind}`);
         const levelName = level ? t(`level.${level.id}`) : '';
         const values = Object.fromEntries(
-            this.fields().map((field) => [field.key, cleanValue(field.key, this.value(field), this.iso())])
+            this.fields().map((field) => [field.key, this._clean(field)] as const).filter(([, value]) => value)
         );
         const subject = this.boxes()[0]?.field.key ?? '';
         return {
@@ -422,7 +456,7 @@ export class ReportsStartComponent implements OnInit {
             entity: kind,
             iso: this.iso(),
             features: level?.features ?? [],
-            graph: this._graph(),
+            graph: level ? flowForLevel(level) : null,
             values,
             configId: null,
             lookupName: runName(kindName, levelName, this.countryName()),
@@ -442,10 +476,13 @@ export class ReportsStartComponent implements OnInit {
 
     private _hasEverything(): boolean {
         this.checked.set(true);
-        const missing = this.fields().find((field) => !this.value(field).trim());
-        if (!missing) return true;
-        this.notice.set({ kind: 'missing' });
-        this._host.nativeElement.querySelector<HTMLElement>(`#rs-${CSS.escape(missing.key)}`)?.focus();
+        const field = this.boxes()
+            .map((box) => box.field)
+            .find((item) => this._problem(item));
+        const problem = field ? this._problem(field) : null;
+        if (!field || !problem) return true;
+        this.notice.set(problem === 'missing' ? { kind: 'missing' } : { kind: 'wrong', problem });
+        this._host.nativeElement.querySelector<HTMLElement>(`#rs-${CSS.escape(field.key)}`)?.focus();
         return false;
     }
 
