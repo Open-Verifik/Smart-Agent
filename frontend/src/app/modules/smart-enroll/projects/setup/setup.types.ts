@@ -23,7 +23,7 @@ export interface DataProtection {
 
 export interface Branding {
     backgroundColor: string;
-    /** What v4 and the door have behind them: solid, frost, night, crystal, aurora or silk. */
+    /** What the pages have behind them: solid, frost, night, crystal, aurora or silk. The six looks also have scene, picture and plain. */
     backgroundStyle?: string | null;
     buttonColor?: string;
     buttonTextColor?: string;

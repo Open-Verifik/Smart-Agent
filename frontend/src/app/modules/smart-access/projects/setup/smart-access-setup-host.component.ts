@@ -64,7 +64,7 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
-import { backdropOf } from 'app/shared/backdrop/backdrop';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { doorPalette } from './preview/door-palette.util';
 import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
@@ -706,7 +706,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                     (p?.branding?.backgroundColor || defaultBranding.backgroundColor)!,
                     Validators.required,
                 ],
-                backgroundStyle: [backdropOf(p?.branding?.backgroundStyle)],
+                backgroundStyle: [savedBackgroundOf(p?.branding?.backgroundStyle)],
                 buttonColor: [
                     (p?.branding?.buttonColor || defaultBranding.buttonColor)!,
                     Validators.required,
