@@ -4368,7 +4368,8 @@
                 "image_is_required": "No image reached the scanner",
                 "insecure_image_url": "The image could not be fetched",
                 "prompt_template_not_found": "This document has no scan template",
-                "reverify_document_mismatch": "The new document belongs to someone else"
+                "reverify_document_mismatch": "The new document belongs to someone else",
+                "document_type_mismatch": "The photo shows another document"
             }
         }
     },
@@ -5999,7 +6000,8 @@
                 "scan_failed": "The scan failed.",
                 "unspecified": "The scan failed and recorded no reason.",
                 "document_liveness_failed": "The document did not look like a physical original.",
-                "reverify_document_mismatch": "The document sent for re-verification does not match the one on file."
+                "reverify_document_mismatch": "The document sent for re-verification does not match the one on file.",
+                "document_type_mismatch": "The photo shows another document, not the one that was chosen."
             },
             "livenessBand": {
                 "nearMiss": "Just below the bar — a live person whose capture was slightly off, worth a retry.",
@@ -16435,6 +16437,202 @@
             "background": "Background and official records",
             "watchlists_media": "Watchlists and news",
             "other": "Other sources"
+        }
+    },
+    "scanResult": {
+        "failed": {
+            "title": "This scan couldn’t be opened",
+            "text": "It may have been deleted, or it may belong to another account.",
+            "check": "The result of its check couldn’t be loaded. Reload the page to try again.",
+            "list": "See all scans"
+        },
+        "loading": "Opening the scan",
+        "title": {
+            "notChosen": "This photo isn’t the ID you chose",
+            "otherDocument": "This is another document",
+            "numberUnread": "The document number couldn’t be read",
+            "typeUnknown": "The document wasn’t recognized",
+            "failed": "The document couldn’t be read",
+            "rejected": "This document didn’t pass",
+            "erased": "The photos and data were deleted",
+            "sidesMismatch": "The front and the back don’t match",
+            "duplicate": "Another record has this number",
+            "otherPerson": "This document is someone else’s",
+            "screen": "This is a photo of a screen",
+            "copy": "This is a printed copy",
+            "face": "The face on it looks swapped",
+            "edited": "This picture looks edited",
+            "notReal": "This doesn’t look like the original",
+            "barcodeMismatch": "The barcode says something else",
+            "review": "Someone needs to look at this one",
+            "expired": "This document has expired",
+            "notFound": "The registry has no such document",
+            "unchecked": "The ID was read. Is the card real?",
+            "uncheckedPaper": "The document was read. Is it the original?",
+            "uncheckable": "The document was read",
+            "almost": "It’s real, but one check is open",
+            "passed": "This ID passed all {{total}} checks",
+            "passedPaper": "This document passed all {{total}} checks"
+        },
+        "text": {
+            "notChosen": "You chose “{{document}}”, and the photo doesn’t show one.",
+            "chose": "You chose “{{document}}”.",
+            "otherDocument": "You chose “{{document}}”, and the photo shows “{{found}}”.",
+            "numberUnread": "The photo may be blurry or cut off, or it may show something else.",
+            "typeUnknown": "We couldn’t tell what kind of document it is.",
+            "failed": "Try again with a clearer photo.",
+            "rejected": "The scan is marked as failed. No reason was saved with it.",
+            "erased": "Only the record of the scan is left.",
+            "sidesMismatch": "They are from two different documents.",
+            "duplicate": "The same document number was used before.",
+            "otherPerson": "It isn’t the person who was checked before.",
+            "screen": "The document wasn’t in front of the camera. Ask for a photo of the real one.",
+            "copy": "The document wasn’t in front of the camera. Ask for a photo of the real one.",
+            "face": "Another photo may have been put over the original one.",
+            "edited": "Its text or its photo may have been changed on a computer.",
+            "notReal": "Ask for a new photo of the real document.",
+            "barcodeMismatch": "The front and the barcode should say the same. Look at the lines marked below.",
+            "review": "The checks weren’t enough to decide.",
+            "expired": "Ask for one that is still valid.",
+            "notFound": "Compare the number below with the photo. It may have been read wrong.",
+            "unchecked": "That hasn’t been checked yet. We look for photos of screens, printed copies, swapped faces and edited pictures.",
+            "uncheckable": "We can’t check if it’s the original, because the photo isn’t stored.",
+            "almostBarcode": "The barcode couldn’t be read, so it wasn’t compared with the front.",
+            "almostRegistry": "The official registry gave no result.",
+            "passed": "It is the document you chose, and it is the original.",
+            "passedBarcode": "It is the real card, and its barcode says the same as the front."
+        },
+        "action": {
+            "again": "Scan again",
+            "choose": "Choose another document",
+            "another": "Scan another",
+            "check": "Check the card for {{price}}",
+            "checkPaper": "Check the document for {{price}}",
+            "checkFree": "Check if it’s real",
+            "checking": "Checking, this takes a few seconds…",
+            "report": "Get a report on this person",
+            "reportCompany": "Get a report on this company",
+            "signUp": "See the person’s sign-up"
+        },
+        "error": {
+            "credits": "You don’t have enough credits for this check.",
+            "addCredits": "Add credits",
+            "check": "The check didn’t finish. Try again in a few minutes."
+        },
+        "sandbox": {
+            "before": "You are in Sandbox mode: the result will be an example and nothing is charged.",
+            "after": "Example result from Sandbox mode. The photo wasn’t really checked."
+        },
+        "tips": {
+            "title": "For a photo that works",
+            "real": "The real document",
+            "realText": "Not a screen or a copy",
+            "corners": "The four corners",
+            "cornersText": "With a bit of space around",
+            "shine": "No shine",
+            "shineText": "Tilt it until you can read it all"
+        },
+        "looked": {
+            "title": "What we looked for",
+            "found": "Found",
+            "clear": "Not found",
+            "skipped": "Not checked",
+            "screen": "A screen",
+            "copy": "A printed copy",
+            "face": "A swapped face",
+            "edited": "An edited picture",
+            "screenText": "The photo has marks of a display, such as its pixels or its edge.",
+            "copyText": "The photo has marks of paper or ink, not of a real document.",
+            "faceText": "The person’s photo doesn’t blend with the rest of the document.",
+            "editedText": "Some letters or areas don’t match the rest of the picture."
+        },
+        "data": {
+            "title": "What the ID says",
+            "titlePaper": "What the document says",
+            "copy": "Copy all",
+            "copied": "Copied",
+            "barcode": "The barcode says {{value}}",
+            "empty": "No data is stored with this scan."
+        },
+        "field": {
+            "name": "Name",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "number": "Document number",
+            "born": "Date of birth",
+            "birthplace": "Place of birth",
+            "gender": "Gender",
+            "blood": "Blood type",
+            "nationality": "Nationality",
+            "issued": "Issued",
+            "expires": "Expires",
+            "address": "Address",
+            "plate": "Vehicle plate",
+            "license": "License category"
+        },
+        "seal": {
+            "document": "Document",
+            "real": "Real card",
+            "realPaper": "Original",
+            "barcode": "Barcode",
+            "registry": "Registry",
+            "passed": "Passed",
+            "open": "Needs a look"
+        },
+        "side": {
+            "count": "{{done}} of {{total}} seals are in place",
+            "chosen": "It is the document you chose.",
+            "notThere": "The data comes from a document, but the original wasn’t there.",
+            "doubt": "Don’t rely on this data until you see the original.",
+            "checkedOn": "Checked on {{date}}.",
+            "nothing": "Nothing was read"
+        },
+        "photo": {
+            "notSaved": "The photo isn’t saved with this scan.",
+            "deleted": "The photo was deleted on {{date}}.",
+            "noStorage": "Your account doesn’t store photos.",
+            "broken": "The photo couldn’t be opened. Reload the page to try again.",
+            "enlarge": "Enlarge the photo",
+            "front": "Front",
+            "back": "Back"
+        },
+        "row": {
+            "close": "Hide",
+            "data": {
+                "action": "See the data"
+            },
+            "note": {
+                "title": "What the reader noted"
+            },
+            "checks": {
+                "title": "Every check",
+                "text": "scores, limits and warnings.",
+                "action": "See the detail"
+            },
+            "registry": {
+                "title": "Official registry",
+                "text": "what the source answered."
+            },
+            "dev": {
+                "title": "For developers",
+                "text": "scan {{id}}, the full answer in JSON.",
+                "action": "See the JSON",
+                "copyId": "Copy the scan’s ID",
+                "cost": "Cost: {{amount}}"
+            },
+            "another": {
+                "title": "More documents",
+                "text": "scan one more of the same kind."
+            },
+            "privacy": {
+                "title": "Privacy",
+                "both": "you can delete this scan, or only its photos.",
+                "scan": "you can delete this scan.",
+                "until": "the photos will be deleted by themselves on {{date}}.",
+                "action": "Delete",
+                "photos": "Delete only the photos",
+                "all": "Delete the whole scan"
+            }
         }
     }
 }
