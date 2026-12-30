@@ -16899,12 +16899,10 @@
         }
     },
     "requestHistory": {
-        "title": "요청 기록",
         "sub30": "지난 30일 동안 팀이 요청한 내용과 각 답변의 비용입니다.",
         "sub": "팀이 요청한 내용과 각 답변의 비용입니다.",
         "figures": {
-            "label": "표시",
-            "all": "모든 요청",
+            "all": "요청",
             "success": "답변 받음",
             "failed": "실패",
             "cost": "비용"
@@ -16923,9 +16921,7 @@
         },
         "from": "시작일",
         "to": "종료일",
-        "filters": "필터",
         "filter": {
-            "status": "결과",
             "service": "서비스",
             "country": "국가",
             "costCenter": "비용 센터",
@@ -16934,8 +16930,6 @@
             "pending": "저장된 답변 없음",
             "clear": "필터 지우기"
         },
-        "download": "다운로드",
-        "downloading": "다운로드 중",
         "day": {
             "today": "오늘",
             "yesterday": "어제"
@@ -16997,8 +16991,6 @@
         "someTime": "한동안",
         "asked": "요청한 내용",
         "cameBack": "받은 내용",
-        "cost": "비용",
-        "credits": "크레딧",
         "gone": "답변이 더 이상 저장되어 있지 않습니다.",
         "detailFailed": "답변을 불러오지 못했습니다.",
         "notCharged": "청구 안 됨",
@@ -17008,15 +17000,9 @@
         "tryAgain": "다시 시도",
         "full": "전체 답변 보기",
         "short": "간단히 보기",
-        "onlyFailed": "이 서비스의 실패만 보기",
-        "api": "API:",
+        "onlyFailed": "실패만 보기",
         "copy": "복사",
         "copied": "복사됨",
-        "service": {
-            "title": "이 서비스 ({{period}})",
-            "requests": "요청",
-            "failed": "실패"
-        },
         "records": {
             "none": "없음",
             "one": "1건",
@@ -17026,12 +17012,6 @@
         "no": "아니요",
         "more": "더 보기",
         "services": "가장 많이 쓴 서비스",
-        "failedCount": "{{count}}건 실패",
-        "x402": {
-            "title": "크레딧으로 결제.",
-            "text": "지갑(x402)으로 결제한 요청은 별도 목록에 있습니다.",
-            "link": "보기"
-        },
         "loading": "요청을 불러오는 중",
         "loadFailed": "요청을 불러오지 못했습니다",
         "loadFailedText": "연결을 확인하고 다시 시도하세요.",
@@ -17060,6 +17040,16 @@
             "city": "도시",
             "status": "상태",
             "photo": "사진"
-        }
+        },
+        "status": {
+            "success": "답변 받음",
+            "failed": "실패",
+            "pending": "답변 없음"
+        },
+        "searched": "검색한 값",
+        "time": "시간",
+        "requests": "요청",
+        "range": "{{total}}건 중 {{shown}}건",
+        "serviceFails": "이 서비스는 이 기간에 {{requests}}번 중 {{failed}}번 실패했습니다."
     }
 }

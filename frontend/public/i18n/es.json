@@ -16879,12 +16879,10 @@
         }
     },
     "requestHistory": {
-        "title": "Historial de consultas",
         "sub30": "Lo que consultó tu equipo en los últimos 30 días y cuánto costó cada respuesta.",
         "sub": "Lo que consultó tu equipo y cuánto costó cada respuesta.",
         "figures": {
-            "label": "Mostrar",
-            "all": "Todas",
+            "all": "Consultas",
             "success": "Con respuesta",
             "failed": "Fallidas",
             "cost": "Costo"
@@ -16903,19 +16901,15 @@
         },
         "from": "Desde",
         "to": "Hasta",
-        "filters": "Filtros",
         "filter": {
-            "status": "Resultado",
             "service": "Servicio",
             "country": "País",
             "costCenter": "Centro de costos",
             "team": "Equipo",
-            "any": "Todos",
+            "any": "Todas",
             "pending": "Sin respuesta guardada",
             "clear": "Quitar filtros"
         },
-        "download": "Descargar",
-        "downloading": "Descargando",
         "day": {
             "today": "Hoy",
             "yesterday": "Ayer"
@@ -16977,8 +16971,6 @@
         "someTime": "un tiempo",
         "asked": "Lo que consultaste",
         "cameBack": "Lo que llegó",
-        "cost": "Lo que costó",
-        "credits": "Créditos",
         "gone": "La respuesta ya no está guardada.",
         "detailFailed": "No se pudo cargar la respuesta.",
         "notCharged": "Sin cobro",
@@ -16986,17 +16978,11 @@
         "exampleText": "Un ejemplo del modo Sandbox. No se usaron créditos.",
         "again": "Consultar de nuevo",
         "tryAgain": "Intentar de nuevo",
-        "full": "Ver la respuesta completa",
+        "full": "Respuesta completa",
         "short": "Ver menos",
-        "onlyFailed": "Solo las fallidas de este servicio",
-        "api": "Para la API:",
+        "onlyFailed": "Solo sus fallas",
         "copy": "Copiar",
         "copied": "Copiado",
-        "service": {
-            "title": "Este servicio ({{period}})",
-            "requests": "Consultas",
-            "failed": "Fallidas"
-        },
         "records": {
             "none": "Ninguno",
             "one": "1 registro",
@@ -17006,12 +16992,6 @@
         "no": "No",
         "more": "Ver más",
         "services": "Servicios más usados",
-        "failedCount": "{{count}} fallidas",
-        "x402": {
-            "title": "Pagadas con créditos.",
-            "text": "Las consultas pagadas desde una billetera (x402) están en su propia lista.",
-            "link": "Verlas"
-        },
         "loading": "Buscando las consultas",
         "loadFailed": "No se pudieron cargar las consultas",
         "loadFailedText": "Revisa tu conexión e inténtalo de nuevo.",
@@ -17040,6 +17020,16 @@
             "city": "Ciudad",
             "status": "Estado",
             "photo": "Foto"
-        }
+        },
+        "status": {
+            "success": "Respondida",
+            "failed": "Fallida",
+            "pending": "Sin respuesta"
+        },
+        "searched": "Buscado",
+        "time": "Hora",
+        "requests": "Consultas",
+        "range": "{{shown}} de {{total}}",
+        "serviceFails": "Este servicio falló {{failed}} de {{requests}} veces en este periodo."
     }
 }

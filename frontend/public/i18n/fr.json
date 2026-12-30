@@ -8828,9 +8828,9 @@
             "featureCodes": "Codes de fonctionnalité"
         },
         "filterCountry": "Country",
-        "filterCountryAll": "All countries",
+        "filterCountryAll": "Tous les pays",
         "filterCostCenter": "Cost center",
-        "filterCostCenterAll": "All cost centers"
+        "filterCostCenterAll": "Tous les centres de coûts"
     },
     "addCredits": {
         "title": "Ajouter des crédits",
@@ -16899,12 +16899,10 @@
         }
     },
     "requestHistory": {
-        "title": "Historique des requêtes",
         "sub30": "Ce que votre équipe a demandé ces 30 derniers jours, et le coût de chaque réponse.",
         "sub": "Ce que votre équipe a demandé, et le coût de chaque réponse.",
         "figures": {
-            "label": "Afficher",
-            "all": "Toutes",
+            "all": "Requêtes",
             "success": "Avec réponse",
             "failed": "Échouées",
             "cost": "Coût"
@@ -16923,19 +16921,15 @@
         },
         "from": "Du",
         "to": "Au",
-        "filters": "Filtres",
         "filter": {
-            "status": "Résultat",
             "service": "Service",
             "country": "Pays",
             "costCenter": "Centre de coûts",
             "team": "Équipe",
-            "any": "Tous",
+            "any": "Toutes",
             "pending": "Sans réponse enregistrée",
             "clear": "Effacer les filtres"
         },
-        "download": "Télécharger",
-        "downloading": "Téléchargement",
         "day": {
             "today": "Aujourd’hui",
             "yesterday": "Hier"
@@ -16997,8 +16991,6 @@
         "someTime": "un moment",
         "asked": "Ce que vous avez demandé",
         "cameBack": "Ce qui est revenu",
-        "cost": "Ce que cela a coûté",
-        "credits": "Crédits",
         "gone": "La réponse n’est plus enregistrée.",
         "detailFailed": "La réponse n’a pas pu être chargée.",
         "notCharged": "Non débité",
@@ -17006,17 +16998,11 @@
         "exampleText": "Un exemple du mode Sandbox. Aucun crédit n’a été utilisé.",
         "again": "Demander à nouveau",
         "tryAgain": "Réessayer",
-        "full": "Voir la réponse complète",
+        "full": "Réponse complète",
         "short": "Voir moins",
-        "onlyFailed": "Seulement les échecs de ce service",
-        "api": "Pour l’API :",
+        "onlyFailed": "Seulement ses échecs",
         "copy": "Copier",
         "copied": "Copié",
-        "service": {
-            "title": "Ce service ({{period}})",
-            "requests": "Requêtes",
-            "failed": "Échouées"
-        },
         "records": {
             "none": "Aucun",
             "one": "1 enregistrement",
@@ -17026,12 +17012,6 @@
         "no": "Non",
         "more": "Voir plus",
         "services": "Services les plus utilisés",
-        "failedCount": "{{count}} en échec",
-        "x402": {
-            "title": "Payées avec des crédits.",
-            "text": "Les requêtes payées depuis un portefeuille (x402) ont leur propre liste.",
-            "link": "Les voir"
-        },
         "loading": "Chargement des requêtes",
         "loadFailed": "Les requêtes n’ont pas pu être chargées",
         "loadFailedText": "Vérifiez votre connexion et réessayez.",
@@ -17060,6 +17040,16 @@
             "city": "Ville",
             "status": "Statut",
             "photo": "Photo"
-        }
+        },
+        "status": {
+            "success": "Répondue",
+            "failed": "Échouée",
+            "pending": "Sans réponse"
+        },
+        "searched": "Recherché",
+        "time": "Heure",
+        "requests": "Requêtes",
+        "range": "{{shown}} sur {{total}}",
+        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période."
     }
 }

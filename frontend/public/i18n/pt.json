@@ -16899,12 +16899,10 @@
         }
     },
     "requestHistory": {
-        "title": "Histórico de consultas",
         "sub30": "O que sua equipe consultou nos últimos 30 dias e quanto custou cada resposta.",
         "sub": "O que sua equipe consultou e quanto custou cada resposta.",
         "figures": {
-            "label": "Mostrar",
-            "all": "Todas",
+            "all": "Consultas",
             "success": "Com resposta",
             "failed": "Com falha",
             "cost": "Custo"
@@ -16923,19 +16921,15 @@
         },
         "from": "De",
         "to": "Até",
-        "filters": "Filtros",
         "filter": {
-            "status": "Resultado",
             "service": "Serviço",
             "country": "País",
             "costCenter": "Centro de custo",
             "team": "Equipe",
-            "any": "Todos",
+            "any": "Todas",
             "pending": "Sem resposta salva",
             "clear": "Limpar filtros"
         },
-        "download": "Baixar",
-        "downloading": "Baixando",
         "day": {
             "today": "Hoje",
             "yesterday": "Ontem"
@@ -16997,8 +16991,6 @@
         "someTime": "um tempo",
         "asked": "O que você consultou",
         "cameBack": "O que voltou",
-        "cost": "Quanto custou",
-        "credits": "Créditos",
         "gone": "A resposta não está mais salva.",
         "detailFailed": "Não foi possível carregar a resposta.",
         "notCharged": "Não cobrada",
@@ -17006,17 +16998,11 @@
         "exampleText": "Um exemplo do modo Sandbox. Nenhum crédito foi usado.",
         "again": "Consultar de novo",
         "tryAgain": "Tentar de novo",
-        "full": "Ver a resposta completa",
+        "full": "Resposta completa",
         "short": "Ver menos",
-        "onlyFailed": "Só as que falharam neste serviço",
-        "api": "Para a API:",
+        "onlyFailed": "Só as falhas dele",
         "copy": "Copiar",
         "copied": "Copiado",
-        "service": {
-            "title": "Este serviço ({{period}})",
-            "requests": "Consultas",
-            "failed": "Com falha"
-        },
         "records": {
             "none": "Nenhum",
             "one": "1 registro",
@@ -17026,12 +17012,6 @@
         "no": "Não",
         "more": "Ver mais",
         "services": "Serviços mais usados",
-        "failedCount": "{{count}} com falha",
-        "x402": {
-            "title": "Pagas com créditos.",
-            "text": "As consultas pagas com uma carteira (x402) ficam em uma lista própria.",
-            "link": "Ver"
-        },
         "loading": "Buscando as consultas",
         "loadFailed": "Não foi possível carregar as consultas",
         "loadFailedText": "Verifique sua conexão e tente de novo.",
@@ -17060,6 +17040,16 @@
             "city": "Cidade",
             "status": "Situação",
             "photo": "Foto"
-        }
+        },
+        "status": {
+            "success": "Respondida",
+            "failed": "Falhou",
+            "pending": "Sem resposta"
+        },
+        "searched": "Buscado",
+        "time": "Hora",
+        "requests": "Consultas",
+        "range": "{{shown}} de {{total}}",
+        "serviceFails": "Este serviço falhou {{failed}} de {{requests}} vezes neste período."
     }
 }
