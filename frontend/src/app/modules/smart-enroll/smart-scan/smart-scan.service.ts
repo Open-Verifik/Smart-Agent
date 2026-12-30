@@ -448,6 +448,21 @@ export class SmartScanService {
             );
     }
 
+    /** What is read from a document type, and whether its scan asks for the back. */
+    getTemplateOf(documentTypeId: string, name = '') {
+        return this._httpClient
+            .get<{ data: PromptTemplate[] }>(`${this.apiUrl}/v2/prompt-templates`, {
+                params: { where_documentType: documentTypeId },
+                headers: this.authHeaders,
+            })
+            .pipe(
+                map((response) => {
+                    const rows = Array.isArray(response.data) ? response.data : [];
+                    return rows.find((row) => row.name === name) ?? rows[0] ?? null;
+                })
+            );
+    }
+
     /**
      * Prompt templates the account created through the API without a document type.
      * Those rows never appear in the document-type catalog.
