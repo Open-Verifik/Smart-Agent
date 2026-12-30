@@ -14,7 +14,7 @@ import { TemplateWordsService } from './template-words.service';
 /** Fields on the card before "Show all". */
 const FIRST_FIELDS = 12;
 
-/** The sample of a document and what is read from it, on a white card in both schemes. */
+/** The sample of a document and what is read from it. */
 @Component({
     selector: 'document-sample',
     standalone: true,
@@ -58,12 +58,15 @@ const FIRST_FIELDS = 12;
             }
         </ul>
         @if (shown().length < ordered().length) {
-            <button class="more" type="button" (click)="all.set(true)">
+            <button class="link" type="button" (click)="all.set(true)">
                 {{ 'templateCatalog.showAll' | transloco: { count: ordered().length } }}
             </button>
         }
     `,
-    styleUrls: ['./document-sample.component.scss'],
+    styleUrls: [
+        '../../../../../core/screen-design/admin-look.scss',
+        './document-sample.component.scss',
+    ],
 })
 export class DocumentSampleComponent {
     readonly words = inject(TemplateWordsService);
