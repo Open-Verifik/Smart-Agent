@@ -11,7 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -22,6 +22,7 @@ import { SubscriptionLike } from 'rxjs';
 import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { CompanyReviewComponent, PaperRequest } from './company-review/company-review.component';
 import { checksPassed } from './company-review/company-review.util';
+import { PersonCheckComponent } from './person-check/person-check.component';
 import { SmartBusinessService } from '../../smart-business.service';
 import type {
     BusinessMemberKYCRecord,
@@ -42,7 +43,6 @@ export interface PreviewModalItem {
     standalone: true,
     imports: [
         CommonModule,
-        RouterModule,
         MatButtonModule,
         MatIconModule,
         MatProgressSpinnerModule,
@@ -50,6 +50,7 @@ export interface PreviewModalItem {
         ClipboardModule,
         TranslocoModule,
         CompanyReviewComponent,
+        PersonCheckComponent,
     ],
     templateUrl: './company-record-detail.component.html',
     styleUrls: ['./company-record-detail.component.scss'],
@@ -114,6 +115,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     activeTransitionMemberId = signal<string>('');
     previewModalItem = signal<PreviewModalItem | null>(null);
 
+    private _companyScroll = 0;
     private _safeUrlCache = new Map<string, SafeResourceUrl>();
     private _boundDialogs = new WeakSet<HTMLDialogElement>();
 
@@ -262,54 +264,6 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         return category || 'Corporate Document';
     }
 
-    formatMemberRole(role: string | null | undefined): string {
-        const r = String(role || '').toLowerCase();
-        if (r === 'legal_representative') return 'Legal Representative';
-        if (r === 'beneficial_owner') return 'Beneficial Owner (UBO)';
-        if (r === 'director') return 'Board Director';
-        if (r === 'executive') return 'Executive Officer';
-        if (r === 'signatory') return 'Authorized Signatory';
-        return role || 'Legal Representative';
-    }
-
-    formatKycStep(step: string | null | undefined): string {
-        const s = String(step || '').toLowerCase();
-        if (s === 'completed' || s === 'end') return 'Completed';
-        if (s === 'liveness' || s === 'biometrics') return 'Liveness Selfie';
-        if (s === 'document' || s === 'documents') return 'Identity Document';
-        if (s === 'instructions' || s === '1') return 'Invited / Ready';
-        return step || 'In Progress';
-    }
-
-    memberOcrEntries(member: BusinessMemberKYCRecord | null | undefined): Array<{ label: string; value: string }> {
-        const ocr = member?.documentValidation?.OCRExtraction;
-        if (!ocr || typeof ocr !== 'object') return [];
-
-        const rows: Array<{ label: string; value: string }> = [];
-        const add = (label: string, rawVal: unknown) => {
-            if (rawVal === null || rawVal === undefined || rawVal === '') return;
-            if (typeof rawVal === 'object') return;
-            const cleaned = String(rawVal).split('|')[0].trim();
-            if (cleaned) rows.push({ label, value: cleaned });
-        };
-
-        add('First Name', ocr.firstName || ocr['First Name']);
-        add('Last Name', ocr.lastName || ocr['Last Name']);
-        add('Full Name', ocr.fullName || ocr['Full Name']);
-        add('Document Type', ocr.documentType || member?.documentValidation?.documentType);
-        add('Document Number', ocr.documentNumber || member?.documentValidation?.documentNumber);
-        add('Date of Birth', ocr.dateOfBirth || ocr['Date of Birth']);
-        add('Place of Birth', ocr.placeOfBirth || ocr['Place of Birth']);
-        add('Date of Expedition', ocr.dateOfExpedition || ocr['Date of Issue']);
-        add('Expiration Date', ocr.expirationDate || ocr['Expiration Date']);
-        add('Sex / Gender', ocr.sex || ocr.gender);
-        add('Blood Type', ocr.bloodType);
-        add('Height', ocr.height);
-        add('Nationality', ocr.nationality);
-
-        return rows;
-    }
-
     openDocumentPreview(doc: CorporateDocumentRecord, event?: Event): void {
         event?.stopPropagation();
         if (!doc?.fileUrl) return;
@@ -408,10 +362,19 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         );
     }
 
-    openFullKycRecord(member: BusinessMemberKYCRecord, event?: Event): void {
-        event?.stopPropagation();
-        if (!member?.kycAppRegistrationId || !this.projectId) return;
-        void this._router.navigate(['/smart-enroll/projects', this.projectId, 'records', member.kycAppRegistrationId]);
+    /** A person's page starts at its top, and going back returns to where the company's was left. */
+    private _scrollFor(direction: 'forward' | 'backward'): void {
+        if (typeof document === 'undefined') return;
+
+        let area = document.querySelector<HTMLElement>('company-record-detail')?.parentElement;
+
+        while (area && !(area.scrollHeight > area.clientHeight && /auto|scroll/.test(getComputedStyle(area).overflowY))) area = area.parentElement;
+
+        const scroller = area || document.scrollingElement;
+        if (!scroller) return;
+        if (direction === 'forward') this._companyScroll = scroller.scrollTop;
+        const top = direction === 'forward' ? 0 : this._companyScroll;
+        setTimeout(() => scroller.scrollTo({ behavior: 'instant', top }));
     }
 
     private _runDirectionalViewTransition(
@@ -422,6 +385,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     ): void {
         const doc = typeof document !== 'undefined' ? (document as any) : null;
         const applyUpdate = () => {
+            this._scrollFor(direction);
             updateFn();
             this._cdr?.detectChanges?.();
             this._cdr?.markForCheck?.();

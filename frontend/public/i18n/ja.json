@@ -14428,8 +14428,7 @@
                     "text": "確認結果を開いて内容を見てください。"
                 },
                 "idAnother": {
-                    "title": "{{name}}が使った身分証の内容が異なります",
-                    "text": "会社の入力：{{given}}。身分証：{{read}}。"
+                    "title": "{{name}}が使った身分証の内容が異なります"
                 },
                 "personToReview": {
                     "title": "{{name}}の本人確認は人による確認が必要です",
@@ -14444,8 +14443,7 @@
                     "text": "登記簿または書類には別の人が記載されています。"
                 },
                 "address": {
-                    "title": "住所が一致しません",
-                    "text": "会社の申告は{{company}}、別の情報では{{other}}です。"
+                    "title": "住所が一致しません"
                 },
                 "paperRejected": {
                     "title": "{{paper}}は却下されました",
@@ -14464,30 +14462,11 @@
                     "text": "入力内容と照らし合わせるものがありません。"
                 },
                 "paperAnother": {
-                    "title": "{{paper}}は別の会社のものです",
-                    "text": "読み取った内容：{{said}}。"
+                    "title": "{{paper}}は別の会社のものです"
                 },
                 "paperUnread": {
                     "title": "読み取れなかった書類：{{paper}}",
                     "text": "開いて、この会社の書類か確認してください。"
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "会社",
-                    "text": "公的登記簿で確認できました。"
-                },
-                "lists": {
-                    "title": "制裁リスト",
-                    "text": "一致なし。"
-                },
-                "owners": {
-                    "title": "所有者",
-                    "text": "確認済み：{{count}}/{{count}}"
-                },
-                "signer": {
-                    "title": "代表者",
-                    "text": "{{name}}は身分証と顔の確認を通過しました。"
                 }
             },
             "compare": {
@@ -14636,6 +14615,43 @@
                 "bylaws": "所有者がわかる書類",
                 "bank_document": "銀行の証明書",
                 "other": "その他"
+            },
+            "seal": {
+                "company": "会社",
+                "lists": "リスト",
+                "owners": "所有者",
+                "signer": "代表者",
+                "papers": "書類"
+            },
+            "proof": {
+                "idSays": "身分証の内容",
+                "ownerSays": "所有者の回答",
+                "paperSays": "この書類の内容",
+                "share": "持分",
+                "noPhotos": "この確認の写真はありません。"
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}}は身分証と顔の確認を通過しました",
+                    "look": "{{name}}の本人確認は人による確認が必要です",
+                    "bad": "{{name}}は身分証と顔の確認を通過しませんでした",
+                    "none": "{{name}}は身分証と顔の確認を完了していません",
+                    "another": "{{name}}が使った身分証の内容が異なります"
+                },
+                "text": "会社の入力内容と身分証の内容を並べて表示します。",
+                "notYet": "確認が完了すると、写真と身分証がここに表示されます。",
+                "more": "身分証のその他の内容",
+                "finished": "確認日",
+                "field": {
+                    "birthplace": "出生地",
+                    "nationality": "国籍",
+                    "issued": "発行日",
+                    "expires": "有効期限",
+                    "sex": "性別",
+                    "blood": "血液型",
+                    "height": "身長"
+                },
+                "yes": "はい"
             }
         }
     },

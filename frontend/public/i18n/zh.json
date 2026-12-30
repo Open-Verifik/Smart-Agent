@@ -14428,8 +14428,7 @@
                     "text": "打开核验记录查看原因。"
                 },
                 "idAnother": {
-                    "title": "{{name}} 使用的证件内容不一致",
-                    "text": "公司提供的是 {{given}}。证件上是 {{read}}。"
+                    "title": "{{name}} 使用的证件内容不一致"
                 },
                 "personToReview": {
                     "title": "{{name}} 的身份核验需要人工查看",
@@ -14444,8 +14443,7 @@
                     "text": "登记处或文件中写的是其他人。"
                 },
                 "address": {
-                    "title": "地址不一致",
-                    "text": "公司填写的是 {{company}}，我们还查到 {{other}}。"
+                    "title": "地址不一致"
                 },
                 "paperRejected": {
                     "title": "{{paper}}已被拒绝",
@@ -14464,30 +14462,11 @@
                     "text": "没有可与其填写内容对照的资料。"
                 },
                 "paperAnother": {
-                    "title": "{{paper}}属于另一家公司",
-                    "text": "我们读取到的内容：{{said}}。"
+                    "title": "{{paper}}属于另一家公司"
                 },
                 "paperUnread": {
                     "title": "无法读取：{{paper}}",
                     "text": "请打开文件，确认它属于这家公司。"
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "公司",
-                    "text": "官方登记处已确认。"
-                },
-                "lists": {
-                    "title": "制裁名单",
-                    "text": "无匹配。"
-                },
-                "owners": {
-                    "title": "所有者",
-                    "text": "已核验：{{count}}/{{count}}"
-                },
-                "signer": {
-                    "title": "代表人",
-                    "text": "{{name}} 已通过证件和人脸核验。"
                 }
             },
             "compare": {
@@ -14636,6 +14615,43 @@
                 "bylaws": "显示所有者的文件",
                 "bank_document": "银行证明",
                 "other": "其他"
+            },
+            "seal": {
+                "company": "公司",
+                "lists": "名单",
+                "owners": "所有者",
+                "signer": "代表人",
+                "papers": "文件"
+            },
+            "proof": {
+                "idSays": "证件内容",
+                "ownerSays": "所有者的说法",
+                "paperSays": "此文件内容",
+                "share": "持股比例",
+                "noPhotos": "本次核验没有照片。"
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} 已通过证件和人脸核验",
+                    "look": "{{name}} 的身份核验需要人工查看",
+                    "bad": "{{name}} 未通过证件和人脸核验",
+                    "none": "{{name}} 尚未完成证件和人脸核验",
+                    "another": "{{name}} 使用的证件内容不一致"
+                },
+                "text": "公司填写的内容与证件内容并排显示。",
+                "notYet": "核验完成后，照片和证件会显示在这里。",
+                "more": "证件上的其他内容",
+                "finished": "核验日期",
+                "field": {
+                    "birthplace": "出生地",
+                    "nationality": "国籍",
+                    "issued": "签发日期",
+                    "expires": "有效期至",
+                    "sex": "性别",
+                    "blood": "血型",
+                    "height": "身高"
+                },
+                "yes": "是"
             }
         }
     },

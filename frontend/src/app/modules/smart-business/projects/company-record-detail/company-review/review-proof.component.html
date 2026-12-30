@@ -1,0 +1,56 @@
+@let p = proof();
+
+<div class="proof" [class.proof--both]="p.rows.length && p.photos.length === 1">
+    @if (p.rows.length || p.lists.length) {
+        <div class="said">
+            @if (p.lists.length) {
+                <p class="lists">
+                    <span>{{ 'smartBusiness.review.sources.list.bad' | transloco }}:</span>
+                    @for (code of p.lists; track code) {
+                        <strong>{{ listTitleKey(code) ? (listTitleKey(code) | transloco) : readable(code) }}</strong>
+                    }
+                </p>
+            }
+            @if (p.rows.length) {
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="unseen">{{ 'smartBusiness.review.compare.fact' | transloco }}</span></th>
+                            @for (column of p.columns; track column) {
+                                <th scope="col">{{ column | transloco }}</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of p.rows; track row.labelKey) {
+                            <tr>
+                                <th scope="row">{{ row.labelKey | transloco }}</th>
+                                @for (words of row.values; track $index; let column = $index) {
+                                    <td [attr.data-label]="p.columns[column] | transloco">
+                                        <span>
+                                            @for (word of words; track $index) {
+                                                @if (word.differs) {<mark>{{ word.text }}</mark>} @else {{{ word.text }}}{{ ' ' }}
+                                            } @empty {
+                                                <span class="blank">{{ (p.blanks?.[column] || 'smartBusiness.review.compare.nothing') | transloco }}</span>
+                                            }
+                                        </span>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+    @if (p.photos.length) {
+        <div class="photos">
+            @for (photo of p.photos; track photo.url) {
+                <button type="button" [class.is-portrait]="photo.isPortrait" (click)="openPhoto.emit(photo)">
+                    <img [src]="photo.url" alt="" />
+                    <span>{{ photo.labelKey ? (photo.labelKey | transloco) : photoName() }}</span>
+                </button>
+            }
+        </div>
+    }
+</div>

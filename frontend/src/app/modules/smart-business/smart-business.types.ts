@@ -346,7 +346,7 @@ export interface CompanyReviewData {
     isSent: boolean;
     log: ReviewLogEntry[];
     /** Papers the company said it doesn't have, with its reason. */
-    missingPapers: { documentType: string; reason: string }[];
+    missingPapers: { category?: string; documentType: string; reason: string }[];
     /** Null when the registry gave nothing to compare. */
     registry: RegistryFacts | null;
     /** Why the registry didn't confirm the company. Empty when it did, or when nobody asked it. */
