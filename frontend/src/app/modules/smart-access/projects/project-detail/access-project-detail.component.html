@@ -1750,13 +1750,13 @@
                                         }
                                     </p>
                                     @if (oldRedirectUrl(); as oldUrl) {
-                                        <div class="mt-2 flex flex-col items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-100">
-                                            <p class="font-semibold">{{ t('smartAccessProjects.detail.oldRedirect.title') }}</p>
-                                            <p class="break-all font-mono">{{ oldUrl }}</p>
+                                        <div class="mt-2 flex flex-col items-start gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-xs text-stone-600 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-stone-300">
+                                            <p class="font-semibold text-stone-900 dark:text-stone-50">{{ t('smartAccessProjects.detail.oldRedirect.title') }}</p>
+                                            <p class="break-all font-mono text-stone-800 dark:text-stone-100">{{ oldUrl }}</p>
                                             <p>{{ t('smartAccessProjects.detail.oldRedirect.body') }}</p>
                                             <button
                                                 type="button"
-                                                class="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-600 dark:bg-gray-900 dark:text-amber-100 dark:hover:bg-gray-800"
+                                                class="rounded-lg border border-blue-300 bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-gray-900 dark:text-blue-200 dark:hover:bg-gray-800"
                                                 [disabled]="redirectSaving()"
                                                 (click)="useOldRedirectUrl()"
                                             >
