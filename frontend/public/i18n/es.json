@@ -6847,6 +6847,7 @@
             "integrationsTitle": "Después del acceso",
             "integrationsSubtitle": "A dónde se redirige al usuario después de un inicio de sesión exitoso.",
             "notInThisAccount": "No podemos abrir este proyecto desde la cuenta con la que iniciaste sesión. Puede ser de otra cuenta o haber sido eliminado. Cambia de cuenta e inténtalo de nuevo.",
+            "noSignInSettings": "No se cambió nada. Este proyecto aún no tiene ajustes de inicio de sesión. Termina primero su configuración.",
             "redirectSave": {
                 "saved": "Guardado. Las personas van a esta dirección después de iniciar sesión.",
                 "cleared": "Guardado. Ahora las personas se quedan en la página de confirmación después de iniciar sesión.",

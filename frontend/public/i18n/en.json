@@ -6847,6 +6847,7 @@
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
             "notInThisAccount": "We can't open this project from the account you're signed in to. It may belong to another account, or it may have been deleted. Switch accounts and try again.",
+            "noSignInSettings": "Nothing was changed. This project has no sign-in settings yet. Finish its setup first.",
             "redirectSave": {
                 "saved": "Saved. People go to this address after they sign in.",
                 "cleared": "Saved. People now stay on the confirmation page after they sign in.",

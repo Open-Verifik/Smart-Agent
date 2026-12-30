@@ -49,6 +49,7 @@ import type {
     SmartLinkSessionRecord,
     SmartLinkSessionState,
 } from '../smart-links.types';
+import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
 
 type DatePreset = 'all' | 'today' | 'thisWeek' | 'lastWeek' | 'thisMonth' | 'custom';
 type DocFilter = 'all' | 'true' | 'false';
@@ -102,6 +103,7 @@ const DATE_PRESETS: DatePreset[] = ['all', 'today', 'thisWeek', 'lastWeek', 'thi
 export class SmartLinkSessionsComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
+    private _unopened = inject(UnopenedProjectService);
     private _service = inject(SmartLinksService);
     private _dialog = inject(MatDialog);
     private _clipboard = inject(Clipboard);
@@ -177,6 +179,7 @@ export class SmartLinkSessionsComponent implements OnInit, OnDestroy {
 
         this._service.getSmartLinkProject(this.projectId).subscribe({
             next: (proj) => {
+                if (!proj) this._unopened.leave('/smart-links/projects');
                 this.projectName.set(proj?.name ?? null);
                 this._cdr.markForCheck();
             },
