@@ -75,6 +75,15 @@ describe('company review', () => {
         expect(ids(withRead({ legalName: 'Tostadora Luna Clara', taxId: '900.123.456-1' }))).toEqual([]);
     });
 
+    it('shows both sides when the ID of a person has another name or number', () => {
+        const documentValidation = { documentNumber: '99', OCRExtraction: { documentNumber: '99|2', fullName: 'JUAN RIVAS' } };
+        const member = person({ documentValidation, idMatch: { isMismatch: true, name: 'mismatch', number: 'mismatch' }, kycStatus: 'NEEDS_MANUAL_VERIFICATION' });
+
+        expect(findingsOf(file({ representatives: [member] }))).toEqual([
+            { id: 'idAnother', params: { given: 'Valeria Montes Ruiz, 1', name: 'Valeria Montes Ruiz', read: 'JUAN RIVAS, 99' }, section: 'owners' },
+        ]);
+    });
+
     it('asks the reviewer to open a paper that nobody has read, until one is approved', () => {
         const [good] = file().documents;
         const unread = { ...good, ocrData: { fields: [], legalName: '', taxId: '' } };

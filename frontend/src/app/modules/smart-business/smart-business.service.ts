@@ -421,6 +421,7 @@ export class SmartBusinessService {
                         : null,
                     failedTries: Array.isArray(m?.failedKycAppRegistrations) ? m.failedKycAppRegistrations.length : 0,
                     documentValidation: kd.documentValidation || null,
+                    idMatch: m?.idMatch || null,
                     inviteSentAt: m?.inviteSentAt || m?.invitedAt,
                     verifiedAt: kd.verifiedAt || m?.verifiedAt || m?.completedAt,
                     inviteUrl:
