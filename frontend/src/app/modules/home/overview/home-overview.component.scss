@@ -10,6 +10,15 @@ h1 {
     overflow-wrap: anywhere;
 }
 
+/* The switch sits beside the greeting, and under it on a phone. */
+.hello {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
 header p {
     margin-top: 2px;
     color: var(--soft);
@@ -235,6 +244,114 @@ h2 {
     margin-top: 20px;
 }
 
+/* The last things you worked on: a card each, and all of it opens. */
+.recent__title {
+    margin-bottom: 8px;
+}
+
+.recent {
+    display: grid;
+    gap: 8px;
+}
+
+.recent__item {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 0 12px;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+
+    &:hover {
+        border-color: var(--blue);
+        box-shadow: 0 4px 14px rgb(0 0 0 / 7%);
+
+        .recent__open {
+            color: var(--blue);
+        }
+    }
+}
+
+.recent__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--picked);
+    color: var(--blue);
+
+    svg {
+        width: 21px;
+        height: 21px;
+        stroke-width: 1.7;
+    }
+}
+
+.recent__words {
+    min-width: 0;
+    color: var(--soft);
+    font-size: 13px;
+
+    > span {
+        display: block;
+    }
+
+    b {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+.recent__open {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--soft);
+    font-size: 13px;
+    font-weight: 500;
+
+    span {
+        display: none;
+    }
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.recent__none {
+    padding: 16px;
+    color: var(--soft);
+}
+
+/* Opened further down the page. Tall enough to come to the top while its content still loads. */
+.part--asked {
+    min-height: calc(100vh - 24px);
+    scroll-margin-top: 16px;
+
+    &:focus {
+        outline: 0;
+    }
+
+    > .link {
+        margin-bottom: 4px;
+    }
+}
+
 .start__buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -344,5 +461,30 @@ h2 {
 
     .lines {
         margin-top: 20px;
+    }
+}
+
+/* Side by side where each one has room for its name. */
+@media (min-width: 1100px) {
+    .recent {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+
+    .recent__item {
+        grid-template-rows: auto 1fr;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .recent__words {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        align-self: start;
+    }
+
+    .recent__open span {
+        display: inline;
     }
 }

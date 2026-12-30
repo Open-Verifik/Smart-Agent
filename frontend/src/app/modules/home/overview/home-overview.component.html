@@ -1,21 +1,24 @@
 @let now = moment();
 
-<header>
-    <h1>
-        @if (now === 'first') {
-            {{ 'home.overview.first.title' | transloco }}
-        } @else {
-            {{
-                'home.welcome.greeting'
-                    | transloco: { name: name() || ('home.welcome.fallbackName' | transloco) }
-            }}
+<header class="hello">
+    <div>
+        <h1>
+            @if (now === 'first') {
+                {{ 'home.overview.first.title' | transloco }}
+            } @else {
+                {{
+                    'home.welcome.greeting'
+                        | transloco: { name: name() || ('home.welcome.fallbackName' | transloco) }
+                }}
+            }
+        </h1>
+        @if (now === 'waiting') {
+            <p>{{ headline() }}</p>
+        } @else if (now === 'clear') {
+            <p>{{ 'home.overview.clear.title' | transloco }}</p>
         }
-    </h1>
-    @if (now === 'waiting') {
-        <p>{{ headline() }}</p>
-    } @else if (now === 'clear') {
-        <p>{{ 'home.overview.clear.title' | transloco }}</p>
-    }
+    </div>
+    <design-switch />
 </header>
 
 @switch (now) {
@@ -188,6 +191,7 @@
             </dl>
             <div class="links">
                 <button
+                    #chartsLink
                     type="button"
                     class="link"
                     [attr.aria-expanded]="isOpen('charts')"
@@ -219,30 +223,65 @@
 
         <ng-container [ngTemplateOutlet]="quests" />
 
-        <section class="card part-card">
-            <h2>{{ 'home.overview.recent.title' | transloco }}</h2>
+        <section>
+            <h2 class="recent__title">{{ 'home.overview.recent.title' | transloco }}</h2>
             @if (recent(); as work) {
-                @for (item of work.items; track item.kind + item.id) {
-                    <div class="row">
-                        <div>
-                            <h3>{{ item.name }}</h3>
-                            <p>
-                                {{
-                                    'home.overview.recent.' + item.kind
-                                        | transloco: { when: touched(item) }
-                                }}
-                            </p>
-                        </div>
-                        <button type="button" class="link" (click)="openRecent(item)">
-                            {{ 'home.overview.open' | transloco
-                            }}<span class="sr-only"> {{ item.name }}</span>
-                        </button>
-                    </div>
-                } @empty {
-                    <p class="row row--empty">{{ 'home.overview.recent.empty' | transloco }}</p>
+                @if (work.items.length) {
+                    <ul class="recent">
+                        @for (item of work.items; track item.kind + item.id) {
+                            <li>
+                                <button
+                                    type="button"
+                                    class="card recent__item"
+                                    (click)="openRecent(item)"
+                                >
+                                    <span class="recent__icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            @switch (item.kind) {
+                                                @case ('project') {
+                                                    <path
+                                                        d="M9.5 11.5a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3.500 19.500c.4-3.300 2.800-5 6-5s5.600 1.700 6 5M16 9.500l1.800 1.800 3.200-3.600"
+                                                    />
+                                                }
+                                                @case ('report') {
+                                                    <path
+                                                        d="M7 3.500h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20zM14 3.500V8h4M10 17v-2.500M12.500 17v-5M15 17v-3.500"
+                                                    />
+                                                }
+                                                @default {
+                                                    <path
+                                                        d="M5 5.500h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4.500 3.500v-3.500H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM8 9.500h8M8 12.500h5"
+                                                    />
+                                                }
+                                            }
+                                        </svg>
+                                    </span>
+                                    <span class="recent__words">
+                                        <b>{{ item.name }}</b>
+                                        <span>{{
+                                            'home.overview.recent.' + item.kind
+                                                | transloco: { when: touched(item) }
+                                        }}</span>
+                                    </span>
+                                    <span class="recent__open">
+                                        <span>{{ 'home.overview.open' | transloco }}</span>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                } @else {
+                    <p class="card recent__none">
+                        {{ 'home.overview.recent.empty' | transloco }}
+                    </p>
                 }
             } @else {
-                <p class="row row--empty" role="status">{{ 'home.stats.loading' | transloco }}</p>
+                <p class="card recent__none" role="status">
+                    {{ 'home.stats.loading' | transloco }}
+                </p>
             }
         </section>
     }
@@ -264,6 +303,7 @@
             </div>
         }
         <button
+            #toolsLink
             type="button"
             class="link start__all"
             [attr.aria-expanded]="isOpen('tools')"
@@ -277,11 +317,21 @@
     </section>
 </div>
 @if (isOpen('charts')) {
-    <div class="part"><ng-container [ngTemplateOutlet]="chartsPanel()" /></div>
+    <section #charts class="part part--asked" tabindex="-1">
+        <button type="button" class="link" (click)="toggle('charts')">
+            {{ 'home.overview.month.hideCharts' | transloco }}
+        </button>
+        <ng-container [ngTemplateOutlet]="chartsPanel()" />
+    </section>
 }
 
 @if (isOpen('tools')) {
-    <div class="part"><ng-container [ngTemplateOutlet]="toolsPanel()" /></div>
+    <section #tools class="part part--asked" tabindex="-1">
+        <button type="button" class="link" (click)="toggle('tools')">
+            {{ 'home.overview.start.hideAll' | transloco }}
+        </button>
+        <ng-container [ngTemplateOutlet]="toolsPanel()" />
+    </section>
 }
 
 <div class="card lines">
