@@ -19,6 +19,7 @@ import { Subscription } from 'rxjs';
 
 import { Attachment } from '../../../../../../core/services/attachment.service';
 import { FileDropZoneComponent } from '../../../../../../shared/file-drop-zone/file-drop-zone.component';
+import { BackgroundStylePickerComponent } from '../../../../../../shared/backdrop/background-style-picker.component';
 import { SwatchPickerComponent } from '../../../../../../shared/swatch-picker/swatch-picker.component';
 import {
     parseVerifyStyle,
@@ -26,7 +27,7 @@ import {
     VerifyStyleColorDefaults,
 } from '../../preview/preview-verify-shell/verify-style';
 import { canChooseV4 } from '../../../enrollment-client.util';
-import { V4_DEFAULT_FIELD } from '../../preview/preview-v4/v4-palette';
+import { V4_DEFAULT_FIELD, v4Palette } from '../../preview/preview-v4/v4-palette';
 import { VerifyStylePickerComponent } from '../../../verify-style-picker.component';
 
 type BrandImage = 'logo' | 'logoOnWhite' | 'image';
@@ -56,6 +57,7 @@ const TWO_MEGABYTES = 2 * 1024 * 1024;
         MatSnackBarModule,
         TranslocoModule,
         FileDropZoneComponent,
+        BackgroundStylePickerComponent,
         SwatchPickerComponent,
         VerifyStylePickerComponent,
     ],
@@ -259,6 +261,14 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
     /** v4 has no banner and works out every color from the button's, so the rest isn't asked. */
     get isV4(): boolean {
         return this.offersV4 && this.enrollmentClientControl?.value === 'v4';
+    }
+
+    get backgroundStyleControl(): FormControl | null {
+        return (this.brandingFormGroup?.get('backgroundStyle') as FormControl) || null;
+    }
+
+    get v4Colors(): Record<string, string> {
+        return v4Palette(this.brandingFormGroup?.get('buttonColor')?.value, this.brandingFormGroup?.get('buttonTextColor')?.value);
     }
 
     get flowOrderControl(): FormControl | null {

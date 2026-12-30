@@ -1,4 +1,20 @@
 {
+    "backgroundStyle": {
+        "title": "페이지 배경",
+        "subtitle": "모두 버튼 색상에서 만들어집니다. 배경 위의 글자는 항상 읽기 쉽습니다.",
+        "solid": "단색",
+        "solid_detail": "버튼 색상 그대로",
+        "frost": "서리 유리",
+        "frost_detail": "밝고 부드러운 유리",
+        "night": "밤 유리",
+        "night_detail": "어둡고 빛나는 유리",
+        "crystal": "크리스털",
+        "crystal_detail": "골이 진 유리 뒤의 브랜드 색상",
+        "aurora": "오로라",
+        "aurora_detail": "흰 바탕에 옅은 빛의 커튼",
+        "silk": "실크",
+        "silk_detail": "붓으로 쓸어 낸 듯한 색 띠"
+    },
     "appFooter": {
         "apiDocumentation": "API 문서",
         "privacyPolicy": "개인정보 처리방침",

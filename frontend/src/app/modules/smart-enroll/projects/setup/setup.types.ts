@@ -23,6 +23,8 @@ export interface DataProtection {
 
 export interface Branding {
     backgroundColor: string;
+    /** What v4 and the door have behind them: solid, frost, night, crystal, aurora or silk. */
+    backgroundStyle?: string | null;
     buttonColor?: string;
     buttonTextColor?: string;
     image?: string | null;

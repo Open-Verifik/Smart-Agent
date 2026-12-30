@@ -17,6 +17,8 @@ import { FormGroup } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 
+import { Backdrop, backdropOf, backdropPalette } from 'app/shared/backdrop/backdrop';
+import { PageBackdropComponent } from 'app/shared/backdrop/page-backdrop.component';
 import { DEFAULT_PHONE_COUNTRY_CODE } from 'app/core/constants/phone-country-codes.constant';
 import { PreviewView } from '../../setup.service';
 import { Branding } from '../../setup.types';
@@ -57,7 +59,7 @@ const SAMPLE = { email: 'ana@example.com', firstName: 'Ana', lastName: 'Torres',
 @Component({
     selector: 'preview-v4',
     standalone: true,
-    imports: [CommonModule, TranslocoModule, V4ArtComponent, V4PassComponent],
+    imports: [CommonModule, PageBackdropComponent, TranslocoModule, V4ArtComponent, V4PassComponent],
     templateUrl: './preview-v4.component.html',
     styleUrls: ['./preview-v4.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -119,7 +121,13 @@ export class PreviewV4Component implements OnInit, OnChanges, AfterViewInit, OnD
     }
 
     get palette(): Record<string, string> {
-        return v4Palette(this.branding?.buttonColor, this.branding?.buttonTextColor);
+        const palette = v4Palette(this.branding?.buttonColor, this.branding?.buttonTextColor);
+
+        return { ...palette, ...backdropPalette(this.backdrop, palette) };
+    }
+
+    get backdrop(): Backdrop {
+        return backdropOf(this.branding?.backgroundStyle);
     }
 
     // What the project asks for -------------------------------------------------------------------------------------

@@ -9,10 +9,14 @@
 
     <div class="stage" #stage>
         <div class="fit" [style.width.px]="frame.width * scale" [style.height.px]="frame.height * scale">
+            @if (backdrop !== 'solid') {
+                <page-backdrop [backdrop]="backdrop" [color]="palette['--field']" [isDark]="palette['--on-field'] === '#ffffff'"></page-backdrop>
+            }
             <div
                 class="v4"
                 [attr.data-device]="device"
                 [attr.data-layout]="layout"
+                [attr.data-backdrop]="backdrop === 'solid' ? null : backdrop"
                 [ngStyle]="palette"
                 [style.width.px]="frame.width"
                 [style.height.px]="frame.height"

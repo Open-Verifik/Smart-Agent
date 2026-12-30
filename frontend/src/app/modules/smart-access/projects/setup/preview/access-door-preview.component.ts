@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 
+import { backdropOf, backdropPalette } from 'app/shared/backdrop/backdrop';
+import { PageBackdropComponent } from 'app/shared/backdrop/page-backdrop.component';
 import { doorPalette } from './door-palette.util';
 
 export type DoorPreviewWay = 'face' | 'passkey' | 'code' | 'link';
@@ -16,11 +18,14 @@ const ICONS: Record<DoorPreviewWay, string> = {
 @Component({
     selector: 'access-door-preview',
     standalone: true,
-    imports: [TranslocoModule],
+    imports: [PageBackdropComponent, TranslocoModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './access-door-preview.component.scss',
     template: `
-        <div *transloco="let t" class="page" data-testid="door-preview" [class.is-wide]="isWide()" [style]="palette()">
+        <div *transloco="let t" class="page" data-testid="door-preview" [class.is-wide]="isWide()" [attr.data-backdrop]="backdrop() === 'solid' ? null : backdrop()" [style]="palette()">
+            @if (backdrop() !== 'solid') {
+                <page-backdrop [backdrop]="backdrop()" [color]="palette()['--field']" [isDark]="palette()['--on'] === '#ffffff'"></page-backdrop>
+            }
             <div class="stage">
                 <div class="door" aria-hidden="true">
                     <div class="leaf">
@@ -57,11 +62,17 @@ const ICONS: Record<DoorPreviewWay, string> = {
 })
 export class AccessDoorPreviewComponent {
     app = input('');
+    backgroundStyle = input<string | null | undefined>('');
     color = input<string | null | undefined>('');
     isWide = input(false);
     logo = input('');
     ways = input<DoorPreviewWay[]>([]);
 
     readonly icons = ICONS;
-    readonly palette = computed(() => doorPalette(this.color()));
+    readonly backdrop = computed(() => backdropOf(this.backgroundStyle()));
+    readonly palette = computed(() => {
+        const palette = doorPalette(this.color());
+
+        return { ...palette, ...backdropPalette(this.backdrop(), palette) };
+    });
 }
