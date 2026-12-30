@@ -53,7 +53,7 @@
                     </span>
                     <label class="image-drop">
                         @if (wizard.frontImage) {
-                            <img class="image-drop__preview" [src]="wizard.frontImage" alt="" />
+                            <img class="image-drop__preview" [src]="wizard.sampleOf('front')" alt="" />
                         } @else {
                             <mat-icon>upload</mat-icon>
                         }
@@ -71,7 +71,7 @@
                         </span>
                         <label class="image-drop">
                             @if (wizard.backImage) {
-                                <img class="image-drop__preview" [src]="wizard.backImage" alt="" />
+                                <img class="image-drop__preview" [src]="wizard.sampleOf('back')" alt="" />
                             } @else {
                                 <mat-icon>upload</mat-icon>
                             }
