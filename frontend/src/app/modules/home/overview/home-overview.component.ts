@@ -13,7 +13,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { SEAL_PATH } from 'app/modules/smart-enroll/projects/record-review/seal-path';
 import { catchError, map, of, switchMap } from 'rxjs';
 import type { UsageTotals } from '../home.service';
 import { HomeOverviewService } from './home-overview.service';
@@ -49,7 +48,7 @@ const signedInUserId = (): string => {
     standalone: true,
     imports: [DecimalPipe, NgTemplateOutlet, RouterLink, TranslocoPipe],
     templateUrl: './home-overview.component.html',
-    styleUrls: ['./home-overview.component.scss'],
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './home-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeOverviewComponent {
@@ -90,7 +89,6 @@ export class HomeOverviewComponent {
     readonly waiting = toSignal(this._overview.waiting());
     readonly recent = toSignal(this._overview.recent(signedInUserId()));
 
-    readonly sealPath = SEAL_PATH;
     readonly freeSignIns = FREE_SIGN_INS;
 
     readonly moment = computed<HomeMoment>(() => {
