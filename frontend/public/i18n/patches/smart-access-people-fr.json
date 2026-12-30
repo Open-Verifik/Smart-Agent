@@ -60,6 +60,30 @@
             "directory_busy": "Une autre modification de cette liste est en cours. Réessayez dans un instant.",
             "directory_name_in_use": "Vous avez déjà une liste portant ce nom.",
             "other": "Enregistrement impossible. Réessayez."
+        },
+        "list": {
+            "selected": "Personne sélectionnée",
+            "view": "Affichage de la liste",
+            "actions_for": "Actions pour {{name}}",
+            "copy_id": "Copier l’ID",
+            "copied": "Copié",
+            "last_method": "Dernière connexion avec",
+            "sign_ins": "Connexions",
+            "first_seen": "Première visite",
+            "external_id": "ID externe",
+            "none_match": "Personne ne correspond à ces filtres.",
+            "clear": "Effacer les filtres",
+            "methods": {
+                "email": "E-mail",
+                "phone": "Téléphone",
+                "face": "Visage",
+                "magic_link": "Lien par e-mail"
+            },
+            "block_title": "Bloquer {{name}} ?",
+            "block_body": "Ses sessions ouvertes prennent fin et la connexion est impossible jusqu’au déblocage.",
+            "erase_title": "Supprimer {{name}} ?",
+            "erase_body": "Son compte, ses sessions et ses passkeys sont effacés définitivement. Cette action est irréversible.",
+            "all_projects": "Cela s’applique aux {{count}} projets qui partagent cette liste."
         }
     }
 }

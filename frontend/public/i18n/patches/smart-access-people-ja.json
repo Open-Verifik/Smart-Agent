@@ -60,6 +60,30 @@
             "directory_busy": "このリストは別の変更を処理中です。少し待ってから再試行してください。",
             "directory_name_in_use": "同じ名前のリストがすでにあります。",
             "other": "保存できませんでした。もう一度お試しください。"
+        },
+        "list": {
+            "selected": "選択中のユーザー",
+            "view": "リストの表示形式",
+            "actions_for": "{{name}} の操作",
+            "copy_id": "ID をコピー",
+            "copied": "コピーしました",
+            "last_method": "前回のログイン方法",
+            "sign_ins": "ログイン回数",
+            "first_seen": "初回ログイン",
+            "external_id": "外部 ID",
+            "none_match": "条件に一致するユーザーはいません。",
+            "clear": "フィルターをクリア",
+            "methods": {
+                "email": "メール",
+                "phone": "電話番号",
+                "face": "顔認証",
+                "magic_link": "メールのリンク"
+            },
+            "block_title": "{{name}} をブロックしますか？",
+            "block_body": "開いているセッションは終了し、ブロックを解除するまでログインできません。",
+            "erase_title": "{{name}} を削除しますか？",
+            "erase_body": "アカウント、セッション、パスキーは完全に消去されます。元に戻せません。",
+            "all_projects": "このリストを共有する {{count}} 件のプロジェクトすべてに適用されます。"
         }
     }
 }
