@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { samplePicture } from '../document-samples.util';
 import { SmartScanService } from '../smart-scan.service';
 import type { AppFeatureOption, DocumentType, DocumentTypeField, PromptTemplate } from '../smart-scan.types';
 import { DocumentTypeWizardDetailsComponent } from './document-type-wizard-details.component';
@@ -384,6 +385,12 @@ export class DocumentTypeWizardComponent implements OnInit {
             this._cdr.markForCheck();
         };
         reader.readAsDataURL(file);
+    }
+
+    /** What is saved stays the address the document has. Only the picture on the page changes. */
+    sampleOf(side: 'front' | 'back'): string | undefined {
+        const { code, frontImage, backImage } = this;
+        return samplePicture({ code, client: this.openedAsEdit ? 'own' : null, frontImage, backImage }, side);
     }
 
     get frontFields(): DocumentTypeField[] {

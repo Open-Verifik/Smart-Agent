@@ -118,16 +118,16 @@
                                     >
                                         <div class="scan-tool-doc-card">
                                             <div class="scan-tool-doc-card__media">
-                                                @if (flippedCardId === row.documentType._id && row.documentType.backImage) {
+                                                @if (flippedCardId === row.documentType._id && sampleOf(row.documentType, 'back')) {
                                                     <img
-                                                        [src]="row.documentType.backImage"
+                                                        [src]="sampleOf(row.documentType, 'back')"
                                                         [alt]="row.documentType.name + ' (back)'"
                                                         class="h-full w-full object-contain"
                                                         loading="lazy"
                                                     />
-                                                } @else if (row.documentType.frontImage) {
+                                                } @else if (sampleOf(row.documentType, 'front')) {
                                                     <img
-                                                        [src]="row.documentType.frontImage"
+                                                        [src]="sampleOf(row.documentType, 'front')"
                                                         [alt]="row.documentType.name"
                                                         class="h-full w-full object-contain"
                                                         loading="lazy"
@@ -153,7 +153,7 @@
                                                         <mat-icon class="icon-size-4">edit</mat-icon>
                                                     </button>
                                                 }
-                                                @if (row.documentType.backImage) {
+                                                @if (sampleOf(row.documentType, 'back')) {
                                                     <button
                                                         type="button"
                                                         mat-icon-button
@@ -373,16 +373,16 @@
                                 >
                                     <div class="scan-tool-doc-card">
                                         <div class="scan-tool-doc-card__media">
-                                            @if (flippedCardId === dt._id && dt.backImage) {
+                                            @if (flippedCardId === dt._id && sampleOf(dt, 'back')) {
                                                 <img
-                                                    [src]="dt.backImage"
+                                                    [src]="sampleOf(dt, 'back')"
                                                     [alt]="dt.name + ' (back)'"
                                                     class="h-full w-full object-contain"
                                                     loading="lazy"
                                                 />
-                                            } @else if (dt.frontImage) {
+                                            } @else if (sampleOf(dt, 'front')) {
                                                 <img
-                                                    [src]="dt.frontImage"
+                                                    [src]="sampleOf(dt, 'front')"
                                                     [alt]="dt.name"
                                                     class="h-full w-full object-contain"
                                                     loading="lazy"
@@ -410,7 +410,7 @@
                                                     <mat-icon class="icon-size-4">edit</mat-icon>
                                                 </button>
                                             }
-                                            @if (dt.backImage) {
+                                            @if (sampleOf(dt, 'back')) {
                                                 <button
                                                     type="button"
                                                     mat-icon-button
