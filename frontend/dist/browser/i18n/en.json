@@ -341,7 +341,7 @@
         "strategy": "Strategy",
         "loadingTemplates": "Loading templates...",
         "sections": "Sections",
-        "createBlankTemplateHint": "Build a report in VISITA. If you like the layout, save it as a template and reuse it with other data.",
+        "createBlankTemplateHint": "Build a report in Verifik. If you like the layout, save it as a template and reuse it with other data.",
         "importTemplate": "Import template",
         "importingTemplate": "Importing...",
         "importTemplateHint": "Upload a .json file exported from Verifik. The template and its consultation with every step are created.",
@@ -643,7 +643,6 @@
         "tooLarge": "The file is larger than 512 KB."
     },
     "visitaGuide": {
-        "brand": "VISITA",
         "progress": "Step {{current}} of {{total}}",
         "nowHint": "One question at a time. You can always go back.",
         "back": "Back",
@@ -766,7 +765,7 @@
         "mixedHint": "Fill in only what you selected. National ID and tax ID stay separate.",
         "stepMode": "Single record or batch?",
         "modeSingle": "Single",
-        "modeSingleDesc": "One record. VISITA queries the sources and shows the result.",
+        "modeSingleDesc": "One record. Verifik queries the sources and shows the result.",
         "modeBatch": "Batch",
         "modeBatchDesc": "Many records from CSV or Excel, using the existing batch pipeline.",
         "preparingBatch": "Preparing sources for your batch upload…",
@@ -1532,7 +1531,57 @@
         "simpleIncludesTitle": "What this report includes",
         "simpleReportLanguage": "Report language",
         "simplePreviewSample": "Preview with sample data (free)",
-        "optionalInputFields": "Optional parameters ({{count}})"
+        "optionalInputFields": "Optional parameters ({{count}})",
+        "idCheck": {
+            "title": "Scan the person's ID (optional)",
+            "hint": "Without a scan, the report uses only the document type and number. With a photo we also check that the ID belongs to that person.",
+            "photo": {
+                "front": "Photo of the front",
+                "back": "Photo of the back (optional)"
+            },
+            "removePhoto": "Remove the photo",
+            "questionsTitle": "Questions about the photo",
+            "perQuestion": "({{cost}} credits each)",
+            "question": {
+                "screenReplay": "Is it a photo of a screen?",
+                "printedCopy": "Is it a printed copy?",
+                "portraitSubstitution": "Was the person's picture replaced?",
+                "digitalManipulation": "Was the image altered?"
+            },
+            "scan": "Scan",
+            "scanFor": "Scan for {{cost}} credits",
+            "scanning": "Scanning…",
+            "privacy": "The photo is used only for this check and is not kept.",
+            "sandbox": "Test account: the photo is not analyzed and nothing is charged.",
+            "charged": "{{cost}} credits were charged.",
+            "goesInReport": "The result goes in the report. In the PDF Builder, add the \"Scanned ID\" block.",
+            "discard": "Don't use this scan",
+            "retry": "Try again",
+            "verdict": {
+                "matches": "The ID belongs to the person in the report.",
+                "not_authentic": "The photo does not look like a real physical document. Ask for the original.",
+                "other_person": "The ID has another number. Check which one is right before you run the report.",
+                "other_name": "The name on the ID is not the one you typed.",
+                "expired": "The ID has expired.",
+                "not_verified": "We read the ID, but could not check whether it is real.",
+                "not_compared": "We read the ID. Type the number to compare it."
+            },
+            "error": {
+                "credits": "You don't have enough credits for this scan.",
+                "photo": "We could not open the photo. Use a JPG or PNG image.",
+                "unreadable": "We could not read the ID, and nothing was charged. Take another photo with good light and no glare.",
+                "tooMany": "Too many photos could not be read. Wait an hour and try again.",
+                "waiting": "The scan is still running. Wait a few seconds and press again; it is not charged twice.",
+                "permission": "Your user does not have permission to scan IDs.",
+                "service": "We could not finish the scan. Try again; if it was already charged, it is not charged again.",
+                "price": "We could not load the price."
+            }
+        },
+        "layoutUngrouped": "Ungrouped into free-form blocks — every text, card, and table is now independently editable (Ctrl+Z to undo).",
+        "smartFormatSelectBlock": "Select a data block to format",
+        "smartFormatBlockApplied": "Smart format applied to the block",
+        "smartFormatNoBlocks": "There are no data blocks to format",
+        "smartFormatBlocksApplied": "Smart format applied to {{count}} blocks"
     },
     "smartBatchSystemPresets": {
         "cloning": "Cloning template preset...",
@@ -1707,7 +1756,10 @@
         "runModeAsyncWarningBody": "This lookup runs in the background. You can close this tab; we keep processing.",
         "runModeSyncWarningTitle": "You are in Sync mode",
         "runModeSyncWarningBody": "This lookup runs in this tab. Stay on this screen until it finishes. If you close it, the lookup stops.",
-        "runModeWarningOk": "Got it"
+        "runModeWarningOk": "Got it",
+        "clearSearch": "Clear search",
+        "wizardSteps": "Wizard steps",
+        "filteredCount": "({{shown}} of {{total}})"
     },
     "batchDashboard": {
         "backToSmartBatch": "Back to Smart Batch",
@@ -1757,7 +1809,11 @@
         "webhookEvents": "Webhook events",
         "webhookEventsHint": "Deliveries to this configuration’s webhook. Open Smart Monitor for the full inbox.",
         "openSmartMonitorWebhooks": "Open Smart Monitor",
-        "webhookEventsEmpty": "Events appear here after the first delivery."
+        "webhookEventsEmpty": "Events appear here after the first delivery.",
+        "copyConfigId": "Copy Config ID",
+        "copyTemplateId": "Copy Template ID",
+        "templateIdLabel": "Template: {{id}}",
+        "unknownStepName": "Unknown"
     },
     "smartReport": {
         "generateReport": "Generate Report",
@@ -2168,7 +2224,232 @@
         "lineStyleSolid": "Solid",
         "lineStyleDashed": "Dashed",
         "lineStyleDotted": "Dotted",
-        "dividerSpacing": "Vertical spacing"
+        "dividerSpacing": "Vertical spacing",
+        "excelSheetName": "Batch Records",
+        "resultField": {
+            "pdfBase64": "PDF Document",
+            "firstSurname": "First Surname",
+            "secondSurname": "Second Surname",
+            "admissionStatus": "Admission Status",
+            "identification": "Identification",
+            "prison": "Prison",
+            "uniqueNumber": "Unique Number",
+            "searchDate": "Search Date",
+            "found": "Found",
+            "isFiscallyResponsible": "Is Fiscally Responsible",
+            "certifiedDocumentType": "Certified Document Type",
+            "certifiedDocumentNumber": "Certified Document Number",
+            "documentNumberMatches": "Document Number Matches",
+            "rawText": "Raw Text",
+            "extracted": "Extracted",
+            "declarant": "Declarant",
+            "declaration": "Declaration",
+            "declarationStatus": "Declaration Status",
+            "positionContractor": "Position Contractor",
+            "publicationDate": "Publication Date",
+            "publicationType": "Publication Type",
+            "list": "List",
+            "appeal": "Appeal",
+            "codeRoom": "Code Room",
+            "consOffice": "Office Consulted",
+            "corporation": "Corporation",
+            "court": "Court",
+            "courtOfepms": "Court Ofepms",
+            "filingNumber": "Filing Number",
+            "receiptDate": "Receipt Date",
+            "representative": "Representative",
+            "debtorType": "Debtor Type",
+            "bulletinNumber": "Bulletin Number",
+            "cutOffDate": "Cut Off Date",
+            "totalAmount": "Total Amount",
+            "entities": "Entities",
+            "debts": "Debts",
+            "entityCode": "Entity Code",
+            "obligationNumber": "Obligation Number",
+            "amount": "Amount",
+            "agreementNumber": "Agreement Number",
+            "startDate": "Start Date",
+            "endDate": "End Date",
+            "query": "Query",
+            "lang": "Lang",
+            "keywords": "Keywords",
+            "riskScore": "Risk Score",
+            "riskLevel": "Risk Level",
+            "totalArticles": "Total Articles",
+            "articles": "Articles",
+            "fullLink": "Full Link",
+            "programs": "Programs",
+            "citizenship": "Citizenship",
+            "placeOfBirth": "Place Of Birth",
+            "remarks": "Remarks",
+            "identifications": "Identifications",
+            "identifiers": "Identifiers",
+            "addresses": "Addresses",
+            "totalCards": "Total Cards",
+            "cards": "Cards",
+            "arrestWarrants": "Arrest Warrants",
+            "issuingCountryId": "Issuing Country Id",
+            "charge": "Charge",
+            "weight": "Weight",
+            "height": "Height",
+            "languagesSpokenIds": "Languages Spoken Ids",
+            "sexId": "Sex Id",
+            "countryOfBirthId": "Country Of Birth Id",
+            "distinguishingMarks": "Distinguishing Marks",
+            "eyesColorsId": "Eyes Colors Id",
+            "hairsId": "Hairs Id",
+            "schema": "Schema",
+            "aliases": "Aliases",
+            "birthDate": "Birth Date",
+            "countries": "Countries",
+            "sanctions": "Sanctions",
+            "firstSeen": "First Seen",
+            "lastSeen": "Last Seen",
+            "foundInEUFinancialSanctions": "Found In EU Financial Sanctions",
+            "foundInList": "Found In",
+            "pages": "Pages",
+            "recordsPerPage": "Records Per Page",
+            "certificateCode": "Certificate Code",
+            "reportingEntity": "Reporting Entity",
+            "legalStatus": "Legal Status",
+            "detail": "Detail",
+            "reportedName": "Reported Name",
+            "foundIn": "Found In",
+            "consultedAt": "Consulted At",
+            "documentStatus": "Document Status",
+            "expeditionPlace": "Place of Issue",
+            "isAlive": "Is Alive",
+            "consultedSubject": "Consulted Subject",
+            "pagination": "Pagination",
+            "page": "Page",
+            "documentNumber": "Document Number",
+            "documentType": "Document Type",
+            "fullName": "Full Name",
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "arrayName": "Array Name",
+            "name": "Name",
+            "dateOfBirth": "Date Of Birth",
+            "gender": "Gender",
+            "nationality": "Nationality",
+            "address": "Address",
+            "city": "City",
+            "country": "Country",
+            "department": "Department",
+            "municipality": "Municipality",
+            "email": "Email",
+            "phone": "Phone",
+            "status": "Status",
+            "type": "Type",
+            "date": "Date",
+            "code": "Code",
+            "message": "Message",
+            "details": "Details",
+            "description": "Description",
+            "summary": "Summary",
+            "result": "Result",
+            "records": "Records",
+            "total": "Total",
+            "score": "Score",
+            "category": "Category",
+            "entity": "Entity",
+            "valid": "Valid",
+            "expirationDate": "Expiration Date",
+            "issueDate": "Issue Date",
+            "isRequired": "Has Records",
+            "hasRecord": "Has Record",
+            "citizen": "Citizen",
+            "legend": "Legend",
+            "antecedentes": "Antecedentes",
+            "sanciones": "Sanciones",
+            "instancias": "Instancias",
+            "delitos": "Delitos",
+            "inhabilidades": "Inhabilidades",
+            "plate": "Plate",
+            "brand": "Brand",
+            "model": "Model",
+            "year": "Year",
+            "line": "Line",
+            "color": "Color",
+            "vehicle": "Vehicle",
+            "vehicleClass": "Class",
+            "serviceType": "Service",
+            "fuel": "Fuel",
+            "body": "Body Type",
+            "engine": "Engine Number",
+            "chassis": "Chassis Number",
+            "registrationDate": "Registration Date",
+            "vehicleStatus": "Vehicle Status",
+            "trafficAuthority": "Traffic Authority",
+            "liens": "Liens",
+            "encumbrances": "Encumbrances",
+            "armored": "Armored",
+            "dianValidation": "DIAN Validation",
+            "requests": "Requests",
+            "policy": "Policy",
+            "validityStart": "Valid From",
+            "insurer": "Insurer",
+            "certificate": "Certificate",
+            "current": "Current",
+            "totalGeneral": "Grand Total",
+            "finesToPay": "Fines To Pay",
+            "goodStanding": "Good Standing",
+            "suspended": "Suspended",
+            "cancelled": "Cancelled",
+            "finesQueried": "Fines Found",
+            "fines": "Fines",
+            "fine": "Fine",
+            "note": "Note",
+            "resolution": "Resolution",
+            "ticketDate": "Ticket Date",
+            "debtStatus": "Debt Status",
+            "amountDue": "Amount Due",
+            "offender": "Offender",
+            "infraction": "Infraction",
+            "totalAgreements": "Total Agreements",
+            "paymentAgreements": "Payment Agreements",
+            "agreement": "Agreement",
+            "claimsHistory": "Claims History",
+            "totalClaims": "Total Claims",
+            "claim": "Claim",
+            "fasecoldaCode": "Fasecolda Code",
+            "typology": "Typology",
+            "transmission": "Transmission",
+            "brakes": "Brakes",
+            "modelValues": "Values By Model Year",
+            "value": "Value",
+            "program": "Program",
+            "title": "Title",
+            "certificationDate": "Certification Date",
+            "signatureDate": "Signature Date",
+            "sex": "Sex",
+            "make": "Make",
+            "vehicleType": "Vehicle Type",
+            "typeOfService": "Service Type",
+            "expeditionDate": "Expedition Date",
+            "hasRecords": "Has Records",
+            "truncated": "…truncated"
+        },
+        "resultValue": {
+            "unknown": "Unknown",
+            "none": "None",
+            "omitted": "Not shown here",
+            "recordNotFound": "Record not found.",
+            "ownersDontMatch": "The queried document does not match the registered owner for this plate.",
+            "noFines": "No fines on record",
+            "noFinesUnconfirmed": "No fines found by plate; good standing was not confirmed by this query",
+            "noAgreements": "No agreements on record",
+            "noClaimsHistory": "No history on record",
+            "noClaims": "No claims on record",
+            "yes": "Yes",
+            "no": "No",
+            "expiredOrLast": "No (expired or last on record)",
+            "fieldsOmitted": "Additional fields omitted"
+        },
+        "reportPreviewTitle": "Report preview",
+        "generatedPdfTitle": "Generated PDF",
+        "moveBlock": "Move",
+        "unknownStep": "Unknown step"
     },
     "guestFeatureAuth": {
         "title": "Sign in required",
@@ -2283,7 +2564,7 @@
         },
         "onboarding": {
             "title": "Explore and obtain credits",
-            "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $12.00 USD total). Rewards will be credited to your account balance.",
+            "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $23.00 USD total). Rewards will be credited to your account balance.",
             "progressBar": "Checklist Progress: {{completed}} / {{total}} tasks completed",
             "verify": "Verify",
             "verifying": "Checking...",
@@ -2299,8 +2580,8 @@
                 "test_humanauthn_creation": "Create a HumanID Proof",
                 "test_humanauthn_decryption": "Decrypt a HumanID Proof",
                 "test_humanauthn_preview": "Preview a HumanID Proof",
-                "subscribe_smart_access": "Subscribe to free Smart Access & create first project",
-                "subscribe_smart_enroll": "Subscribe to free Smart Enroll & create first project",
+                "subscribe_smart_access": "Create your first SmartAccess project",
+                "subscribe_smart_enroll": "Create your first SmartEnroll project",
                 "add_billing_details": "Add billing details",
                 "complete_kyc": "Verify identity (KYC)"
             },
@@ -2339,12 +2620,12 @@
                     "requirement": "Go to Smart Enroll demos, select the Preview HumanID Proof demo, and preview the proof metadata."
                 },
                 "subscribe_smart_access": {
-                    "description": "Set up a decentralized passwordless authentication gateway for your users.",
-                    "requirement": "Follow these steps to complete the setup:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Go to <strong>Smart Access Projects</strong> (<a href=\"/smart-access/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-access/projects</a>).</li><li>Click on the card prompt indicating you need a subscription plan to go to <strong>Plans</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Subscribe to the <strong>Free Plan</strong> (Free: <em>Try a Free solution! Get 200 EMAIL LOGINS. Experiment with a Free solution in which you can test the functionalities of our service! Purchase the free plan and get 200 Email Logins who can access from emails. You can test additional features of our products for a small additional fee.</em>).</li><li>Return to <strong>Smart Access Projects</strong> and configure your first active passwordless authentication project (make sure the project status is <strong>Active</strong>, not Draft)!</li></ol>"
+                    "description": "Set up a sign-in without passwords for your users.",
+                    "requirement": "Open SmartAccess Projects, create a project and set it to <strong>Active</strong> (a draft doesn't count). You don't need a plan."
                 },
                 "subscribe_smart_enroll": {
-                    "description": "Set up a biometric identity enrollment flow for onboarding users.",
-                    "requirement": "Follow these steps to complete the setup:<br><ol class=\"list-decimal pl-5 mt-2 space-y-2 text-slate-600 dark:text-slate-400\"><li>Go to <strong>Smart Enroll Projects</strong> (<a href=\"/smart-enroll/projects\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/smart-enroll/projects</a>).</li><li>Click on the card prompt indicating you need a subscription plan to go to <strong>Plans</strong> (<a href=\"/subscription-plans\" class=\"text-verifikBrand-600 dark:text-verifikBrand-400 underline font-semibold\">/subscription-plans</a>).</li><li>Subscribe to the <strong>Free Plan</strong> ($0/month, 25 smartEnrolls: <em>Get 25 Basic Enrolls per month, forever. You can test additional features of our products for an additional fee.</em>).</li><li>Return to <strong>Smart Enroll Projects</strong> and create your first active custom project (make sure the project status is <strong>Active</strong>, not Draft)!</li></ol>"
+                    "description": "Set up how you check who your users are when they sign up.",
+                    "requirement": "Open SmartEnroll Projects, create a project of your own and set it to <strong>Active</strong> (a draft doesn't count). You don't need a plan, and the demo project we give you doesn't count."
                 },
                 "add_billing_details": {
                     "description": "Configure your billing settings profile to set up your payment context, choosing between a personal or corporate account. This is required for invoicing, payment validation, and regulatory compliance.",
@@ -2353,6 +2634,9 @@
                 "complete_kyc": {
                     "description": "Verify your developer identity to comply with security requirements and activate production mode.",
                     "requirement": "Click 'Verify identity (KYC)' on the top banner or complete identity verification to unlock real API access."
+                },
+                "demo": {
+                    "requirement": "Open the demo, run it and wait for the result. It counts by itself the next time you open Home."
                 }
             },
             "taskReward": "+$1.00 USD",
@@ -2366,7 +2650,10 @@
                 "allDoneTitle": "All quests complete",
                 "allDoneBody": "You finished the whole checklist. Your rewards are on the way.",
                 "rewardPending": "Pending approval",
-                "rewardActive": "Active in your balance"
+                "rewardActive": "Active in your balance",
+                "showFewer": "Show fewer quests",
+                "needsStorage": "Needs Face Storage ($10 per GB a month), because this demo works with saved faces.",
+                "turnOnStorage": "Turn it on"
             },
             "statusLabels": {
                 "NOT_STARTED": "Not started",
@@ -2436,7 +2723,8 @@
             "weeklyUsageEmptyBody": "Daily request columns appear here as API traffic arrives.",
             "openPostman": "Open Postman Studio",
             "leadingShare": "Top share",
-            "requestsShort": "req"
+            "requestsShort": "req",
+            "thisWeek": "This week"
         },
         "shortcuts": {
             "title": "Quick access",
@@ -2559,6 +2847,91 @@
             "pendingReviews": "{{count}} manual review(s)",
             "openTickets": "{{count}} open ticket(s)",
             "lowCredits": "Low balance: ${{amount}}"
+        },
+        "overview": {
+            "numbers": {
+                "2": "two",
+                "3": "three",
+                "4": "four",
+                "5": "five",
+                "6": "six",
+                "7": "seven",
+                "8": "eight",
+                "9": "nine"
+            },
+            "waiting": {
+                "one": "One person is waiting for you",
+                "many": "{{count}} people are waiting for you",
+                "longest": "Waiting the longest: {{time}}.",
+                "time": "Waiting for {{time}}.",
+                "review": "Review {{name}}",
+                "seeAll": "See all {{count}}"
+            },
+            "clear": {
+                "title": "Nobody is waiting for you",
+                "lead": "Every sign-up has an answer",
+                "body": "If one needs a person to look at it, it will show up here.",
+                "action": "See the latest sign-ups"
+            },
+            "first": {
+                "title": "What do you want to check first?",
+                "person": "A person",
+                "personBody": "Look up an ID number in an official source and see the answer.",
+                "document": "A document",
+                "documentBody": "Take a photo of an ID or a license and get the data typed out for you.",
+                "signUps": "People signing up",
+                "signUpsBody": "Send a link. People show their ID and face, and you see who passed."
+            },
+            "recent": {
+                "title": "Pick up where you left off",
+                "project": "SmartEnroll project, {{when}}",
+                "report": "Report, {{when}}",
+                "chat": "Chat, {{when}}",
+                "empty": "Your projects, reports and chats will show up here."
+            },
+            "month": {
+                "title": "{{month}} so far",
+                "credits": "Credits left",
+                "showCharts": "Show the globe and charts",
+                "hideCharts": "Hide the globe and charts",
+                "report": "Usage report"
+            },
+            "start": {
+                "title": "Start something",
+                "person": "Check a person",
+                "vehicle": "Check a vehicle",
+                "document": "Scan a document",
+                "project": "New project",
+                "all": "All tools",
+                "hideAll": "Hide all tools",
+                "go": "Start"
+            },
+            "developers": {
+                "title": "For developers",
+                "token": "Get a token",
+                "tokenBody": "To call Verifik from your code",
+                "try": "Try the API",
+                "tryBody": "In the browser, without code",
+                "docs": "Read the docs"
+            },
+            "offer": {
+                "until": "Until {{date}}."
+            },
+            "tickets": {
+                "title": "Support:",
+                "open": "{{count}} open ticket(s)."
+            },
+            "news": {
+                "smartAccessTitle": "New in SmartAccess:",
+                "smartAccess": "{{people}} people sign in free every month.",
+                "humanIdTitle": "HumanID:",
+                "humanId": "prove that someone is a real person with a selfie.",
+                "billingTitle": "New prices:",
+                "billing": "one subscription for everything, and lower biometric prices.",
+                "more": "See more"
+            },
+            "open": "Open",
+            "hide": "Hide"
         }
     },
     "humanAuthnProjects": {
@@ -3817,7 +4190,14 @@
             "inspectSchema": "Inspect Schema",
             "editBtn": "Edit",
             "testScanBtn": "Test Scan",
-            "actionsCol": "Actions"
+            "actionsCol": "Actions",
+            "unlinkedBadge": "API template",
+            "uncategorized": "Uncategorized",
+            "unlinkedHint": "Created through the API with no document type. Choose whether a scan needs the back side.",
+            "requiresBackSideHelp": "On collects the front and the back. Off keeps the scan to the front side.",
+            "saveSides": "Save",
+            "sidesSaved": "Template updated.",
+            "sidesSaveError": "Could not update this template."
         },
         "liveness": {
             "title": "Document Liveness & Forensics",
@@ -3977,7 +4357,19 @@
             "signalSpoof": "Spoof detected",
             "signalManualReview": "Manual review",
             "signalRegistryFailed": "Registry mismatch",
-            "signalScanFailed": "Scan failed"
+            "signalScanFailed": "Scan failed",
+            "failedReason": {
+                "document_number_is_not_extracted": "The document number could not be read",
+                "document_sides_mismatch": "The front and the back are from different documents",
+                "document_liveness_failed": "The document did not look like a physical original",
+                "document_type_not_detected": "The kind of document was not recognized",
+                "existing_document_validation_with_document_number": "Another record already uses this document number",
+                "image_is_required": "No image reached the scanner",
+                "insecure_image_url": "The image could not be fetched",
+                "prompt_template_not_found": "This document has no scan template",
+                "reverify_document_mismatch": "The new document belongs to someone else",
+                "document_type_mismatch": "The photo shows another document"
+            }
         }
     },
     "export": "Export",
@@ -4171,6 +4563,11 @@
         "requests": "requests",
         "totalRequests": "{{count}} requests",
         "noRequests": "No biometrics API requests yet"
+    },
+    "designSwitch": {
+        "label": "Design of this page",
+        "today": "Today",
+        "new": "New design"
     },
     "smartEnrollProjects": {
         "title": "Projects",
@@ -5270,7 +5667,8 @@
                         "c": "Paper",
                         "d": "Vault",
                         "e": "Porcelain",
-                        "f": "Notebook"
+                        "f": "Notebook",
+                        "v4": "Pass"
                     },
                     "descriptions": {
                         "a": "Eco-minimalist sage aesthetic with tight Inter typography and vibrant chartreuse pill buttons.",
@@ -5278,8 +5676,10 @@
                         "c": "Warm tactile paper aesthetic with modern Outfit typography and deep charcoal accents.",
                         "d": "Cyber-vault dark mode with technical Space Grotesk type and electric blue accents.",
                         "e": "Refined porcelain aesthetic with delicate Inter Tight typography and indigo bordered buttons.",
-                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents."
-                    }
+                        "f": "Neo-brutalist notebook theme with punchy Roboto Condensed headlines and neon lime accents.",
+                        "v4": "The person gets a pass with your logo and color. It fills in and earns a seal with every step."
+                    },
+                    "new": "New"
                 },
                 "redirect": {
                     "title": "Redirect URL",
@@ -5368,7 +5768,8 @@
                     "text": "Body text",
                     "button": "Button",
                     "buttonText": "Button text",
-                    "imageBackground": "Image background"
+                    "imageBackground": "Image background",
+                    "subtitleV4": "Your button color also fills the panel behind the pass. The other colors are worked out from it."
                 },
                 "images": {
                     "title": "Images",
@@ -5391,7 +5792,10 @@
                     "notAccepted": "Unsupported file type.",
                     "uploadedSuccessfully": "Saved {{name}}.",
                     "uploadFailed": "Could not upload the file.",
-                    "logoRequiredHint": "A logo is required to finish setup."
+                    "logoRequiredHint": "A logo is required to finish setup.",
+                    "logoOnWhite": "Logo for white backgrounds",
+                    "logoOnWhiteSubtitle": "This design shows your logo on white, in the corner and on the pass. If yours is white or very light, upload a darker version here. PNG or JPG, up to 512KB.",
+                    "optional": "Optional"
                 }
             },
             "signUp": {
@@ -5514,6 +5918,26 @@
             "backScan": "Back",
             "documentFace": "Document portrait",
             "documentLiveness": "Document liveness",
+            "barcode": {
+                "title": "Barcode on the back",
+                "attempts": "Read attempts: {{count}}",
+                "unreadableWarning": "The sign-up can still be completed. The barcode on the back could not be read, so this stays as a warning.",
+                "mismatchLead": "The barcode on the back does not match the front. The document may have been altered.",
+                "verdict": {
+                    "confirmed": "Matches the front",
+                    "mismatch": "Possible alteration",
+                    "unreadable": "Back not validated"
+                },
+                "field": {
+                    "fullName": "Name in the barcode",
+                    "documentNumber": "Document number",
+                    "dateOfBirth": "Date of birth",
+                    "gender": "Sex",
+                    "bloodType": "Blood type",
+                    "firstName": "First name",
+                    "lastName": "Last name"
+                }
+            },
             "livenessPassed": "Passed",
             "livenessFailed": "Failed",
             "ocr": "Extracted data",
@@ -5573,7 +5997,10 @@
                 "insecure_image_url": "The image could not be fetched securely.",
                 "prompt_template_not_found": "No scan template is configured for this document.",
                 "scan_failed": "The scan failed.",
-                "unspecified": "The scan failed and recorded no reason."
+                "unspecified": "The scan failed and recorded no reason.",
+                "document_liveness_failed": "The document did not look like a physical original.",
+                "reverify_document_mismatch": "The document sent for re-verification does not match the one on file.",
+                "document_type_mismatch": "The photo shows another document, not the one that was chosen."
             },
             "livenessBand": {
                 "nearMiss": "Just below the bar — a live person whose capture was slightly off, worth a retry.",
@@ -5782,7 +6209,13 @@
                 "documentCategoryUnknown": "Document category could not be determined.",
                 "validationTimeout": "Validation timed out.",
                 "manualReviewRequested": "Manual review was requested.",
-                "generic": "Reason: {{reason}}."
+                "generic": "Reason: {{reason}}.",
+                "typedNameMismatch": "The name typed on the form belongs to someone other than the person on the document.",
+                "backgroundNotRun": "The background check has no result, so the sign-up could not complete on its own.",
+                "backgroundIncomplete": "Only {{answered}} of {{total}} background sources answered, so the sign-up could not complete on its own.",
+                "backgroundRecordsFound": "The background check found records.",
+                "notRecorded": "No reason was saved with this record. Look through each step before you decide.",
+                "listHit": "The name may be on an international list. Those lists are searched by name only, so it can be someone else."
             },
             "overrideStatus": "Override status",
             "triage": {
@@ -5924,7 +6357,14 @@
                 "barcodeMismatch": "Mismatch"
             },
             "checklist": {
-                "humanId": "HumanID"
+                "humanId": "HumanID",
+                "names": "Names",
+                "namesMismatch": "Don't match",
+                "faceMatchScore": "Face match {{score}}%",
+                "livenessScore": "Liveness {{score}}%",
+                "humanIdFaceMismatch": "Issued, face didn't match",
+                "background": "Background check",
+                "humanIdNotIssued": "Not issued"
             },
             "humanIdCard": {
                 "title": "Zero-Knowledge HumanID",
@@ -5937,7 +6377,45 @@
                 "metadataTitle": "Session Metadata",
                 "country": "Country",
                 "document": "Document",
-                "dangerZone": "Danger zone"
+                "dangerZone": "Danger zone",
+                "byReviewer": "Decided by a reviewer",
+                "headline": {
+                    "completed": "Completed",
+                    "completedFace": "Completed, but the face didn't match",
+                    "completedNames": "Completed, but the names don't match",
+                    "completedFaceAndNames": "Completed, but the face and the names don't match",
+                    "completedCheck": "Completed, but one step needs a look",
+                    "completedNoKyc": "Completed without identity checks",
+                    "review": "Needs your decision",
+                    "failed": "Failed",
+                    "failedFace": "Failed: the face didn't match",
+                    "failedDocument": "Failed at the document",
+                    "failedSelfie": "Failed at the selfie",
+                    "expired": "Expired before finishing",
+                    "inProgress": "Still in progress"
+                }
+            },
+            "backgroundCheck": {
+                "title": "Background check",
+                "summary": {
+                    "clean": "No records found.",
+                    "found": "Records were found. Read them in Dev view before you decide.",
+                    "incomplete": "At least one source has not answered, so this result is not final.",
+                    "notRun": "The background check has no result.",
+                    "possibleMatch": "An international list has someone with this name. Read it in Dev view before you decide."
+                },
+                "group": {
+                    "local": "Local records",
+                    "world": "International lists"
+                },
+                "answered": "{{answered}} of {{total}} sources answered",
+                "result": {
+                    "clean": "Nothing found",
+                    "found": "Records found",
+                    "possibleMatch": "Possible match by name",
+                    "incomplete": "Incomplete",
+                    "notRun": "No result"
+                }
             }
         },
         "deleteDialog": {
@@ -6002,7 +6480,8 @@
                 "failed": "Failed",
                 "review": "Review",
                 "pending": "Pending",
-                "skipped": "Skipped"
+                "skipped": "Skipped",
+                "notChecked": "Not checked"
             },
             "showingRange": "Showing {{start}}–{{end}} of {{total}}",
             "rowsPerPage": "Rows",
@@ -6069,6 +6548,144 @@
                 "backgroundHit": "Background hit",
                 "manualReview": "Manual review",
                 "redFlags": "{{count}} flag(s)"
+            }
+        },
+        "review": {
+            "undo": "Undo",
+            "approve": "Approve",
+            "decline": "Decline",
+            "askNewPhoto": "Ask for a new photo",
+            "undoHint": "You can undo for 10 seconds",
+            "approvedHere": "You approved this sign-up",
+            "declinedHere": "You declined this sign-up",
+            "sent": "Sent {{when}}",
+            "sealsCount": "{{done}} of {{total}} seals are in place.",
+            "faceMatches": "The face matches the photo on the ID ({{score}}%).",
+            "seeBackground": "See what each source answered",
+            "onlyOne": "Only this needs a look. Everything else passed.",
+            "also": "Look at this too:",
+            "noReason": "No reason was saved. Look through every check before you decide.",
+            "field": "Field",
+            "typed": "Typed on the form",
+            "read": "Read from the ID",
+            "typedShort": "Form",
+            "readShort": "ID",
+            "notAsked": "Not asked",
+            "notRead": "Not read",
+            "registry": "The official registry says",
+            "fields": {
+                "name": "Name",
+                "documentNumber": "ID number",
+                "dateOfBirth": "Date of birth"
+            },
+            "seal": {
+                "email": "Email",
+                "phone": "Phone",
+                "document": "ID",
+                "face": "Face",
+                "name": "Name",
+                "background": "Records",
+                "passed": "Passed",
+                "open": "Needs a look",
+                "accepted": "Accepted by a reviewer"
+            },
+            "photo": {
+                "selfie": "Selfie",
+                "portrait": "Photo on the ID",
+                "front": "Front of the ID",
+                "back": "Back of the ID",
+                "enlargeSelfie": "Enlarge the selfie",
+                "selfieNotStored": "The selfie is no longer here: this project doesn’t keep it for long.",
+                "documentNotStored": "The ID photo is no longer here: this project doesn’t keep it for long."
+            },
+            "toast": {
+                "approved": "{{name}} is approved",
+                "declined": "{{name}} is declined",
+                "failed": "The decision for {{name}} wasn’t saved. This sign-up is still waiting.",
+                "open": "Open",
+                "close": "Close"
+            },
+            "headline": {
+                "listHit": "The name may be on an international list",
+                "backgroundRecordsFound": "The background check found records",
+                "livenessFailed": "We aren’t sure a real person took the selfie",
+                "faceCompareFailed": "The selfie doesn’t look like the photo on the ID",
+                "typedNameMismatch": "The name on the form isn’t the name on the ID",
+                "nameDiffers": "The name on the form isn’t the same as on the ID",
+                "namesMismatch": "The name doesn’t match the official registry",
+                "compareNoDocumentFace": "We couldn’t read the face on the ID",
+                "compareNotRun": "The selfie wasn’t compared with the ID",
+                "documentUnverified": "The ID couldn’t be checked automatically",
+                "documentCategoryUnknown": "We don’t know what kind of document this is",
+                "validationTimeout": "The ID check took too long and stopped",
+                "generic": "The ID needs a look",
+                "documentCopy": "The ID photo may show a copy or a screen",
+                "backgroundIncomplete": "The background check isn’t complete",
+                "backgroundNotRun": "The background check has no result",
+                "numberDiffers": "The ID number on the form isn’t the one on the ID",
+                "birthDiffers": "The date of birth on the form isn’t the one on the ID",
+                "manualReviewRequested": "Someone asked for a person to decide",
+                "staleThreshold": "The face match used an older minimum",
+                "notRecorded": "This sign-up is waiting for your decision"
+            },
+            "reason": {
+                "listHit": "Possible match by name on an international list",
+                "backgroundRecordsFound": "The background check found records",
+                "livenessFailed": "Real person check {{score}}%, needs {{threshold}}%",
+                "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+                "typedNameMismatch": "The name on the form belongs to someone else",
+                "nameDiffers": "The name on the form isn’t the same as on the ID",
+                "namesMismatch": "Name match {{score}}%, needs 80%",
+                "compareNoDocumentFace": "No face could be read from the ID",
+                "compareNotRun": "The faces were never compared",
+                "documentUnverified": "The ID couldn’t be checked automatically",
+                "documentCategoryUnknown": "The kind of document is unknown",
+                "validationTimeout": "The ID check took too long and stopped",
+                "generic": "Saved reason: {{reason}}",
+                "documentCopy": "The ID photo may show a copy or a screen",
+                "backgroundIncomplete": "{{answered}} of {{total}} background sources answered",
+                "backgroundNotRun": "The background check has no result",
+                "numberDiffers": "The ID number is different",
+                "birthDiffers": "The date of birth is different",
+                "manualReviewRequested": "A manual review was requested",
+                "staleThreshold": "Face minimum was {{stored}}%, now it is {{configured}}%",
+                "notRecorded": "No reason was saved with this sign-up"
+            },
+            "newPhoto": {
+                "title": "Ask for a new photo",
+                "explain": "{{name}} gets a link that works for 48 hours. The photos you ask for again are removed from this sign-up.",
+                "document": {
+                    "title": "ID and selfie",
+                    "text": "The person takes both again, because the selfie is compared with the ID."
+                },
+                "liveness": {
+                    "title": "Only the selfie",
+                    "text": "The ID photo stays as it is."
+                },
+                "sendEmail": "Send the link to {{email}}",
+                "sending": "Sending…",
+                "copyLink": "Copy the link and send it myself",
+                "cancel": "Cancel",
+                "close": "Close",
+                "failed": "Nothing was changed. The new photo couldn’t be asked for. Try again.",
+                "linkFailed": "The sign-up is open for new photos, but the link wasn’t sent. Try again or copy it.",
+                "copyByHand": "Copy this link by hand: the browser didn’t let us do it.",
+                "done": {
+                    "email": "{{name}} was asked for new photos by email",
+                    "link": "The link for {{name}} is copied. Send it to ask for the new photos."
+                }
+            },
+            "decided": {
+                "approved": "This sign-up is approved",
+                "declined": "This sign-up is declined",
+                "approvedShort": "Approved",
+                "declinedShort": "Declined",
+                "by": "Decided by {{who}} on {{when}}.",
+                "byReviewer": "Decided by a reviewer on {{when}}.",
+                "note": "Note: {{note}}",
+                "needed": "This needed a look:",
+                "accepted": "A reviewer accepted what was open.",
+                "change": "Change the decision"
             }
         }
     },
@@ -6228,6 +6845,19 @@
             "channelsSubtitle": "Authentication methods your users can use to sign in.",
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
+            "notInThisAccount": "We can't open this project from the account you're signed in to. It may belong to another account, or it may have been deleted. Switch accounts and try again.",
+            "noSignInSettings": "Nothing was changed. This project has no sign-in settings yet. Finish its setup first.",
+            "redirectSave": {
+                "saved": "Saved. People go to this address after they sign in.",
+                "cleared": "Saved. People now stay on the confirmation page after they sign in.",
+                "failed": "It was not saved. Check your connection and try again.",
+                "noSettings": "It was not saved. This project has no sign-in settings yet. Finish its setup first, then add the address."
+            },
+            "oldRedirect": {
+                "title": "This project only has an older saved address",
+                "body": "Check that it is still yours: people may go there after signing in, together with their sign-in token. Use it to confirm it, or edit to set another one.",
+                "use": "Use this address"
+            },
             "securityTitle": "Connect database",
             "securitySubtitle": "How Smart Access verifies a user's identity before granting access.",
             "previewTitle": "Sign-in preview",
@@ -6800,7 +7430,6 @@
                 "manageWebhook": "Edit or rotate secret",
                 "connectWebhookCta": "Connect webhook",
                 "connectedToast": "Webhook connected to project",
-                "redirectSavedToast": "Redirect URL updated",
                 "saveRedirect": "Save URL",
                 "wizardSubtitle": "Paste your HTTPS callback URL directly below, or pick an existing webhook from your account.",
                 "pickOne": "Select a webhook to attach.",
@@ -8681,7 +9310,9 @@
                 "unknown": "We could not check this payment right now. If you completed it, your credits are still added automatically.",
                 "dismiss": "Dismiss"
             }
-        }
+        },
+        "breadcrumbBilling": "Billing",
+        "validityBadge": "Valid for 12 months"
     },
     "paymentReturn": {
         "title": "Payment status",
@@ -8717,7 +9348,7 @@
         "apiRequest": "SmartCheck",
         "benefits": "Benefits",
         "biometrics": "Biometrics",
-        "chairs": "Chairs",
+        "chairs": "Seats",
         "communication": "Communication",
         "dedicatedServer": "Dedicated server",
         "documentBasicAntiFraud": "Document Anti-fraud",
@@ -8792,6 +9423,85 @@
         }
     },
     "subscriptionPlans": {
+        "overview": {
+            "yourPlan": "Your plan",
+            "loading": "Loading your plan",
+            "title": {
+                "save": "{{plan}} would save you {{amount}} a month",
+                "ending": "{{plan}} ends on {{date}}",
+                "cheapest": "You’re on the cheapest plan",
+                "unknown": "You’re on {{plan}}",
+                "none": "Pay less for each check"
+            },
+            "priceMonth": "{{amount}} a month",
+            "priceYear": "{{amount}} a year",
+            "creditsOf": "{{left}} of {{total}} credits left",
+            "creditsLeft": "{{left}} credits left",
+            "renewsOn": "Renews {{date}}",
+            "endsOn": "Ends {{date}}",
+            "band": {
+                "endingMore": "Without a plan, the same checks cost {{amount}} more a month",
+                "endingMoreBody": "{{checks}} checks are {{now}} with {{plan}} and {{without}} without a plan.",
+                "ending": "It won’t renew",
+                "endingBody": "You can use it until that day. After that, most checks cost {{price}} each.",
+                "use": "You run about {{checks}} checks a month",
+                "since": "That’s your average since {{month}}.",
+                "month": "That’s what you used in {{month}}.",
+                "saveBody": "They cost {{now}} with {{plan}} and {{then}} with {{best}}.",
+                "cheapestBody": "No other plan is cheaper for that many.",
+                "noPlanBody": "They cost {{now}} without a plan and {{then}} with {{best}}.",
+                "unknown": "See which plan costs you less",
+                "unknownBody": "Set how many checks you run in a month and compare the plans below."
+            },
+            "changeTo": "Change to {{plan}}",
+            "keep": "Keep {{plan}}",
+            "compare": "Compare the plans",
+            "period": "Billing period",
+            "plansFailed": "We couldn’t load the plans.",
+            "retry": "Try again",
+            "checks": "Checks you run in a month",
+            "valueText": "{{checks}} checks, cheapest with {{plan}}",
+            "cheapestUpTo": "Cheapest up to {{checks}}",
+            "cheapestAbove": "Cheapest above {{checks}}",
+            "rangeUpTo": "up to {{checks}}",
+            "rangeAbove": "above {{checks}}",
+            "payMonth": "What you pay each month",
+            "payYear": "What you pay each year",
+            "comesBack": "It comes back as credits to spend on any product.",
+            "withoutPlan": "Without a plan: {{amount}}, at {{price}} for each check.",
+            "aMonth": "a month",
+            "aYear": "a year",
+            "planChecks": "up to {{checks}} checks",
+            "planChecksYear": "up to {{checks}} checks each month",
+            "choose": "Choose {{plan}}",
+            "oneCheck": "What one check costs",
+            "search": "Search by country or check",
+            "firstResults": "First {{shown}} of {{total}} results. Prices for one check.",
+            "results": "Results: {{total}}. Prices for one check.",
+            "groups": "Products to show",
+            "group": {
+                "used": "What you use most",
+                "common": "Most used",
+                "documents": "ID documents",
+                "humanId": "HumanID",
+                "vehicles": "Vehicles",
+                "smartAccess": "SmartAccess"
+            },
+            "product": "Product",
+            "noPlan": "No plan",
+            "more": "Show {{count}} more",
+            "noResults": "Nothing found for “{{query}}”. Try a country, such as Colombia, or a word such as license.",
+            "pricesLoading": "Loading the prices…",
+            "credits": {
+                "label": "Credits:",
+                "body": "plan credits are used first. Extra credits you buy last 12 months.",
+                "link": "How credits work"
+            },
+            "access": {
+                "body": "{{people}} people sign in free every month, on every plan.",
+                "link": "Prices above that"
+            }
+        },
         "badge": "Subscription Plans",
         "title": "Choose your plan",
         "subtitle": "Simple, transparent pricing that scales with your business.",
@@ -8809,6 +9519,7 @@
         "activePlan": "Active Plan",
         "started": "Started",
         "renews": "Renews",
+        "ends": "Ends",
         "status": "Status",
         "statusActive": "Active",
         "statusCanceling": "Canceling",
@@ -8822,7 +9533,7 @@
         "credits": "CREDITS",
         "monthly": "Monthly",
         "yearly": "Yearly",
-        "save20": "Save 20%",
+        "yearlySaving": "2 months free",
         "popular": "Popular",
         "payAsYouGo": "Pay as you go",
         "payAsYouGoDesc": "Only pay for what you use",
@@ -10202,6 +10913,57 @@
             "humanIdPublicData": "Data shared with this key",
             "humanIdNote": "Only this key is saved ({{provider}}). No face or biometric data is stored.",
             "humanIdNoStorage": "returned to you only"
+        },
+        "v4": {
+            "step": "Step {{step}} of {{total}}",
+            "passName": "Your name",
+            "seal": {
+                "contact": "Contact",
+                "email": "Email",
+                "phone": "Phone",
+                "document": "ID",
+                "selfie": "Face"
+            },
+            "asideStart": "Join {{project}}",
+            "asideStartSub": "Your pass fills in with every step.",
+            "asideHi": "Hi, {{name}}",
+            "asideHiSub": "Every check adds a seal to your pass.",
+            "asideDone": "It's yours, {{name}}",
+            "asideDoneSub": "Every seal is in place.",
+            "signupTitle": "First, who are you?",
+            "signupHint": "Write your name as it appears on your ID.",
+            "codeEmailTitle": "Check your email",
+            "codePhoneTitle": "Check your phone",
+            "codeBody": "We sent a 6-digit code to",
+            "consentTitle": "Now show it's you",
+            "consentLead": "{{project}} asks for:",
+            "consentDocTitle": "A photo of your ID",
+            "consentDocLink": "See which IDs work",
+            "consentFaceTitle": "Your face, live",
+            "consentFaceBody": "A slow turn of your head",
+            "pickTitle": "Which ID do you have with you?",
+            "pickIssued": "Issued in",
+            "pickBoth": "Front and back",
+            "pickOne": "Photo page only",
+            "camFront": "Front",
+            "camBack": "Back",
+            "camShutter": "Take the photo",
+            "selfieTitle": "Now your face",
+            "selfieBody": "Look at the camera and slowly turn your head. It takes a few seconds.",
+            "selfieStart": "Open the camera",
+            "doneTitle": "All done, {{name}}",
+            "doneBody": "{{project}} has what it needs.",
+            "steady": "Hold steady…",
+            "securedBy": "Secured by Verifik",
+            "screens": {
+                "contact": "Sign-up",
+                "otp": "Code",
+                "consent": "Consent",
+                "ready": "Choose ID",
+                "front": "ID photo",
+                "selfie": "Face",
+                "submitted": "Done"
+            }
         }
     },
     "supportTickets": {
@@ -11524,8 +12286,6 @@
             "heroTitleInitial": "Verify Face",
             "heroSubtitleComplete": "Result is shown below. Reset to verify again.",
             "heroSubtitleInitial": "1:1 verification against an enrolled person by ID.",
-            "personIdLabel": "Person ID",
-            "personPlaceholder": "Enrolled person ID",
             "minScoreLabel": "Min score {{score}}",
             "searchModeLabel": "Search mode",
             "collectionIdLabel": "Collection ID",
@@ -12487,7 +13247,25 @@
         "endpointNoFieldsRequired": "No columns are required for this step.",
         "stepIncompatibleTitle": "Some rows will skip steps at runtime",
         "stepIncompatibleWarning": "Row {{row}}: {{message}}",
-        "stepIncompatibleDetail": "\"{{value}}\" for {{field}} is not supported by {{step}} (allowed: {{allowed}}). That step will be skipped when the batch runs."
+        "stepIncompatibleDetail": "\"{{value}}\" for {{field}} is not supported by {{step}} (allowed: {{allowed}}). That step will be skipped when the batch runs.",
+        "showingFirstRows": "Showing first {{shown}} of {{total}} rows",
+        "emptyCell": "(empty)",
+        "requiredButEmpty": "\"{{field}}\" is required but empty",
+        "errorParseFile": "Failed to parse file.",
+        "errorReadFile": "Failed to read file.",
+        "errorReadExcel": "Failed to read Excel file.",
+        "errorUnsupportedFormat": "Unsupported file format: .{{extension}}",
+        "errorCsvNeedsRows": "CSV must have a header row and at least one data row.",
+        "errorCsvHeader": "CSV header row is empty or invalid.",
+        "errorCsvNoData": "CSV has no data rows. Remove leading or trailing empty rows, or fill in at least one row.",
+        "errorParseCsv": "Failed to parse CSV file.",
+        "errorNoSheets": "The workbook has no sheets.",
+        "errorExcelNeedsRows": "Excel must have a header row and at least one data row.",
+        "errorExcelHeader": "Excel header row is empty or invalid.",
+        "errorExcelNoData": "Excel has no data rows. Remove empty rows or fill in at least one data row.",
+        "errorJsonlEmpty": "JSONL file is empty.",
+        "errorJsonlNoData": "JSONL has no data rows. Remove empty lines or provide at least one object with at least one value.",
+        "errorParseJsonl": "Failed to parse JSONL file. Ensure each line is valid JSON."
     },
     "batchTutorial": {
         "stepOf": "Step {{current}} of {{total}}",
@@ -13147,7 +13925,9 @@
             "required": "Required",
             "optional": "Optional",
             "updated": "Updated",
-            "continueSetup": "Continue Setup"
+            "continueSetup": "Continue Setup",
+            "demo": "Demo",
+            "demoNote": "Sample companies to explore. Approve or reject them freely: nothing here is real, sent or charged."
         },
         "list": {
             "title": "SmartBusiness Projects (KYB)",
@@ -13293,11 +14073,40 @@
             "copyInviteTitle": "Copy direct verification link",
             "loadError": "Failed to load company dossier",
             "inviteResent": "Verification link resent to {{name}}",
-            "inviteSentFallback": "Link sent to {{email}} via WhatsApp / Email",
+            "loadErrorBody": "We couldn't load this company. Check your connection and try again.",
+            "retry": "Try again",
+            "notChecked": "Not checked",
+            "notAssessed": "Risk not assessed",
+            "registryActive": "Active",
+            "registryMismatch": "Data doesn't match",
+            "registryFailed": "Not passed",
+            "matchesFound": "Matches: {{count}}",
+            "reasonWatchlist": "Possible match on a sanctions list",
+            "reasonRegistry": "The official registry doesn't confirm the company's data",
+            "reasonRegistryNotChecked": "The official registry was not checked",
+            "reasonSanctionsNotChecked": "Sanctions lists were not checked",
+            "reasonChecksPassed": "Official registry and sanctions checks passed",
+            "actionFailed": "We couldn't save your decision, so nothing changed. Try again.",
+            "inviteFailed": "We couldn't send the link. Try again in a moment.",
+            "inviteLinkUnavailable": "There is no link to copy yet. Resend the invitation first.",
+            "approveByHandTitle": "Approve this company by hand?",
+            "approveByHandBody": "Its registry or sanctions checks didn't run or didn't pass. Say how you checked the company. Your reason is kept in the review log.",
+            "approveReasonLabel": "Reason",
+            "approveReasonRequired": "Write a reason to approve this company.",
             "inviteLinkCopied": "Direct KYC verification link copied to clipboard",
             "approvedSuccess": "KYB dossier approved successfully",
             "rejectedSuccess": "Dossier marked as Rejected",
-            "resubmissionSuccess": "Resubmission request sent to company"
+            "resubmissionSuccess": "Resubmission request sent to company",
+            "noAnswer": "Checks without an answer: {{count}}",
+            "askAgainHint": "Only these are asked again, and only the ones that answer are charged.",
+            "askAgain": "Ask again",
+            "asking": "Asking…",
+            "allAnswered": "Every check has an answer now.",
+            "stillNoAnswer": "Some checks still didn't answer. Try again later.",
+            "askAgainFailed": "We couldn't ask again. Try again in a moment.",
+            "papersAsked": "We asked the company by email.",
+            "papersAskedNoEmail": "The papers are on the company's file, but the email didn't go out. Tell the company yourself.",
+            "papersNotAsked": "We couldn't ask for the papers, so the company got nothing. Try again."
         },
         "setup": {
             "newProjectBreadcrumb": "New KYB Project",
@@ -13306,7 +14115,9 @@
             "loadError": "Failed to load SmartBusiness project",
             "demoLoaded": "Sample KYB values loaded successfully",
             "savedSuccess": "SmartBusiness project saved successfully",
-            "savedSandbox": "SmartBusiness project saved in local sandbox mode",
+            "saveFailed": "We couldn't save the project, so nothing changed. Try again.",
+            "saveNeedsDocument": "Not saved yet. Choose at least one document for one of the countries, then save again.",
+            "saveNameTaken": "Not saved yet. Another project already has this name. Change it, then save again.",
             "stepXof6": "Step {{step}} of 6",
             "steps": {
                 "basic_setup": "Configuration",
@@ -13634,6 +14445,33 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "Check companies automatically",
+                    "description": "Asks the official registries and lists chosen below, and charges your credits. A company that passes everything is approved without a reviewer.",
+                    "noRegistry": "No registry lookup by tax number: a reviewer checks it",
+                    "total": "{{amount}} credits",
+                    "note": "Your plan can change these prices. A source that doesn't answer isn't charged. If a company looks up another tax number, that lookup is charged too, up to five.",
+                    "byReviewer": "Not automatic: a reviewer checks it",
+                    "off": "Off. A reviewer checks every company.",
+                    "on": "On. A reviewer only sees the companies that don't pass everything.",
+                    "most": "The most one company costs, at list price",
+                    "people": "People in the company",
+                    "fewer": "One person fewer",
+                    "more": "One person more",
+                    "registryLine": "Registry",
+                    "companyLine": "Lists for the company",
+                    "peopleLine": "Lists for each person",
+                    "lists": "Lists: {{count}}",
+                    "oneRegistry": "If you choose several registries, only the first one that answers is charged.",
+                    "showAll": "Show all {{count}} lists",
+                    "showChosen": "Show only the chosen lists",
+                    "for": {
+                        "company": "per company",
+                        "person": "per person",
+                        "both": "per company and per person"
+                    },
+                    "peopleNext": "The ID and face check of each person is priced in the next step."
                 }
             },
             "reps": {
@@ -13660,7 +14498,38 @@
                 "notificationChannelDesc": "Channel used to dispatch the verification link when a representative is not present on-site.",
                 "whatsappDirect": "Direct WhatsApp",
                 "emailChannel": "Email",
-                "whatsappAndEmailRecommended": "WhatsApp & Email (Recommended)"
+                "whatsappAndEmailRecommended": "WhatsApp & Email (Recommended)",
+                "person": {
+                    "title": "What each person costs",
+                    "text": "Each check you turn on uses your credits every time someone does it, at the same price as in SmartEnroll. Turn on only the ones you need.",
+                    "tab": "ID and face",
+                    "each": "For each person who passes on the first try",
+                    "perPerson": "per person",
+                    "credits": "{{amount}} credits",
+                    "people": "People in the company",
+                    "fewer": "One person fewer",
+                    "more": "One person more",
+                    "together": "{{count}} people: {{amount}} credits",
+                    "plan": "Prices of your plan: {{plan}}",
+                    "note": "A check is charged even when the person doesn't pass it, and again if they repeat it. One we couldn't do isn't charged.",
+                    "compared": "We also compare the name and number on the ID with the ones the company gave, at no cost. If they differ, a reviewer decides.",
+                    "scan": {
+                        "title": "Read the ID",
+                        "text": "Reads what the ID says and checks which country it is from."
+                    },
+                    "fakes": {
+                        "title": "Look for fake IDs",
+                        "text": "Looks for a photo of a screen, a printed copy, a changed portrait or an edited image."
+                    },
+                    "face": {
+                        "title": "Face check",
+                        "text": "Checks that a real person is in front of the camera."
+                    },
+                    "match": {
+                        "title": "Compare the face with the ID",
+                        "plus": "Plus {{amount}} to compare it with the ID."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Step 4: Integrations, Webhooks & Redirects",
@@ -13759,6 +14628,328 @@
             "e_desc": "Soft luxury palette with delicate borders, lavender tints, and pill radius.",
             "f_name": "Notebook",
             "f_desc": "Neo-brutalist raw high-contrast UI with black borders and neon lime button."
+        },
+        "review": {
+            "back": "All companies",
+            "noName": "Company without a name yet",
+            "state": {
+                "filling": "Still being filled in",
+                "waiting": "Waiting for your decision",
+                "asked": "Waiting for the company",
+                "approved": "Approved",
+                "declined": "Not approved"
+            },
+            "summary": {
+                "filling": "The company hasn't sent its file yet. This is what it has so far.",
+                "asked": "You asked the company for papers. You can still decide without them.",
+                "clean": "Everything we checked came back fine. It only needs your decision.",
+                "one": "One thing needs your eyes before you decide.",
+                "many": "{{count}} things need your eyes before you decide.",
+                "approved": "This company is approved. The evidence stays here.",
+                "declined": "This company is not approved. The evidence stays here."
+            },
+            "facts": {
+                "type": "Type",
+                "place": "Location"
+            },
+            "lookTitle": "Look at these first",
+            "lookedTitle": "What needed a look",
+            "passedTitle": "What checked out",
+            "lookAt": "Look at it",
+            "askAgain": "Ask again",
+            "asking": "Asking…",
+            "askAgainHint": "Only what has no answer is asked again, and only an answer is charged.",
+            "find": {
+                "nothingAsked": {
+                    "title": "Nobody asked the registry or the sanctions lists",
+                    "text": "This is not a clear result. Check the company yourself before you approve it."
+                },
+                "registryNotAsked": {
+                    "title": "Nobody asked the official registry",
+                    "text": "Check that the company exists before you approve it."
+                },
+                "registryNotCovered": {
+                    "title": "We can't ask this country's registry",
+                    "text": "Check that the company exists before you approve it."
+                },
+                "registrySilent": {
+                    "title": "The official registry didn't answer",
+                    "text": "We don't know yet if the company is there."
+                },
+                "registryUnknown": {
+                    "title": "The official registry doesn't know this company",
+                    "text": "The tax number may have a typo, or the company may be new."
+                },
+                "registryInactive": {
+                    "title": "The registry says this company isn't active",
+                    "text": "It was found, but it isn't operating."
+                },
+                "registryName": {
+                    "title": "The registry has another name",
+                    "text": "The tax number belongs to a company with a different name."
+                },
+                "listHit": {
+                    "title": "{{name}} may be on a sanctions list",
+                    "text": "It can be someone with the same name. Compare the details."
+                },
+                "listHitUnnamed": {
+                    "title": "Possible match on a sanctions list",
+                    "text": "It can be someone with the same name. Compare the details."
+                },
+                "listsNotAsked": {
+                    "title": "Nobody asked the sanctions lists",
+                    "text": "This is not a clear result. Check the names yourself."
+                },
+                "listsSilent": {
+                    "title": "Some sanctions lists didn't answer",
+                    "text": "This is not a clear result for {{names}}."
+                },
+                "saysShare": {
+                    "title": "{{name}} says their share is {{stated}}%",
+                    "text": "The company said {{share}}%."
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} says they aren't an owner",
+                    "text": "Ask the company who the owner is."
+                },
+                "saysStranger": {
+                    "title": "The link for {{name}} reached someone else",
+                    "text": "The email or phone the company gave may be wrong."
+                },
+                "saysFraud": {
+                    "title": "{{name}} doesn't recognize this company",
+                    "text": "They reported it as possible fraud. Talk to them before you decide."
+                },
+                "personFailed": {
+                    "title": "{{name}} didn't pass the ID and face check",
+                    "text": "Open the check to see what happened."
+                },
+                "idAnother": {
+                    "title": "The ID {{name}} used says something else"
+                },
+                "personToReview": {
+                    "title": "The ID and face check of {{name}} needs a person",
+                    "text": "Compare the photo with the ID."
+                },
+                "peoplePending": {
+                    "title": "Not everyone has finished",
+                    "text": "Still to do their ID and face check: {{names}}."
+                },
+                "signer": {
+                    "title": "{{name}} doesn't appear as a signer",
+                    "text": "The registry or a paper names someone else."
+                },
+                "address": {
+                    "title": "The addresses don't match"
+                },
+                "paperRejected": {
+                    "title": "{{paper}} was rejected",
+                    "text": "Ask the company for another one."
+                },
+                "paperWithout": {
+                    "title": "The company says it doesn't have: {{paper}}",
+                    "text": "Its reason: {{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "The company says it doesn't have: {{paper}}",
+                    "text": "It didn't say why."
+                },
+                "noPapers": {
+                    "title": "The company sent no papers",
+                    "text": "There is nothing to compare with what it wrote."
+                },
+                "paperAnother": {
+                    "title": "{{paper}} is about another company"
+                },
+                "paperUnread": {
+                    "title": "We couldn't read: {{paper}}",
+                    "text": "Open it and check that it belongs to this company."
+                }
+            },
+            "compare": {
+                "title": "What each source says",
+                "text": "Differences are marked, never hidden.",
+                "fact": "Fact",
+                "registry": "The registry",
+                "paper": "The papers",
+                "company": "The company",
+                "result": "Result",
+                "name": "Legal name",
+                "taxNumber": "Tax number",
+                "address": "Address",
+                "founded": "Founded",
+                "signs": "Can sign",
+                "nothing": "Says nothing",
+                "same": "Same",
+                "different": "Different"
+            },
+            "details": {
+                "tradeName": "Trade name",
+                "email": "Email",
+                "phone": "Phone",
+                "website": "Website",
+                "fileId": "File number"
+            },
+            "owners": {
+                "title": "Owners and signers",
+                "owner": "Owner",
+                "signer": "Signs for the company",
+                "signs": "signs for the company",
+                "identity": "ID and face",
+                "identityIs": {
+                    "ok": "Passed",
+                    "look": "Needs a person",
+                    "bad": "Didn't pass",
+                    "none": "Not finished"
+                },
+                "lists": "Sanctions lists",
+                "listsAre": {
+                    "ok": "No matches",
+                    "look": "No answer yet",
+                    "bad": "Possible match",
+                    "none": "Not asked"
+                },
+                "failedTries": "Earlier tries that didn’t pass: {{count}}",
+                "confirmed": "Confirmed their share from their own link.",
+                "open": "See the check",
+                "resend": "Send the link again",
+                "copy": "Copy the link",
+                "none": "The company hasn’t added anyone yet.",
+                "idDiffers": "Doesn't match"
+            },
+            "papers": {
+                "title": "Papers",
+                "open": "Open it",
+                "read": "What we read on it",
+                "rejected": "Rejected",
+                "none": "The company sent no papers.",
+                "replaced": "Replaced by a newer one"
+            },
+            "sources": {
+                "title": "Sources",
+                "text": "When we asked and what came back.",
+                "none": "No source was asked about this company.",
+                "source": "Source",
+                "about": "About",
+                "asked": "Asked",
+                "answer": "Answer",
+                "noDate": "No date kept",
+                "registry": "Official registry",
+                "registryIs": {
+                    "ok": "Confirmed",
+                    "look": "Doesn't confirm it",
+                    "none": "No answer"
+                },
+                "list": {
+                    "ok": "No matches",
+                    "bad": "Possible match",
+                    "none": "No answer"
+                },
+                "said": "What the lists said"
+            },
+            "history": {
+                "title": "History",
+                "sent": "The company sent its file",
+                "approved": "Approved",
+                "declined": "Not approved",
+                "review": "Sent to review",
+                "asked": "Papers were asked for",
+                "newTry": "Someone got a new try",
+                "answered": "An owner answered",
+                "removed": "Someone was removed",
+                "checks": "The automatic checks finished",
+                "paperApproved": "A paper was approved",
+                "paperRejected": "A paper was rejected"
+            },
+            "decide": {
+                "title": {
+                    "choose": "Your decision",
+                    "approve": "Approve this company?",
+                    "ask": "What do you need?",
+                    "decline": "Don't approve this company?"
+                },
+                "decided": {
+                    "approved": "It is approved",
+                    "declined": "It was not approved"
+                },
+                "back": "Back to the decision",
+                "changeHint": "If something changed, you can change the decision.",
+                "filling": "You can ask for papers once the company sends its file.",
+                "askedFor": "The company still has to send:",
+                "approve": "Approve",
+                "approveChecked": "The registry and the lists came back fine",
+                "approveByHand": "By hand, with your reason",
+                "ask": "Ask for something",
+                "askHint": "A paper, or a better one",
+                "decline": "Don't approve",
+                "declineHint": "Only your team reads your reason",
+                "approveText": "The registry confirms it and the lists have no matches.",
+                "byHandText": "Its registry or sanctions checks didn't run or didn't pass. Say how you checked the company.",
+                "declineText": "The company learns that it was not approved, without your reason.",
+                "reasonLabel": "How you checked it",
+                "noteLabel": "Your reason (optional)",
+                "whyLabel": "Why, in your words",
+                "otherLabel": "Which one?",
+                "companyReads": "The company reads this in an email with a link to its file.",
+                "teamReads": "Only your team reads it, in the history.",
+                "error": {
+                    "reason": "Write how you checked the company.",
+                    "paper": "Choose at least one paper.",
+                    "other": "Write which paper you need.",
+                    "why": "Tell the company why, so it sends the right one."
+                },
+                "saving": "Saving…",
+                "send": {
+                    "approve": "Approve it",
+                    "decline": "Don't approve it",
+                    "ask": "Send it"
+                }
+            },
+            "paper": {
+                "business_document": "Company registration certificate",
+                "tax_document": "Tax certificate",
+                "proof_of_address": "Proof of address",
+                "bylaws": "Paper that shows the owners",
+                "bank_document": "Bank certificate",
+                "other": "Something else"
+            },
+            "seal": {
+                "company": "Company",
+                "lists": "Lists",
+                "owners": "Owners",
+                "signer": "Representative",
+                "papers": "Papers"
+            },
+            "proof": {
+                "idSays": "The ID says",
+                "ownerSays": "The owner says",
+                "paperSays": "This paper says",
+                "share": "Share",
+                "noPhotos": "There are no photos from this check."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} passed the ID and face check",
+                    "look": "The ID and face check of {{name}} needs a person",
+                    "bad": "{{name}} didn't pass the ID and face check",
+                    "none": "{{name}} hasn't finished the ID and face check",
+                    "another": "The ID {{name}} used says something else"
+                },
+                "text": "What the company wrote beside what the ID says.",
+                "notYet": "The photos and the ID show up here when they finish.",
+                "more": "What else the ID says",
+                "finished": "Verified on",
+                "field": {
+                    "birthplace": "Place of birth",
+                    "nationality": "Nationality",
+                    "issued": "Issued",
+                    "expires": "Expires",
+                    "sex": "Sex",
+                    "blood": "Blood type",
+                    "height": "Height"
+                },
+                "yes": "Yes"
+            }
         }
     },
     "verify": {
@@ -13951,7 +15142,16 @@
         "selectedBlockTitle": "Selected block",
         "blockEyebrowPlaceholder": "Optional section label override...",
         "globalOffHint": "turned off globally above",
-        "languagePt": "Português"
+        "languagePt": "Português",
+        "editHint": {
+            "brand": "Double-click to edit the brand",
+            "legal": "Double-click to edit the legal note",
+            "eyebrow": "Double-click to edit the eyebrow text",
+            "title": "Double-click to edit the title",
+            "headline": "Double-click to edit the headline",
+            "header": "Double-click to edit the header",
+            "decision": "Double-click to edit the decision headline"
+        }
     },
     "smartLinks": {
         "badge": "Identity Verification Link",
@@ -14676,6 +15876,25 @@
         "accentColor": "Accent color",
         "contactEmail": "Contact email",
         "contactWhatsapp": "WhatsApp / phone",
+        "designTitle": "Report design",
+        "designs": {
+            "classic": {
+                "name": "Classic",
+                "hint": "One table with every source"
+            },
+            "visual": {
+                "name": "Visual",
+                "hint": "Numbers, colours and cards"
+            },
+            "score": {
+                "name": "Score",
+                "hint": "A score first and the data in tables"
+            },
+            "dossier": {
+                "name": "Previous",
+                "hint": "The look you had before"
+            }
+        },
         "includeTrustScore": "Include Trust Score summary",
         "insufficientCredits": "Insufficient balance: you have ${{balance}} USD and need ${{required}} USD to run this report with white-label branding.",
         "addCredits": "Add Credits",
@@ -14740,13 +15959,39 @@
             "project": "Project / Type",
             "sla": "Wait / SLA",
             "submitted": "Submitted",
-            "action": "Action"
+            "action": "Action",
+            "reason": "Why it needs review"
         },
         "bar": {
             "back": "Back to Review Queue",
             "position": "{{current}} of {{total}}",
             "prev": "Previous",
             "next": "Next"
+        },
+        "showing": "Showing {{shown}} of {{total}}, oldest first",
+        "searchScope": "{{shown}} found in the {{loaded}} cases loaded so far",
+        "loadMore": "Load more",
+        "loadingMore": "Loading…",
+        "moreReasons": "+{{count}} more",
+        "emptyLoadedTitle": "Nothing among the cases loaded so far",
+        "reason": {
+            "staleThreshold": "Face match used an old minimum",
+            "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
+            "compareNoDocumentFace": "No portrait on the document",
+            "compareNotRun": "Face comparison never ran",
+            "livenessFailed": "Liveness {{score}}%, needs {{threshold}}%",
+            "namesMismatch": "Name match only {{score}}%",
+            "documentUnverified": "Document needs a check",
+            "documentCategoryUnknown": "Unknown kind of document",
+            "validationTimeout": "Validation timed out",
+            "manualReviewRequested": "Manual review requested",
+            "generic": "{{reason}}",
+            "typedNameMismatch": "Typed name is someone else's",
+            "backgroundNotRun": "Background check has no result",
+            "backgroundIncomplete": "Background check: {{answered}} of {{total}} answered",
+            "backgroundRecordsFound": "Background check found records",
+            "notRecorded": "No reason saved",
+            "listHit": "Possible match on an international list"
         }
     },
     "pricingPage": {
@@ -14960,6 +16205,820 @@
             "winnerActive": "Active User",
             "winnerPerCheck": "Per Check",
             "winnerTie": "Tie"
+        }
+    },
+    "readyBlocks": {
+        "menu": "Report blocks",
+        "menuHint": "Add a ready-made block: summary, score, topics, sources or verification code",
+        "olderSheet": "This template was made with the older editor. Create a new template to use these blocks.",
+        "kind": {
+            "findings": "Summary and what to review",
+            "score": "Score",
+            "themeCards": "Result by topic",
+            "sourceTables": "Result of each source",
+            "idCheck": "Scanned ID",
+            "verification": "Verification code with QR"
+        },
+        "loading": "Loading block…",
+        "failed": "This block could not be shown.",
+        "fill": "Block background",
+        "accent": "Accent colour",
+        "title": "Block title",
+        "flag": {
+            "showTitle": "Title",
+            "showDetails": "Details",
+            "showMeaning": "What it means",
+            "showQr": "QR"
+        },
+        "flagHint": {
+            "showTitle": "Show the block title",
+            "showDetails": "Show the data each source returned",
+            "showMeaning": "Explain what each point means",
+            "showQr": "Show the QR code next to the code"
+        },
+        "gauge": "Gauge",
+        "gaugeHint": "Show the score with a gauge or as a number only",
+        "columns": "Columns",
+        "columnsHint": "Cards per row"
+    },
+    "quickValidate": {
+        "autoFilled": "Auto-filled automatically",
+        "autoFilledShort": "Auto-filled",
+        "badgeDefault": "Default: {{value}}",
+        "badgeFromStep": "Auto-filled from Step {{step}}",
+        "badgeFromSteps": "Auto-filled from Step {{step}} (fallback Step {{fallback}})",
+        "badgeFromPrior": "Auto-filled from prior step",
+        "selectOption": "Please select an option for {{label}}.",
+        "enterToContinue": "Please enter {{label}} to continue.",
+        "selectPlaceholder": "Select an option...",
+        "example": "e.g. {{value}}",
+        "datePlaceholder": "DD/MM/YYYY",
+        "field": {
+            "documentType": "Document type",
+            "documentNumber": "Document number",
+            "plate": "License plate",
+            "vin": "VIN / Chassis number",
+            "fullName": "Full name",
+            "firstSurname": "First surname",
+            "date": "Expedition date (DD/MM/YYYY)",
+            "dateOfBirth": "Date of birth",
+            "expirationDate": "Expiration date",
+            "city": "City"
+        },
+        "fieldCountOne": "{{count}} field",
+        "fieldCountMany": "{{count}} fields",
+        "summaryAuto": "{{steps}} checks · You enter {{fields}} — {{auto}} downstream parameters are auto-filled automatically.",
+        "summary": "{{steps}} checks · You enter {{fields}}.",
+        "allCompatible": "All {{count}} steps will run with {{documentType}}",
+        "someSkipped": "{{ok}} steps will run and {{skipped}} will be skipped with {{documentType}}",
+        "viewStepDetails": "View per-step details",
+        "defaultBatchName": "Quick validation"
+    },
+    "billingNews": {
+        "eyebrow": "What's new in your billing",
+        "title": "One subscription for everything, and lower biometric prices",
+        "plansBody": "One plan now gives you discounts on SmartCheck, SmartFleet, SmartEnroll, SmartAccess, HumanID and SmartBusiness. You no longer need a subscription for each product.",
+        "homeBody": "Lower prices for HumanID (from $0.070) and Scan Agent (from $0.025), 50,000 people a month free on SmartAccess, top-up credits valid for 12 months, and 60 days of extra face storage for older accounts.",
+        "pillRates": "HumanID from $0.070 and Scan Agent from $0.025",
+        "pillTopUp": "Top-up credits valid for 12 months",
+        "pillStorage": "60 more days of face storage for older accounts",
+        "cta": "See plans and prices",
+        "dismiss": "Close the billing news"
+    },
+    "unifiedCredits": {
+        "label": "Unified Credits",
+        "payg": "Pay-as-you-go",
+        "fromOnPlans": "from {{price}} on plans",
+        "plansAndPricing": "Plans & pricing",
+        "addCredits": "Add credits",
+        "unit": {
+            "smartEnroll": "flow",
+            "smartAccess": "person beyond the free 50,000",
+            "humanId": "check",
+            "smartBusiness": "lookup",
+            "smartFleet": "check"
+        },
+        "flow": {
+            "smartEnroll": "Basic KYC flow (Scan Agent + HumanID liveness + 1:1 face match)",
+            "smartAccess": "Sign-in with passkey, OIDC or magic link · 50,000 people free every month on every plan · waived for HumanID Active Users",
+            "humanId": "HumanID check",
+            "smartBusiness": "Official company registry lookup (KYB)",
+            "smartFleet": "Automatic vehicle and driver registry check, at your plan’s API price · no monitoring fee"
+        }
+    },
+    "projectCardStats": {
+        "enrollments": "Enrollments",
+        "completed": "Completed",
+        "perEnrollment": "Per enrollment",
+        "finishSetup": "Finish the setup to see what each enrollment costs.",
+        "carrierRate": "plus SMS / WhatsApp at the carrier’s rate",
+        "items": {
+            "emailOtp": "Email code",
+            "phoneOtp": "SMS / WhatsApp code",
+            "documentScan": "ID scan",
+            "documentLiveness": "Document liveness",
+            "liveness": "HumanID liveness",
+            "faceMatch": "Face match (selfie and ID)",
+            "identityLookup": "Official identity lookup",
+            "backgroundCheck": "Background check",
+            "amlScreening": "AML and sanctions screening",
+            "humanId": "HumanID issued",
+            "humanIdSession": "HumanID session (selfie included)",
+            "humanIdActiveUser": "HumanID active user (monthly)"
+        }
+    },
+    "humanIdSpotlight": {
+        "dismiss": "Close the HumanID notice",
+        "titleBefore": "Prove someone is a real human for",
+        "titleAfter": "a check.",
+        "body": "HumanID turns a live selfie into an encrypted proof your user keeps. We never store the face image or a biometric template, so there is no biometric database to breach.",
+        "tilePrice": "per check, pay as you go",
+        "tileStored": "biometrics stored",
+        "tileMinimum": "monthly minimum",
+        "setUp": "Set up a HumanID flow",
+        "tryDemo": "Try the demo",
+        "fromOnPlans": "From {{price}} on plans",
+        "tableCaption": "HumanID compared with typical identity verification providers",
+        "tableFeature": "Feature",
+        "tableTypical": "Typical KYC providers",
+        "rows": {
+            "fullCheck": {
+                "label": "Full identity check (ID, liveness and face match)",
+                "humanId": "{{price}}",
+                "typical": "{{low}} to {{high}}"
+            },
+            "minimum": {
+                "label": "Monthly minimum",
+                "humanId": "None",
+                "typical": "Up to {{max}}"
+            },
+            "images": {
+                "label": "Face images and templates",
+                "humanId": "Never stored",
+                "typical": "Usually kept by the provider"
+            },
+            "holder": {
+                "label": "Who holds the identity",
+                "humanId": "Your user, as an encrypted proof",
+                "typical": "The provider"
+            }
+        },
+        "footnote": "Pay-as-you-go list prices in USD. Other providers’ figures are published list prices as of December 2026."
+    },
+    "reportsStart": {
+        "title": "What do you want to check?",
+        "kind": {
+            "citizen": "Person",
+            "vehicle": "Vehicle",
+            "company": "Company"
+        },
+        "report": {
+            "citizen": "Person report",
+            "vehicle": "Vehicle report",
+            "company": "Company report"
+        },
+        "level": {
+            "basic": "Basic",
+            "standard": "Standard",
+            "full": "Full"
+        },
+        "howMuch": "How much to look up",
+        "country": "Country",
+        "document": {
+            "citizen": "Their document",
+            "vehicle": "Owner’s document",
+            "company": "Tax ID",
+            "checkDigit": "Check digit"
+        },
+        "types": {
+            "CC": "Citizen ID (CC)",
+            "CE": "Foreigner ID (CE)",
+            "PA": "Passport (PA)",
+            "NIT": "Tax ID (NIT)",
+            "PEP": "Special stay permit (PEP)",
+            "PPT": "Temporary protection permit (PPT)"
+        },
+        "oneSource": "1 source",
+        "sources": "{{count}} sources",
+        "get": "Get the report for {{price}}",
+        "choose": "Choose the sources yourself",
+        "includes": "What the report includes",
+        "sample": "See a sample, free",
+        "sampleTitle": "Sample report",
+        "sampleNote": "The data is invented. Nothing is charged.",
+        "sampleLoading": "Preparing the sample…",
+        "sampleFailed": "The sample could not be loaded. Close it and try again.",
+        "close": "Close",
+        "missing": "Fill in the empty box to get the report.",
+        "credits": "You need {{amount}} more in credits for this report.",
+        "addCredits": "Add credits",
+        "newPrice": "The price of this report is now {{amount}}. Press the button again to accept it.",
+        "noLevels": "There is no ready-made report for this in {{country}} yet. You can choose the sources yourself.",
+        "loading": "Loading the sources and prices",
+        "loadFailed": "The sources could not be loaded.",
+        "retry": "Try again",
+        "latest": "Latest reports",
+        "more": "See more",
+        "open": "Open",
+        "records": "{{count}} records",
+        "state": {
+            "ready": "Ready",
+            "missing": "Some data missing",
+            "checking": "Checking",
+            "waiting": "Not started",
+            "paused": "Paused",
+            "stopped": "Stopped",
+            "failed": "Failed"
+        },
+        "list": {
+            "title": "Many at once:",
+            "text": "upload a spreadsheet and get this report for each row.",
+            "action": "Upload a list"
+        },
+        "saved": {
+            "title": "Saved lookups:",
+            "one": "1 set of sources you can run again.",
+            "text": "{{count}} sets of sources you can run again.",
+            "action": "See them"
+        },
+        "design": {
+            "title": "Report design:",
+            "ready": "{{count}} ready-made. Choose what it shows.",
+            "logo": "You can add your logo.",
+            "logoPrice": "Your logo costs {{price}} more a report.",
+            "action": "See the designs"
+        },
+        "about": {
+            "co_citizen_basic": "Name and ID in the Civil Registry",
+            "co_citizen_standard": "To hire or rent: police, courts, debts and health insurance",
+            "co_citizen_full": "For compliance: adds sanctions lists, public officials and news",
+            "co_vehicle_basic": "The official RUNT record",
+            "co_vehicle_standard": "Fines, accidents, claims and market value",
+            "co_vehicle_full": "Everything in Standard, plus past owners",
+            "co_company_basic": "Tax ID and legal name with DIAN",
+            "co_company_standard": "For new suppliers: invoicing and state debts",
+            "co_company_full": "For compliance: adds three supervisory agencies",
+            "pe_citizen_basic": "Name and DNI with RENIEC",
+            "pe_citizen_standard": "Adds the driver’s license and public positions",
+            "pe_citizen_full": "For compliance: adds global watchlists",
+            "pe_vehicle_basic": "The SUNARP record",
+            "pe_vehicle_standard": "Adds the mandatory insurance (SOAT)",
+            "pe_vehicle_full": "Adds the inspection and capture orders"
+        },
+        "items": {
+            "identity_core": "Identity",
+            "identity": "Identity",
+            "police_records": "Police background",
+            "judicial_disciplinary": "Court and disciplinary records",
+            "financial_risk": "State debtors",
+            "labor_social": "Health insurance",
+            "compliance_local": "Prison records, news and state contracts",
+            "pep_screening": "Public officials and news",
+            "politically_exposed": "Public positions",
+            "global_sanctions_core": "Sanctions lists: OFAC, UN, EU, UK, Interpol",
+            "global_watchlists": "Sanctions and most-wanted lists",
+            "global_enforcement_edd": "Most-wanted and debarred lists",
+            "vehicle_registry": "Vehicle record",
+            "traffic_fines": "Fines of the vehicle and its owner",
+            "bogota_records": "Bogotá: accidents, fines and taxes",
+            "medellin_fines": "Medellín: fines",
+            "claims_value": "Claims and market value",
+            "owner_history": "Past owners",
+            "company_registry": "Tax registration",
+            "supplier_risk": "Invoicing and fictitious suppliers",
+            "supervision": "Supervisory agencies",
+            "driver_profile": "Driver’s license",
+            "insurance": "Mandatory insurance (SOAT)",
+            "inspection_capture": "Inspection and capture orders",
+            "background": "Background and official records",
+            "watchlists_media": "Watchlists and news",
+            "other": "Other sources"
+        }
+    },
+    "scanResult": {
+        "failed": {
+            "title": "This scan couldn’t be opened",
+            "text": "It may have been deleted, or it may belong to another account.",
+            "check": "The result of its check couldn’t be loaded. Reload the page to try again.",
+            "list": "See all scans"
+        },
+        "loading": "Opening the scan",
+        "title": {
+            "notChosen": "This photo isn’t the ID you chose",
+            "otherDocument": "This is another document",
+            "numberUnread": "The document number couldn’t be read",
+            "typeUnknown": "The document wasn’t recognized",
+            "failed": "The document couldn’t be read",
+            "rejected": "This document didn’t pass",
+            "erased": "The photos and data were deleted",
+            "sidesMismatch": "The front and the back don’t match",
+            "duplicate": "Another record has this number",
+            "otherPerson": "This document is someone else’s",
+            "screen": "This is a photo of a screen",
+            "copy": "This is a printed copy",
+            "face": "The face on it looks swapped",
+            "edited": "This picture looks edited",
+            "notReal": "This doesn’t look like the original",
+            "barcodeMismatch": "The barcode says something else",
+            "review": "Someone needs to look at this one",
+            "expired": "This document has expired",
+            "notFound": "The registry has no such document",
+            "unchecked": "The ID was read. Is the card real?",
+            "uncheckedPaper": "The document was read. Is it the original?",
+            "uncheckable": "The document was read",
+            "almost": "It’s real, but one check is open",
+            "passed": "This ID passed all {{total}} checks",
+            "passedPaper": "This document passed all {{total}} checks"
+        },
+        "text": {
+            "notChosen": "You chose “{{document}}”, and the photo doesn’t show one.",
+            "chose": "You chose “{{document}}”.",
+            "otherDocument": "You chose “{{document}}”, and the photo shows “{{found}}”.",
+            "numberUnread": "The photo may be blurry or cut off, or it may show something else.",
+            "typeUnknown": "We couldn’t tell what kind of document it is.",
+            "failed": "Try again with a clearer photo.",
+            "rejected": "The scan is marked as failed. No reason was saved with it.",
+            "erased": "Only the record of the scan is left.",
+            "sidesMismatch": "They are from two different documents.",
+            "duplicate": "The same document number was used before.",
+            "otherPerson": "It isn’t the person who was checked before.",
+            "screen": "The document wasn’t in front of the camera. Ask for a photo of the real one.",
+            "copy": "The document wasn’t in front of the camera. Ask for a photo of the real one.",
+            "face": "Another photo may have been put over the original one.",
+            "edited": "Its text or its photo may have been changed on a computer.",
+            "notReal": "Ask for a new photo of the real document.",
+            "barcodeMismatch": "The front and the barcode should say the same. Look at the lines marked below.",
+            "review": "The checks weren’t enough to decide.",
+            "expired": "Ask for one that is still valid.",
+            "notFound": "Compare the number below with the photo. It may have been read wrong.",
+            "unchecked": "That hasn’t been checked yet. We look for photos of screens, printed copies, swapped faces and edited pictures.",
+            "uncheckable": "We can’t check if it’s the original, because the photo isn’t stored.",
+            "almostBarcode": "The barcode couldn’t be read, so it wasn’t compared with the front.",
+            "almostRegistry": "The official registry gave no result.",
+            "passed": "It is the document you chose, and it is the original.",
+            "passedBarcode": "It is the real card, and its barcode says the same as the front."
+        },
+        "action": {
+            "again": "Scan again",
+            "choose": "Choose another document",
+            "another": "Scan another",
+            "check": "Check the card for {{price}}",
+            "checkPaper": "Check the document for {{price}}",
+            "checkFree": "Check if it’s real",
+            "checking": "Checking, this takes a few seconds…",
+            "report": "Get a report on this person",
+            "reportCompany": "Get a report on this company",
+            "signUp": "See the person’s sign-up"
+        },
+        "error": {
+            "credits": "You don’t have enough credits for this check.",
+            "addCredits": "Add credits",
+            "check": "The check didn’t finish. Try again in a few minutes."
+        },
+        "sandbox": {
+            "before": "You are in Sandbox mode: the result will be an example and nothing is charged.",
+            "after": "Example result from Sandbox mode. The photo wasn’t really checked."
+        },
+        "tips": {
+            "title": "For a photo that works",
+            "real": "The real document",
+            "realText": "Not a screen or a copy",
+            "corners": "The four corners",
+            "cornersText": "With a bit of space around",
+            "shine": "No shine",
+            "shineText": "Tilt it until you can read it all"
+        },
+        "looked": {
+            "title": "What we looked for",
+            "found": "Found",
+            "clear": "Not found",
+            "skipped": "Not checked",
+            "screen": "A screen",
+            "copy": "A printed copy",
+            "face": "A swapped face",
+            "edited": "An edited picture",
+            "screenText": "The photo has marks of a display, such as its pixels or its edge.",
+            "copyText": "The photo has marks of paper or ink, not of a real document.",
+            "faceText": "The person’s photo doesn’t blend with the rest of the document.",
+            "editedText": "Some letters or areas don’t match the rest of the picture."
+        },
+        "data": {
+            "title": "What the ID says",
+            "titlePaper": "What the document says",
+            "copy": "Copy all",
+            "copied": "Copied",
+            "barcode": "The barcode says {{value}}",
+            "empty": "No data is stored with this scan."
+        },
+        "field": {
+            "name": "Name",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "number": "Document number",
+            "born": "Date of birth",
+            "birthplace": "Place of birth",
+            "gender": "Gender",
+            "blood": "Blood type",
+            "nationality": "Nationality",
+            "issued": "Issued",
+            "expires": "Expires",
+            "address": "Address",
+            "plate": "Vehicle plate",
+            "license": "License category"
+        },
+        "seal": {
+            "document": "Document",
+            "real": "Real card",
+            "realPaper": "Original",
+            "barcode": "Barcode",
+            "registry": "Registry",
+            "passed": "Passed",
+            "open": "Needs a look"
+        },
+        "side": {
+            "count": "{{done}} of {{total}} seals are in place",
+            "chosen": "It is the document you chose.",
+            "notThere": "The data comes from a document, but the original wasn’t there.",
+            "doubt": "Don’t rely on this data until you see the original.",
+            "checkedOn": "Checked on {{date}}.",
+            "nothing": "Nothing was read"
+        },
+        "photo": {
+            "notSaved": "The photo isn’t saved with this scan.",
+            "deleted": "The photo was deleted on {{date}}.",
+            "noStorage": "Your account doesn’t store photos.",
+            "broken": "The photo couldn’t be opened. Reload the page to try again.",
+            "enlarge": "Enlarge the photo",
+            "front": "Front",
+            "back": "Back"
+        },
+        "row": {
+            "close": "Hide",
+            "data": {
+                "action": "See the data"
+            },
+            "note": {
+                "title": "What the reader noted"
+            },
+            "checks": {
+                "title": "Every check",
+                "text": "scores, limits and warnings.",
+                "action": "See the detail"
+            },
+            "registry": {
+                "title": "Official registry",
+                "text": "what the source answered."
+            },
+            "dev": {
+                "title": "For developers",
+                "text": "scan {{id}}, the full answer in JSON.",
+                "action": "See the JSON",
+                "copyId": "Copy the scan’s ID",
+                "cost": "Cost: {{amount}}"
+            },
+            "another": {
+                "title": "More documents",
+                "text": "scan one more of the same kind."
+            },
+            "privacy": {
+                "title": "Privacy",
+                "both": "you can delete this scan, or only its photos.",
+                "scan": "you can delete this scan.",
+                "until": "the photos will be deleted by themselves on {{date}}.",
+                "action": "Delete",
+                "photos": "Delete only the photos",
+                "all": "Delete the whole scan"
+            }
+        }
+    },
+    "templateCatalog": {
+        "title": "Which ID do you want to read?",
+        "ready": "{{count}} IDs from {{countries}} countries are ready to use.",
+        "yoursOne": "1 more is yours.",
+        "yoursMany": "{{count}} more are yours.",
+        "search": "Country, document or field",
+        "clear": "Clear the search",
+        "try": "Try",
+        "add": "Add a document",
+        "yours": "Yours",
+        "ids": {
+            "one": "1 ID",
+            "many": "{{count}} IDs"
+        },
+        "fields": {
+            "one": "1 field",
+            "many": "{{count}} fields"
+        },
+        "lastScan": "{{count}}, your last scan was here",
+        "otherCountries": "Other countries",
+        "anyCountry": "Any country",
+        "showAll": "Show all {{count}}",
+        "kind": {
+            "idCard": "ID card",
+            "idMinors": "ID card for minors",
+            "idVenezuelans": "ID for Venezuelans",
+            "license": "Driver’s license",
+            "licenseOnePhoto": "Driver’s license, both sides in one photo",
+            "vehicleCard": "Vehicle card",
+            "birthRecord": "Birth record",
+            "residentCard": "Resident card",
+            "taxCard": "Tax card",
+            "populationRecord": "Population record",
+            "passport": "Passport",
+            "criminalRecord": "Criminal record",
+            "other": "Document"
+        },
+        "licenses": "{{count}} driver’s licenses",
+        "found": {
+            "none": "Nothing found for “{{query}}”",
+            "field": "{{count}} with “{{field}}”",
+            "name": "{{count}} found"
+        },
+        "onCard": "On the ID:",
+        "panel": {
+            "bothSides": "{{country}}, front and back",
+            "oneSide": "{{country}}, one photo",
+            "yours": "{{country}}, made by your team"
+        },
+        "sample": "Sample of {{document}}",
+        "sides": "Side of the ID",
+        "front": "Front",
+        "back": "Back",
+        "youGet": "You get {{count}}",
+        "scan": "Scan this ID",
+        "choose": "Choose what is read",
+        "change": "Change what is read",
+        "ownVersion": "Your team’s scans of this ID use your own version, “{{name}}”.",
+        "openOwn": "See it",
+        "code": "Code for the API:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "allIds": "All IDs",
+        "missing": {
+            "title": "Is yours missing?",
+            "text": "Add it from a photo."
+        },
+        "loading": "Getting the IDs",
+        "loadFailed": "The IDs couldn’t be loaded",
+        "loadFailedText": "Check your connection and try again.",
+        "retry": "Try again",
+        "api": {
+            "note": "Your team made this one through the API. It is used and changed there.",
+            "sides": "Change how many sides it asks for"
+        },
+        "field": {
+            "number": "Number",
+            "licenseNumber": "License number",
+            "lastName": "Surnames",
+            "secondLastName": "Second surname",
+            "firstName": "Given names",
+            "middleName": "Middle name",
+            "fullName": "Full name",
+            "born": "Date of birth",
+            "birthplace": "Place of birth",
+            "birthCountry": "Country of birth",
+            "issued": "Date of issue",
+            "expires": "Expiry date",
+            "registered": "Date of registration",
+            "authority": "Issued by",
+            "sex": "Sex",
+            "height": "Height",
+            "weight": "Weight",
+            "eyes": "Eye color",
+            "hair": "Hair color",
+            "blood": "Blood type",
+            "rh": "RH factor",
+            "nationality": "Nationality",
+            "marital": "Marital status",
+            "address": "Address",
+            "city": "City",
+            "region": "State or province",
+            "country": "Country",
+            "signature": "Signature",
+            "mrz": "Machine-readable lines",
+            "notes": "Notes",
+            "licenseClass": "License class",
+            "restrictions": "Restrictions",
+            "endorsements": "Endorsements",
+            "donor": "Organ donor",
+            "veteran": "Veteran",
+            "control": "Control number",
+            "serial": "Serial number",
+            "plate": "Plate",
+            "vin": "VIN"
+        },
+        "edit": {
+            "title": "What do you want to read on this ID?",
+            "text": "Turn off what you don’t need. Verifik’s version stays as it is. Your team’s scans and sign-ups with this ID will use yours.",
+            "textOwn": "Turn off what you don’t need. Your team’s scans and sign-ups with this ID will use it.",
+            "name": "Name of your version",
+            "team": "Only your team sees it",
+            "preview": "Preview",
+            "fields": "What is read",
+            "backUnused": "The scan still asks for the back, and nothing on it is read.",
+            "onlyFront": "Ask only for the front",
+            "addField": "Add a field",
+            "newField": "What does the ID call it?",
+            "newFieldHelp": "Write it as it is printed, so it is easy to find.",
+            "addThis": "Add it",
+            "cancel": "Cancel",
+            "save": "Save my version",
+            "saving": "Saving",
+            "saved": "Your version was saved",
+            "nameNeeded": "Give your version a name.",
+            "fieldNeeded": "Leave at least one field on.",
+            "saveFailed": "Your version couldn’t be saved. Try again in a moment.",
+            "loading": "Opening the ID",
+            "failed": "This ID couldn’t be opened",
+            "failedText": "Check your connection and try again. It may also belong to another account.",
+            "change": "Change",
+            "close": "Close",
+            "pictures": {
+                "title": "Pictures:",
+                "verifik": "Verifik’s sample.",
+                "yours": "your own.",
+                "none": "there is no sample.",
+                "askBack": "Ask for the back too",
+                "pick": "Choose a photo",
+                "help": "Your team sees this picture as the example. Use one without a real person’s data."
+            },
+            "registry": {
+                "title": "Official registry:",
+                "off": "not checked after reading. Connecting it saves your version first.",
+                "on": "checked after reading with {{name}}.",
+                "some": "your check",
+                "connect": "Connect",
+                "change": "Save and change"
+            },
+            "developers": {
+                "title": "For developers:",
+                "text": "the code and the names in the answer.",
+                "open": "See them"
+            }
+        }
+    },
+    "requestHistory": {
+        "title": "Request history",
+        "sub30": "What your team asked for in the last 30 days, and what each answer cost.",
+        "sub": "What your team asked for, and what each answer cost.",
+        "figures": {
+            "label": "Show",
+            "all": "All requests",
+            "success": "Answered",
+            "failed": "Failed",
+            "cost": "Cost"
+        },
+        "search": "Plate, document or service",
+        "clear": "Clear the search",
+        "period": {
+            "label": "Period",
+            "today": "Today",
+            "last_7": "Last 7 days",
+            "last_30": "Last 30 days",
+            "this_month": "This month",
+            "last_month": "Last month",
+            "custom": "Choose the dates",
+            "all": "All time"
+        },
+        "from": "From",
+        "to": "To",
+        "filters": "Filters",
+        "filter": {
+            "status": "Result",
+            "service": "Service",
+            "country": "Country",
+            "costCenter": "Cost center",
+            "team": "Team",
+            "any": "All",
+            "pending": "No answer saved",
+            "clear": "Clear filters"
+        },
+        "download": "Download",
+        "downloading": "Downloading",
+        "day": {
+            "today": "Today",
+            "yesterday": "Yesterday"
+        },
+        "count": {
+            "one": "1 request",
+            "many": "{{count}} requests"
+        },
+        "found": {
+            "none": "Nothing found for “{{query}}”",
+            "one": "1 request about {{query}}",
+            "many": "{{count}} requests about {{query}}"
+        },
+        "inARow": "{{count}} times in a row",
+        "photo": "Photo",
+        "reason": {
+            "noAnswer": "the source didn’t answer",
+            "unavailable": "the source isn’t available",
+            "notFound": "no record found",
+            "photo": "the photo couldn’t be read",
+            "input": "something in the request wasn’t right",
+            "credits": "not enough credits",
+            "access": "no access to this service",
+            "tooMany": "too many requests at once",
+            "ours": "something failed on our side",
+            "other": "it couldn’t be answered",
+            "pending": "no answer saved"
+        },
+        "head": {
+            "answered": "Answered",
+            "answeredIn": "Answered in {{time}}",
+            "noAnswer": "The source didn’t answer",
+            "unavailable": "The source isn’t available",
+            "notFound": "No record found",
+            "photo": "The photo couldn’t be read",
+            "input": "Something in the request wasn’t right",
+            "credits": "There weren’t enough credits",
+            "access": "No access to this service",
+            "tooMany": "Too many requests at once",
+            "ours": "Something failed on our side",
+            "other": "It couldn’t be answered",
+            "pending": "No answer was saved"
+        },
+        "text": {
+            "noAnswer": "We waited {{time}} and it didn’t reply.",
+            "unavailable": "Try again later.",
+            "notFound": "The source answered, but it has nothing with these data.",
+            "photo": "Try a sharper photo that shows the whole document.",
+            "input": "Check the data below and ask again.",
+            "credits": "Add credits and ask again.",
+            "access": "Ask the owner of the account for access.",
+            "tooMany": "Wait a moment and ask again.",
+            "ours": "Try again. If it keeps failing, write to us.",
+            "other": "Check the data below and ask again.",
+            "pending": "The request is still waiting, or its answer wasn’t stored."
+        },
+        "notChargedText": "You weren’t charged.",
+        "seconds": "{{count}} seconds",
+        "someTime": "some time",
+        "asked": "What you asked",
+        "cameBack": "What came back",
+        "cost": "What it cost",
+        "credits": "Credits",
+        "gone": "The answer isn’t stored any more.",
+        "detailFailed": "The answer couldn’t be loaded.",
+        "notCharged": "Not charged",
+        "example": "Example",
+        "exampleText": "An example from Sandbox mode. No credits were used.",
+        "again": "Ask again",
+        "tryAgain": "Try again",
+        "full": "See the full answer",
+        "short": "See less",
+        "onlyFailed": "Only the failed ones of this service",
+        "api": "For the API:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "service": {
+            "title": "This service ({{period}})",
+            "requests": "Requests",
+            "failed": "Failed"
+        },
+        "records": {
+            "none": "None",
+            "one": "1 record",
+            "many": "{{count}} records"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "more": "Show more",
+        "services": "Most used services",
+        "failedCount": "{{count}} failed",
+        "x402": {
+            "title": "Paid with credits.",
+            "text": "Requests paid from a wallet (x402) are in their own list.",
+            "link": "See them"
+        },
+        "loading": "Getting the requests",
+        "loadFailed": "The requests couldn’t be loaded",
+        "loadFailedText": "Check your connection and try again.",
+        "tooLong": "That’s a lot to search through",
+        "tooLongText": "Choose a shorter period and search again.",
+        "none": "No requests here",
+        "noneText": "Try another period or other filters.",
+        "browse": "See the services",
+        "field": {
+            "document": "Document",
+            "documentNumber": "Document number",
+            "documentType": "Document type",
+            "plate": "Plate",
+            "vin": "VIN",
+            "licenseNumber": "License number",
+            "fullName": "Full name",
+            "name": "Name",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "businessName": "Company",
+            "dateOfBirth": "Date of birth",
+            "folio": "Folio",
+            "phone": "Phone",
+            "email": "Email",
+            "country": "Country",
+            "city": "City",
+            "status": "Status",
+            "photo": "Photo"
         }
     }
 }
