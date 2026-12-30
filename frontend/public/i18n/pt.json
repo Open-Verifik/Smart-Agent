@@ -326,7 +326,6 @@
         "presetsSectionDesc": "Fluxos pré-configurados que você pode visualizar e clonar com um clique."
     },
     "visitaGuide": {
-        "brand": "VISITA",
         "progress": "Passo {{current}} de {{total}}",
         "nowHint": "Uma pergunta de cada vez. Você sempre pode voltar.",
         "back": "Voltar",
@@ -397,7 +396,7 @@
         "mixedHint": "Fill in only what you selected. National ID and tax ID stay separate.",
         "stepMode": "Single record or batch?",
         "modeSingle": "Single",
-        "modeSingleDesc": "One record. VISITA queries the sources and shows the result.",
+        "modeSingleDesc": "Um registro. A Verifik consulta as fontes e mostra o resultado.",
         "modeBatch": "Batch",
         "modeBatchDesc": "Many records from CSV or Excel, using the existing batch pipeline.",
         "preparingBatch": "Preparing sources for your batch upload…",
