@@ -42,6 +42,18 @@ describe('smart-access-setup-draft.util display helpers', () => {
         expect(res['magicLink']).toBe(true);
     });
 
+    it('keeps the combined sign-in only with both of its methods, and leaves it out when unknown', () => {
+        const on = { allowPasskeys: true, humanId: true, combinedSignIn: 'passkey_and_humanid', combinedSignInFirstPasskey: true };
+        expect(safeLoginSettings(on)).toMatchObject({
+            combinedSignIn: 'passkey_and_humanid',
+            combinedSignInFirstPasskey: true,
+        });
+        expect(safeLoginSettings({ ...on, humanId: false })['combinedSignIn']).toBe('off');
+        expect(safeLoginSettings({ ...on, allowPasskeys: false })['combinedSignIn']).toBe('off');
+        expect(safeLoginSettings({ ...on, combinedSignIn: 'other' })['combinedSignIn']).toBe('off');
+        expect('combinedSignIn' in safeLoginSettings({ allowPasskeys: true, humanId: true })).toBe(false);
+    });
+
     it('deduplicates valid HTTP/HTTPS redirectUris in safeOauth', () => {
         const res = safeOauth({
             enabled: true,
