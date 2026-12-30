@@ -60,6 +60,30 @@
             "directory_busy": "Hay otro cambio en curso en esta lista. Intenta de nuevo en un momento.",
             "directory_name_in_use": "Ya tienes una lista con este nombre.",
             "other": "No pudimos guardarlo. Intenta de nuevo."
+        },
+        "list": {
+            "selected": "Persona seleccionada",
+            "view": "Cómo mostrar la lista",
+            "actions_for": "Acciones para {{name}}",
+            "copy_id": "Copiar ID",
+            "copied": "Copiado",
+            "last_method": "Último acceso con",
+            "sign_ins": "Inicios de sesión",
+            "first_seen": "Primer acceso",
+            "external_id": "ID externo",
+            "none_match": "Nadie coincide con estos filtros.",
+            "clear": "Limpiar filtros",
+            "methods": {
+                "email": "Correo",
+                "phone": "Teléfono",
+                "face": "Rostro",
+                "magic_link": "Enlace por correo"
+            },
+            "block_title": "¿Bloquear a {{name}}?",
+            "block_body": "Se cierran sus sesiones abiertas y no podrá iniciar sesión hasta que quites el bloqueo.",
+            "erase_title": "¿Eliminar a {{name}}?",
+            "erase_body": "Su cuenta, sus sesiones y sus passkeys se borran para siempre. No se puede deshacer.",
+            "all_projects": "Esto se aplica a los {{count}} proyectos que comparten esta lista."
         }
     }
 }

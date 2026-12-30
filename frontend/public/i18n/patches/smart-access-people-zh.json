@@ -60,6 +60,30 @@
             "directory_busy": "此列表正在进行其他更改，请稍后重试。",
             "directory_name_in_use": "您已有同名列表。",
             "other": "无法保存，请重试。"
+        },
+        "list": {
+            "selected": "所选用户",
+            "view": "列表显示方式",
+            "actions_for": "{{name}} 的操作",
+            "copy_id": "复制 ID",
+            "copied": "已复制",
+            "last_method": "上次登录方式",
+            "sign_ins": "登录次数",
+            "first_seen": "首次登录",
+            "external_id": "外部 ID",
+            "none_match": "没有符合这些条件的用户。",
+            "clear": "清除筛选",
+            "methods": {
+                "email": "邮箱",
+                "phone": "手机号",
+                "face": "人脸",
+                "magic_link": "邮件链接"
+            },
+            "block_title": "封禁 {{name}}？",
+            "block_body": "其当前会话将结束，解封前无法登录。",
+            "erase_title": "删除 {{name}}？",
+            "erase_body": "其账户、会话和通行密钥将被永久清除，无法撤销。",
+            "all_projects": "这适用于共享此列表的全部 {{count}} 个项目。"
         }
     }
 }

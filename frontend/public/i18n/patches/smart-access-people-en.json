@@ -60,6 +60,30 @@
             "directory_busy": "Another change to this list is running. Try again in a moment.",
             "directory_name_in_use": "You already have a list with this name.",
             "other": "We couldn’t save it. Try again."
+        },
+        "list": {
+            "selected": "Selected person",
+            "view": "How to show the list",
+            "actions_for": "Actions for {{name}}",
+            "copy_id": "Copy ID",
+            "copied": "Copied",
+            "last_method": "Last sign-in with",
+            "sign_ins": "Sign-ins",
+            "first_seen": "First seen",
+            "external_id": "External ID",
+            "none_match": "No one matches these filters.",
+            "clear": "Clear filters",
+            "methods": {
+                "email": "Email",
+                "phone": "Phone",
+                "face": "Face",
+                "magic_link": "Email link"
+            },
+            "block_title": "Block {{name}}?",
+            "block_body": "Their open sessions end and they can’t sign in until you unblock them.",
+            "erase_title": "Delete {{name}}?",
+            "erase_body": "Their account, sessions and passkeys are erased for good. This can’t be undone.",
+            "all_projects": "This applies to all {{count}} projects that share this list."
         }
     }
 }
