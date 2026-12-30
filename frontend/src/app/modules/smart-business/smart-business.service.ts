@@ -6,6 +6,10 @@ import type {
     BusinessProject,
     BusinessProjectFlow,
     BusinessRegistrationDossier,
+    CompanyReviewData,
+    OfficialRegistryScreeningResult,
+    RegistryCheckStatus,
+    RequestedPaper,
 } from './smart-business.types';
 import { openableProject } from 'app/core/projects/openable-project.util';
 
@@ -39,6 +43,8 @@ export class SmartBusinessService {
             with: ['projectFlows'],
             sort: '-updatedAt',
             populates: ['projectMembers', 'client'],
+            // Only this list shows the KYB demo project. The API creates it on the first visit.
+            includeKybDemo: 'true',
         };
         if (team) params['team'] = team;
         return this._http
@@ -121,9 +127,9 @@ export class SmartBusinessService {
             })
             .pipe(
                 map((res) => this._normalizeDossier(res?.data ?? res)),
-                catchError(() => {
-                    const mock = this._getMockCompanyRecords('sample').find((r) => r._id === id) || this._getMockCompanyRecords('sample')[0];
-                    return of(mock);
+                catchError((err) => {
+                    const sample = this._findSampleRecord(id);
+                    return sample ? of(sample) : throwError(() => err);
                 })
             );
     }
@@ -134,9 +140,6 @@ export class SmartBusinessService {
                 `${this.v2Url}/business-registrations/${registrationId}/representatives/${repId}/dispatch-invite`,
                 {},
                 { headers: this.authHeaders }
-            )
-            .pipe(
-                catchError(() => of({ success: true, message: 'Invite link dispatched successfully via WhatsApp/Email' }))
             );
     }
 
@@ -145,6 +148,9 @@ export class SmartBusinessService {
         status: BusinessRegistrationDossier['status'],
         notes?: string
     ): Observable<{ data: BusinessRegistrationDossier }> {
+        const sample = this._findSampleRecord(registrationId);
+        if (sample) return of({ data: { ...sample, status, notes } });
+
         return this._http
             .patch<{ data: any }>(
                 `${this.v2Url}/business-registrations/${registrationId}/status`,
@@ -154,12 +160,93 @@ export class SmartBusinessService {
             .pipe(
                 map((res) => ({
                     data: this._normalizeDossier(res?.data ?? { _id: registrationId, status, notes }),
-                })),
-                catchError(() => {
-                    const mock = this._getMockCompanyRecords('sample')[0];
-                    return of({ data: { ...mock, status, notes } });
-                })
+                }))
             );
+    }
+
+    /** Asks again only for the checks that have no answer yet. The server charges the ones that answer. */
+    askChecksAgain(registrationId: string): Observable<BusinessRegistrationDossier> {
+        return this._http
+            .post<{ data: any }>(`${this.v2Url}/business-registrations/${registrationId}/checks`, {}, { headers: this.authHeaders })
+            .pipe(map((res) => this._normalizeDossier(res?.data ?? res)));
+    }
+
+    /** Asks the company for papers. It gets an email with a link, and its file opens again. */
+    requestPapers(
+        registrationId: string,
+        papers: { category: string; documentType: string; reason: string }[]
+    ): Observable<{ emailSent: boolean; requestedPapers: RequestedPaper[] }> {
+        return this._http
+            .post<{ data: any }>(
+                `${this.v2Url}/business-registrations/${registrationId}/request-documents`,
+                { requestedDocuments: papers },
+                { headers: this.authHeaders }
+            )
+            .pipe(
+                map((res) => ({
+                    emailSent: Boolean(res?.data?.emailSent),
+                    requestedPapers: this._requestedPapers(res?.data?.requestedDocuments),
+                }))
+            );
+    }
+
+    private _requestedPapers(raw: any): RequestedPaper[] {
+        return (Array.isArray(raw) ? raw : []).map((one: any) => ({
+            documentType: one?.documentType || '',
+            isOpen: !one?.fulfilledAt,
+            reason: one?.reason || '',
+        }));
+    }
+
+    private _reviewOf(src: any): CompanyReviewData {
+        const facts = src?.officialRegistryVerification?.registryData;
+        const checks = src?.screening?.criminalData?.checks;
+        const list = (value: any): any[] => (Array.isArray(value) ? value : []);
+
+        return {
+            checks: list(checks).map((one) => ({
+                answer: one?.answer === 'hit' || one?.answer === 'clear' ? one.answer : 'noAnswer',
+                at: one?.at || null,
+                code: one?.code || '',
+                kind: one?.kind === 'company' ? 'company' : 'person',
+                name: one?.name || '',
+            })),
+            isSent: Boolean(src?.legalAttestation?.attested),
+            log: list(src?.manualReviewLog).map((one) => ({
+                action: one?.action || '',
+                at: one?.createdAt || '',
+                newStatus: one?.newStatus || '',
+                note: one?.note || '',
+            })),
+            missingPapers: list(src?.missingDocumentNotes).map((one) => ({
+                category: one?.category || '',
+                documentType: one?.documentType || one?.category || '',
+                reason: one?.reason || one?.note || '',
+            })),
+            registry:
+                facts?.businessName || facts?.name
+                    ? {
+                          address: [facts.address, facts.city].filter((one: unknown) => one && typeof one === 'string').join(', '),
+                          foundedOn: facts.foundedOn || '',
+                          name: facts.businessName || facts.name,
+                          representatives: list(facts.representatives)
+                              .map((one) => one?.name)
+                              .filter(Boolean),
+                      }
+                    : null,
+            registryReason: src?.officialRegistryVerification?.details?.reason || '',
+            registryAt: src?.officialRegistryVerification?.verifiedAt || null,
+            requestedPapers: this._requestedPapers(src?.requestedDocuments),
+            sentAt: src?.legalAttestation?.attestedAt || null,
+        };
+    }
+
+    private _unansweredChecks(src: any): number {
+        if (!src?.usesLiveChecks) return 0;
+
+        const isRegistrySilent = src.officialRegistryVerification?.details?.reason === 'registry_did_not_answer';
+
+        return (Number(src.screening?.criminalData?.unanswered) || 0) + (isRegistrySilent ? 1 : 0);
     }
 
     private _normalizeDossier(raw: any, fallbackProjectId = ''): BusinessRegistrationDossier {
@@ -180,7 +267,7 @@ export class SmartBusinessService {
         let status: BusinessRegistrationDossier['status'] = 'IN_PROGRESS';
         if (rawStatus === 'COMPLETED' || rawStatus === 'COMPLETED_WITHOUT_REPRESENTATIVES') {
             status = 'COMPLETED';
-        } else if (rawStatus === 'NEEDS_MANUAL_REVIEW' || rawStatus === 'NEEDS_MANUAL_VERIFICATION') {
+        } else if (rawStatus === 'NEEDS_MANUAL_REVIEW' || rawStatus === 'NEEDS_MANUAL_VERIFICATION' || rawStatus === 'SUBMITTED_PARTIAL') {
             status = 'NEEDS_MANUAL_REVIEW';
         } else if (rawStatus === 'REJECTED' || rawStatus === 'FAILED') {
             status = 'REJECTED';
@@ -193,43 +280,28 @@ export class SmartBusinessService {
 
         const regVerif = src?.officialRegistryVerification;
         const screening = src?.screening;
-        const officialRegistryChecks = src?.officialRegistryChecks ?? {
-            dianStatus:
-                regVerif?.taxIdStatus === 'ACTIVE' || regVerif?.status === 'VERIFIED'
-                    ? 'ACTIVE'
-                    : regVerif?.status === 'MISMATCH' || regVerif?.status === 'FAILED'
-                      ? 'INACTIVE'
-                      : 'PENDING',
-            ruesStatus:
-                regVerif?.status === 'VERIFIED'
-                    ? 'ACTIVE'
-                    : regVerif?.status === 'MISMATCH' || regVerif?.status === 'FAILED'
-                      ? 'EXPIRED'
-                      : 'PENDING',
+        const registryStatus: RegistryCheckStatus =
+            regVerif?.status === 'VERIFIED'
+                ? 'ACTIVE'
+                : regVerif?.status === 'MISMATCH' || regVerif?.status === 'FAILED'
+                  ? regVerif.status
+                  : 'NOT_CHECKED';
+        const sanctionsStatus =
+            screening?.status === 'HIT' ? 'FLAGGED' : screening?.status === 'CLEAN' ? 'CLEAN' : 'NOT_CHECKED';
+        const officialRegistryChecks: OfficialRegistryScreeningResult = src?.officialRegistryChecks ?? {
+            dianStatus: registryStatus,
+            ruesStatus: registryStatus,
             satStatus: null,
             sanctionsScreening: {
                 ofacMatches: Number(screening?.redFlags) || 0,
-                pepMatches: 0,
+                pepMatches: null,
                 interpolMatches: 0,
-                status: screening?.status === 'HIT' ? 'FLAGGED' : 'CLEAN',
+                status: sanctionsStatus,
             },
-            checkedAt: regVerif?.verifiedAt || src?.updatedAt || new Date().toISOString(),
+            checkedAt: regVerif?.verifiedAt || screening?.screenedAt || null,
         };
 
-        const riskAssessment = src?.riskAssessment ?? {
-            score:
-                screening?.status === 'HIT'
-                    ? 'HIGH'
-                    : status === 'NEEDS_MANUAL_REVIEW' || rawStatus === 'PENDING_REPRESENTATIVES'
-                      ? 'MEDIUM'
-                      : 'LOW',
-            reasons:
-                Array.isArray(screening?.redFlagsDetails) && screening.redFlagsDetails.length
-                    ? screening.redFlagsDetails.map((r: any) => (typeof r === 'string' ? r : r?.reason || 'Watchlist alert'))
-                    : status === 'COMPLETED'
-                      ? ['Official registry validated', '0 Watchlist matches']
-                      : ['Onboarding session in progress'],
-        };
+        const riskAssessment = src?.riskAssessment ?? this._assessRisk(registryStatus, sanctionsStatus, screening?.redFlagsDetails);
 
         const basePortalUrl = (environment.kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
         const resolvedProjectId =
@@ -240,6 +312,7 @@ export class SmartBusinessService {
         return {
             _id: String(src?._id || src?.registrationId || ''),
             projectId: resolvedProjectId,
+            isDemo: src?.isDemo === true,
             status,
             company: {
                 legalName: c?.legalName || '',
@@ -274,6 +347,7 @@ export class SmartBusinessService {
                           }
                         : undefined,
                     uploadedAt: d?.uploadedAt || src?.createdAt || new Date().toISOString(),
+                    isReplaced: Boolean(d?.supersededAt),
                 };
             }),
             representatives: rawMembers.map((m: any) => {
@@ -345,22 +419,62 @@ export class SmartBusinessService {
                     livenessScore: kd.livenessScore ?? m?.livenessScore ?? undefined,
                     faceCompareScore: kd.faceCompareScore ?? m?.faceCompareScore ?? undefined,
                     biometricStatus: kd.biometricStatus ?? null,
+                    isPrimary: Boolean(m?.isPrimaryRepresentative),
+                    ownAnswer: m?.ownAnswer?.answer
+                        ? { answer: m.ownAnswer.answer, statedShare: m.ownAnswer.statedShare }
+                        : null,
+                    failedTries: Array.isArray(m?.failedKycAppRegistrations) ? m.failedKycAppRegistrations.length : 0,
                     documentValidation: kd.documentValidation || null,
+                    idMatch: m?.idMatch || null,
                     inviteSentAt: m?.inviteSentAt || m?.invitedAt,
                     verifiedAt: kd.verifiedAt || m?.verifiedAt || m?.completedAt,
                     inviteUrl:
                         m?.inviteUrl ||
-                        ((m?.kycToken || kycAppRegistrationId || m?.invitationToken || m?._id) && resolvedProjectId
-                            ? `${basePortalUrl}/verify/${resolvedProjectId}?token=${encodeURIComponent(String(m?.kycToken || kycAppRegistrationId || m?.invitationToken || m?._id))}&rep=1&handoff=1`
+                        ((m?.kycToken || m?.invitationToken) && resolvedProjectId
+                            ? `${basePortalUrl}/verify/${resolvedProjectId}?token=${encodeURIComponent(String(m?.kycToken || m?.invitationToken))}&rep=1&handoff=1`
                             : undefined),
                 };
             }),
             officialRegistryChecks,
+            unansweredChecks: this._unansweredChecks(src),
+            review: this._reviewOf(src),
             riskAssessment,
             notes: src?.notes || src?.manualReviewLog?.[src.manualReviewLog.length - 1]?.note || '',
             createdAt: src?.createdAt || new Date().toISOString(),
             updatedAt: src?.updatedAt || new Date().toISOString(),
         };
+    }
+
+    private _assessRisk(
+        registry: RegistryCheckStatus,
+        sanctions: 'CLEAN' | 'FLAGGED' | 'NOT_CHECKED',
+        redFlagsDetails: unknown
+    ): BusinessRegistrationDossier['riskAssessment'] {
+        const reasonKeys: string[] = [];
+        if (sanctions === 'FLAGGED') reasonKeys.push('smartBusiness.dossier.reasonWatchlist');
+        if (registry === 'MISMATCH' || registry === 'FAILED') reasonKeys.push('smartBusiness.dossier.reasonRegistry');
+        if (registry === 'NOT_CHECKED') reasonKeys.push('smartBusiness.dossier.reasonRegistryNotChecked');
+        if (sanctions === 'NOT_CHECKED') reasonKeys.push('smartBusiness.dossier.reasonSanctionsNotChecked');
+        if (!reasonKeys.length) reasonKeys.push('smartBusiness.dossier.reasonChecksPassed');
+
+        return {
+            score:
+                sanctions === 'FLAGGED'
+                    ? 'HIGH'
+                    : registry === 'MISMATCH' || registry === 'FAILED'
+                      ? 'MEDIUM'
+                      : registry === 'ACTIVE' && sanctions === 'CLEAN'
+                        ? 'LOW'
+                        : null,
+            reasonKeys,
+            reasons: Array.isArray(redFlagsDetails)
+                ? redFlagsDetails.map((d: any) => (typeof d === 'string' ? d : d?.reason)).filter(Boolean)
+                : [],
+        };
+    }
+
+    private _findSampleRecord(id: string): BusinessRegistrationDossier | undefined {
+        return this._getMockCompanyRecords('sample').find((record) => record._id === id);
     }
 
     private _getMockCompanyRecords(projectId: string): BusinessRegistrationDossier[] {

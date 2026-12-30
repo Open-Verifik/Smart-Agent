@@ -11,23 +11,23 @@ import {
     signal,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTabsModule } from '@angular/material/tabs';
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { SubscriptionLike } from 'rxjs';
-import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
+import { CompanyReviewComponent, PaperRequest } from './company-review/company-review.component';
+import { checksPassed } from './company-review/company-review.util';
+import { PersonCheckComponent } from './person-check/person-check.component';
 import { SmartBusinessService } from '../../smart-business.service';
 import type {
     BusinessMemberKYCRecord,
     BusinessRegistrationDossier,
+    CompanyReviewData,
     CorporateDocumentRecord,
 } from '../../smart-business.types';
 
@@ -38,24 +38,19 @@ export interface PreviewModalItem {
     isPdf: boolean;
 }
 
-export type KybStepId = 'profile' | 'registries' | 'documents' | 'representatives' | 'verdict';
-
 @Component({
     selector: 'company-record-detail',
     standalone: true,
     imports: [
         CommonModule,
-        RouterModule,
         MatButtonModule,
-        MatChipsModule,
-        MatDialogModule,
         MatIconModule,
         MatProgressSpinnerModule,
         MatSnackBarModule,
-        MatTabsModule,
         ClipboardModule,
         TranslocoModule,
-        HasStaffPermissionDirective,
+        CompanyReviewComponent,
+        PersonCheckComponent,
     ],
     templateUrl: './company-record-detail.component.html',
     styleUrls: ['./company-record-detail.component.scss'],
@@ -74,14 +69,6 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     private _transloco: TranslocoService | null = null;
     private _sanitizer: DomSanitizer | null = null;
     private _locationSub?: SubscriptionLike;
-
-    readonly kybSteps: { id: KybStepId; label: string }[] = [
-        { id: 'profile', label: 'Corporate Profile' },
-        { id: 'registries', label: 'Official Registries & Screening' },
-        { id: 'documents', label: 'Corporate Documents & OCR' },
-        { id: 'representatives', label: 'Legal Representatives & UBOs' },
-        { id: 'verdict', label: 'KYB Verdict & Triage' },
-    ];
 
     constructor(
         route?: ActivatedRoute,
@@ -118,16 +105,17 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     recordId = '';
 
     loading = signal(true);
+    loadFailed = signal(false);
+    saving = signal(false);
+    asking = signal(false);
     dossier = signal<BusinessRegistrationDossier | null>(null);
 
-    selectedDocument = signal<CorporateDocumentRecord | null>(null);
     selectedMember = signal<BusinessMemberKYCRecord | null>(null);
     activeAppRegistrationId = signal<string>('');
     activeTransitionMemberId = signal<string>('');
     previewModalItem = signal<PreviewModalItem | null>(null);
-    activeKybStep = signal<KybStepId>('profile');
-    devView = signal(false);
 
+    private _companyScroll = 0;
     private _safeUrlCache = new Map<string, SafeResourceUrl>();
     private _boundDialogs = new WeakSet<HTMLDialogElement>();
 
@@ -170,80 +158,6 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         this._locationSub?.unsubscribe?.();
     }
 
-    toggleDevView(): void {
-        this.devView.update((v) => !v);
-    }
-
-    devSections(): { key: string; value: unknown }[] {
-        const d = this.dossier();
-        if (!d) return [];
-        return [
-            {
-                key: 'dossierMeta',
-                value: {
-                    _id: d._id,
-                    projectId: d.projectId,
-                    status: d.status,
-                    createdAt: d.createdAt,
-                    updatedAt: d.updatedAt,
-                },
-            },
-            { key: 'company', value: d.company },
-            { key: 'officialRegistryChecks', value: d.officialRegistryChecks },
-            { key: 'riskAssessment', value: d.riskAssessment },
-            { key: 'documents', value: d.documents },
-            { key: 'representatives', value: d.representatives },
-        ];
-    }
-
-    copyJson(value: unknown): void {
-        this._clipboard.copy(JSON.stringify(value, null, 2));
-        this._snack.open('JSON copied to clipboard', 'OK', { duration: 2000 });
-    }
-
-    scrollToKybStep(step: KybStepId): void {
-        this.activeKybStep.set(step);
-        if (typeof document !== 'undefined') {
-            const el = document.getElementById(`step-kyb-${step}`);
-            el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    }
-
-    kybStepState(step: KybStepId): 'ok' | 'warn' | 'error' | 'info' | 'pending' {
-        const d = this.dossier();
-        if (!d) return 'pending';
-        switch (step) {
-            case 'profile':
-                return d.company?.legalName && d.company?.taxId ? 'ok' : 'warn';
-            case 'registries':
-                if (d.officialRegistryChecks?.sanctionsScreening?.status === 'FLAGGED') return 'error';
-                return d.officialRegistryChecks?.dianStatus === 'ACTIVE' ? 'ok' : 'info';
-            case 'documents':
-                return d.documents?.length ? 'ok' : 'pending';
-            case 'representatives': {
-                const reps = d.representatives || [];
-                if (!reps.length) return 'pending';
-                if (reps.every((r) => r.kycStatus === 'COMPLETED')) return 'ok';
-                if (reps.some((r) => r.kycStatus === 'FAILED')) return 'error';
-                return 'info';
-            }
-            case 'verdict':
-                if (d.status === 'COMPLETED') return 'ok';
-                if (d.status === 'REJECTED') return 'error';
-                if (d.status === 'NEEDS_MANUAL_REVIEW') return 'warn';
-                return 'info';
-        }
-    }
-
-    kybStepIcon(step: KybStepId): string {
-        const state = this.kybStepState(step);
-        if (state === 'ok') return 'check_circle';
-        if (state === 'error') return 'cancel';
-        if (state === 'warn') return 'warning';
-        if (state === 'info') return 'pending';
-        return 'radio_button_unchecked';
-    }
-
     private _extractAppRegIdFromUrl(url: string): string {
         if (!url) return '';
         const match = url.match(/\/app-registration\/([^/?#]+)/i);
@@ -273,14 +187,17 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         return this._transloco?.translate(key, params) || fallback;
     }
 
+    reload(): void {
+        this._loadDossier(this.recordId);
+    }
+
     private _loadDossier(id: string): void {
         this.loading.set(true);
+        this.loadFailed.set(false);
+        this.dossier.set(null);
         this._businessService.getCompanyRecord(id).subscribe({
             next: (data) => {
                 this.dossier.set(data);
-                if (data.documents?.length) {
-                    this.selectedDocument.set(data.documents[0]);
-                }
                 const targetAppReg =
                     this.activeAppRegistrationId() || this._extractAppRegIdFromUrl(this._location?.path() || '');
                 if (targetAppReg) {
@@ -292,19 +209,10 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
             },
             error: () => {
                 this.loading.set(false);
-                this._snack.open(
-                    this._t('smartBusiness.dossier.loadError', undefined, 'Failed to load company dossier'),
-                    'OK',
-                    { duration: 3000 }
-                );
+                this.loadFailed.set(true);
                 this._cdr.markForCheck();
             },
         });
-    }
-
-    selectDocument(doc: CorporateDocumentRecord): void {
-        this.selectedDocument.set(doc);
-        this._cdr?.markForCheck();
     }
 
     isPdfDocument(doc: CorporateDocumentRecord | null | undefined): boolean {
@@ -339,18 +247,6 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         return cached;
     }
 
-    fileBaseName(filename: string | null | undefined): string {
-        const raw = String(filename || 'Document').trim();
-        const idx = raw.lastIndexOf('.');
-        return idx > 0 ? raw.slice(0, idx) : raw;
-    }
-
-    fileExtension(filename: string | null | undefined): string {
-        const raw = String(filename || '').trim();
-        const idx = raw.lastIndexOf('.');
-        return idx > 0 ? raw.slice(idx) : '';
-    }
-
     formatDocCategory(category: string | null | undefined): string {
         const c = String(category || '').toLowerCase();
         if (c === 'business_document' || c === 'certificate_of_incorporation') {
@@ -366,54 +262,6 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
             return 'Articles of Incorporation';
         }
         return category || 'Corporate Document';
-    }
-
-    formatMemberRole(role: string | null | undefined): string {
-        const r = String(role || '').toLowerCase();
-        if (r === 'legal_representative') return 'Legal Representative';
-        if (r === 'beneficial_owner') return 'Beneficial Owner (UBO)';
-        if (r === 'director') return 'Board Director';
-        if (r === 'executive') return 'Executive Officer';
-        if (r === 'signatory') return 'Authorized Signatory';
-        return role || 'Legal Representative';
-    }
-
-    formatKycStep(step: string | null | undefined): string {
-        const s = String(step || '').toLowerCase();
-        if (s === 'completed' || s === 'end') return 'Completed';
-        if (s === 'liveness' || s === 'biometrics') return 'Liveness Selfie';
-        if (s === 'document' || s === 'documents') return 'Identity Document';
-        if (s === 'instructions' || s === '1') return 'Invited / Ready';
-        return step || 'In Progress';
-    }
-
-    memberOcrEntries(member: BusinessMemberKYCRecord | null | undefined): Array<{ label: string; value: string }> {
-        const ocr = member?.documentValidation?.OCRExtraction;
-        if (!ocr || typeof ocr !== 'object') return [];
-
-        const rows: Array<{ label: string; value: string }> = [];
-        const add = (label: string, rawVal: unknown) => {
-            if (rawVal === null || rawVal === undefined || rawVal === '') return;
-            if (typeof rawVal === 'object') return;
-            const cleaned = String(rawVal).split('|')[0].trim();
-            if (cleaned) rows.push({ label, value: cleaned });
-        };
-
-        add('First Name', ocr.firstName || ocr['First Name']);
-        add('Last Name', ocr.lastName || ocr['Last Name']);
-        add('Full Name', ocr.fullName || ocr['Full Name']);
-        add('Document Type', ocr.documentType || member?.documentValidation?.documentType);
-        add('Document Number', ocr.documentNumber || member?.documentValidation?.documentNumber);
-        add('Date of Birth', ocr.dateOfBirth || ocr['Date of Birth']);
-        add('Place of Birth', ocr.placeOfBirth || ocr['Place of Birth']);
-        add('Date of Expedition', ocr.dateOfExpedition || ocr['Date of Issue']);
-        add('Expiration Date', ocr.expirationDate || ocr['Expiration Date']);
-        add('Sex / Gender', ocr.sex || ocr.gender);
-        add('Blood Type', ocr.bloodType);
-        add('Height', ocr.height);
-        add('Nationality', ocr.nationality);
-
-        return rows;
     }
 
     openDocumentPreview(doc: CorporateDocumentRecord, event?: Event): void {
@@ -514,10 +362,19 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         );
     }
 
-    openFullKycRecord(member: BusinessMemberKYCRecord, event?: Event): void {
-        event?.stopPropagation();
-        if (!member?.kycAppRegistrationId || !this.projectId) return;
-        void this._router.navigate(['/smart-enroll/projects', this.projectId, 'records', member.kycAppRegistrationId]);
+    /** A person's page starts at its top, and going back returns to where the company's was left. */
+    private _scrollFor(direction: 'forward' | 'backward'): void {
+        if (typeof document === 'undefined') return;
+
+        let area = document.querySelector<HTMLElement>('company-record-detail')?.parentElement;
+
+        while (area && !(area.scrollHeight > area.clientHeight && /auto|scroll/.test(getComputedStyle(area).overflowY))) area = area.parentElement;
+
+        const scroller = area || document.scrollingElement;
+        if (!scroller) return;
+        if (direction === 'forward') this._companyScroll = scroller.scrollTop;
+        const top = direction === 'forward' ? 0 : this._companyScroll;
+        setTimeout(() => scroller.scrollTo({ behavior: 'instant', top }));
     }
 
     private _runDirectionalViewTransition(
@@ -528,6 +385,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     ): void {
         const doc = typeof document !== 'undefined' ? (document as any) : null;
         const applyUpdate = () => {
+            this._scrollFor(direction);
             updateFn();
             this._cdr?.detectChanges?.();
             this._cdr?.markForCheck?.();
@@ -605,22 +463,17 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
                 );
             },
             error: () => {
-                this._snack.open(
-                    this._t(
-                        'smartBusiness.dossier.inviteSentFallback',
-                        { email: member.email },
-                        `Link sent to ${member.email} via WhatsApp / Email`
-                    ),
-                    'OK',
-                    { duration: 3500 }
-                );
+                this._notify('inviteFailed', "We couldn't send the link. Try again in a moment.");
             },
         });
     }
 
     copyInviteUrl(member: BusinessMemberKYCRecord): void {
-        const url = member.inviteUrl || `https://access.verifik.co/verify/${this.projectId}?rep=${member._id}`;
-        this._clipboard.copy(url);
+        if (!member.inviteUrl) {
+            this._notify('inviteLinkUnavailable', 'There is no link to copy yet. Resend the invitation first.');
+            return;
+        }
+        this._clipboard.copy(member.inviteUrl);
         this._snack.open(
             this._t('smartBusiness.dossier.inviteLinkCopied', undefined, 'Direct KYC verification link copied to clipboard'),
             'OK',
@@ -628,57 +481,104 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         );
     }
 
-    approveDossier(): void {
+    /** A company whose checks did not run or did not pass can only be approved by hand, with a written reason. */
+    approve(reason: string): void {
         const d = this.dossier();
-        if (!d) return;
+        if (!d || (!reason && !checksPassed(d))) return;
+        this._saveStatus('COMPLETED', reason || 'Approved after its checks passed.', 'approvedSuccess', 'KYB dossier approved successfully');
+    }
 
-        this._businessService.updateCompanyRecordStatus(d._id, 'COMPLETED', 'Approved by compliance officer.').subscribe({
-            next: () => {
-                this.dossier.update((cur) => (cur ? { ...cur, status: 'COMPLETED' } : cur));
-                this._snack.open(
-                    this._t('smartBusiness.dossier.approvedSuccess', undefined, 'KYB dossier approved successfully'),
-                    'OK',
-                    { duration: 3000 }
-                );
-                this._cdr.markForCheck();
+    decline(reason: string): void {
+        this._saveStatus('REJECTED', reason || 'Not approved by the reviewer.', 'rejectedSuccess', 'Dossier marked as Rejected');
+    }
+
+    askForPapers(papers: PaperRequest[]): void {
+        const d = this.dossier();
+        if (!d || this.saving()) return;
+
+        this.saving.set(true);
+        this._businessService.requestPapers(d._id, papers).subscribe({
+            next: ({ emailSent, requestedPapers }) => {
+                this.saving.set(false);
+                this._addToReview('REQUEST_DOCUMENTS', '', { requestedPapers });
+                if (emailSent) this._notify('papersAsked', 'We asked the company by email.');
+                else this._notify('papersAskedNoEmail', "The papers are on the company's file, but the email didn't go out. Tell the company yourself.");
+            },
+            error: () => {
+                this.saving.set(false);
+                this._notify('papersNotAsked', "We couldn't ask for the papers, so the company got nothing. Try again.");
             },
         });
     }
 
-    rejectDossier(): void {
-        const d = this.dossier();
-        if (!d) return;
+    /** Shows what was just done without loading the file again. */
+    private _addToReview(action: string, note: string, more: Partial<CompanyReviewData> = {}): void {
+        this.dossier.update((cur) =>
+            cur?.review
+                ? {
+                      ...cur,
+                      review: {
+                          ...cur.review,
+                          ...more,
+                          log: [...cur.review.log, { action, at: new Date().toISOString(), newStatus: cur.status, note }],
+                      },
+                  }
+                : cur
+        );
+    }
 
-        this._businessService.updateCompanyRecordStatus(d._id, 'REJECTED', 'Rejected due to document discrepancy.').subscribe({
-            next: () => {
-                this.dossier.update((cur) => (cur ? { ...cur, status: 'REJECTED' } : cur));
-                this._snack.open(
-                    this._t('smartBusiness.dossier.rejectedSuccess', undefined, 'Dossier marked as Rejected'),
-                    'OK',
-                    { duration: 3000 }
+    askChecksAgain(): void {
+        const d = this.dossier();
+        if (!d || this.asking()) return;
+
+        this.asking.set(true);
+        this._businessService.askChecksAgain(d._id).subscribe({
+            next: (updated) => {
+                this.asking.set(false);
+                this.dossier.update((cur) =>
+                    cur
+                        ? {
+                              ...cur,
+                              officialRegistryChecks: updated.officialRegistryChecks,
+                              review: updated.review,
+                              riskAssessment: updated.riskAssessment,
+                              status: updated.status,
+                              unansweredChecks: updated.unansweredChecks,
+                          }
+                        : cur
                 );
-                this._cdr.markForCheck();
+                if (updated.unansweredChecks) this._notify('stillNoAnswer', "Some checks still didn't answer. Try again later.");
+                else this._notify('allAnswered', 'Every check has an answer now.');
+            },
+            error: () => {
+                this.asking.set(false);
+                this._notify('askAgainFailed', "We couldn't ask again. Try again in a moment.");
             },
         });
     }
 
-    requestResubmission(): void {
+    private _saveStatus(status: BusinessRegistrationDossier['status'], notes: string, successKey: string, fallback: string): void {
         const d = this.dossier();
-        if (!d) return;
+        if (!d || this.saving()) return;
 
-        this._businessService
-            .updateCompanyRecordStatus(d._id, 'NEEDS_MANUAL_REVIEW', 'Resubmission of corporate certificate requested.')
-            .subscribe({
-                next: () => {
-                    this.dossier.update((cur) => (cur ? { ...cur, status: 'NEEDS_MANUAL_REVIEW' } : cur));
-                    this._snack.open(
-                        this._t('smartBusiness.dossier.resubmissionSuccess', undefined, 'Resubmission request sent to company'),
-                        'OK',
-                        { duration: 3000 }
-                    );
-                    this._cdr.markForCheck();
-                },
-            });
+        this.saving.set(true);
+        this._businessService.updateCompanyRecordStatus(d._id, status, notes).subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.dossier.update((cur) => (cur ? { ...cur, status } : cur));
+                this._addToReview(status === 'COMPLETED' ? 'MANUAL_REVIEW_APPROVE' : 'MANUAL_REVIEW_REJECT', notes);
+                this._notify(successKey, fallback);
+            },
+            error: () => {
+                this.saving.set(false);
+                this._notify('actionFailed', "We couldn't save your decision, so nothing changed. Try again.");
+            },
+        });
+    }
+
+    private _notify(key: string, fallback: string): void {
+        this._snack.open(this._t(`smartBusiness.dossier.${key}`, undefined, fallback), 'OK', { duration: 5000 });
+        this._cdr.markForCheck();
     }
 
     returnToRecords(): void {

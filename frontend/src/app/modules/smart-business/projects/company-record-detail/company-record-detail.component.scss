@@ -184,16 +184,6 @@
     white-space: nowrap;
 }
 
-/* Same-document shared element transitions (modern-web-guidance) */
-.rep-shared-avatar {
-    view-transition-name: rep-avatar;
-}
-
-.rep-shared-title {
-    view-transition-name: rep-title;
-    width: fit-content;
-}
-
 /* Entry animation using @starting-style on compositor properties (opacity + translate) */
 .kyc-subview-stage,
 .company-dossier-stage {

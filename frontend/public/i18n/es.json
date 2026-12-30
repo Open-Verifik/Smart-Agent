@@ -13925,7 +13925,9 @@
             "required": "Obligatorio",
             "optional": "Opcional",
             "updated": "Actualizado",
-            "continueSetup": "Continuar Configuración"
+            "continueSetup": "Continuar Configuración",
+            "demo": "Demo",
+            "demoNote": "Empresas de ejemplo para explorar. Apruébalas o recházalas con libertad: nada aquí es real, se envía ni se cobra."
         },
         "list": {
             "title": "Proyectos SmartBusiness (KYB)",
@@ -14071,11 +14073,40 @@
             "copyInviteTitle": "Copiar enlace directo de verificación",
             "loadError": "Error al cargar expediente de la empresa",
             "inviteResent": "Enlace de verificación reenviado a {{name}}",
-            "inviteSentFallback": "Enlace enviado a {{email}} vía WhatsApp / Email",
+            "loadErrorBody": "No pudimos cargar esta empresa. Revisa tu conexión e intenta de nuevo.",
+            "retry": "Intentar de nuevo",
+            "notChecked": "Sin verificar",
+            "notAssessed": "Riesgo sin evaluar",
+            "registryActive": "Activo",
+            "registryMismatch": "Los datos no coinciden",
+            "registryFailed": "No superado",
+            "matchesFound": "Coincidencias: {{count}}",
+            "reasonWatchlist": "Posible coincidencia en una lista de sanciones",
+            "reasonRegistry": "El registro oficial no confirma los datos de la empresa",
+            "reasonRegistryNotChecked": "No se consultó el registro oficial",
+            "reasonSanctionsNotChecked": "No se consultaron las listas de sanciones",
+            "reasonChecksPassed": "Registro oficial y listas de sanciones verificados",
+            "actionFailed": "No pudimos guardar tu decisión, así que nada cambió. Intenta de nuevo.",
+            "inviteFailed": "No pudimos enviar el enlace. Intenta de nuevo en un momento.",
+            "inviteLinkUnavailable": "Aún no hay enlace para copiar. Reenvía primero la invitación.",
+            "approveByHandTitle": "¿Aprobar esta empresa manualmente?",
+            "approveByHandBody": "La consulta del registro o de las listas de sanciones no se hizo o no se superó. Explica cómo verificaste la empresa. Tu motivo queda en el historial de revisión.",
+            "approveReasonLabel": "Motivo",
+            "approveReasonRequired": "Escribe un motivo para aprobar esta empresa.",
             "inviteLinkCopied": "Enlace directo de verificación KYC copiado al portapapeles",
             "approvedSuccess": "Expediente KYB aprobado con éxito",
             "rejectedSuccess": "Expediente marcado como Rechazado",
-            "resubmissionSuccess": "Notificación de subsanación enviada a la empresa"
+            "resubmissionSuccess": "Notificación de subsanación enviada a la empresa",
+            "noAnswer": "Consultas sin respuesta: {{count}}",
+            "askAgainHint": "Solo se repiten estas, y solo se cobran las que respondan.",
+            "askAgain": "Consultar de nuevo",
+            "asking": "Consultando…",
+            "allAnswered": "Todas las consultas ya tienen respuesta.",
+            "stillNoAnswer": "Algunas consultas siguen sin respuesta. Inténtalo más tarde.",
+            "askAgainFailed": "No pudimos consultar de nuevo. Inténtalo en un momento.",
+            "papersAsked": "Se lo pedimos a la empresa por correo.",
+            "papersAskedNoEmail": "El pedido quedó en el expediente, pero el correo no salió. Avísale tú a la empresa.",
+            "papersNotAsked": "No pudimos pedir los documentos, así que la empresa no recibió nada. Inténtalo otra vez."
         },
         "setup": {
             "newProjectBreadcrumb": "Nuevo Proyecto KYB",
@@ -14084,7 +14115,9 @@
             "loadError": "Error al cargar proyecto SmartBusiness",
             "demoLoaded": "Valores de prueba KYB cargados exitosamente",
             "savedSuccess": "Proyecto SmartBusiness guardado con éxito",
-            "savedSandbox": "Proyecto SmartBusiness guardado en modo local sandbox",
+            "saveFailed": "No pudimos guardar el proyecto y nada cambió. Inténtalo de nuevo.",
+            "saveNeedsDocument": "Aún no se guardó. Elige al menos un documento para uno de los países y guarda de nuevo.",
+            "saveNameTaken": "Aún no se guardó. Otro proyecto ya tiene este nombre. Cámbialo y guarda de nuevo.",
             "stepXof6": "Paso {{step}} de 6",
             "steps": {
                 "basic_setup": "Configuración",
@@ -14412,6 +14445,33 @@
                             "source": "Fuente · Registro global LEI"
                         }
                     }
+                },
+                "live": {
+                    "title": "Verificar empresas automáticamente",
+                    "description": "Consulta los registros oficiales y las listas que elijas abajo, y usa tus créditos. Una empresa que pasa todo se aprueba sin revisor.",
+                    "noRegistry": "Sin consulta al registro por número fiscal: lo verifica un revisor",
+                    "total": "{{amount}} créditos",
+                    "note": "Tu plan puede cambiar estos precios. Una fuente que no responde no se cobra. Si la empresa busca otro número fiscal, esa consulta también se cobra, hasta cinco.",
+                    "byReviewer": "No es automática: la verifica un revisor",
+                    "off": "Desactivado. Un revisor verifica cada empresa.",
+                    "on": "Activado. Un revisor solo ve las empresas que no pasan todo.",
+                    "most": "Lo máximo que cuesta una empresa, a precio de lista",
+                    "people": "Personas en la empresa",
+                    "fewer": "Una persona menos",
+                    "more": "Una persona más",
+                    "registryLine": "Registro",
+                    "companyLine": "Listas para la empresa",
+                    "peopleLine": "Listas para cada persona",
+                    "lists": "Listas: {{count}}",
+                    "oneRegistry": "Si eliges varios registros, solo se cobra el primero que responde.",
+                    "showAll": "Mostrar las {{count}} listas",
+                    "showChosen": "Mostrar solo las listas elegidas",
+                    "for": {
+                        "company": "por empresa",
+                        "person": "por persona",
+                        "both": "por empresa y por persona"
+                    },
+                    "peopleNext": "El precio de la revisión del documento y el rostro de cada persona está en el siguiente paso."
                 }
             },
             "reps": {
@@ -14438,7 +14498,38 @@
                 "notificationChannelDesc": "Canal utilizado para despachar el enlace de verificación cuando el representante no completa el flujo en sitio.",
                 "whatsappDirect": "WhatsApp Directo",
                 "emailChannel": "Correo Electrónico",
-                "whatsappAndEmailRecommended": "WhatsApp y Correo (Recomendado)"
+                "whatsappAndEmailRecommended": "WhatsApp y Correo (Recomendado)",
+                "person": {
+                    "title": "Lo que cuesta cada persona",
+                    "text": "Cada revisión que activas usa tus créditos cada vez que alguien la hace, al mismo precio que en SmartEnroll. Activa solo las que necesites.",
+                    "tab": "Documento y rostro",
+                    "each": "Por cada persona que pasa al primer intento",
+                    "perPerson": "por persona",
+                    "credits": "{{amount}} créditos",
+                    "people": "Personas en la empresa",
+                    "fewer": "Una persona menos",
+                    "more": "Una persona más",
+                    "together": "{{count}} personas: {{amount}} créditos",
+                    "plan": "Precios de tu plan: {{plan}}",
+                    "note": "Una revisión se cobra aunque la persona no la pase, y otra vez si la repite. Si no pudimos hacerla, no se cobra.",
+                    "compared": "También comparamos el nombre y el número del documento con los que dio la empresa, sin costo. Si son distintos, decide un revisor.",
+                    "scan": {
+                        "title": "Leer el documento",
+                        "text": "Lee lo que dice el documento y revisa de qué país es."
+                    },
+                    "fakes": {
+                        "title": "Buscar documentos falsos",
+                        "text": "Busca la foto de una pantalla, una copia impresa, un retrato cambiado o una imagen editada."
+                    },
+                    "face": {
+                        "title": "Revisión del rostro",
+                        "text": "Comprueba que hay una persona real frente a la cámara."
+                    },
+                    "match": {
+                        "title": "Comparar el rostro con el documento",
+                        "plus": "Más {{amount}} por compararlo con el documento."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Paso 4: Integraciones, Webhooks & Redirecciones",
@@ -14537,6 +14628,328 @@
             "e_desc": "Paleta suave de lujo con bordes delicados, tintes lavanda y esquinas curvas.",
             "f_name": "Cuaderno",
             "f_desc": "Neo-brutalismo de alto contraste con bordes negros sólidos y botón lima fluorescente."
+        },
+        "review": {
+            "back": "Todas las empresas",
+            "noName": "Empresa sin nombre todavía",
+            "state": {
+                "filling": "La está llenando",
+                "waiting": "Espera tu decisión",
+                "asked": "Esperando a la empresa",
+                "approved": "Aprobada",
+                "declined": "No aprobada"
+            },
+            "summary": {
+                "filling": "La empresa todavía no ha enviado su expediente. Esto es lo que lleva.",
+                "asked": "Le pediste documentos a la empresa. Puedes decidir sin esperarlos.",
+                "clean": "Todo lo que revisamos salió bien. Solo falta tu decisión.",
+                "one": "Hay algo que debes mirar antes de decidir.",
+                "many": "Hay {{count}} cosas que debes mirar antes de decidir.",
+                "approved": "Esta empresa está aprobada. La evidencia queda aquí.",
+                "declined": "Esta empresa no está aprobada. La evidencia queda aquí."
+            },
+            "facts": {
+                "type": "Tipo",
+                "place": "Ubicación"
+            },
+            "lookTitle": "Mira esto primero",
+            "lookedTitle": "Lo que había que mirar",
+            "passedTitle": "Lo que está bien",
+            "lookAt": "Ver",
+            "askAgain": "Preguntar otra vez",
+            "asking": "Preguntando…",
+            "askAgainHint": "Solo se pregunta lo que no tiene respuesta, y solo se cobra si responde.",
+            "find": {
+                "nothingAsked": {
+                    "title": "Nadie consultó el registro ni las listas de sanciones",
+                    "text": "Esto no es un resultado limpio. Revisa la empresa por tu cuenta antes de aprobarla."
+                },
+                "registryNotAsked": {
+                    "title": "Nadie consultó el registro oficial",
+                    "text": "Comprueba que la empresa existe antes de aprobarla."
+                },
+                "registryNotCovered": {
+                    "title": "No podemos consultar el registro de este país",
+                    "text": "Comprueba que la empresa existe antes de aprobarla."
+                },
+                "registrySilent": {
+                    "title": "El registro oficial no respondió",
+                    "text": "Todavía no sabemos si la empresa aparece."
+                },
+                "registryUnknown": {
+                    "title": "El registro oficial no conoce esta empresa",
+                    "text": "El número fiscal puede tener un error, o la empresa puede ser nueva."
+                },
+                "registryInactive": {
+                    "title": "El registro dice que esta empresa no está activa",
+                    "text": "La encontramos, pero no está operando."
+                },
+                "registryName": {
+                    "title": "El registro tiene otro nombre",
+                    "text": "El número fiscal es de una empresa con otro nombre."
+                },
+                "listHit": {
+                    "title": "{{name}} puede estar en una lista de sanciones",
+                    "text": "Puede ser alguien con el mismo nombre. Compara los datos."
+                },
+                "listHitUnnamed": {
+                    "title": "Posible coincidencia en una lista de sanciones",
+                    "text": "Puede ser alguien con el mismo nombre. Compara los datos."
+                },
+                "listsNotAsked": {
+                    "title": "Nadie consultó las listas de sanciones",
+                    "text": "Esto no es un resultado limpio. Revisa los nombres por tu cuenta."
+                },
+                "listsSilent": {
+                    "title": "Algunas listas de sanciones no respondieron",
+                    "text": "Esto no es un resultado limpio para {{names}}."
+                },
+                "saysShare": {
+                    "title": "{{name}} dice que tiene el {{stated}}%",
+                    "text": "La empresa dijo {{share}}%."
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} dice que no es dueño de la empresa",
+                    "text": "Pregunta a la empresa quién es el dueño."
+                },
+                "saysStranger": {
+                    "title": "El enlace de {{name}} le llegó a otra persona",
+                    "text": "El correo o el teléfono que dio la empresa puede estar mal."
+                },
+                "saysFraud": {
+                    "title": "{{name}} no reconoce esta empresa",
+                    "text": "Lo reportó como posible fraude. Habla con esa persona antes de decidir."
+                },
+                "personFailed": {
+                    "title": "{{name}} no pasó la revisión de identidad y rostro",
+                    "text": "Abre la revisión para ver qué pasó."
+                },
+                "idAnother": {
+                    "title": "El documento que usó {{name}} dice otra cosa"
+                },
+                "personToReview": {
+                    "title": "La revisión de identidad de {{name}} necesita a una persona",
+                    "text": "Compara la foto con el documento."
+                },
+                "peoplePending": {
+                    "title": "No todos han terminado",
+                    "text": "Falta la revisión de identidad y rostro de: {{names}}."
+                },
+                "signer": {
+                    "title": "{{name}} no aparece como representante",
+                    "text": "El registro o un documento nombra a otra persona."
+                },
+                "address": {
+                    "title": "Las direcciones no coinciden"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}: rechazado",
+                    "text": "Pídele otro a la empresa."
+                },
+                "paperWithout": {
+                    "title": "La empresa dice que no tiene: {{paper}}",
+                    "text": "Su motivo: {{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "La empresa dice que no tiene: {{paper}}",
+                    "text": "No dijo por qué."
+                },
+                "noPapers": {
+                    "title": "La empresa no envió documentos",
+                    "text": "No hay con qué comparar lo que escribió."
+                },
+                "paperAnother": {
+                    "title": "{{paper}}: es de otra empresa"
+                },
+                "paperUnread": {
+                    "title": "No pudimos leer: {{paper}}",
+                    "text": "Ábrelo y comprueba que sea de esta empresa."
+                }
+            },
+            "compare": {
+                "title": "Lo que dice cada fuente",
+                "text": "Las diferencias se marcan, nunca se esconden.",
+                "fact": "Dato",
+                "registry": "El registro",
+                "paper": "Los documentos",
+                "company": "La empresa",
+                "result": "Resultado",
+                "name": "Nombre legal",
+                "taxNumber": "Número fiscal",
+                "address": "Dirección",
+                "founded": "Fundación",
+                "signs": "Puede firmar",
+                "nothing": "No dice",
+                "same": "Coincide",
+                "different": "Distinto"
+            },
+            "details": {
+                "tradeName": "Nombre comercial",
+                "email": "Correo",
+                "phone": "Teléfono",
+                "website": "Sitio web",
+                "fileId": "Número de expediente"
+            },
+            "owners": {
+                "title": "Dueños y firmantes",
+                "owner": "Tiene parte de la empresa",
+                "signer": "Firma por la empresa",
+                "signs": "firma por la empresa",
+                "identity": "Documento y rostro",
+                "identityIs": {
+                    "ok": "Pasó",
+                    "look": "Necesita revisión",
+                    "bad": "No pasó",
+                    "none": "Sin terminar"
+                },
+                "lists": "Listas de sanciones",
+                "listsAre": {
+                    "ok": "Sin coincidencias",
+                    "look": "Sin respuesta",
+                    "bad": "Posible coincidencia",
+                    "none": "Sin consultar"
+                },
+                "failedTries": "Intentos anteriores que no pasaron: {{count}}",
+                "confirmed": "Confirmó su parte desde su propio enlace.",
+                "open": "Ver la revisión",
+                "resend": "Reenviar el enlace",
+                "copy": "Copiar el enlace",
+                "none": "La empresa todavía no agrega a nadie.",
+                "idDiffers": "No coincide"
+            },
+            "papers": {
+                "title": "Documentos",
+                "open": "Abrirlo",
+                "read": "Lo que leímos en él",
+                "rejected": "Rechazado",
+                "none": "La empresa no envió documentos.",
+                "replaced": "Reemplazado por uno más nuevo"
+            },
+            "sources": {
+                "title": "Fuentes",
+                "text": "Cuándo preguntamos y qué respondieron.",
+                "none": "No se consultó ninguna fuente sobre esta empresa.",
+                "source": "Fuente",
+                "about": "Sobre",
+                "asked": "Consultado",
+                "answer": "Respuesta",
+                "noDate": "Sin fecha",
+                "registry": "Registro oficial",
+                "registryIs": {
+                    "ok": "Confirmada",
+                    "look": "No la confirma",
+                    "none": "Sin respuesta"
+                },
+                "list": {
+                    "ok": "Sin coincidencias",
+                    "bad": "Posible coincidencia",
+                    "none": "Sin respuesta"
+                },
+                "said": "Lo que dijeron las listas"
+            },
+            "history": {
+                "title": "Historial",
+                "sent": "La empresa envió su expediente",
+                "approved": "Aprobada",
+                "declined": "No aprobada",
+                "review": "Enviada a revisión",
+                "asked": "Se pidieron documentos",
+                "newTry": "Alguien recibió otro intento",
+                "answered": "Un dueño respondió",
+                "removed": "Se quitó a alguien",
+                "checks": "Terminaron las consultas automáticas",
+                "paperApproved": "Se aprobó un documento",
+                "paperRejected": "Se rechazó un documento"
+            },
+            "decide": {
+                "title": {
+                    "choose": "Tu decisión",
+                    "approve": "¿Aprobar esta empresa?",
+                    "ask": "¿Qué necesitas?",
+                    "decline": "¿No aprobar esta empresa?"
+                },
+                "decided": {
+                    "approved": "Ya está aprobada",
+                    "declined": "No se aprobó"
+                },
+                "back": "Volver a la decisión",
+                "changeHint": "Si algo cambió, puedes cambiar la decisión.",
+                "filling": "Podrás pedir documentos cuando la empresa envíe su expediente.",
+                "askedFor": "A la empresa le falta enviar:",
+                "approve": "Aprobar",
+                "approveChecked": "El registro y las listas salieron bien",
+                "approveByHand": "A mano, con tu motivo",
+                "ask": "Pedir algo",
+                "askHint": "Un documento, o uno mejor",
+                "decline": "No aprobar",
+                "declineHint": "Solo tu equipo lee tu motivo",
+                "approveText": "El registro la confirma y las listas no tienen coincidencias.",
+                "byHandText": "La consulta del registro o de las listas no se hizo o no pasó. Di cómo revisaste la empresa.",
+                "declineText": "La empresa sabrá que no fue aprobada, sin tu motivo.",
+                "reasonLabel": "Cómo la revisaste",
+                "noteLabel": "Tu motivo (opcional)",
+                "whyLabel": "Por qué, con tus palabras",
+                "otherLabel": "¿Cuál?",
+                "companyReads": "La empresa lee esto en un correo con el enlace a su expediente.",
+                "teamReads": "Solo lo lee tu equipo, en el historial.",
+                "error": {
+                    "reason": "Escribe cómo revisaste la empresa.",
+                    "paper": "Elige al menos un documento.",
+                    "other": "Escribe qué documento necesitas.",
+                    "why": "Dile a la empresa por qué, para que envíe el correcto."
+                },
+                "saving": "Guardando…",
+                "send": {
+                    "approve": "Aprobarla",
+                    "decline": "No aprobarla",
+                    "ask": "Enviar"
+                }
+            },
+            "paper": {
+                "business_document": "Certificado de registro de la empresa",
+                "tax_document": "Constancia fiscal",
+                "proof_of_address": "Comprobante de domicilio",
+                "bylaws": "Documento que muestre a los dueños",
+                "bank_document": "Certificado bancario",
+                "other": "Otra cosa"
+            },
+            "seal": {
+                "company": "Empresa",
+                "lists": "Listas",
+                "owners": "Dueños",
+                "signer": "Representante",
+                "papers": "Documentos"
+            },
+            "proof": {
+                "idSays": "El documento dice",
+                "ownerSays": "El dueño dice",
+                "paperSays": "Este documento dice",
+                "share": "Participación",
+                "noPhotos": "No hay fotos de esta revisión."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} pasó la revisión de identidad y rostro",
+                    "look": "La revisión de identidad de {{name}} necesita a una persona",
+                    "bad": "{{name}} no pasó la revisión de identidad y rostro",
+                    "none": "{{name}} no ha terminado la revisión de identidad y rostro",
+                    "another": "El documento que usó {{name}} dice otra cosa"
+                },
+                "text": "Lo que escribió la empresa junto a lo que dice el documento.",
+                "notYet": "Las fotos y el documento aparecen aquí cuando termine.",
+                "more": "Qué más dice el documento",
+                "finished": "Fecha de verificación",
+                "field": {
+                    "birthplace": "Lugar de nacimiento",
+                    "nationality": "Nacionalidad",
+                    "issued": "Expedición",
+                    "expires": "Vencimiento",
+                    "sex": "Sexo",
+                    "blood": "Tipo de sangre",
+                    "height": "Estatura"
+                },
+                "yes": "Sí"
+            }
         }
     },
     "verify": {

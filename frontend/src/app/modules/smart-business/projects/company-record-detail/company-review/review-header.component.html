@@ -1,0 +1,44 @@
+@let link = 'cursor-pointer text-stone-600 underline-offset-4 transition-colors hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white';
+
+<header class="border-b border-stone-200/90 bg-white px-5 py-4 dark:border-gray-800 dark:bg-gray-900 md:px-7 md:py-5">
+    <div class="mx-auto max-w-[1440px]">
+        <nav aria-label="Breadcrumb" class="flex min-w-0 flex-wrap items-center gap-y-1.5 text-xs font-medium leading-none text-stone-500 dark:text-stone-400">
+            <a routerLink="/smart-business/projects" [class]="link">SmartBusiness</a>
+            <mat-icon class="icon-size-4 mx-1.5 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+            <a [routerLink]="['/smart-business/projects', projectId(), 'records']" [class]="link">{{ 'smartBusiness.dossier.breadcrumbRecords' | transloco }}</a>
+            <mat-icon class="icon-size-4 mx-1.5 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+            @if (companyName()) {
+                <button type="button" [class]="link" (click)="back.emit()">{{ companyName() }}</button>
+                <mat-icon class="icon-size-4 mx-1.5 text-stone-400" [svgIcon]="'heroicons_solid:chevron-right'"></mat-icon>
+            }
+            <span class="font-semibold text-stone-900 dark:text-white">{{ name() }}</span>
+        </nav>
+
+        <div class="mt-3.5 flex items-start gap-3">
+            <button
+                type="button"
+                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-stone-200/90 bg-white text-stone-600 shadow-xs transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 dark:border-gray-700 dark:bg-gray-900 dark:text-stone-300 dark:hover:bg-gray-800 dark:hover:text-white"
+                [attr.aria-label]="backLabel()"
+                (click)="back.emit()"
+            >
+                <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
+            </button>
+            <div class="min-w-0">
+                <div class="flex min-h-9 flex-wrap items-center gap-2">
+                    <h1 [id]="headingId()" tabindex="-1" class="mr-1 text-xl font-semibold tracking-tight text-stone-900 dark:text-white md:text-2xl">{{ name() }}</h1>
+                    <ng-content />
+                </div>
+                @if (facts().length) {
+                    <dl class="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                        @for (fact of facts(); track fact.labelKey) {
+                            <div class="flex min-w-0 flex-wrap gap-x-1.5">
+                                <dt class="text-stone-500 dark:text-stone-400">{{ fact.labelKey | transloco }}</dt>
+                                <dd class="min-w-0 font-semibold text-stone-900 dark:text-white">{{ fact.value }}</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+            </div>
+        </div>
+    </div>
+</header>
