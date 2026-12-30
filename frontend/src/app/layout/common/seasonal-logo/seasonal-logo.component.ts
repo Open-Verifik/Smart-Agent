@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 
-let nextLogoGradientSeed = 0;
-
 /**
- * Renders the Verifik brand logo with a seasonal Red Santa Hat placed cleanly on the
- * top-right curve of the blue emblem during the holiday window.
+ * Renders the Verifik brand logo and, around the New Year, confetti over the emblem
+ * and a tag with the year being welcomed.
  */
 @Component({
     selector: 'verifik-seasonal-logo',
@@ -32,76 +30,22 @@ let nextLogoGradientSeed = 0;
                 />
             }
 
-            @if (seasonalTheme.isHolidaySeason()) {
-                <svg
-                    class="seasonal-logo__hat pointer-events-none select-none"
-                    [class.seasonal-logo__hat--icon]="variant() === 'icon'"
-                    [class.seasonal-logo__hat--wordmark]="variant() === 'wordmark'"
-                    viewBox="0 0 64 56"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
+            @if (seasonalTheme.isNewYear()) {
+                <span
+                    class="new-year pointer-events-none select-none"
+                    [class.new-year--wordmark]="variant() === 'wordmark'"
                     aria-hidden="true"
                 >
-                    <defs>
-                        <linearGradient
-                            [id]="redGradientId"
-                            x1="12"
-                            y1="8"
-                            x2="48"
-                            y2="42"
-                            gradientUnits="userSpaceOnUse"
-                        >
-                            <stop offset="0%" stop-color="#EF4444" />
-                            <stop offset="60%" stop-color="#DC2626" />
-                            <stop offset="100%" stop-color="#991B1B" />
-                        </linearGradient>
-                        <linearGradient
-                            [id]="furGradientId"
-                            x1="6"
-                            y1="36"
-                            x2="46"
-                            y2="48"
-                            gradientUnits="userSpaceOnUse"
-                        >
-                            <stop offset="0%" stop-color="#FFFFFF" />
-                            <stop offset="100%" stop-color="#E2E8F0" />
-                        </linearGradient>
-                    </defs>
-                    <g transform="rotate(20 32 28)">
-                        <path
-                            d="M13 36C14 21 23 11 35 11C44 11 49 17 52 24C46 21 41 24 39 30C37 33 37 36 37 36H13Z"
-                            [attr.fill]="'url(#' + redGradientId + ')'"
-                            stroke="#991B1B"
-                            stroke-width="1.2"
-                            stroke-linejoin="round"
-                        />
-                        <path
-                            d="M19 30C21 21 26 16 33 15"
-                            stroke="#FCA5A5"
-                            stroke-opacity="0.55"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                        />
-                        <rect
-                            x="8"
-                            y="34"
-                            width="34"
-                            height="10"
-                            rx="5"
-                            [attr.fill]="'url(#' + furGradientId + ')'"
-                            stroke="#CBD5E1"
-                            stroke-width="1.2"
-                        />
-                        <circle
-                            cx="53"
-                            cy="25"
-                            r="5.5"
-                            [attr.fill]="'url(#' + furGradientId + ')'"
-                            stroke="#CBD5E1"
-                            stroke-width="1.2"
-                        />
-                    </g>
-                </svg>
+                    <svg class="new-year__confetti" viewBox="0 0 64 40" fill="none">
+                        <rect x="6" y="19" width="5" height="3" rx="1" fill="#FF5C8A" transform="rotate(-35 8 20)" />
+                        <circle cx="17" cy="9" r="2" fill="#FFB800" />
+                        <rect x="27" y="2" width="3" height="6" rx="1" fill="#00C2D1" transform="rotate(18 28 5)" />
+                        <path d="M38 9c2-3 4 1 6-2" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" />
+                        <rect x="50" y="9" width="5" height="3" rx="1" fill="#FFB800" transform="rotate(40 52 10)" />
+                        <circle cx="58" cy="21" r="2" fill="#FF5C8A" />
+                    </svg>
+                    <span class="new-year__tag">{{ seasonalTheme.celebratedYear }}</span>
+                </span>
             }
         </span>
     `,
@@ -113,39 +57,40 @@ let nextLogoGradientSeed = 0;
                 justify-content: center;
             }
 
-            .seasonal-logo__hat {
+            .new-year__confetti {
                 position: absolute;
-                height: auto;
-                aspect-ratio: 64 / 56;
-                filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));
-                transform-origin: center center;
-                transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+                left: 50%;
+                bottom: 72%;
+                width: 160%;
+                transform: translateX(-50%);
             }
 
-            :host-context(.dark) .seasonal-logo__hat {
-                filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+            .new-year__tag {
+                position: absolute;
+                left: 50%;
+                top: calc(100% + 3px);
+                transform: translateX(-50%);
+                padding: 2px 6px;
+                border-radius: 999px;
+                background: linear-gradient(100deg, #ffe08a, #ffc933);
+                color: #13162c;
+                font-size: 11px;
+                font-weight: 800;
+                line-height: 1.2;
+                letter-spacing: 0.04em;
+                font-variant-numeric: tabular-nums;
             }
 
-            .seasonal-logo:hover .seasonal-logo__hat {
-                transform: rotate(6deg) translateY(-1px);
+            /* The emblem is the first quarter of the wordmark. */
+            .new-year--wordmark .new-year__confetti {
+                left: 12%;
+                width: 32%;
             }
 
-            .seasonal-logo__hat--icon {
-                top: -27%;
-                right: -27%;
-                width: 70%;
-            }
-
-            .seasonal-logo__hat--wordmark {
-                top: -32%;
-                left: 14.5%;
-                width: 21%;
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                .seasonal-logo__hat {
-                    transition: none;
-                }
+            .new-year--wordmark .new-year__tag {
+                left: calc(100% + 6px);
+                top: 50%;
+                transform: translateY(-50%);
             }
         `,
     ],
@@ -158,8 +103,4 @@ export class VerifikSeasonalLogoComponent {
     readonly darkSrc = input<string>('');
     readonly imgClass = input<string>('w-10');
     readonly alt = input<string>('Verifik');
-
-    private readonly _seed = nextLogoGradientSeed++;
-    readonly redGradientId = `verifik-santa-red-${this._seed}`;
-    readonly furGradientId = `verifik-santa-fur-${this._seed}`;
 }
