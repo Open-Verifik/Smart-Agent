@@ -369,9 +369,7 @@ export class RequestHistoryComponent {
         if (translated) return this._capital(translated);
         const meta = feature ?? this._catalog().find((item) => item.code === code);
         const name = this.lang() === 'es' ? meta?.nameES || meta?.name : meta?.name;
-        return this._capital(
-            name && name !== code ? name : readableKey(code.replace(/-/g, '_'))
-        );
+        return this._capital(name && name !== code ? name : readableKey(code.replace(/-/g, '_')));
     }
 
     private _capital(text: string): string {
@@ -414,10 +412,7 @@ export class RequestHistoryComponent {
         const parts =
             status === 'success'
                 ? [subject, this.countryText(row)]
-                : [
-                      subject || this.countryText(row),
-                      this.say(`reason.${reason}`),
-                  ];
+                : [subject || this.countryText(row), this.say(`reason.${reason}`)];
         if (times > 1) parts.push(this.say('inARow', { count: cut ? `${times}+` : times }));
         return this._capital(parts.filter(Boolean).join(', '));
     }
