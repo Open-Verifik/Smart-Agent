@@ -341,7 +341,7 @@
         "strategy": "Strategy",
         "loadingTemplates": "Loading templates...",
         "sections": "Sections",
-        "createBlankTemplateHint": "Build a report in VISITA. If you like the layout, save it as a template and reuse it with other data.",
+        "createBlankTemplateHint": "Build a report in Verifik. If you like the layout, save it as a template and reuse it with other data.",
         "importTemplate": "Import template",
         "importingTemplate": "Importing...",
         "importTemplateHint": "Upload a .json file exported from Verifik. The template and its consultation with every step are created.",
@@ -643,7 +643,6 @@
         "tooLarge": "The file is larger than 512 KB."
     },
     "visitaGuide": {
-        "brand": "VISITA",
         "progress": "Step {{current}} of {{total}}",
         "nowHint": "One question at a time. You can always go back.",
         "back": "Back",
@@ -766,7 +765,7 @@
         "mixedHint": "Fill in only what you selected. National ID and tax ID stay separate.",
         "stepMode": "Single record or batch?",
         "modeSingle": "Single",
-        "modeSingleDesc": "One record. VISITA queries the sources and shows the result.",
+        "modeSingleDesc": "One record. Verifik queries the sources and shows the result.",
         "modeBatch": "Batch",
         "modeBatchDesc": "Many records from CSV or Excel, using the existing batch pipeline.",
         "preparingBatch": "Preparing sources for your batch upload…",
