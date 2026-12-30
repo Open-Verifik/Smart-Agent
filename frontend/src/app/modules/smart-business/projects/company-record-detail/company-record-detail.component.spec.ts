@@ -235,7 +235,7 @@ describe('SmartBusinessCompanyRecordDetailComponent', () => {
         expect(component.previewModalItem()).toBeNull();
     });
 
-    it('selects representative to inspect KYC details, extracts OCR entries, and navigates to full KYC record', () => {
+    it('opens the check of a person and goes back to the company', () => {
         component.ngOnInit();
         const rep = {
             ...component.dossier()!.representatives[0],
@@ -262,22 +262,9 @@ describe('SmartBusinessCompanyRecordDetailComponent', () => {
         expect(component.selectedMember()?._id).toBe('rep_01');
         expect(component.activeAppRegistrationId()).toBe('app_reg_999');
 
-        const ocrRows = component.memberOcrEntries(rep);
-        expect(ocrRows).toEqual(
-            expect.arrayContaining([
-                { label: 'First Name', value: 'EDISON DANIEL' },
-                { label: 'Last Name', value: 'JIMENEZ ALARCON' },
-                { label: 'Document Number', value: '1.020.729.123' },
-                { label: 'Date of Birth', value: '16/09/1986' },
-            ])
-        );
-
         component.closeMemberDrawer();
         expect(component.selectedMember()).toBeNull();
         expect(component.activeAppRegistrationId()).toBe('');
-
-        component.openFullKycRecord(rep);
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/smart-enroll/projects', 'proj_01', 'records', 'app_reg_999']);
     });
 
     it('restores representative KYC view on refresh when route contains :appRegistrationId', () => {

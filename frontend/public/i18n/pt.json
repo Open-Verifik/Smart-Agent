@@ -14432,8 +14432,7 @@
                     "text": "Abra a verificação para ver o que aconteceu."
                 },
                 "idAnother": {
-                    "title": "O documento usado por {{name}} diz outra coisa",
-                    "text": "A empresa informou {{given}}. O documento diz {{read}}."
+                    "title": "O documento usado por {{name}} diz outra coisa"
                 },
                 "personToReview": {
                     "title": "A verificação de identidade de {{name}} precisa de uma pessoa",
@@ -14448,8 +14447,7 @@
                     "text": "O registro ou um documento indica outra pessoa."
                 },
                 "address": {
-                    "title": "Os endereços não coincidem",
-                    "text": "A empresa diz {{company}}. Também encontramos {{other}}."
+                    "title": "Os endereços não coincidem"
                 },
                 "paperRejected": {
                     "title": "{{paper}}: rejeitado",
@@ -14468,30 +14466,11 @@
                     "text": "Não há com o que comparar o que foi preenchido."
                 },
                 "paperAnother": {
-                    "title": "{{paper}}: é de outra empresa",
-                    "text": "Isto é o que lemos: {{said}}."
+                    "title": "{{paper}}: é de outra empresa"
                 },
                 "paperUnread": {
                     "title": "Não conseguimos ler: {{paper}}",
                     "text": "Abra e confira se é desta empresa."
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "Empresa",
-                    "text": "O registro oficial confirma."
-                },
-                "lists": {
-                    "title": "Listas de sanções",
-                    "text": "Sem correspondências."
-                },
-                "owners": {
-                    "title": "Proprietários",
-                    "text": "Verificados: {{count}} de {{count}}"
-                },
-                "signer": {
-                    "title": "Representante",
-                    "text": "{{name}} passou na verificação de documento e rosto."
                 }
             },
             "compare": {
@@ -14640,6 +14619,42 @@
                 "bylaws": "Documento que mostre os proprietários",
                 "bank_document": "Comprovante bancário",
                 "other": "Outra coisa"
+            },
+            "seal": {
+                "company": "Empresa",
+                "lists": "Listas",
+                "owners": "Proprietários",
+                "signer": "Representante",
+                "papers": "Documentos"
+            },
+            "proof": {
+                "idSays": "O documento diz",
+                "ownerSays": "O proprietário diz",
+                "paperSays": "Este documento diz",
+                "share": "Participação",
+                "noPhotos": "Não há fotos desta verificação."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} passou na verificação de documento e rosto",
+                    "look": "A verificação de identidade de {{name}} precisa de uma pessoa",
+                    "bad": "{{name}} não passou na verificação de documento e rosto",
+                    "none": "{{name}} não terminou a verificação de documento e rosto",
+                    "another": "O documento usado por {{name}} diz outra coisa"
+                },
+                "text": "O que a empresa escreveu ao lado do que o documento diz.",
+                "notYet": "As fotos e o documento aparecem aqui quando a verificação terminar.",
+                "more": "O que mais o documento diz",
+                "finished": "Data da verificação",
+                "field": {
+                    "birthplace": "Local de nascimento",
+                    "nationality": "Nacionalidade",
+                    "issued": "Emissão",
+                    "expires": "Validade",
+                    "sex": "Sexo",
+                    "blood": "Tipo sanguíneo",
+                    "height": "Altura"
+                }
             }
         }
     },

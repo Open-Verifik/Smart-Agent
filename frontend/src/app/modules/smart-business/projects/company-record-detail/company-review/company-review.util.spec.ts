@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checksPassed, compareRows, findingsOf, historyKind, papersInOrder, passedParts, peopleRows, readable, sourceRows, stateOf } from './company-review.util';
+import { markWords, proofOf } from './company-proof.util';
+import { checksPassed, compareRows, findingsOf, historyKind, papersInOrder, peopleRows, readable, sealsOf, sourceRows, stateOf } from './company-review.util';
 
 const person = (more = {}): any => ({
     _id: 'p1',
@@ -38,12 +39,16 @@ const file = ({ review = {}, ...more }: any = {}): any => ({
 });
 
 const ids = (dossier: any) => findingsOf(dossier).map(({ id }) => id);
+const open = (dossier: any) => sealsOf(dossier).filter(({ isOk }) => !isOk).map(({ id }) => id);
+/** The proof of the first finding, with the marked words in brackets. */
+const marks = (dossier: any) =>
+    proofOf(dossier, findingsOf(dossier)[0])?.rows.map(({ values }) => values.map((words) => words.map(({ differs, text }) => (differs ? `[${text}]` : text)).join(' ')));
 const verdicts = (dossier: any) => Object.fromEntries(compareRows(dossier).map(({ fact, verdict }) => [fact, verdict]));
 
 describe('company review', () => {
     it('finds nothing to look at in a company where everything passed', () => {
         expect(ids(file())).toEqual([]);
-        expect(passedParts(file()).map(({ id }) => id)).toEqual(['company', 'lists', 'owners', 'signer']);
+        expect(sealsOf(file())).toEqual(['company', 'lists', 'owners', 'signer', 'papers'].map((id) => ({ id, isOk: true })));
         expect(checksPassed(file())).toBe(true);
     });
 
@@ -79,8 +84,10 @@ describe('company review', () => {
         const documentValidation = { documentNumber: '99', OCRExtraction: { documentNumber: '99|2', fullName: 'JUAN RIVAS' } };
         const member = person({ documentValidation, idMatch: { isMismatch: true, name: 'mismatch', number: 'mismatch' }, kycStatus: 'NEEDS_MANUAL_VERIFICATION' });
 
-        expect(findingsOf(file({ representatives: [member] }))).toEqual([
-            { id: 'idAnother', params: { given: 'Valeria Montes Ruiz, 1', name: 'Valeria Montes Ruiz', read: 'JUAN RIVAS, 99' }, section: 'owners' },
+        expect(ids(file({ representatives: [member] }))).toEqual(['idAnother']);
+        expect(marks(file({ representatives: [member] }))).toEqual([
+            ['[Valeria] [Montes] [Ruiz]', '[JUAN] [RIVAS]'],
+            ['[1]', '[99]'],
         ]);
     });
 
@@ -126,7 +133,7 @@ describe('company review', () => {
         ]);
         expect(sourceRows(silent).map(({ verdict }) => verdict)).toEqual(['none', 'none']);
         expect(peopleRows(silent)[0].lists).toBe('look');
-        expect(passedParts(silent).map(({ id }) => id)).toEqual(['owners', 'signer']);
+        expect(open(silent)).toEqual(['company', 'lists']);
         expect(checksPassed(silent)).toBe(false);
     });
 
@@ -171,5 +178,58 @@ describe('company review', () => {
         expect(readable('CAMARA_DE_COMERCIO')).toBe('Camara de comercio');
         expect(readable('Proof of address')).toBe('Proof of address');
         expect(['SUBMITTED', 'MANUAL_REVIEW_APPROVE', 'ADMIN_REVIEW_REJECT', 'REQUEST_DOCUMENTS', 'NEW_ONE'].map(historyKind)).toEqual(['sent', 'approved', 'declined', 'asked', 'other']);
+    });
+
+    it('keeps a seal open while anything about that part needs a look', () => {
+        const [good] = file().documents;
+
+        expect(open(file({ representatives: [person({ ownAnswer: { answer: 'different_share', statedShare: 40 } })] }))).toEqual(['owners', 'signer']);
+        expect(open(file({ representatives: [person({ isUBO: false, kycStatus: 'INVITED' }), person({ _id: 'p2', isPrimary: false, role: 'beneficial_owner' })] }))).toEqual(['signer']);
+        expect(open(file({ documents: [] }))).toEqual(['papers']);
+        expect(open(file({ documents: [{ ...good, ocrData: { legalName: 'Otra Empresa SAS' } }] }))).toEqual(['papers']);
+        expect(open(file({ review: { registry: { address: 'Avenida 9 # 100-20', foundedOn: '', name: 'Tostadora Luna Clara', representatives: [] } } }))).toEqual(['company']);
+    });
+
+    it('gives no owners seal to a company that names no owners', () => {
+        expect(sealsOf(file({ representatives: [person({ isUBO: false })] })).map(({ id }) => id)).toEqual(['company', 'lists', 'signer', 'papers']);
+    });
+
+    it('marks only the words that differ', () => {
+        const differing = (one: string, other: string) => markWords(one, other).filter(({ differs }) => differs).map(({ text }) => text);
+
+        expect(differing('Café Luna S.A.S.', 'CAFE LUNA S A S')).toEqual([]);
+        expect(differing('CAFE LUNA S A S', 'Café Luna S.A.S.')).toEqual([]);
+        expect(differing('Calle 85 # 12-10', 'CALLE 85 12 10')).toEqual([]);
+        expect(differing('Transportes La Nube Ltda', 'Transportes Nube SAS')).toEqual(['La', 'Ltda']);
+        expect(differing('株式会社ルナ', '株式会社ソル')).toEqual(['株式会社ルナ']);
+    });
+
+    it('shows the names side by side when the registry has another one', () => {
+        const other = file({
+            officialRegistryChecks: { dianStatus: 'MISMATCH', sanctionsScreening: { status: 'CLEAN' } },
+            review: { registry: { address: '', foundedOn: '', name: 'Tostadora Sol Claro SAS', representatives: [] }, registryReason: 'name_differs' },
+        });
+
+        expect(marks(other)?.[0]).toEqual(['Tostadora [Luna] [Clara] S.A.S.', 'Tostadora [Sol] [Claro] SAS', 'TOSTADORA LUNA CLARA SAS']);
+    });
+
+    it('shows who may be on a list, on which one, and their photos', () => {
+        const member = person({ documentFrontUrl: 'https://x.test/id.jpg', selfieUrl: 'https://x.test/face.jpg' });
+        const hit = file({
+            officialRegistryChecks: { dianStatus: 'ACTIVE', sanctionsScreening: { status: 'FLAGGED' } },
+            representatives: [member],
+            review: { checks: [{ answer: 'hit', at: null, code: 'world_api_ofac', kind: 'person', name: 'VALERIA MONTES RUIZ' }] },
+        });
+        const proof = proofOf(hit, findingsOf(hit)[0]);
+
+        expect(proof?.lists).toEqual(['world_api_ofac']);
+        expect(proof?.photos.map(({ url }) => url)).toEqual(['https://x.test/face.jpg', 'https://x.test/id.jpg']);
+    });
+
+    it('does not mark a difference that the server took as the same', () => {
+        const documentValidation = { documentNumber: '1', OCRExtraction: { documentNumber: '1', fullName: 'VALERIA MONTES' } };
+        const member = person({ documentValidation, idMatch: { isMismatch: false, name: 'match', number: 'match' }, kycStatus: 'NEEDS_MANUAL_VERIFICATION' });
+
+        expect(marks(file({ representatives: [member] }))).toEqual([['Valeria Montes Ruiz', 'VALERIA MONTES'], ['1', '1']]);
     });
 });

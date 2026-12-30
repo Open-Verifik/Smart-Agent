@@ -14729,8 +14729,7 @@
                     "text": "Open the check to see what happened."
                 },
                 "idAnother": {
-                    "title": "The ID {{name}} used says something else",
-                    "text": "The company gave {{given}}. The ID says {{read}}."
+                    "title": "The ID {{name}} used says something else"
                 },
                 "personToReview": {
                     "title": "The ID and face check of {{name}} needs a person",
@@ -14745,8 +14744,7 @@
                     "text": "The registry or a paper names someone else."
                 },
                 "address": {
-                    "title": "The addresses don't match",
-                    "text": "The company says {{company}}. We also found {{other}}."
+                    "title": "The addresses don't match"
                 },
                 "paperRejected": {
                     "title": "{{paper}} was rejected",
@@ -14765,30 +14763,11 @@
                     "text": "There is nothing to compare with what it wrote."
                 },
                 "paperAnother": {
-                    "title": "{{paper}} is about another company",
-                    "text": "We read this on it: {{said}}."
+                    "title": "{{paper}} is about another company"
                 },
                 "paperUnread": {
                     "title": "We couldn't read: {{paper}}",
                     "text": "Open it and check that it belongs to this company."
-                }
-            },
-            "passed": {
-                "company": {
-                    "title": "Company",
-                    "text": "The official registry confirms it."
-                },
-                "lists": {
-                    "title": "Sanctions lists",
-                    "text": "No matches."
-                },
-                "owners": {
-                    "title": "Owners",
-                    "text": "Verified: {{count}} of {{count}}"
-                },
-                "signer": {
-                    "title": "Representative",
-                    "text": "{{name}} passed the ID and face check."
                 }
             },
             "compare": {
@@ -14937,6 +14916,42 @@
                 "bylaws": "Paper that shows the owners",
                 "bank_document": "Bank certificate",
                 "other": "Something else"
+            },
+            "seal": {
+                "company": "Company",
+                "lists": "Lists",
+                "owners": "Owners",
+                "signer": "Representative",
+                "papers": "Papers"
+            },
+            "proof": {
+                "idSays": "The ID says",
+                "ownerSays": "The owner says",
+                "paperSays": "This paper says",
+                "share": "Share",
+                "noPhotos": "There are no photos from this check."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} passed the ID and face check",
+                    "look": "The ID and face check of {{name}} needs a person",
+                    "bad": "{{name}} didn't pass the ID and face check",
+                    "none": "{{name}} hasn't finished the ID and face check",
+                    "another": "The ID {{name}} used says something else"
+                },
+                "text": "What the company wrote beside what the ID says.",
+                "notYet": "The photos and the ID show up here when they finish.",
+                "more": "What else the ID says",
+                "finished": "Verified on",
+                "field": {
+                    "birthplace": "Place of birth",
+                    "nationality": "Nationality",
+                    "issued": "Issued",
+                    "expires": "Expires",
+                    "sex": "Sex",
+                    "blood": "Blood type",
+                    "height": "Height"
+                }
             }
         }
     },

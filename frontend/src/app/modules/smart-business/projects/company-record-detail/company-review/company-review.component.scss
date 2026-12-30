@@ -1,126 +1,9 @@
-/* The new KYB design: a white company file, green only for what passed, yellow only where the reviewer has to act. */
-$act: #ffd23f;
-$act-ink: #0c0a08;
-$good: #297a3a;
+@use './file';
 
-@mixin focus {
-    &:focus-visible {
-        outline: 3px solid var(--ink);
-        outline-offset: 3px;
-        box-shadow: none;
-    }
-}
-
-:host {
-    --ink: #0c0a08;
-    --muted: #5c5b5a;
-    --line: #dfdcd8;
-    --edge: #8a8682;
-    --chosen: #eceef8;
-    --page: #fff;
-    --quiet: #f4f2f0;
-    --bad: #b3261e;
-    display: block;
-    container-type: inline-size;
-    color: var(--ink);
-}
-
-:host-context(.dark) {
-    --ink: #f8fafc;
-    --muted: #b6c0ce;
-    --line: #334155;
-    --edge: #8494a8;
-    --chosen: #232f52;
-    --page: #1e293b;
-    --quiet: #0f172a;
-    --bad: #fca5a5;
-}
-
-h1,
-h2,
-h3,
-p,
-ul,
-ol,
-dl,
-dd,
-blockquote,
-fieldset {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-ul,
-ol {
-    list-style: none;
-}
-
-h1 {
-    font-size: 2.125rem;
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1.08;
-    overflow-wrap: anywhere;
-
-    &:focus {
-        outline: none;
-    }
-}
-
-h2 {
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-
-    &:focus {
-        outline: none;
-    }
-}
-
-h3 {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
-svg {
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.9;
-}
-
-button {
-    cursor: pointer;
-    @include focus;
-
-    &:disabled {
-        cursor: default;
-        opacity: 0.6;
-    }
-}
-
-.unseen {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
-
-.quiet {
-    font-size: 0.9375rem;
-    line-height: 1.45;
-    color: var(--muted);
+.side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
 }
 
 .review,
@@ -135,108 +18,6 @@ button {
     gap: 1.25rem;
 }
 
-.head {
-    display: grid;
-    justify-items: start;
-}
-
-.back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-height: 2.75rem;
-    margin-left: -0.375rem;
-    padding: 0 0.5rem 0 0;
-    border-radius: 0.75rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-}
-
-.state,
-.pill {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    padding: 0.1875rem 0.625rem;
-    border-radius: 0.5rem;
-    background: #e9e6e2;
-    color: #0c0a08;
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-.marks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.state--demo {
-    background: #e6e8fb;
-    color: #312e81;
-}
-
-.pill--ok,
-.state--approved {
-    background: #e4f0e6;
-    color: #1f6430;
-}
-
-.pill--look {
-    background: #fff0bd;
-    color: #4d3a00;
-}
-
-.pill--bad,
-.state--declined {
-    background: #fbe3e1;
-    color: #8c1d18;
-}
-
-.card--company {
-    gap: 0.75rem;
-    width: 100%;
-    margin-top: 0.5rem;
-}
-
-.facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.875rem 2.5rem;
-    margin-top: 0.375rem;
-    padding-top: 1.125rem;
-    border-top: 1.5px solid var(--line);
-
-    dt {
-        font-size: 0.875rem;
-        color: var(--muted);
-    }
-
-    dd {
-        font-size: 1.0625rem;
-        font-weight: 700;
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-    }
-}
-
-.summary {
-    max-width: 44rem;
-    font-size: 1.0625rem;
-    line-height: 1.45;
-    color: var(--muted);
-}
-
-.demo {
-    margin-top: 0.375rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.875rem;
-    background: var(--chosen);
-    font-size: 0.9375rem;
-    line-height: 1.45;
-}
-
 .part {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -249,17 +30,16 @@ button {
 }
 
 .look {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
     padding: 1.125rem 1.25rem;
-    border-radius: 1rem;
-    background: $act;
-    color: $act-ink;
+    border-radius: 1.25rem;
+    background: file.$act;
+    color: file.$act-ink;
 
-    button:focus-visible {
-        outline-color: $act-ink;
+    .solid:focus-visible {
+        outline-color: file.$act-ink;
     }
 
     .is-calm & {
@@ -267,9 +47,43 @@ button {
         background: var(--page);
         color: var(--ink);
 
-        button:focus-visible {
-            outline-color: var(--ink);
+        .solid {
+            background: var(--ink);
+            color: var(--page);
+
+            &:focus-visible {
+                outline-color: var(--ink);
+            }
         }
+    }
+}
+
+.look__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+/* White paper on the yellow card, so the yellow of the marks keeps its meaning. */
+.look__proof {
+    padding: 1.125rem;
+    border-radius: 0.875rem;
+    background: var(--page);
+    color: var(--ink);
+
+    &:empty {
+        display: none;
+    }
+
+    review-proof + .quiet {
+        margin-top: 0.75rem;
+    }
+
+    .is-calm & {
+        padding: 1rem 0 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
     }
 }
 
@@ -284,71 +98,11 @@ button {
     }
 }
 
-.solid {
-    min-height: 2.75rem;
-    padding: 0.5rem 1rem;
-    border-radius: 0.6875rem;
-    background: #0c0a08;
-    color: #fff;
-    font-size: 0.9375rem;
-    font-weight: 700;
-
-    .is-calm & {
-        background: var(--ink);
-        color: var(--page);
-    }
-}
-
-.passed {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr));
-    gap: 0.75rem;
-
-    li {
-        padding: 1rem;
-        border: 1.5px solid var(--line);
-        border-radius: 1rem;
-        background: var(--page);
-    }
-
-    h3 {
-        margin-top: 0.5rem;
-    }
-
-    p {
-        margin-top: 0.125rem;
-        font-size: 0.9375rem;
-        line-height: 1.35;
-        color: var(--muted);
-        overflow-wrap: anywhere;
-    }
-}
-
-.seal {
-    display: block;
-    width: 2.625rem;
-    height: 2.625rem;
-}
-
-.seal__shape {
-    fill: $good;
-    stroke: none;
-}
-
-.seal__tick {
-    stroke: #fff;
-    stroke-width: 4;
-}
-
-.decision,
-.card {
+.decision {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     border-radius: 1.25rem;
     background: var(--page);
-}
-
-.decision {
     gap: 1rem;
     padding: 1.375rem;
 }
@@ -507,7 +261,7 @@ fieldset {
         color: var(--ink);
         font-size: 1rem;
         line-height: 1.4;
-        @include focus;
+        @include file.focus;
 
         &[aria-invalid] {
             border-color: var(--bad);
@@ -530,29 +284,10 @@ fieldset {
     min-height: 3.25rem;
     padding: 0.75rem 1.25rem;
     border-radius: 0.875rem;
-    background: $act;
-    color: $act-ink;
+    background: file.$act;
+    color: file.$act-ink;
     font-size: 1.0625rem;
     font-weight: 700;
-}
-
-.card {
-    gap: 1rem;
-    padding: 1.375rem;
-    scroll-margin-top: 5rem;
-
-    &:focus {
-        outline: none;
-    }
-
-    &:focus-visible {
-        outline: 3px solid var(--ink);
-        outline-offset: 3px;
-    }
-
-    > h2 + .quiet {
-        margin-top: -0.75rem;
-    }
 }
 
 .table {
@@ -594,17 +329,6 @@ fieldset {
     padding: 1.125rem;
     border-radius: 1rem;
     background: var(--quiet);
-}
-
-dt {
-    font-size: 0.8125rem;
-    color: var(--muted);
-}
-
-dd {
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
 }
 
 .person {
@@ -664,18 +388,6 @@ dd {
     gap: 0 1.25rem;
 }
 
-.plain {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    border-radius: 0.375rem;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    @include focus;
-}
-
 .papers {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
@@ -703,13 +415,17 @@ dd {
         border-radius: 0.375rem;
         font-weight: 600;
         cursor: pointer;
-        @include focus;
+        @include file.focus;
     }
 
     dl {
         display: grid;
         gap: 0.625rem;
     }
+}
+
+.paper .pill {
+    margin-right: 0.75rem;
 }
 
 .paper__drawing {
@@ -771,15 +487,6 @@ dd {
 }
 
 @container (min-width: 40rem) {
-    h1 {
-        font-size: 2.75rem;
-        line-height: 1.05;
-    }
-
-    .card {
-        padding: 1.625rem;
-    }
-
     .row,
     .row--head {
         display: grid;
@@ -838,13 +545,8 @@ dd {
     }
 
     .side {
-        position: sticky;
-        top: 1.5rem;
         grid-column: 2;
         grid-row: 1 / span 2;
-        max-height: calc(100vh - 3rem);
-        overflow-y: auto;
-        border-radius: 1.25rem;
     }
 
     .top,

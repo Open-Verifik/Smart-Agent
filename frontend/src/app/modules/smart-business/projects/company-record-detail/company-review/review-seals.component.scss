@@ -1,0 +1,87 @@
+$good: #297a3a;
+
+:host {
+    display: block;
+}
+
+.count {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--muted);
+}
+
+ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+    gap: 0.875rem 0;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Two and two, rather than three and one left over. */
+.is-even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: break-word;
+}
+
+svg {
+    width: 2.625rem;
+    height: 2.625rem;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.shape {
+    fill: $good;
+    stroke: $good;
+    stroke-width: 2;
+}
+
+.shape--accepted {
+    fill: none;
+    stroke: currentColor;
+}
+
+.tick {
+    stroke: #fff;
+    stroke-width: 4;
+}
+
+.tick--accepted {
+    stroke: currentColor;
+}
+
+.ring {
+    stroke: var(--edge);
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4.4;
+}
+
+.mark {
+    stroke: currentColor;
+    stroke-width: 4;
+}
+
+.unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}

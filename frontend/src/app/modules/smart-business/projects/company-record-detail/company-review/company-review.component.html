@@ -1,11 +1,5 @@
 <ng-container *transloco="let t; prefix: 'smartBusiness.review'">
     <ng-container *transloco="let all">
-        <ng-template #seal>
-            <svg class="seal" viewBox="0 0 48 48" aria-hidden="true">
-                <path class="seal__shape" [attr.d]="sealShape" />
-                <path class="seal__tick" d="M16.5 24.5l5 5 10-11" />
-            </svg>
-        </ng-template>
         <ng-template #pill let-verdict="verdict" let-text="text">
             <span [class]="verdictClass(verdict)">{{ text }}</span>
         </ng-template>
@@ -55,43 +49,41 @@
                         <ul class="looks" [class.is-calm]="isDecided || state === 'filling'">
                             @for (finding of findings; track $index) {
                                 <li class="look">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="sectionIcons[finding.section]" /></svg>
-                                    <div class="look__copy">
-                                        <h3>{{ t('find.' + finding.id + '.title', finding.params) }}</h3>
-                                        <p>{{ t('find.' + finding.id + '.text', finding.params) }}</p>
-                                        @if (finding.canAskAgain) {
-                                            <p>{{ t('askAgainHint') }}</p>
+                                    <div class="look__head">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="sectionIcons[finding.section]" /></svg>
+                                        <div class="look__copy">
+                                            <h3>{{ t('find.' + finding.id + '.title', paramsOf(finding)) }}</h3>
+                                            @if (hasText(finding)) {
+                                                <p>{{ t('find.' + finding.id + '.text', finding.params) }}</p>
+                                            }
+                                            @if (finding.canAskAgain) {
+                                                <p>{{ t('askAgainHint') }}</p>
+                                            }
+                                        </div>
+                                        @if (finding.paper && isWebLink(finding.paper.fileUrl)) {
+                                            <a class="solid" [href]="finding.paper.fileUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t('papers.open') + ': ' + nameOfPaper(finding)">{{ t('papers.open') }}</a>
+                                        } @else {
+                                            <button
+                                                class="solid"
+                                                type="button"
+                                                [disabled]="finding.canAskAgain && isAsking"
+                                                [attr.aria-label]="t(actionKey(finding)) + ': ' + t('find.' + finding.id + '.title', paramsOf(finding))"
+                                                (click)="act(finding)"
+                                            >
+                                                {{ t(actionKey(finding)) }}
+                                            </button>
                                         }
                                     </div>
-                                    @if (finding.canAskAgain) {
-                                        <button class="solid" type="button" [disabled]="isAsking" (click)="askAgain.emit()">
-                                            {{ t(isAsking ? 'asking' : 'askAgain') }}
-                                        </button>
-                                    } @else {
-                                        <button
-                                            class="solid"
-                                            type="button"
-                                            [attr.aria-label]="t('lookAt') + ': ' + t('find.' + finding.id + '.title', finding.params)"
-                                            (click)="show(finding.section)"
-                                        >
-                                            {{ t('lookAt') }}
-                                        </button>
+                                    @if (finding.proof; as proof) {
+                                        <div class="look__proof">
+                                            @if (proof.rows.length || proof.photos.length) {
+                                                <review-proof [proof]="proof" [photoName]="nameOfPaper(finding)" (openPhoto)="showPhoto(finding, $event)" />
+                                            }
+                                            @if (finding.member && !proof.photos.length && finding.section === 'owners' && !finding.id.startsWith('says')) {
+                                                <p class="quiet">{{ t('proof.noPhotos') }}</p>
+                                            }
+                                        </div>
                                     }
-                                </li>
-                            }
-                        </ul>
-                    </section>
-                }
-
-                @if (passed.length) {
-                    <section class="part" aria-labelledby="review-passed-title">
-                        <h2 id="review-passed-title">{{ t('passedTitle') }}</h2>
-                        <ul class="passed">
-                            @for (part of passed; track part.id) {
-                                <li>
-                                    <ng-container [ngTemplateOutlet]="seal" />
-                                    <h3>{{ t('passed.' + part.id + '.title') }}</h3>
-                                    <p>{{ t('passed.' + part.id + '.text', part.params) }}</p>
                                 </li>
                             }
                         </ul>
@@ -99,8 +91,12 @@
                 }
             </div>
 
-            <aside class="side" *hasStaffPermission="'smartBusinessRecords.approve'" aria-labelledby="review-decision-title">
-                <form class="decision" novalidate (submit)="$event.preventDefault(); send()">
+            <aside class="side" aria-labelledby="review-seals-title">
+                <section class="card">
+                    <h2 id="review-seals-title">{{ t('passedTitle') }}</h2>
+                    <review-seals [seals]="seals" [isAccepted]="state === 'approved'" />
+                </section>
+                <form *hasStaffPermission="'smartBusinessRecords.approve'" class="decision" novalidate aria-labelledby="review-decision-title" (submit)="$event.preventDefault(); send()">
                     <div class="decision__head">
                         @if (mode !== 'choose') {
                             <button class="round" type="button" [attr.aria-label]="t('decide.back')" [disabled]="isSaving" (click)="start('choose')">

@@ -3,31 +3,31 @@ import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, On
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
 import type { BusinessMemberKYCRecord, BusinessRegistrationDossier, CorporateDocumentRecord, ReviewLogEntry } from '../../../smart-business.types';
-import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from '../../setup/steps/corporate-docs/kyb-check-catalog.util';
+import { Proof, ProofPhoto, proofOf } from './company-proof.util';
 import {
     CompareRow,
     FileState,
     Finding,
     HistoryKind,
-    PassedPart,
     PersonRow,
     SourceRow,
     Verdict,
     checksPassed,
     compareRows,
     findingsOf,
+    hasLink,
     historyKind,
+    listTitleKey,
     paperName,
     papersInOrder,
-    passedParts,
     peopleRows,
     readable,
+    sealsOf,
     sourceRows,
     stateOf,
 } from './company-review.util';
-
-const SEAL_SHAPE =
-    'M43.8 24Q45.6 28.3 42.3 31.6Q42.3 36.2 38 38Q36.2 42.3 31.6 42.3Q28.3 45.6 24 43.8Q19.7 45.6 16.4 42.3Q11.8 42.3 10 38Q5.7 36.2 5.7 31.6Q2.4 28.3 4.2 24Q2.4 19.7 5.7 16.4Q5.7 11.8 10 10Q11.8 5.7 16.4 5.7Q19.7 2.4 24 4.2Q28.3 2.4 31.6 5.7Q36.2 5.7 38 10Q42.3 11.8 42.3 16.4Q45.6 19.7 43.8 24Z';
+import { ReviewProofComponent } from './review-proof.component';
+import { ReviewSealsComponent, ShownSeal } from './review-seals.component';
 
 const SECTION_ICONS: Record<Finding['section'], string> = {
     compare: 'M4 7h11M4 12h7M4 17h11M18 9l3 3-3 3',
@@ -39,8 +39,6 @@ const SECTION_ICONS: Record<Finding['section'], string> = {
 /** What a reviewer can ask for. `other` needs a name in the reviewer's words. */
 const PAPERS = ['business_document', 'tax_document', 'proof_of_address', 'bylaws', 'bank_document', 'other'] as const;
 
-const LIST_TITLES = new Map([...Object.values(KYB_COUNTRY_CHECKS).flat(), ...KYB_INTERNATIONAL_CHECKS].map(({ titleKey, value }) => [value, titleKey]));
-
 export type PaperCategory = (typeof PAPERS)[number];
 
 export interface PaperRequest {
@@ -49,13 +47,23 @@ export interface PaperRequest {
     reason: string;
 }
 
+/** A photo, with the words that say what it is. */
+export interface OpenedPhoto {
+    of: string;
+    title: string;
+    url: string;
+}
+
+/** The proof says the same as these, and better. */
+const TOLD_BY_PROOF = ['address', 'idAnother', 'paperAnother', 'saysShare'];
+
 type Mode = 'choose' | 'approve' | 'ask' | 'decline';
 
 /** A finished company for the person who decides: a summary first, then the evidence. */
 @Component({
     selector: 'company-review',
     standalone: true,
-    imports: [HasStaffPermissionDirective, NgTemplateOutlet, TranslocoModule],
+    imports: [HasStaffPermissionDirective, NgTemplateOutlet, ReviewProofComponent, ReviewSealsComponent, TranslocoModule],
     templateUrl: './company-review.component.html',
     styleUrl: './company-review.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,29 +82,30 @@ export class CompanyReviewComponent implements OnChanges {
     @Output() leave = new EventEmitter<void>();
     @Output() openPaper = new EventEmitter<CorporateDocumentRecord>();
     @Output() openPerson = new EventEmitter<BusinessMemberKYCRecord>();
+    @Output() openPhoto = new EventEmitter<OpenedPhoto>();
     @Output() resendLink = new EventEmitter<BusinessMemberKYCRecord>();
 
     private _host: ElementRef<HTMLElement> = inject(ElementRef);
     private _transloco = inject(TranslocoService);
 
+    readonly listTitleKey = listTitleKey;
     readonly paperName = paperName;
     readonly papers = PAPERS;
     readonly readable = readable;
-    readonly sealShape = SEAL_SHAPE;
     readonly sectionIcons = SECTION_ICONS;
 
     chosen: PaperCategory[] = [];
     compared: CompareRow[] = [];
     sentPapers: CorporateDocumentRecord[] = [];
     error = '';
-    findings: Finding[] = [];
+    findings: (Finding & { proof: Proof | null })[] = [];
     history: (ReviewLogEntry & { kind: HistoryKind })[] = [];
     mode: Mode = 'choose';
     needsReason = true;
     otherPaper = '';
-    passed: PassedPart[] = [];
     people: PersonRow[] = [];
     reason = '';
+    seals: ShownSeal[] = [];
     sources: SourceRow[] = [];
     state: FileState = 'waiting';
 
@@ -105,14 +114,20 @@ export class CompanyReviewComponent implements OnChanges {
 
         this.compared = compareRows(this.dossier);
         this.sentPapers = papersInOrder(this.dossier);
+        const findings = findingsOf(this.dossier);
+
         // Nothing can be asked for a sample company: the server refuses it.
-        this.findings = findingsOf(this.dossier).map((finding) => (this.dossier.isDemo ? { ...finding, canAskAgain: false } : finding));
+        this.findings = findings.map((finding) => ({
+            ...finding,
+            ...(this.dossier.isDemo ? { canAskAgain: false } : {}),
+            proof: proofOf(this.dossier, finding, (value) => this._day(value)),
+        }));
         this.history = (this.dossier.review?.log || [])
             .map((entry) => ({ ...entry, kind: historyKind(entry.action) }))
             .sort((one, other) => String(other.at).localeCompare(String(one.at)));
         this.needsReason = !checksPassed(this.dossier);
-        this.passed = passedParts(this.dossier);
         this.people = peopleRows(this.dossier);
+        this.seals = sealsOf(this.dossier, findings).map(({ id, isOk }) => ({ isOk, labelKey: `smartBusiness.review.seal.${id}` }));
         this.sources = sourceRows(this.dossier);
         this.state = stateOf(this.dossier);
         // A saved decision, or a request that went out, closes its form. A failed one keeps what was written.
@@ -181,19 +196,55 @@ export class CompanyReviewComponent implements OnChanges {
 
     /** Every source gives the day its own way; the table shows them all alike. */
     shown({ fact }: CompareRow, value: string): string {
-        if (fact !== 'founded' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+        return fact === 'founded' ? this._day(value) : value;
+    }
+
+    private _day(value: string): string {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
 
         const day = new Date(`${value}T00:00:00Z`);
 
         return Number.isNaN(day.getTime()) ? value : new Intl.DateTimeFormat(this._lang, { dateStyle: 'long', timeZone: 'UTC' }).format(day);
     }
 
-    listTitleKey(code: string): string {
-        return LIST_TITLES.get(code) || '';
+    hasLink(member: BusinessMemberKYCRecord): boolean {
+        return hasLink(this.dossier, member);
     }
 
-    hasLink(member: BusinessMemberKYCRecord): boolean {
-        return !this.dossier.isDemo && !this.isDecided && ['PENDING', 'INVITED', 'IN_PROGRESS'].includes(member.kycStatus);
+    hasText({ id, proof }: { id: string; proof: Proof | null }): boolean {
+        return !proof || !TOLD_BY_PROOF.includes(id);
+    }
+
+    paramsOf({ paperKind, params }: Finding): Finding['params'] {
+        const isKnown = PAPERS.some((paper) => paper !== 'other' && paper === paperKind);
+
+        return isKnown ? { ...params, paper: this._transloco.translate(`smartBusiness.review.paper.${paperKind}`) } : params;
+    }
+
+    actionKey({ canAskAgain, member, paper }: Finding): string {
+        if (canAskAgain) return this.isAsking ? 'asking' : 'askAgain';
+        if (member) return 'owners.open';
+
+        return paper?.fileUrl ? 'papers.open' : 'lookAt';
+    }
+
+    act({ canAskAgain, member, paper, section }: Finding): void {
+        if (canAskAgain) this.askAgain.emit();
+        else if (member) this.openPerson.emit(member);
+        else if (paper?.fileUrl) this.openPaper.emit(paper);
+        else this.show(section);
+    }
+
+    nameOfPaper({ paper }: Finding): string {
+        return paper ? paperName(paper) : '';
+    }
+
+    showPhoto(finding: Finding, { labelKey, url }: ProofPhoto): void {
+        this.openPhoto.emit({
+            of: String(finding.params['name'] || this.dossier.company.legalName),
+            title: labelKey ? this._transloco.translate(labelKey) : this.nameOfPaper(finding),
+            url,
+        });
     }
 
     verdictClass(verdict: Verdict): string {
