@@ -13,13 +13,20 @@ const REDRAWN_SAMPLES: Readonly<
         front: { file: 'ccpa-front', was: 'CCPA/front-1765407946387-image.png' },
         back: { file: 'ccpa-back', was: 'CCPA/back-1765407946759-image.jpeg' },
     },
+    CCVE: { front: { file: 'ccve-front', was: 'CCVE/front-1764801466984-image.png' } },
     CURP: { front: { file: 'curp', was: 'CURP/front-1771261292916-image.jpeg' } },
+    DNI: { back: { file: 'dni-back', was: 'DNI/back-1770915816659-image.png' } },
     DRCC: {
         front: { file: 'drcc-front', was: 'DRCC/front-1764802736435-image.png' },
         back: { file: 'drcc-back', was: 'DRCC/back-1764802736824-image.png' },
     },
     DRCC_FULL: { front: { file: 'drcc-both', was: 'DRCC_FULL/front-1764799509725-image.png' } },
+    DRDO: { front: { file: 'drdo-front', was: 'DRDO/front-1771378473565-image.jpeg' } },
+    DRGT: { front: { file: 'drgt-front', was: 'DRGT/front-1771640840080-image.jpeg' } },
+    DRNI: { front: { file: 'drni-both', was: 'DRNI/front-1771378107939-image.jpeg' } },
+    DRPY: { front: { file: 'drpy-front', was: 'DRPY/front-1771641003127-image.jpeg' } },
     DRSV: { front: { file: 'drsv-front', was: 'DRSV/front-1771376081996-image.jpeg' } },
+    DUI: { front: { file: 'dui-front', was: 'DUI/front-1771639064751-image.jpeg' } },
     RC: { front: { file: 'rc', was: 'RC/front-1771260519017-image.jpeg' } },
     TLCC_FULL: {
         front: { file: 'tlcc-front', was: 'TLCC/front-1765913593670-image.png' },
@@ -42,8 +49,6 @@ export const samplePicture = (
     if (!type || !url || url.startsWith('data:')) return url;
     const copy = REPLACED.find(({ was }) => url.endsWith(`/${was}`));
     if (copy) return pathOf(copy.file);
-    const redrawn = type.client ? undefined : REDRAWN_SAMPLES[type.code];
-    if (!redrawn) return url;
-    const sample = redrawn[side];
-    return sample && pathOf(sample.file);
+    const redrawn = type.client ? undefined : REDRAWN_SAMPLES[type.code]?.[side];
+    return redrawn ? pathOf(redrawn.file) : url;
 };

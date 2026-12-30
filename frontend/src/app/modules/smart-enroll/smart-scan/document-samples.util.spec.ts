@@ -36,21 +36,34 @@ describe('samplePicture', () => {
     it('leaves every other document, and a missing picture, as they are', () => {
         expect(samplePicture({ code: 'CC', frontImage: other }, 'front')).toBe(other);
         expect(samplePicture({ code: 'DRCC', frontImage: old }, 'back')).toBeUndefined();
-        expect(samplePicture({ code: 'DRSV', backImage: other }, 'back')).toBeUndefined();
+        expect(samplePicture({ code: 'DNI', frontImage: other }, 'front')).toBe(other);
         expect(samplePicture(null, 'front')).toBeUndefined();
     });
 
     it('has a file for every redrawn sample', () => {
-        const files = ['CCPA', 'CURP', 'DRCC', 'DRCC_FULL', 'DRSV', 'RC', 'TLCC_FULL'].flatMap(
-            (code) => [
-                samplePicture({ code, frontImage: other }, 'front'),
-                samplePicture({ code, backImage: other }, 'back'),
-            ]
+        const fronts = [
+            'CCPA',
+            'CCVE',
+            'CURP',
+            'DRCC',
+            'DRCC_FULL',
+            'DRDO',
+            'DRGT',
+            'DRNI',
+            'DRPY',
+            'DRSV',
+            'DUI',
+            'RC',
+            'TLCC_FULL',
+        ];
+        const backs = ['CCPA', 'DNI', 'DRCC', 'TLCC_FULL'];
+        const files = [
+            ...fronts.map((code) => samplePicture({ code, frontImage: other }, 'front')),
+            ...backs.map((code) => samplePicture({ code, backImage: other }, 'back')),
+        ];
+        const missing = files.filter(
+            (file) => !file || file === other || !existsSync(resolve(process.cwd(), 'public', file))
         );
-        const redrawn = files.filter((file) => !!file);
-        expect(redrawn).toHaveLength(10);
-        expect(
-            redrawn.filter((file) => !existsSync(resolve(process.cwd(), 'public', file!)))
-        ).toEqual([]);
+        expect(missing).toEqual([]);
     });
 });
