@@ -58,6 +58,8 @@ $yellow: #ffd23f;
 }
 
 .fit {
+    position: relative;
+    isolation: isolate;
     margin: 0 auto;
     overflow: hidden;
     border-radius: 22px;
@@ -300,15 +302,15 @@ v4-art {
     min-height: 56px;
     padding: 12px 20px;
     border-radius: 14px;
-    background: var(--field);
-    color: var(--on-field);
+    background: var(--button, var(--field));
+    color: var(--on-button, var(--on-field));
     font-size: 17px;
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.01em;
 
     &:hover {
-        background: var(--field-deep);
+        background: var(--button-deep, var(--field-deep));
     }
 }
 
@@ -865,4 +867,46 @@ v4-art {
         left: 62%;
         width: 150px;
     }
+}
+
+/* The backdrops of the real pages. The rules come from web-sdk `page-backdrop.component.scss`. --------------------------- */
+
+.v4[data-backdrop]:not([data-layout='camera'], [data-layout='plain'][data-device='phone']),
+.v4[data-backdrop] .v4-side {
+    background: none;
+}
+
+.v4[data-backdrop] {
+    .v4-headline p + p {
+        opacity: 1;
+    }
+
+    &:not([data-layout='camera'], [data-layout='finale']) .v4-main,
+    &[data-device='computer']:not([data-layout='camera']) .v4-main {
+        box-shadow: 0 20px 60px rgb(0 0 0 / 0.18);
+    }
+
+    &[data-device='computer']:not([data-layout='camera']) .v4-main {
+        height: 764px;
+        margin: 18px 18px 18px 0;
+        border-radius: 32px;
+    }
+}
+
+.v4[data-backdrop='frost']:not([data-layout='camera'], [data-layout='finale']) .v4-main,
+.v4[data-backdrop='frost'][data-device='computer']:not([data-layout='camera']) .v4-main {
+    background: rgb(255 255 255 / 0.8);
+}
+
+.v4[data-backdrop='aurora']:not([data-layout='camera'], [data-layout='finale']) .v4-main,
+.v4[data-backdrop='aurora'][data-device='computer']:not([data-layout='camera']) .v4-main {
+    box-shadow:
+        0 0 0 1px rgb(var(--bd-2) / 0.24),
+        0 20px 60px rgb(var(--bd-2) / 0.24);
+}
+
+[data-device='phone'][data-layout='finale'][data-backdrop='aurora'] .v4-button {
+    box-shadow:
+        0 0 0 1px rgb(var(--bd-2) / 0.36),
+        0 10px 28px rgb(var(--bd-2) / 0.2);
 }

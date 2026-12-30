@@ -1,4 +1,20 @@
 {
+    "backgroundStyle": {
+        "title": "ページの背景",
+        "subtitle": "どれもボタンの色から作られます。上の文字はいつでも読みやすく表示されます。",
+        "solid": "単色",
+        "solid_detail": "ボタンの色だけ",
+        "frost": "すりガラス",
+        "frost_detail": "明るく、やわらかなガラス",
+        "night": "夜のガラス",
+        "night_detail": "暗く、光るガラス",
+        "crystal": "クリスタル",
+        "crystal_detail": "筋入りガラス越しのブランドカラー",
+        "aurora": "オーロラ",
+        "aurora_detail": "白地に淡い光のカーテン",
+        "silk": "シルク",
+        "silk_detail": "刷毛で描いたような色の帯"
+    },
     "appFooter": {
         "apiDocumentation": "API ドキュメント",
         "privacyPolicy": "プライバシーポリシー",

@@ -13,6 +13,7 @@ import {
     AbstractControl,
     FormArray,
     FormBuilder,
+    FormControl,
     FormGroup,
     ReactiveFormsModule,
     ValidatorFn,
@@ -62,6 +63,9 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
+import { backdropOf } from 'app/shared/backdrop/backdrop';
+import { BackgroundStylePickerComponent } from 'app/shared/backdrop/background-style-picker.component';
+import { doorPalette } from './preview/door-palette.util';
 import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
 import {
@@ -200,6 +204,7 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         SetupUserInterfaceComponent,
         AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
+        BackgroundStylePickerComponent,
     ],
     templateUrl: './smart-access-setup-host.component.html',
     styleUrls: ['./smart-access-setup-host.component.scss'],
@@ -500,6 +505,14 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-access/projects']);
     }
 
+    get backgroundStyleControl(): FormControl {
+        return this.form.get('branding.backgroundStyle') as FormControl;
+    }
+
+    get doorColors(): Record<string, string> {
+        return doorPalette(this.brandingValue()?.buttonColor);
+    }
+
     get signInSettings(): FormGroup {
         return this.form.get(LOGIN_SETTINGS_PREFIX) as FormGroup;
     }
@@ -675,6 +688,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                     (p?.branding?.backgroundColor || defaultBranding.backgroundColor)!,
                     Validators.required,
                 ],
+                backgroundStyle: [backdropOf(p?.branding?.backgroundStyle)],
                 buttonColor: [
                     (p?.branding?.buttonColor || defaultBranding.buttonColor)!,
                     Validators.required,

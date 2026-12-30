@@ -233,6 +233,7 @@ export type AccessProjectLike = {
     allowedCountries?: string[];
     branding?: {
         backgroundColor?: string;
+        backgroundStyle?: string | null;
         buttonColor?: string;
         buttonTextColor?: string;
         image?: string | null;

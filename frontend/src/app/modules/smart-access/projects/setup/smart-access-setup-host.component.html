@@ -166,6 +166,11 @@
                                         ></access-sign-in-design>
                                         @if (signInSettings.get('signInDesign')?.value === 'door') {
                                             <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ t('smartAccessSignIn.design.looks_hint') }}</p>
+                                            <background-style-picker
+                                                class="mt-5 block border-t border-zinc-200/85 pt-5 dark:border-zinc-800"
+                                                [control]="backgroundStyleControl"
+                                                [palette]="doorColors"
+                                            ></background-style-picker>
                                         }
                                     </section>
                                     <setup-user-interface [form]="form" [loading]="loading()" [saving]="saving()"></setup-user-interface>

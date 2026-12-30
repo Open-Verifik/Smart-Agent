@@ -38,6 +38,7 @@ export interface EnrollProjectFlow {
 }
 
 export interface EnrollProjectBranding {
+    backgroundStyle?: string;
     logo?: string;
     image?: string;
     /** Legacy v2 names. */
