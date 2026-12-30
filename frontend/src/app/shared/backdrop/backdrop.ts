@@ -6,7 +6,7 @@ export const BACKDROPS = ['solid', 'frost', 'night', 'crystal', 'aurora', 'silk'
 
 export type Backdrop = (typeof BACKDROPS)[number];
 
-type Tone = [lightness: number, chroma: number, hue: number];
+export type Tone = [lightness: number, chroma: number, hue: number];
 
 const INK = '#0c0a08';
 const WHITE = '#ffffff';
@@ -16,6 +16,11 @@ const SPARE = 0.3;
 
 /** Anything else that is saved, or nothing, is the plain color the pages always had. */
 export const backdropOf = (saved?: string | null): Backdrop => BACKDROPS.find((backdrop) => backdrop === saved) || 'solid';
+
+/** What only the six SmartEnroll looks draw. Kept as it is saved, so another page's setup doesn't erase it. */
+const LOOK_BACKGROUNDS = ['scene', 'picture', 'plain'];
+
+export const savedBackgroundOf = (saved?: string | null): string => LOOK_BACKGROUNDS.find((id) => id === saved) || backdropOf(saved);
 
 const toLinear = (value: number): number => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 const toGamma = (value: number): number => (value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055);
@@ -47,7 +52,7 @@ const toChannels = ([lightness, chroma, hue]: Tone): number[] => {
 };
 
 /** The nearest color a screen can show: it loses strength, never its hue. */
-const toHex = ([lightness, chroma, hue]: Tone): string => {
+export const toHex = ([lightness, chroma, hue]: Tone): string => {
     let left = chroma;
     let channels = toChannels([lightness, left, hue]);
 

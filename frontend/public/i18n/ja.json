@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "手順の横の背景",
+        "stageSubtitle": "パソコンでは左側、スマートフォンでは上に表示されます。",
+        "scene": "デザインのイラスト",
+        "scene_detail": "選んだデザイン専用の絵柄",
+        "picture": "自分の画像",
+        "picture_detail": "お持ちの写真や画像",
+        "plain": "単色",
+        "plain_detail": "ボタンの色だけ",
         "title": "ページの背景",
         "subtitle": "どれもボタンの色から作られます。上の文字はいつでも読みやすく表示されます。",
         "solid": "単色",
@@ -10437,6 +10445,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "連絡先",
+                "document": "本人確認書類",
+                "selfie": "顔",
+                "done": "完了"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",

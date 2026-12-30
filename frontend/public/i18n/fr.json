@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "Fond à côté des étapes",
+        "stageSubtitle": "Sur ordinateur il est à gauche, et sur téléphone il est en haut.",
+        "scene": "Le dessin du style",
+        "scene_detail": "Fait pour le style choisi",
+        "picture": "Votre image",
+        "picture_detail": "Une photo ou une image à vous",
+        "plain": "Couleur unie",
+        "plain_detail": "Seulement la couleur de votre bouton",
         "title": "Fond de la page",
         "subtitle": "Chacun est calculé à partir de la couleur de votre bouton. Le texte y reste toujours lisible.",
         "solid": "Uni",
@@ -10437,6 +10445,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "Contact",
+                "document": "Pièce d’identité",
+                "selfie": "Visage",
+                "done": "Terminé"
+            },
             "acceptedBody": "Nous acceptons ces pièces d’identité avec photo pour ce projet.",
             "acceptedTitle": "Pièces acceptées",
             "agreementsTitle": "Vérifier et accepter",

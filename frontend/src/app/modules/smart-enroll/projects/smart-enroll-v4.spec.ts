@@ -10,6 +10,7 @@ import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@ang
 import { TranslocoService } from '@jsverse/transloco';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { environment } from '../../../../environments/environment';
 import { environment as production } from '../../../../environments/environment.prod';
 import { environment as staging } from '../../../../environments/environment.staging';
@@ -25,6 +26,7 @@ import { PreviewV4Component } from './setup/preview/preview-v4/preview-v4.compon
 import { contrastRatio, V4_DEFAULT_FIELD, v4Palette } from './setup/preview/preview-v4/v4-palette';
 import { SetupHostComponent } from './setup/setup-host.component';
 import { SetupUserInterfaceComponent } from './setup/steps/user-interface/user-interface.component';
+import { VerifyBackgroundPickerComponent } from './setup/steps/user-interface/verify-background-picker.component';
 import { VerifyStylePickerComponent } from './verify-style-picker.component';
 
 const saved = (settings: Record<string, string>) => ({ onboardingSettings: settings, type: 'onboarding' });
@@ -204,6 +206,64 @@ describe('SmartEnroll v4: the User interface step', () => {
     it('is not offered in the setups that share this step', () => {
         expect(open(createForm({}, { type: 'login' })).step.offersV4).toBe(false);
         expect(open(createForm({}, { target: 'business' })).step.offersV4).toBe(false);
+    });
+});
+
+describe('the background of the six looks', () => {
+    const open = (settings: Record<string, string> = { enrollmentClient: 'v2' }, flow: Record<string, unknown> = {}) => {
+        const step = TestBed.runInInjectionContext(() => new SetupUserInterfaceComponent());
+
+        step.form = createForm(settings, flow);
+        (step.form.get('branding') as FormGroup).addControl('image', new FormControl(flow['image'] ?? ''));
+        step.ngOnInit();
+
+        return step;
+    };
+
+    it('is picked in the six looks only', () => {
+        expect(open().isV3).toBe(true);
+        expect(open({ enrollmentClient: '', verifyStyle: 'd' }).isV3).toBe(true);
+        expect(open({ enrollmentClient: '', verifyStyle: '' }, { type: 'humanAuthn' }).isV3).toBe(true);
+        expect(open({ enrollmentClient: '', verifyStyle: '' }).isV3).toBe(false);
+        expect(open({ enrollmentClient: 'v4' }).isV3).toBe(false);
+        expect(open({}, { type: 'login' }).isV3).toBe(false);
+        expect(open({}, { type: 'smartlink' }).isV3).toBe(false);
+        expect(open({}, { target: 'business' }).isV3).toBe(false);
+    });
+
+    it('asks for a picture when the project has one or wants one', () => {
+        expect(open().hasPictureBackground).toBe(false);
+        expect(open({}, { image: 'https://example.com/a.jpg' }).hasPictureBackground).toBe(true);
+        expect(open({}, { image: 'https://example.com/a.jpg', backgroundStyle: 'silk' }).hasPictureBackground).toBe(false);
+        expect(open({}, { backgroundStyle: 'picture' }).hasPictureBackground).toBe(true);
+    });
+
+    it('saves the choice in its own field and keeps the picture', () => {
+        const step = open({}, { image: 'https://example.com/a.jpg' });
+        const picker = TestBed.runInInjectionContext(() => new VerifyBackgroundPickerComponent());
+
+        picker.control = step.backgroundStyleControl!;
+        picker.picture = 'https://example.com/a.jpg';
+        expect(picker.chosen).toBe('picture');
+        picker.choose('scene');
+        expect(picker.chosen).toBe('scene');
+        expect(step.form.value.branding).toMatchObject({ backgroundStyle: 'scene', image: 'https://example.com/a.jpg' });
+        expect(step.form.dirty).toBe(true);
+    });
+
+    it('is not erased by opening the setup', () => {
+        for (const saved of ['scene', 'picture', 'plain', 'silk', 'solid']) expect(savedBackgroundOf(saved)).toBe(saved);
+        expect(savedBackgroundOf('unknown')).toBe('solid');
+        expect(savedBackgroundOf(null)).toBe('solid');
+    });
+
+    it('has its words in every language', () => {
+        for (const words of [en, es, fr, ja, ko, pt, zh]) {
+            const styles = words.backgroundStyle as Record<string, string>;
+
+            for (const key of ['stageTitle', 'stageSubtitle', 'scene', 'scene_detail', 'picture', 'picture_detail', 'plain', 'plain_detail']) expect(styles[key]).toBeTruthy();
+            expect(Object.keys(words.smart_enroll.verify.rail)).toEqual(['contact', 'document', 'selfie', 'done']);
+        }
     });
 });
 

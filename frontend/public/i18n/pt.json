@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "Fundo ao lado das etapas",
+        "stageSubtitle": "No computador fica à esquerda, e no celular fica em cima.",
+        "scene": "O desenho do estilo",
+        "scene_detail": "Feito para o estilo que você escolheu",
+        "picture": "Sua imagem",
+        "picture_detail": "Uma foto ou imagem sua",
+        "plain": "Cor lisa",
+        "plain_detail": "Só a cor do seu botão",
         "title": "Fundo da página",
         "subtitle": "Cada um é calculado a partir da cor do seu botão. O texto sobre ele sempre fica legível.",
         "solid": "Liso",
@@ -10437,6 +10445,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "Contato",
+                "document": "Documento",
+                "selfie": "Seu rosto",
+                "done": "Pronto"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",
