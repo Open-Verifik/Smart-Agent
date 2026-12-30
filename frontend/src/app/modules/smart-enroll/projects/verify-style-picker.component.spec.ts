@@ -297,14 +297,14 @@ describe('VerifyStylePickerComponent', () => {
             const minis = el.querySelectorAll<HTMLElement>('.mini');
             expect(minis.length).toBe(6);
 
-            // Style f (Notebook) specifically has 1px solid #000 border on .mini
+            // Style f (Notebook) specifically has a black line between its drawing and its form
             const styleFMini = minis[5];
-            const borderValue = styleFMini.style.border;
-            expect(borderValue).toMatch(/1px solid (#000|rgb\(0,\s*0,\s*0\)|#000000)/);
+            const borderValue = styleFMini.style.borderLeft;
+            expect(borderValue).toMatch(/2px solid (#000|rgb\(0,\s*0,\s*0\)|#000000)/);
 
             // Styles a-e have border: 0
             const styleAMini = minis[0];
-            expect(styleAMini.style.border).toMatch(/0px|0|none/);
+            expect(styleAMini.style.borderLeft).toMatch(/0px|0|none/);
         });
 
         it('renders sample buttons with distinctive tokens per style', () => {

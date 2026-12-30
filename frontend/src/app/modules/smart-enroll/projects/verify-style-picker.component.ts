@@ -4,11 +4,11 @@ import { FormControl } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
+import { VerifySceneComponent } from './setup/preview/preview-verify-shell/verify-scene.component';
 import { v4Palette } from './setup/preview/preview-v4/v4-palette';
 
 interface StylePreview {
     id: 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
-    page: string;
     card: string;
     ink: string;
     titleFont: string;
@@ -24,7 +24,6 @@ interface StylePreview {
 const STYLES: StylePreview[] = [
     {
         id: 'a',
-        page: '#e8ebe6',
         card: '#ffffff',
         ink: '#0e0f0c',
         titleFont: '"Inter", sans-serif',
@@ -38,7 +37,6 @@ const STYLES: StylePreview[] = [
     },
     {
         id: 'b',
-        page: '#e5e5e5',
         card: '#ffffff',
         ink: '#000000',
         titleFont: '"Barlow Condensed", sans-serif',
@@ -52,7 +50,6 @@ const STYLES: StylePreview[] = [
     },
     {
         id: 'c',
-        page: '#ffffff',
         card: '#fafafa',
         ink: '#1e1e1e',
         titleFont: '"Outfit", sans-serif',
@@ -66,8 +63,7 @@ const STYLES: StylePreview[] = [
     },
     {
         id: 'd',
-        page: '#000814',
-        card: '#010d1e',
+        card: '#0a1730',
         ink: '#ffffff',
         titleFont: '"Space Grotesk", sans-serif',
         titleWeight: '600',
@@ -80,7 +76,6 @@ const STYLES: StylePreview[] = [
     },
     {
         id: 'e',
-        page: '#f6f6fa',
         card: '#ffffff',
         ink: '#151581',
         titleFont: '"Inter Tight", "Inter", sans-serif',
@@ -94,7 +89,6 @@ const STYLES: StylePreview[] = [
     },
     {
         id: 'f',
-        page: '#f2f2f2',
         card: '#ffffff',
         ink: '#000000',
         titleFont: '"Roboto Condensed", sans-serif',
@@ -114,7 +108,7 @@ const FONT_HREF =
 @Component({
     selector: 'verify-style-picker',
     standalone: true,
-    imports: [CommonModule, TranslocoModule],
+    imports: [CommonModule, TranslocoModule, VerifySceneComponent],
     templateUrl: './verify-style-picker.component.html',
     styleUrls: ['./verify-style-picker.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
