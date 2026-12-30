@@ -30,6 +30,7 @@ import {
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
+import { samplePicture } from '../document-samples.util';
 import { SmartScanService, type SmartScanOcrEngine } from '../smart-scan.service';
 import { DocumentLivenessForensicsPanelComponent } from '../document-liveness/document-liveness-forensics-panel.component';
 import {
@@ -131,6 +132,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     documentTypesLoading = false;
     showMine = false;
     flippedCardId: string | null = null;
+    readonly sampleOf = samplePicture;
     recentTypes: RecentDocumentType[] = [];
     recentLoading = false;
     private requestedCode = '';

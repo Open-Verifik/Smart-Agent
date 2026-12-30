@@ -33,6 +33,7 @@ export interface DocumentTypeLite {
     fields?: DocumentTemplateFieldLite[];
     frontImage?: string;
     backImage?: string;
+    client?: string | null;
 }
 
 /** Minimal `PromptTemplate` shape returned by `/v2/prompt-templates`. */
