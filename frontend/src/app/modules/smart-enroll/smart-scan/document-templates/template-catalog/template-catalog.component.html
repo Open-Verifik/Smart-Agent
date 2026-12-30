@@ -1,275 +1,264 @@
-@if (loading()) {
-    <div class="top">
-        <h1>{{ 'templateCatalog.title' | transloco }}</h1>
-        <design-switch class="top__switch" />
-    </div>
-    <div class="panel notice" role="status">
-        <span class="spinner"></span>
-        <p>{{ 'templateCatalog.loading' | transloco }}</p>
-    </div>
-} @else if (failed()) {
-    <div class="top">
-        <h1>{{ 'templateCatalog.loadFailed' | transloco }}</h1>
-        <design-switch class="top__switch" />
-    </div>
-    <div class="panel notice" role="alert">
-        <p>{{ 'templateCatalog.loadFailedText' | transloco }}</p>
-        <button class="button" type="button" (click)="retry.emit()">
-            {{ 'templateCatalog.retry' | transloco }}
-        </button>
-    </div>
-} @else {
-    <div class="page" [class.page--one]="asked()">
-        <div class="top">
-            <div class="top__say">
-                <h1 aria-live="polite">{{ title() }}</h1>
-                @if (!searching()) {
-                    <p class="top__ready">
-                        {{
-                            'templateCatalog.ready'
-                                | transloco: { count: shared().length, countries: countryCount() }
-                        }}
-                        @if (mine().length) {
-                            {{
-                                (mine().length === 1
-                                    ? 'templateCatalog.yoursOne'
-                                    : 'templateCatalog.yoursMany'
-                                ) | transloco: { count: mine().length }
-                            }}
-                        }
-                    </p>
-                }
-            </div>
-            <button #back class="link back top__back" type="button" (click)="backToList()">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19 12H5M11 6l-6 6 6 6" />
-                </svg>
+<page-head
+    [name]="'nav.document_templates' | transloco"
+    [about]="ready()"
+    [steps]="[
+        { name: 'nav.smart_enroll' | transloco, link: '/smart-enroll/projects' },
+        { name: 'nav.document_templates' | transloco },
+    ]"
+>
+    <a
+        class="button button--main"
+        [routerLink]="[basePath(), 'new']"
+        [queryParams]="{ country: openCountry() }"
+        >{{ 'templateCatalog.add' | transloco }}</a
+    >
+</page-head>
+
+<div class="body">
+    @if (loading()) {
+        <div class="card say" role="status">
+            <i class="spinner"></i>
+            <p>{{ 'templateCatalog.loading' | transloco }}</p>
+        </div>
+    } @else if (failed()) {
+        <div class="card say" role="alert">
+            <h2>{{ 'templateCatalog.loadFailed' | transloco }}</h2>
+            <p>{{ 'templateCatalog.loadFailedText' | transloco }}</p>
+            <button class="button" type="button" (click)="retry.emit()">
+                {{ 'templateCatalog.retry' | transloco }}
+            </button>
+        </div>
+    } @else {
+        <div class="page" [class.page--one]="asked()">
+            <button #back class="link back" type="button" (click)="backToList()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
                 {{ 'templateCatalog.allIds' | transloco }}
             </button>
-            <design-switch class="top__switch" />
-        </div>
 
-        <div class="desk">
-            <div class="panel list">
-                <div class="find">
-                    <div class="find__box">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M15.500 15.500L21 21M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0z"
-                            />
-                        </svg>
-                        <input
-                            #search
-                            type="search"
-                            autocomplete="off"
-                            spellcheck="false"
-                            [value]="query()"
-                            [placeholder]="'templateCatalog.search' | transloco"
-                            [attr.aria-label]="'templateCatalog.search' | transloco"
-                            (input)="find(search.value)"
-                            (keydown.escape)="clear()"
-                        />
-                        @if (query()) {
-                            <button
-                                type="button"
-                                [attr.aria-label]="'templateCatalog.clear' | transloco"
-                                (click)="clear()"
-                            >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M6 6l12 12M18 6L6 18" />
-                                </svg>
-                            </button>
-                        }
-                    </div>
-                    <a
-                        class="link find__add"
-                        [routerLink]="[basePath(), 'new']"
-                        [queryParams]="{ country: openCountry() }"
-                        >{{ 'templateCatalog.add' | transloco }}</a
-                    >
-                </div>
-                @if (!searching()) {
-                    <p class="try">
-                        {{ 'templateCatalog.try' | transloco }}
-                        @for (word of suggestions(); track word) {
-                            <button class="link" type="button" (click)="find(word)">
-                                {{ word }}
-                            </button>
-                        }
-                    </p>
-                }
-
-                @if (!searching()) {
-                    @if (mineRows().length) {
-                        <section>
-                            <h2>
-                                {{ 'templateCatalog.yours' | transloco }}
-                                <span>{{ words.count('ids', mineRows().length) }}</span>
-                            </h2>
-                            <ng-container
-                                *ngTemplateOutlet="
-                                    rows;
-                                    context: { key: 'mine', matches: mineRows() }
-                                "
-                            />
-                        </section>
-                    }
-                    @if (openCards().length) {
-                        <section>
-                            <h2 id="open-country" tabindex="-1">
-                                <ng-container
-                                    *ngTemplateOutlet="
-                                        flag;
-                                        context: { url: words.flag(openCountry()) }
-                                    "
+            <div class="desk">
+                <div class="card list">
+                    <div class="find">
+                        <div class="field">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M15.500 15.500L21 21M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0z"
                                 />
-                                {{ words.country(openCountry()) }}
-                                <span>
-                                    @if (isLastCountry()) {
-                                        {{
-                                            'templateCatalog.lastScan'
-                                                | transloco
-                                                    : {
-                                                          count: words.count(
-                                                              'ids',
-                                                              openCards().length
-                                                          ),
-                                                      }
-                                        }}
-                                    } @else {
-                                        {{ words.count('ids', openCards().length) }}
-                                    }
-                                </span>
-                            </h2>
-                            <ng-container
-                                *ngTemplateOutlet="
-                                    rows;
-                                    context: { key: openCountry(), matches: openCards() }
-                                "
+                            </svg>
+                            <input
+                                #search
+                                type="search"
+                                autocomplete="off"
+                                spellcheck="false"
+                                [value]="query()"
+                                [placeholder]="'templateCatalog.search' | transloco"
+                                [attr.aria-label]="'templateCatalog.search' | transloco"
+                                (input)="find(search.value)"
+                                (keydown.escape)="clear()"
                             />
-                        </section>
-                    }
-                    @if (otherCountries().length) {
-                        <section>
-                            <h2>{{ 'templateCatalog.otherCountries' | transloco }}</h2>
-                            <div class="countries">
-                                @for (row of otherCountries(); track row.key) {
-                                    <ng-container
-                                        *ngTemplateOutlet="
-                                            country;
-                                            context: { row, open: openCountryRow.bind(this) }
-                                        "
-                                    />
-                                }
-                            </div>
-                        </section>
-                    }
-                } @else {
-                    @for (group of openResults(); track group.key) {
-                        <section>
-                            <h2>
-                                <ng-container
-                                    *ngTemplateOutlet="
-                                        flag;
-                                        context: { url: words.flag(group.key) }
-                                    "
-                                />
-                                {{ words.country(group.key) }}
-                                <span>{{ words.count('ids', group.matches.length) }}</span>
-                            </h2>
-                            <ng-container
-                                *ngTemplateOutlet="
-                                    rows;
-                                    context: { key: group.key, matches: group.matches }
-                                "
-                            />
-                        </section>
-                    }
-                    @if (closedResults().length) {
-                        <section>
-                            <h2>{{ 'templateCatalog.otherCountries' | transloco }}</h2>
-                            <div class="countries">
-                                @for (row of closedResults(); track row.key) {
-                                    <ng-container
-                                        *ngTemplateOutlet="
-                                            country;
-                                            context: { row, open: openResult.bind(this) }
-                                        "
-                                    />
-                                }
-                            </div>
-                        </section>
-                    }
-                }
-
-                <div class="missing" [class.missing--none]="searching() && !results().length">
-                    <p>
-                        <b>{{ 'templateCatalog.missing.title' | transloco }}</b>
-                        {{ 'templateCatalog.missing.text' | transloco }}
-                    </p>
-                    <a
-                        class="link"
-                        [routerLink]="[basePath(), 'new']"
-                        [queryParams]="{ country: openCountry() }"
-                        >{{ 'templateCatalog.add' | transloco }}</a
-                    >
-                </div>
-            </div>
-
-            @if (shown(); as card) {
-                <section class="side" [attr.aria-label]="card.name">
-                    <div class="side__name">
-                        <b>{{ card.name }}</b>
-                        {{ aboutShown(card) }}
-                    </div>
-                    <document-sample
-                        [name]="card.id"
-                        [pictures]="{ front: picture(card), back: picture(card, 'back') }"
-                        [drawing]="drawing(card)"
-                        [labels]="labels()"
-                        [count]="card.fields.length"
-                        [found]="foundLabel()"
-                    />
-                    <div class="act">
-                        @if (ownVersion(); as own) {
-                            <p class="act__own">
-                                {{ 'templateCatalog.ownVersion' | transloco: { name: own.name } }}
-                                <button type="button" (click)="choose(own)">
-                                    {{ 'templateCatalog.openOwn' | transloco }}
+                            @if (query()) {
+                                <button
+                                    type="button"
+                                    [attr.aria-label]="'templateCatalog.clear' | transloco"
+                                    (click)="clear()"
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6 6l12 12M18 6L6 18" />
+                                    </svg>
                                 </button>
-                            </p>
-                        }
-                        @if (card.unlinkedPrompt) {
-                            <p class="act__own">{{ 'templateCatalog.api.note' | transloco }}</p>
-                            <button
-                                class="act__link"
-                                type="button"
-                                (click)="chooseSides.emit(card)"
-                            >
-                                {{ 'templateCatalog.api.sides' | transloco }}
-                            </button>
-                        } @else {
-                            <button class="act__scan" type="button" (click)="scan(card)">
-                                {{ 'templateCatalog.scan' | transloco }}
-                            </button>
-                            <button class="act__link" type="button" (click)="chooseFields(card)">
-                                {{
-                                    (card.owned || ownVersion()
-                                        ? 'templateCatalog.change'
-                                        : 'templateCatalog.choose'
-                                    ) | transloco
-                                }}
-                            </button>
-                        }
+                            }
+                        </div>
                     </div>
-                    @if (card.code) {
-                        <copy-code [code]="card.code" />
+                    @if (searching()) {
+                        <p class="found" aria-live="polite">{{ title() }}</p>
+                    } @else {
+                        <p class="try">
+                            {{ 'templateCatalog.try' | transloco }}
+                            @for (word of suggestions(); track word) {
+                                <button class="link" type="button" (click)="find(word)">
+                                    {{ word }}
+                                </button>
+                            }
+                        </p>
                     }
-                </section>
-            }
+
+                    @if (!searching()) {
+                        @if (mineRows().length) {
+                            <section>
+                                <h2>
+                                    {{ 'templateCatalog.yours' | transloco }}
+                                    <span>{{ words.count('ids', mineRows().length) }}</span>
+                                </h2>
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        rows;
+                                        context: { key: 'mine', matches: mineRows() }
+                                    "
+                                />
+                            </section>
+                        }
+                        @if (openCards().length) {
+                            <section>
+                                <h2 id="open-country" tabindex="-1">
+                                    <ng-container
+                                        *ngTemplateOutlet="
+                                            flag;
+                                            context: { url: words.flag(openCountry()) }
+                                        "
+                                    />
+                                    {{ words.country(openCountry()) }}
+                                    <span>
+                                        @if (isLastCountry()) {
+                                            {{
+                                                'templateCatalog.lastScan'
+                                                    | transloco
+                                                        : {
+                                                              count: words.count(
+                                                                  'ids',
+                                                                  openCards().length
+                                                              ),
+                                                          }
+                                            }}
+                                        } @else {
+                                            {{ words.count('ids', openCards().length) }}
+                                        }
+                                    </span>
+                                </h2>
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        rows;
+                                        context: { key: openCountry(), matches: openCards() }
+                                    "
+                                />
+                            </section>
+                        }
+                        @if (otherCountries().length) {
+                            <section>
+                                <h2>{{ 'templateCatalog.otherCountries' | transloco }}</h2>
+                                <div class="countries">
+                                    @for (row of otherCountries(); track row.key) {
+                                        <ng-container
+                                            *ngTemplateOutlet="
+                                                country;
+                                                context: { row, open: openCountryRow.bind(this) }
+                                            "
+                                        />
+                                    }
+                                </div>
+                            </section>
+                        }
+                    } @else {
+                        @for (group of openResults(); track group.key) {
+                            <section>
+                                <h2>
+                                    <ng-container
+                                        *ngTemplateOutlet="
+                                            flag;
+                                            context: { url: words.flag(group.key) }
+                                        "
+                                    />
+                                    {{ words.country(group.key) }}
+                                    <span>{{ words.count('ids', group.matches.length) }}</span>
+                                </h2>
+                                <ng-container
+                                    *ngTemplateOutlet="
+                                        rows;
+                                        context: { key: group.key, matches: group.matches }
+                                    "
+                                />
+                            </section>
+                        }
+                        @if (closedResults().length) {
+                            <section>
+                                <h2>{{ 'templateCatalog.otherCountries' | transloco }}</h2>
+                                <div class="countries">
+                                    @for (row of closedResults(); track row.key) {
+                                        <ng-container
+                                            *ngTemplateOutlet="
+                                                country;
+                                                context: { row, open: openResult.bind(this) }
+                                            "
+                                        />
+                                    }
+                                </div>
+                            </section>
+                        }
+                    }
+
+                    <div class="missing" [class.missing--none]="searching() && !results().length">
+                        <p>
+                            <b>{{ 'templateCatalog.missing.title' | transloco }}</b>
+                            {{ 'templateCatalog.missing.text' | transloco }}
+                        </p>
+                        <a
+                            class="link"
+                            [routerLink]="[basePath(), 'new']"
+                            [queryParams]="{ country: openCountry() }"
+                            >{{ 'templateCatalog.add' | transloco }}</a
+                        >
+                    </div>
+                </div>
+
+                @if (shown(); as card) {
+                    <section class="card side" [attr.aria-label]="card.name">
+                        <div class="side__name">
+                            <b>{{ card.name }}</b>
+                            {{ aboutShown(card) }}
+                        </div>
+                        <document-sample
+                            [name]="card.id"
+                            [pictures]="{ front: picture(card), back: picture(card, 'back') }"
+                            [drawing]="drawing(card)"
+                            [labels]="labels()"
+                            [count]="card.fields.length"
+                            [found]="foundLabel()"
+                        />
+                        <div class="act">
+                            @if (ownVersion(); as own) {
+                                <p class="act__own">
+                                    {{
+                                        'templateCatalog.ownVersion' | transloco: { name: own.name }
+                                    }}
+                                    <button class="link" type="button" (click)="choose(own)">
+                                        {{ 'templateCatalog.openOwn' | transloco }}
+                                    </button>
+                                </p>
+                            }
+                            @if (card.unlinkedPrompt) {
+                                <p class="act__own">{{ 'templateCatalog.api.note' | transloco }}</p>
+                                <button
+                                    class="button"
+                                    type="button"
+                                    (click)="chooseSides.emit(card)"
+                                >
+                                    {{ 'templateCatalog.api.sides' | transloco }}
+                                </button>
+                            } @else {
+                                <button
+                                    class="button button--main"
+                                    type="button"
+                                    (click)="scan(card)"
+                                >
+                                    {{ 'templateCatalog.scan' | transloco }}
+                                </button>
+                                <button class="button" type="button" (click)="chooseFields(card)">
+                                    {{
+                                        (card.owned || ownVersion()
+                                            ? 'templateCatalog.change'
+                                            : 'templateCatalog.choose'
+                                        ) | transloco
+                                    }}
+                                </button>
+                            }
+                        </div>
+                        @if (card.code) {
+                            <copy-code [code]="card.code" />
+                        }
+                    </section>
+                }
+            </div>
         </div>
-    </div>
-}
+    }
+</div>
 
 <ng-template #flag let-url="url">
     @if (url) {
@@ -325,7 +314,7 @@
         }
     </ul>
     @if (rowsOf(key, matches).length < matches.length) {
-        <button class="link" type="button" (click)="showWhole(key)">
+        <button class="link whole" type="button" (click)="showWhole(key)">
             {{ 'templateCatalog.showAll' | transloco: { count: matches.length } }}
         </button>
     }
