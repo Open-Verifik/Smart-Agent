@@ -11,16 +11,15 @@ export default [
     {
         path: 'new',
         loadComponent: () =>
-            import('../document-type-wizard/document-type-wizard.component').then(
-                (m) => m.DocumentTypeWizardComponent
+            import('./template-version/template-version-page.component').then(
+                (m) => m.TemplateVersionPageComponent
             ),
     },
     {
         path: ':id',
         loadComponent: () =>
-            import('../document-type-wizard/document-type-wizard.component').then(
-                (m) => m.DocumentTypeWizardComponent
+            import('./template-version/template-version-page.component').then(
+                (m) => m.TemplateVersionPageComponent
             ),
     },
 ] as Routes;
-
