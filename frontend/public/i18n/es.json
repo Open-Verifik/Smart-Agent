@@ -341,7 +341,7 @@
         "strategy": "Estrategia",
         "loadingTemplates": "Cargando plantillas...",
         "sections": "Secciones",
-        "createBlankTemplateHint": "Haz un reporte en VISITA. Si te gusta cómo quedó, guárdalo como plantilla y reutilízalo con otros datos.",
+        "createBlankTemplateHint": "Haz un reporte en Verifik. Si te gusta cómo quedó, guárdalo como plantilla y reutilízalo con otros datos.",
         "importTemplate": "Importar plantilla",
         "importingTemplate": "Importando...",
         "importTemplateHint": "Sube un archivo .json exportado desde Verifik. Se crean la plantilla y su consulta con todos los pasos.",
@@ -643,7 +643,6 @@
         "tooLarge": "El archivo supera 512 KB."
     },
     "visitaGuide": {
-        "brand": "VISITA",
         "progress": "Paso {{current}} de {{total}}",
         "nowHint": "Una pregunta a la vez. Siempre puedes volver atrás.",
         "back": "Atrás",
@@ -766,7 +765,7 @@
         "mixedHint": "Completa solo los datos de lo que elegiste. Cédula y NIT van por separado.",
         "stepMode": "¿Consulta unitaria o masiva?",
         "modeSingle": "Unitaria",
-        "modeSingleDesc": "Un registro. VISITA consulta las fuentes y te muestra el resultado.",
+        "modeSingleDesc": "Un registro. Verifik consulta las fuentes y te muestra el resultado.",
         "modeBatch": "Masiva",
         "modeBatchDesc": "Muchos registros con CSV o Excel. Usamos el mismo pipeline de lotes.",
         "preparingBatch": "Preparando las fuentes para tu carga masiva…",
