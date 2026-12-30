@@ -36,11 +36,11 @@ describe('ScreenDesignService', () => {
         expect(new ScreenDesignService().design()).toBe('new');
     });
 
-    it("keeps today's design where the switch isn't available, whatever is saved", () => {
+    it("shows the new design where the switch isn't available, whatever is saved", () => {
         setAvailable(false);
-        saved.set(SCREEN_DESIGN_STORAGE_KEY, 'new');
+        saved.set(SCREEN_DESIGN_STORAGE_KEY, 'today');
 
-        expect(new ScreenDesignService().design()).toBe('today');
+        expect(new ScreenDesignService().design()).toBe('new');
     });
 
     it('works when the browser blocks storage', () => {
