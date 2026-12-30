@@ -53,6 +53,7 @@ import {
     resolveServiceDistributionItems,
     ServiceDistributionItem,
 } from './home-dashboard.util';
+import { VerifikNewYearGreetingComponent } from 'app/shared/components/new-year-greeting/new-year-greeting.component';
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 
 type ShortcutAccent = 'blue' | 'sky' | 'emerald' | 'indigo' | 'zinc' | 'rose';
@@ -196,6 +197,7 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
         UsageGlobeComponent,
         HumanIdSpotlightComponent,
         SmartAccessPromoComponent,
+        VerifikNewYearGreetingComponent,
     ],
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],

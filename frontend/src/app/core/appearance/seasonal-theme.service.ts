@@ -5,10 +5,14 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { ResolvedSchemeService } from './resolved-scheme.service';
 import {
+    isNewYearDate,
     isSeasonalHolidayDate,
+    NEW_YEAR_CONFETTI_STORAGE_KEY,
     parseHolidayQueryOverride,
+    resolveCelebratedYear,
     resolveInitialSnowEnabled,
     SEASONAL_SNOW_STORAGE_KEY,
+    toLocalDayKey,
 } from './seasonal-theme.util';
 
 const readReducedMotionPreference = (win: Window | null): boolean => {
@@ -36,7 +40,7 @@ const writeStoredSnowPreference = (win: Window | null, enabled: boolean): void =
 };
 
 /**
- * Coordinates Verifik's seasonal holiday chrome (Santa hat branding + optional ambient snowfall),
+ * Coordinates Verifik's seasonal holiday chrome (New Year branding and confetti + optional ambient snowfall),
  * honoring Light/Dark resolved scheme, OS reduced-motion preference, and user toggle persistence.
  */
 @Injectable({
@@ -66,6 +70,13 @@ export class SeasonalThemeService {
         const override = this.queryOverride();
         return override !== null ? override : isSeasonalHolidayDate();
     });
+
+    readonly isNewYear = computed<boolean>(() => {
+        const override = this.queryOverride();
+        return override !== null ? override : isNewYearDate();
+    });
+
+    readonly celebratedYear = resolveCelebratedYear();
 
     readonly snowActive = computed<boolean>(
         () => this.isHolidaySeason() && this.snowEnabled()
@@ -99,6 +110,28 @@ export class SeasonalThemeService {
             this._destroyRef.onDestroy(() =>
                 mediaQuery.removeEventListener('change', onMotionPreferenceChange)
             );
+        }
+    }
+
+    /**
+     * True the first time it is called each day during the New Year, and never when the
+     * person asked their device for less motion.
+     */
+    claimDailyConfetti(): boolean {
+        if (!this.isNewYear() || this.prefersReducedMotion()) {
+            return false;
+        }
+        const today = toLocalDayKey();
+        try {
+            const storage = this._window?.localStorage;
+            if (!storage || storage.getItem(NEW_YEAR_CONFETTI_STORAGE_KEY) === today) {
+                return false;
+            }
+            storage.setItem(NEW_YEAR_CONFETTI_STORAGE_KEY, today);
+            return true;
+        } catch {
+            // Without storage we can't tell whether it already ran today, so stay quiet.
+            return false;
         }
     }
 

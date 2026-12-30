@@ -15819,6 +15819,8 @@
         }
     },
     "seasonal": {
+        "newYear": "Happy New Year!",
+        "celebrate": "Celebrate",
         "holidayBadge": "Winter Release · Happy Holidays",
         "snowToggle": "Holiday snow",
         "snowOn": "ON",
