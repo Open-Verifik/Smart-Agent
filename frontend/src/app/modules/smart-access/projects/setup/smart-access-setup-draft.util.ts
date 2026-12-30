@@ -124,11 +124,14 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         magicLinkTtlSeconds,
         mfaIssuer: `${src['mfaIssuer'] ?? ''}`.trim().slice(0, 64),
         mfaPolicy,
+        ...(typeof src['neutralSignInMessages'] === 'boolean' ? { neutralSignInMessages: src['neutralSignInMessages'] } : {}),
         phone: !!src['phone'],
         phoneGateway,
+        ...(typeof src['rememberLastSignIn'] === 'boolean' ? { rememberLastSignIn: src['rememberLastSignIn'] } : {}),
         requireBiometricStepUp: !!src['requireBiometricStepUp'],
         searchMode,
         showFaceLivenessRecommendation: !!src['showFaceLivenessRecommendation'],
+        ...(src['signInDesign'] === 'door' || src['signInDesign'] === 'classic' ? { signInDesign: src['signInDesign'] } : {}),
     };
     const liveness = Number(src['livenessMinScore']);
     if (liveness >= 0.51 && liveness <= 0.9) settings['livenessMinScore'] = liveness;

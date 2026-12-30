@@ -1,0 +1,109 @@
+<div
+    *transloco="let t"
+    class="page"
+    data-testid="classic-preview"
+    [attr.data-look]="styleId"
+    [class.is-phone]="device === 'mobile'"
+    [style]="vars"
+>
+    <div class="panel">
+        <div class="card">
+            <div class="header">
+                @if (branding.logo) {
+                    <div class="logo">
+                        <img
+                            alt=""
+                            [src]="branding.logo"
+                            [style.height.px]="logoSize.heightPx"
+                            [style.max-width.px]="logoSize.maxWidthPx"
+                            (load)="onLogoLoad($event)"
+                        />
+                    </div>
+                }
+                <span class="language" aria-hidden="true">
+                    <mat-icon>language</mat-icon>{{ language }}<mat-icon>expand_more</mat-icon>
+                </span>
+            </div>
+
+            <div class="heading">
+                <p class="greeting">{{ t('smartAccessProjects.signIn.title_1') }}</p>
+                <p class="title">{{ t('smartAccessProjects.signIn.title_2') }}</p>
+            </div>
+
+            @if (showSignUp) {
+                <p class="sign-up" data-testid="classic-sign-up">
+                    {{ t('smartAccessProjects.signIn.no_account') }}
+                    <span>{{ t('smartAccessProjects.signIn.register_here') }}</span>
+                </p>
+            }
+
+            @if (!hasContact && !hasOtherWay) {
+                <p class="empty">{{ t('smartAccessProjects.signIn.no_methods') }}</p>
+            }
+
+            @if (hasEmail && methods.phone) {
+                <div class="tabs">
+                    <button type="button" [attr.aria-pressed]="tab === 'email'" [class.active]="tab === 'email'" (click)="pickedTab = 'email'">
+                        <mat-icon>mail_outline</mat-icon>{{ t('smartAccessProjects.signIn.email_label') }}
+                    </button>
+                    <button type="button" [attr.aria-pressed]="tab === 'phone'" [class.active]="tab === 'phone'" (click)="pickedTab = 'phone'">
+                        <mat-icon>smartphone</mat-icon>{{ t('smartAccessProjects.signIn.phone_label') }}
+                    </button>
+                </div>
+            }
+
+            @if (hasContact) {
+                @if (tab === 'email') {
+                    <p class="label">{{ t('smartAccessProjects.signIn.email_label') }}</p>
+                    <div class="input">ana&#64;example.com</div>
+                    @if (methods.email) {
+                        <div class="main"><mat-icon>mail_outline</mat-icon>{{ t('smartAccessProjects.signIn.send_email') }}</div>
+                        @if (methods.magicLink) {
+                            <div class="other after-main">
+                                <mat-icon>auto_awesome</mat-icon>{{ t('smartAccessProjects.signIn.send_magic_link') }}
+                            </div>
+                        }
+                    } @else {
+                        <div class="main"><mat-icon>auto_awesome</mat-icon>{{ t('smartAccessProjects.signIn.send_magic_link') }}</div>
+                    }
+                } @else {
+                    <p class="label">{{ t('smartAccessProjects.signIn.phone_label') }}</p>
+                    <div class="phone">
+                        <div class="input code">+57<mat-icon>expand_more</mat-icon></div>
+                        <div class="input">300 123 4567</div>
+                    </div>
+                    <div class="main-row">
+                        @if (methods.phone === 'sms' || methods.phone === 'both') {
+                            <div class="main"><mat-icon>sms</mat-icon>{{ t('smartAccessProjects.signIn.sms') }}</div>
+                        }
+                        @if (methods.phone === 'whatsapp' || methods.phone === 'both') {
+                            <div class="main"><mat-icon>chat</mat-icon>{{ t('smartAccessProjects.signIn.whatsapp') }}</div>
+                        }
+                    </div>
+                }
+            }
+
+            @if (hasContact && hasOtherWay) {
+                <div class="or-line">{{ t('smartAccessProjects.signIn.or_continue') }}</div>
+            }
+
+            @if (methods.humanId) {
+                <div class="other"><mat-icon>qr_code_scanner</mat-icon>{{ t('smartAccessProjects.signIn.use_human_id') }}</div>
+            } @else if (methods.face) {
+                <div class="other"><mat-icon>face</mat-icon>{{ t('smartAccessProjects.signIn.use_biometrics') }}</div>
+            }
+            @if (methods.passkey) {
+                <div class="other"><mat-icon>fingerprint</mat-icon>{{ t('smartAccessProjects.signIn.use_passkey') }}</div>
+                <p class="hint">{{ t('smartAccessProjects.signIn.passkey_helper') }}<mat-icon>help_outline</mat-icon></p>
+            }
+
+            <p class="trust"><mat-icon>lock</mat-icon>{{ t('smartAccessProjects.signIn.secured_by') }}</p>
+        </div>
+    </div>
+
+    @if (device === 'desktop' && branding.image) {
+        <div class="banner" [style.background-color]="branding.imageBackgroundColor || null">
+            <img alt="" [src]="branding.image" />
+        </div>
+    }
+</div>
