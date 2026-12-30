@@ -119,6 +119,30 @@ export interface AuthUserRow {
     createdAt?: string;
 }
 
+/** A list of people that several projects share. */
+export interface AuthDirectory {
+    _id: string;
+    name: string;
+    createdAt?: string;
+    /** The projects this account member can see. */
+    projects: { _id: string; name: string; status?: string }[];
+    projectCount: number;
+    peopleCount: number;
+}
+
+export interface AuthDirectoryAddPreview {
+    canAdd: boolean;
+    peopleCount: number;
+    matchCount: number;
+    matches: { _id: string; fullName?: string; email?: string; phone?: string }[];
+}
+
+export interface AuthDirectoryRemovePreview {
+    returning: number;
+    returningButUsedElsewhere: number;
+    stayingButUsedHere: number;
+}
+
 export interface AuthSessionRow {
     _id: string;
     client?: string;

@@ -79,7 +79,28 @@
                                 }
                             </mat-select>
                         </mat-form-field>
+
+                        @if (directory()) {
+                            <mat-slide-toggle
+                                color="primary"
+                                class="py-3"
+                                [checked]="onlyUsedHere()"
+                                (change)="onUsedHereChange($event.checked)"
+                            >
+                                {{ t('smartAccessPeople.users.used_here') }}
+                            </mat-slide-toggle>
+                        }
                     </div>
+
+                    @if (sharedWithOthers()) {
+                        <div
+                            data-testid="shared-list"
+                            class="mb-4 flex items-start gap-3 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 p-4 text-sm text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/50 dark:text-indigo-100"
+                        >
+                            <mat-icon class="!h-5 !w-5 shrink-0 !text-[20px]" aria-hidden="true">group</mat-icon>
+                            <p>{{ t('smartAccessPeople.users.shared', { name: directory()!.name, count: directory()!.projectCount }) }}</p>
+                        </div>
+                    }
 
                     @if (usersLoading()) {
                         <div class="flex justify-center py-16">
@@ -166,15 +187,31 @@
                                                                 {{ t('smartAccessProjects.users.actions.resetMfa') }}
                                                             </button>
                                                         }
-                                                        <button
-                                                            mat-stroked-button
-                                                            type="button"
-                                                            class="rounded-lg text-xs"
-                                                            [disabled]="busyUserId() === user._id"
-                                                            (click)="toggleBlockUser(user)"
-                                                        >
-                                                            {{ t(user.status === 'blocked' ? 'smartAccessProjects.users.actions.unblock' : 'smartAccessProjects.users.actions.block') }}
-                                                        </button>
+                                                        @if (confirmBlockUserId() === user._id) {
+                                                            <button
+                                                                mat-flat-button
+                                                                color="warn"
+                                                                type="button"
+                                                                class="rounded-lg text-xs"
+                                                                [disabled]="busyUserId() === user._id"
+                                                                (click)="toggleBlockUser(user)"
+                                                            >
+                                                                {{ t('smartAccessPeople.users.confirm_block') }}
+                                                            </button>
+                                                            <button mat-button type="button" class="text-xs" (click)="cancelBlock()">
+                                                                {{ t('cancel') }}
+                                                            </button>
+                                                        } @else {
+                                                            <button
+                                                                mat-stroked-button
+                                                                type="button"
+                                                                class="rounded-lg text-xs"
+                                                                [disabled]="busyUserId() === user._id"
+                                                                (click)="toggleBlockUser(user)"
+                                                            >
+                                                                {{ t(user.status === 'blocked' ? 'smartAccessProjects.users.actions.unblock' : 'smartAccessProjects.users.actions.block') }}
+                                                            </button>
+                                                        }
                                                         @if (confirmEraseUserId() === user._id) {
                                                             <button
                                                                 mat-flat-button
@@ -184,7 +221,7 @@
                                                                 [disabled]="busyUserId() === user._id"
                                                                 (click)="requestEraseUser(user)"
                                                             >
-                                                                {{ t('smartAccessProjects.users.actions.confirmErase') }}
+                                                                {{ t(sharedWithOthers() ? 'smartAccessPeople.users.confirm_erase' : 'smartAccessProjects.users.actions.confirmErase') }}
                                                             </button>
                                                             <button mat-button type="button" class="text-xs" (click)="cancelErase()">
                                                                 {{ t('cancel') }}

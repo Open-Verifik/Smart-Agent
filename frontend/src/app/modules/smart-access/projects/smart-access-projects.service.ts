@@ -18,6 +18,9 @@ import type {
     AppLoginListFilters,
     AppLoginRow,
     AuthDeviceRow,
+    AuthDirectory,
+    AuthDirectoryAddPreview,
+    AuthDirectoryRemovePreview,
     AuthRiskEventRow,
     AuthSessionRow,
     AuthUserRow,
@@ -264,7 +267,7 @@ export class SmartAccessProjectsService {
         projectId: string,
         page = 1,
         perPage = 20,
-        filters: { search?: string; status?: string; sort?: string } = {}
+        filters: { search?: string; status?: string; sort?: string; usedHere?: boolean } = {}
     ): Observable<PaginatedResponse<AuthUserRow>> {
         const params: Record<string, string> = {
             project: projectId,
@@ -274,6 +277,7 @@ export class SmartAccessProjectsService {
         };
         if (filters.search?.trim()) params['search'] = filters.search.trim();
         if (filters.status && filters.status !== 'all') params['status'] = filters.status;
+        if (filters.usedHere) params['usedHere'] = 'true';
         return this._http.get<PaginatedResponse<AuthUserRow>>(`${this.apiUrl}/v3/auth/users`, {
             params,
             headers: this.authHeaders,
@@ -308,6 +312,61 @@ export class SmartAccessProjectsService {
             `${this.apiUrl}/v3/auth/users/${userId}/mfa`,
             { headers: this.authHeaders }
         );
+    }
+
+    /** The shared lists of people of this account, or only the one a project uses. */
+    listDirectories(projectId?: string): Observable<AuthDirectory[]> {
+        return this._http
+            .get<{ data: AuthDirectory[] }>(`${this.apiUrl}/v3/auth/directories`, {
+                params: projectId ? { project: projectId } : {},
+                headers: this.authHeaders,
+            })
+            .pipe(map((res) => res?.data ?? []));
+    }
+
+    createDirectory(name: string, projectId: string): Observable<AuthDirectory> {
+        return this._http
+            .post<{ data: AuthDirectory }>(
+                `${this.apiUrl}/v3/auth/directories`,
+                { name, project: projectId },
+                { headers: this.authHeaders }
+            )
+            .pipe(map((res) => res.data));
+    }
+
+    deleteDirectory(directoryId: string): Observable<unknown> {
+        return this._http.delete(`${this.apiUrl}/v3/auth/directories/${directoryId}`, { headers: this.authHeaders });
+    }
+
+    previewDirectoryAdd(directoryId: string, projectId: string): Observable<AuthDirectoryAddPreview> {
+        return this._http
+            .get<{ data: AuthDirectoryAddPreview }>(`${this._directoryProject(directoryId, projectId)}/add-preview`, {
+                headers: this.authHeaders,
+            })
+            .pipe(map((res) => res.data));
+    }
+
+    addToDirectory(directoryId: string, projectId: string): Observable<AuthDirectory> {
+        return this._http
+            .post<{ data: AuthDirectory }>(this._directoryProject(directoryId, projectId), {}, { headers: this.authHeaders })
+            .pipe(map((res) => res.data));
+    }
+
+    previewDirectoryRemove(directoryId: string, projectId: string): Observable<AuthDirectoryRemovePreview> {
+        return this._http
+            .get<{ data: AuthDirectoryRemovePreview }>(
+                `${this._directoryProject(directoryId, projectId)}/remove-preview`,
+                { headers: this.authHeaders }
+            )
+            .pipe(map((res) => res.data));
+    }
+
+    removeFromDirectory(directoryId: string, projectId: string): Observable<unknown> {
+        return this._http.delete(this._directoryProject(directoryId, projectId), { headers: this.authHeaders });
+    }
+
+    private _directoryProject(directoryId: string, projectId: string): string {
+        return `${this.apiUrl}/v3/auth/directories/${directoryId}/projects/${projectId}`;
     }
 
     listAuthSessions(

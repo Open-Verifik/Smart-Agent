@@ -1,0 +1,65 @@
+{
+    "smartAccessPeople": {
+        "card": {
+            "title": "Personnes",
+            "own": "Ce projet a sa propre liste de personnes.",
+            "own_detail": "Partagez-la avec vos autres projets et chaque personne s’inscrit une seule fois pour tous.",
+            "shared": "Liste partagée : {{name}}",
+            "shared_detail": "Les personnes s’inscrivent une fois et peuvent utiliser tous ces projets. Bloquer quelqu’un le bloque partout.",
+            "people": "Personnes dans la liste : {{count}}",
+            "projects": "Projets qui la partagent",
+            "this_project": "Ce projet",
+            "hidden": "Projets que vous ne pouvez pas ouvrir : {{count}}",
+            "see_people": "Voir les personnes",
+            "load_failed": "Impossible de charger la liste de personnes.",
+            "retry": "Réessayer"
+        },
+        "share": {
+            "start": "Partager les personnes",
+            "which": "Quelle liste ?",
+            "new": "Une nouvelle liste partagée",
+            "name": "Nom de la liste",
+            "name_hint": "Par exemple, Clients. Ajoutez ensuite vos autres projets depuis leur page.",
+            "checking": "Vérification des personnes présentes dans les deux listes",
+            "joining": "Personnes qui rejoignent la liste : {{count}}. Elles gardent leurs comptes et leurs clés d’accès.",
+            "matches": "Personnes déjà dans les deux listes : {{count}}. Le partage n’est pas encore possible, car chacune a deux comptes.",
+            "confirm": "Partager les personnes",
+            "saving": "Enregistrement",
+            "done": "Ce projet utilise maintenant la liste partagée."
+        },
+        "stop": {
+            "start": "Arrêter le partage",
+            "title": "Redonner à ce projet sa propre liste ?",
+            "returning": "Personnes qui partent avec ce projet : {{count}}. Elles se sont inscrites ici d’abord.",
+            "elsewhere": "Parmi elles, personnes qui utilisent aussi les autres projets et devront s’y réinscrire : {{count}}.",
+            "here": "Personnes qui utilisent ce projet mais se sont inscrites ailleurs, et devront se réinscrire ici : {{count}}.",
+            "last": "Aucun autre projet n’utilise cette liste, elle est donc supprimée. Les personnes restent dans ce projet.",
+            "confirm": "Arrêter le partage",
+            "done": "Ce projet a de nouveau sa propre liste."
+        },
+        "cancel": "Annuler",
+        "setup": {
+            "title": "Qui peut se connecter",
+            "own": "Sa propre liste de personnes",
+            "own_detail": "Vide au départ. Personne de vos autres projets n’y figure.",
+            "shared_detail": "Partagée avec {{projects}}. Les personnes inscrites là-bas peuvent déjà se connecter ici.",
+            "unused": "Aucun projet ne l’utilise encore.",
+            "not_added": "Le projet a été créé avec sa propre liste. Vous pouvez partager une liste depuis sa page."
+        },
+        "users": {
+            "shared": "Cette liste, {{name}}, est partagée par {{count}} projets. Bloquer ou effacer quelqu’un ici s’applique à tous.",
+            "used_here": "Seulement les personnes qui ont utilisé ce projet",
+            "confirm_block": "Bloquer dans tous les projets",
+            "confirm_erase": "Effacer de tous les projets"
+        },
+        "errors": {
+            "directory_has_matching_people": "Quelqu’un figure déjà dans les deux listes, ce projet ne peut donc pas encore la rejoindre.",
+            "test_mode_mismatch": "Un projet en mode test ne peut pas partager de personnes avec un projet qui ne l’est pas.",
+            "project_has_too_many_people": "Ce projet compte trop de personnes pour rejoindre une liste ici. Contactez le support.",
+            "project_without_sign_in": "Terminez d’abord la configuration de la connexion de ce projet.",
+            "directory_busy": "Une autre modification de cette liste est en cours. Réessayez dans un instant.",
+            "directory_name_in_use": "Vous avez déjà une liste portant ce nom.",
+            "other": "Enregistrement impossible. Réessayez."
+        }
+    }
+}

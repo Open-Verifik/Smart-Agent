@@ -84,6 +84,10 @@
                             <mat-icon>translate</mat-icon>
                             <span>{{ t('smartEnrollProjects.setup.basicSetup.identity.defaultLanguageHint') }}</span>
                         </div>
+
+                        @if (isNew) {
+                            <access-people-choice (choice)="peopleChoice.emit($event)"></access-people-choice>
+                        }
                     </div>
                 </section>
             </li>
