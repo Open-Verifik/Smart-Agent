@@ -21,6 +21,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { forkJoin } from 'rxjs';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
     DocumentTypePreviewDialogComponent,
@@ -38,25 +40,10 @@ import {
     PromptTemplateSidesDialogComponent,
     type PromptTemplateSidesDialogResult,
 } from './prompt-template-sides-dialog.component';
+import { TemplateCatalogComponent } from './template-catalog/template-catalog.component';
+import type { CatalogCard } from './template-catalog/template-catalog.util';
 
 const KNOWN_SCAN_CATEGORIES = new Set<string>([...PERSONAL_SCAN_CATEGORIES, ...BUSINESS_SCAN_CATEGORIES]);
-
-/** One row in the templates catalog: a document type, or an API prompt template with no document type. */
-interface CatalogCard {
-    id: string;
-    name: string;
-    code: string;
-    country: string;
-    category: string;
-    fields: DocumentTypeField[];
-    frontImage?: string;
-    backImage?: string;
-    owned: boolean;
-    unlinkedPrompt: boolean;
-    requiresBackSide?: boolean;
-    documentType?: DocumentType;
-    promptTemplate?: PromptTemplate;
-}
 
 export type TemplateSourceFilter = 'all' | 'system' | 'custom';
 
@@ -120,6 +107,8 @@ const COUNTRY_FLAGS: Record<string, string> = {
         MatSnackBarModule,
         MatTooltipModule,
         TranslocoModule,
+        DesignSwitchComponent,
+        TemplateCatalogComponent,
     ],
     templateUrl: './document-templates-list.component.html',
     styleUrls: ['./document-templates-list.component.scss'],
@@ -136,6 +125,7 @@ export class DocumentTemplatesListComponent implements OnInit {
     private _authGate = inject(AuthRequiredGateService);
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
+    readonly screen = inject(ScreenDesignService);
 
     templates = signal<DocumentType[]>([]);
     unlinkedTemplates = signal<PromptTemplate[]>([]);
@@ -148,6 +138,13 @@ export class DocumentTemplatesListComponent implements OnInit {
     selectedSource = signal<TemplateSourceFilter>('all');
     searchQuery = signal<string>('');
     flippedCardId = signal<string | null>(null);
+    /** Where the last scan came from. Only the new design asks. */
+    lastCountry = signal<string>('');
+
+    /** Company papers keep today's page. */
+    get hasNewDesign(): boolean {
+        return !this.isBusinessMode;
+    }
 
     get isBusinessMode(): boolean {
         return this._router.url.startsWith('/smart-business');
@@ -339,6 +336,8 @@ export class DocumentTemplatesListComponent implements OnInit {
         this.loading.set(true);
         this.error.set(null);
 
+        if (this.hasNewDesign && this.screen.available) this._loadLastCountry();
+
         forkJoin({
             documentTypes: this._scanService.getDocumentTemplatesCatalog({ target: this.scanTarget }),
             promptTemplates: this._scanService.listUnlinkedPromptTemplates(),
@@ -356,6 +355,16 @@ export class DocumentTemplatesListComponent implements OnInit {
                     this.loading.set(false);
                     this._cdr.markForCheck();
                 },
+            });
+    }
+
+    private _loadLastCountry(): void {
+        this._scanService
+            .getRecentDocumentTypes('personal')
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe({
+                next: (rows) => this.lastCountry.set(rows[0]?.country ?? ''),
+                error: () => undefined,
             });
     }
 
@@ -440,7 +449,7 @@ export class DocumentTemplatesListComponent implements OnInit {
         this._router.navigate([`${this.scanBasePath}/new`], {
             queryParams: {
                 country: this.normalizeCountryKey(dt.country),
-                code: dt.code,
+                documentType: dt.code,
                 step: 'upload',
             },
         });
@@ -480,7 +489,7 @@ export class DocumentTemplatesListComponent implements OnInit {
         return Math.max(0, (dt.fields?.length || 0) - 4);
     }
 
-    private editUnlinkedTemplate(dt: CatalogCard): void {
+    editUnlinkedTemplate(dt: CatalogCard): void {
         const template = dt.promptTemplate;
         if (!template?._id) return;
 
