@@ -32,6 +32,7 @@ import {
     SmartScanService,
     type ScanTargetMode,
 } from '../smart-scan.service';
+import { samplePicture } from '../document-samples.util';
 import type { DocumentType, DocumentTypeField, PromptTemplate } from '../smart-scan.types';
 import {
     PromptTemplateSidesDialogComponent,
@@ -527,8 +528,8 @@ export class DocumentTemplatesListComponent implements OnInit {
             country: dt.country,
             category: dt.category,
             fields: dt.fields || [],
-            frontImage: dt.frontImage,
-            backImage: dt.backImage,
+            frontImage: samplePicture(dt, 'front'),
+            backImage: samplePicture(dt, 'back'),
             owned: Boolean(dt.client),
             unlinkedPrompt: false,
             documentType: dt,
