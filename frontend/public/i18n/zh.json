@@ -302,7 +302,6 @@
         "exportFailed": "The template could not be exported."
     },
     "visitaGuide": {
-        "brand": "VISITA",
         "progress": "第 {{current}} 步，共 {{total}} 步",
         "nowHint": "每次只问一个问题，随时可以返回。",
         "back": "返回",
@@ -373,7 +372,7 @@
         "mixedHint": "Fill in only what you selected. National ID and tax ID stay separate.",
         "stepMode": "Single record or batch?",
         "modeSingle": "Single",
-        "modeSingleDesc": "One record. VISITA queries the sources and shows the result.",
+        "modeSingleDesc": "单条记录。Verifik 会查询各个来源并显示结果。",
         "modeBatch": "Batch",
         "modeBatchDesc": "Many records from CSV or Excel, using the existing batch pipeline.",
         "preparingBatch": "Preparing sources for your batch upload…",
