@@ -8,7 +8,8 @@
             "new": "New",
             "door": "The door",
             "door_detail": "One question at a time. The door opens when the person gets in.",
-            "looks_hint": "The verification looks below are for the classic page. The door uses your button color and logo."
+            "colors": "Button color and background",
+            "colors_hint": "Your button color paints the whole page. The text colors are worked out from it, so they can always be read."
         },
         "greeting": {
             "title": "Greet people who come back",

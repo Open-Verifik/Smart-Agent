@@ -8,7 +8,8 @@
             "new": "Nouveau",
             "door": "La porte",
             "door_detail": "Une question à la fois. La porte s’ouvre quand la personne entre.",
-            "looks_hint": "Les styles de vérification ci-dessous concernent la page classique. La porte utilise la couleur de votre bouton et votre logo."
+            "colors": "Couleur du bouton et arrière-plan",
+            "colors_hint": "La couleur de votre bouton habille toute la page. Les couleurs du texte en sont déduites pour rester toujours lisibles."
         },
         "greeting": {
             "title": "Accueillir les personnes qui reviennent",
