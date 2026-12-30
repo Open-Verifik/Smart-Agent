@@ -4058,7 +4058,8 @@
                 "image_is_required": "スキャナーに画像が届きませんでした",
                 "insecure_image_url": "画像を取得できませんでした",
                 "prompt_template_not_found": "この書類のスキャンテンプレートがありません",
-                "reverify_document_mismatch": "新しい書類は別人のものです"
+                "reverify_document_mismatch": "新しい書類は別人のものです",
+                "document_type_mismatch": "写真には別の書類が写っています"
             }
         }
     },
@@ -4817,7 +4818,8 @@
                 "scan_failed": "スキャンが失敗しました。",
                 "unspecified": "スキャンが失敗し、理由が記録されていません。",
                 "document_liveness_failed": "書類が実物の原本に見えませんでした。",
-                "reverify_document_mismatch": "再確認のために送られた書類が、登録済みの書類と一致しません。"
+                "reverify_document_mismatch": "再確認のために送られた書類が、登録済みの書類と一致しません。",
+                "document_type_mismatch": "写真には選んだものとは別の書類が写っています。"
             },
             "livenessBand": {
                 "nearMiss": "基準をわずかに下回っています。実在の人物で撮影条件が少し悪かった可能性が高く、再撮影の価値があります。",
@@ -16098,6 +16100,202 @@
             "background": "経歴と公的記録",
             "watchlists_media": "監視リストと報道",
             "other": "その他の情報源"
+        }
+    },
+    "scanResult": {
+        "failed": {
+            "title": "このスキャンを開けませんでした",
+            "text": "削除されたか、別のアカウントのものである可能性があります。",
+            "check": "確認の結果を読み込めませんでした。ページを再読み込みしてください。",
+            "list": "すべてのスキャンを見る"
+        },
+        "loading": "スキャンを開いています",
+        "title": {
+            "notChosen": "この写真は選んだ身分証ではありません",
+            "otherDocument": "これは別の書類です",
+            "numberUnread": "書類の番号を読み取れませんでした",
+            "typeUnknown": "書類を認識できませんでした",
+            "failed": "書類を読み取れませんでした",
+            "rejected": "この書類は合格しませんでした",
+            "erased": "写真とデータは削除されました",
+            "sidesMismatch": "表と裏が一致しません",
+            "duplicate": "この番号は別の記録で使われています",
+            "otherPerson": "この書類は別の人のものです",
+            "screen": "これは画面を撮った写真です",
+            "copy": "これは印刷されたコピーです",
+            "face": "顔写真が差し替えられているようです",
+            "edited": "この画像は加工されているようです",
+            "notReal": "原本ではないようです",
+            "barcodeMismatch": "バーコードの内容が異なります",
+            "review": "担当者による確認が必要です",
+            "expired": "この書類は期限切れです",
+            "notFound": "公的な登録に見つかりませんでした",
+            "unchecked": "読み取りました。カードは本物ですか？",
+            "uncheckedPaper": "読み取りました。原本ですか？",
+            "uncheckable": "書類を読み取りました",
+            "almost": "本物ですが、未完了の確認があります",
+            "passed": "{{total}}つの確認にすべて合格しました",
+            "passedPaper": "{{total}}つの確認にすべて合格しました"
+        },
+        "text": {
+            "notChosen": "選んだのは「{{document}}」ですが、写真には写っていません。",
+            "chose": "選んだのは「{{document}}」です。",
+            "otherDocument": "選んだのは「{{document}}」ですが、写真に写っているのは「{{found}}」です。",
+            "numberUnread": "写真がぼやけている、切れている、または別のものが写っている可能性があります。",
+            "typeUnknown": "書類の種類を判別できませんでした。",
+            "failed": "もっと鮮明な写真でもう一度お試しください。",
+            "rejected": "このスキャンは失敗と記録されています。理由は保存されていません。",
+            "erased": "スキャンの記録だけが残っています。",
+            "sidesMismatch": "2つの異なる書類のものです。",
+            "duplicate": "同じ書類番号が以前に使われています。",
+            "otherPerson": "以前に確認した人とは異なります。",
+            "screen": "書類そのものが写っていません。本物の写真を依頼してください。",
+            "copy": "書類そのものが写っていません。本物の写真を依頼してください。",
+            "face": "元の写真の上に別の写真が重ねられた可能性があります。",
+            "edited": "文字や写真がコンピューターで変更された可能性があります。",
+            "notReal": "本物の書類の新しい写真を依頼してください。",
+            "barcodeMismatch": "表面とバーコードの内容は同じはずです。下の印のついた項目を確認してください。",
+            "review": "確認結果だけでは判断できませんでした。",
+            "expired": "有効な書類を依頼してください。",
+            "notFound": "下の番号を写真と比べてください。読み間違いの可能性があります。",
+            "unchecked": "まだ確認していません。画面の写真、印刷コピー、顔写真の差し替え、画像の加工がないかを調べます。",
+            "uncheckable": "写真が保存されていないため、本物かどうかは確認できません。",
+            "almostBarcode": "バーコードを読み取れなかったため、表面と比べていません。",
+            "almostRegistry": "公的な登録からは結果が得られませんでした。",
+            "passed": "選んだ書類で、本物です。",
+            "passedBarcode": "本物のカードで、バーコードの内容も表面と同じです。"
+        },
+        "action": {
+            "again": "もう一度スキャン",
+            "choose": "別の書類を選ぶ",
+            "another": "別の書類をスキャン",
+            "check": "{{price}}でカードを確認",
+            "checkPaper": "{{price}}で書類を確認",
+            "checkFree": "本物か確認する",
+            "checking": "確認しています。数秒かかります…",
+            "report": "この人のレポートを取得",
+            "reportCompany": "この会社のレポートを取得",
+            "signUp": "この人の登録を見る"
+        },
+        "error": {
+            "credits": "この確認に必要なクレジットが足りません。",
+            "addCredits": "クレジットを追加",
+            "check": "確認が完了しませんでした。数分後にもう一度お試しください。"
+        },
+        "sandbox": {
+            "before": "Sandboxモードです。結果は例で、料金はかかりません。",
+            "after": "Sandboxモードの例です。写真は実際には確認されていません。"
+        },
+        "tips": {
+            "title": "うまく撮るコツ",
+            "real": "本物の書類",
+            "realText": "画面やコピーは不可",
+            "corners": "四隅をすべて",
+            "cornersText": "周りに少し余白を",
+            "shine": "反射なし",
+            "shineText": "全部読めるまで傾けてください"
+        },
+        "looked": {
+            "title": "調べたこと",
+            "found": "見つかりました",
+            "clear": "見つからず",
+            "skipped": "未確認",
+            "screen": "画面",
+            "copy": "印刷コピー",
+            "face": "顔写真の差し替え",
+            "edited": "加工された画像",
+            "screenText": "画素や縁など、画面の特徴が写っています。",
+            "copyText": "本物ではなく、紙やインクの特徴が写っています。",
+            "faceText": "顔写真が書類の他の部分となじんでいません。",
+            "editedText": "一部の文字や領域が画像の他の部分と合っていません。"
+        },
+        "data": {
+            "title": "身分証の内容",
+            "titlePaper": "書類の内容",
+            "copy": "すべてコピー",
+            "copied": "コピーしました",
+            "barcode": "バーコード：{{value}}",
+            "empty": "このスキャンにはデータが保存されていません。"
+        },
+        "field": {
+            "name": "氏名",
+            "firstName": "名",
+            "lastName": "姓",
+            "number": "書類番号",
+            "born": "生年月日",
+            "birthplace": "出生地",
+            "gender": "性別",
+            "blood": "血液型",
+            "nationality": "国籍",
+            "issued": "発行日",
+            "expires": "有効期限",
+            "address": "住所",
+            "plate": "ナンバープレート",
+            "license": "免許の区分"
+        },
+        "seal": {
+            "document": "書類",
+            "real": "本物",
+            "realPaper": "原本",
+            "barcode": "バーコード",
+            "registry": "公的登録",
+            "passed": "合格",
+            "open": "要確認"
+        },
+        "side": {
+            "count": "{{total}}個中{{done}}個のシールがそろっています",
+            "chosen": "選んだ書類です。",
+            "notThere": "データは書類のものですが、本物は写っていません。",
+            "doubt": "本物を確認するまで、このデータを信頼しないでください。",
+            "checkedOn": "確認日：{{date}}",
+            "nothing": "何も読み取れませんでした"
+        },
+        "photo": {
+            "notSaved": "写真はこのスキャンに保存されていません。",
+            "deleted": "写真は{{date}}に削除されました。",
+            "noStorage": "アカウントの設定により写真は保存されません。",
+            "broken": "写真を開けませんでした。ページを再読み込みしてください。",
+            "enlarge": "写真を拡大",
+            "front": "表",
+            "back": "裏"
+        },
+        "row": {
+            "close": "閉じる",
+            "data": {
+                "action": "データを見る"
+            },
+            "note": {
+                "title": "読み取り時のメモ"
+            },
+            "checks": {
+                "title": "すべての確認",
+                "text": "スコア、基準値、警告",
+                "action": "詳細を見る"
+            },
+            "registry": {
+                "title": "公的登録",
+                "text": "情報源の回答"
+            },
+            "dev": {
+                "title": "開発者向け",
+                "text": "スキャン {{id}} の全回答（JSON）",
+                "action": "JSONを見る",
+                "copyId": "スキャンIDをコピー",
+                "cost": "料金：{{amount}}"
+            },
+            "another": {
+                "title": "ほかの書類",
+                "text": "同じ種類をもう1件スキャン"
+            },
+            "privacy": {
+                "title": "プライバシー",
+                "both": "スキャン全体、または写真だけを削除できます",
+                "scan": "このスキャンを削除できます",
+                "until": "写真は{{date}}に自動で削除されます",
+                "action": "削除",
+                "photos": "写真だけを削除",
+                "all": "スキャン全体を削除"
+            }
         }
     }
 }

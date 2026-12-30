@@ -154,6 +154,8 @@ export interface SmartReportQuote {
     availableCredits: number | null;
     sufficientCredits: boolean;
     shortfall: number;
+    /** The account is in Sandbox mode, where nothing is charged. */
+    isSandbox?: boolean;
 }
 
 /** Most source codes the server prices in one quote. */
