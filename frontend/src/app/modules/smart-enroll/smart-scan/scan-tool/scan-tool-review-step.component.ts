@@ -13,6 +13,7 @@ import {
     countEnabledPipelines,
     ForensicPipelineKey,
 } from '../document-liveness/document-liveness-forensics.util';
+import { samplePicture } from '../document-samples.util';
 import type {
     DocumentLivenessCalibration,
     DocumentLivenessRunConfig,
@@ -38,6 +39,8 @@ export class ScanToolReviewStepComponent {
     private readonly _dialog = inject(MatDialog);
 
     readonly documentType = input.required<DocumentType>();
+    readonly frontSample = computed(() => samplePicture(this.documentType(), 'front'));
+    readonly backSample = computed(() => samplePicture(this.documentType(), 'back'));
     readonly requiresBackSide = input(false);
     readonly frontFields = input<DocumentTypeField[]>([]);
     readonly backFields = input<DocumentTypeField[]>([]);

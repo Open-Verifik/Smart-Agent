@@ -33,6 +33,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { CountryOption, CountryService } from 'app/core/services/country.service';
+import { samplePicture } from '../../../../../smart-scan/document-samples.util';
 import { SetupFormFactory } from '../../../setup-form.factory';
 import { DocumentTypeLite, PromptTemplateLite, SetupService } from '../../../setup.service';
 import {
@@ -590,8 +591,8 @@ export class DocumentVerificationTypeListComponent implements OnInit {
             category: pt?.documentCategory || dt?.category,
             description: pt?.description,
             fields: pt?.fields?.length ? pt.fields : dt?.fields || [],
-            frontImage: dt?.frontImage,
-            backImage: dt?.backImage,
+            frontImage: samplePicture(dt, 'front'),
+            backImage: samplePicture(dt, 'back'),
         };
         this._dialog.open(DocumentTypePreviewDialogComponent, {
             data,
