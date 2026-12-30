@@ -16897,12 +16897,10 @@
         }
     },
     "requestHistory": {
-        "title": "リクエスト履歴",
         "sub30": "過去30日間にチームが依頼した内容と、それぞれの回答の料金です。",
         "sub": "チームが依頼した内容と、それぞれの回答の料金です。",
         "figures": {
-            "label": "表示",
-            "all": "すべてのリクエスト",
+            "all": "リクエスト",
             "success": "回答あり",
             "failed": "失敗",
             "cost": "料金"
@@ -16921,9 +16919,7 @@
         },
         "from": "開始日",
         "to": "終了日",
-        "filters": "絞り込み",
         "filter": {
-            "status": "結果",
             "service": "サービス",
             "country": "国",
             "costCenter": "コストセンター",
@@ -16932,8 +16928,6 @@
             "pending": "保存された回答なし",
             "clear": "絞り込みを解除"
         },
-        "download": "ダウンロード",
-        "downloading": "ダウンロード中",
         "day": {
             "today": "今日",
             "yesterday": "昨日"
@@ -16995,8 +16989,6 @@
         "someTime": "しばらく",
         "asked": "依頼した内容",
         "cameBack": "返ってきた内容",
-        "cost": "料金",
-        "credits": "クレジット",
         "gone": "回答はすでに保存されていません。",
         "detailFailed": "回答を読み込めませんでした。",
         "notCharged": "無料",
@@ -17006,15 +16998,9 @@
         "tryAgain": "もう一度試す",
         "full": "回答をすべて見る",
         "short": "表示を減らす",
-        "onlyFailed": "このサービスの失敗だけを見る",
-        "api": "API：",
+        "onlyFailed": "失敗だけを見る",
         "copy": "コピー",
         "copied": "コピーしました",
-        "service": {
-            "title": "このサービス（{{period}}）",
-            "requests": "リクエスト",
-            "failed": "失敗"
-        },
         "records": {
             "none": "なし",
             "one": "1件",
@@ -17024,12 +17010,6 @@
         "no": "いいえ",
         "more": "もっと見る",
         "services": "よく使うサービス",
-        "failedCount": "{{count}}件失敗",
-        "x402": {
-            "title": "クレジットで支払い。",
-            "text": "ウォレット（x402）で支払ったリクエストは別の一覧にあります。",
-            "link": "見る"
-        },
         "loading": "リクエストを読み込んでいます",
         "loadFailed": "リクエストを読み込めませんでした",
         "loadFailedText": "接続を確認して、もう一度お試しください。",
@@ -17058,6 +17038,16 @@
             "city": "市区町村",
             "status": "状態",
             "photo": "写真"
-        }
+        },
+        "status": {
+            "success": "回答あり",
+            "failed": "失敗",
+            "pending": "回答なし"
+        },
+        "searched": "検索内容",
+        "time": "時刻",
+        "requests": "件数",
+        "range": "{{total}}件中{{shown}}件",
+        "serviceFails": "このサービスはこの期間に{{requests}}回中{{failed}}回失敗しました。"
     }
 }

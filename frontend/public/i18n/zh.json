@@ -16897,12 +16897,10 @@
         }
     },
     "requestHistory": {
-        "title": "请求历史",
         "sub30": "您的团队过去 30 天的请求内容，以及每次答复的费用。",
         "sub": "您的团队的请求内容，以及每次答复的费用。",
         "figures": {
-            "label": "显示",
-            "all": "所有请求",
+            "all": "请求",
             "success": "已答复",
             "failed": "失败",
             "cost": "费用"
@@ -16921,9 +16919,7 @@
         },
         "from": "从",
         "to": "到",
-        "filters": "筛选",
         "filter": {
-            "status": "结果",
             "service": "服务",
             "country": "国家",
             "costCenter": "成本中心",
@@ -16932,8 +16928,6 @@
             "pending": "未保存答复",
             "clear": "清除筛选"
         },
-        "download": "下载",
-        "downloading": "正在下载",
         "day": {
             "today": "今天",
             "yesterday": "昨天"
@@ -16995,8 +16989,6 @@
         "someTime": "一段时间",
         "asked": "您的请求",
         "cameBack": "返回的内容",
-        "cost": "费用",
-        "credits": "余额",
         "gone": "答复已不再保存。",
         "detailFailed": "无法加载答复。",
         "notCharged": "未收费",
@@ -17006,15 +16998,9 @@
         "tryAgain": "重试",
         "full": "查看完整答复",
         "short": "收起",
-        "onlyFailed": "仅看此服务的失败请求",
-        "api": "API：",
+        "onlyFailed": "仅看其失败请求",
         "copy": "复制",
         "copied": "已复制",
-        "service": {
-            "title": "此服务（{{period}}）",
-            "requests": "请求",
-            "failed": "失败"
-        },
         "records": {
             "none": "无",
             "one": "1 条记录",
@@ -17024,12 +17010,6 @@
         "no": "否",
         "more": "显示更多",
         "services": "最常用的服务",
-        "failedCount": "{{count}} 个失败",
-        "x402": {
-            "title": "使用余额支付。",
-            "text": "使用钱包 (x402) 支付的请求在单独的列表中。",
-            "link": "查看"
-        },
         "loading": "正在加载请求",
         "loadFailed": "无法加载请求",
         "loadFailedText": "请检查网络连接后重试。",
@@ -17058,6 +17038,16 @@
             "city": "城市",
             "status": "状态",
             "photo": "照片"
-        }
+        },
+        "status": {
+            "success": "已答复",
+            "failed": "失败",
+            "pending": "无答复"
+        },
+        "searched": "查询内容",
+        "time": "时间",
+        "requests": "请求",
+        "range": "{{shown}} / {{total}}",
+        "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。"
     }
 }

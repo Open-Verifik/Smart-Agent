@@ -16877,12 +16877,10 @@
         }
     },
     "requestHistory": {
-        "title": "Request history",
         "sub30": "What your team asked for in the last 30 days, and what each answer cost.",
         "sub": "What your team asked for, and what each answer cost.",
         "figures": {
-            "label": "Show",
-            "all": "All requests",
+            "all": "Requests",
             "success": "Answered",
             "failed": "Failed",
             "cost": "Cost"
@@ -16901,9 +16899,7 @@
         },
         "from": "From",
         "to": "To",
-        "filters": "Filters",
         "filter": {
-            "status": "Result",
             "service": "Service",
             "country": "Country",
             "costCenter": "Cost center",
@@ -16912,8 +16908,6 @@
             "pending": "No answer saved",
             "clear": "Clear filters"
         },
-        "download": "Download",
-        "downloading": "Downloading",
         "day": {
             "today": "Today",
             "yesterday": "Yesterday"
@@ -16975,8 +16969,6 @@
         "someTime": "some time",
         "asked": "What you asked",
         "cameBack": "What came back",
-        "cost": "What it cost",
-        "credits": "Credits",
         "gone": "The answer isn’t stored any more.",
         "detailFailed": "The answer couldn’t be loaded.",
         "notCharged": "Not charged",
@@ -16984,17 +16976,11 @@
         "exampleText": "An example from Sandbox mode. No credits were used.",
         "again": "Ask again",
         "tryAgain": "Try again",
-        "full": "See the full answer",
+        "full": "Full answer",
         "short": "See less",
-        "onlyFailed": "Only the failed ones of this service",
-        "api": "For the API:",
+        "onlyFailed": "Only its failures",
         "copy": "Copy",
         "copied": "Copied",
-        "service": {
-            "title": "This service ({{period}})",
-            "requests": "Requests",
-            "failed": "Failed"
-        },
         "records": {
             "none": "None",
             "one": "1 record",
@@ -17004,12 +16990,6 @@
         "no": "No",
         "more": "Show more",
         "services": "Most used services",
-        "failedCount": "{{count}} failed",
-        "x402": {
-            "title": "Paid with credits.",
-            "text": "Requests paid from a wallet (x402) are in their own list.",
-            "link": "See them"
-        },
         "loading": "Getting the requests",
         "loadFailed": "The requests couldn’t be loaded",
         "loadFailedText": "Check your connection and try again.",
@@ -17038,6 +17018,16 @@
             "city": "City",
             "status": "Status",
             "photo": "Photo"
-        }
+        },
+        "status": {
+            "success": "Answered",
+            "failed": "Failed",
+            "pending": "No answer"
+        },
+        "searched": "Searched",
+        "time": "Time",
+        "requests": "Requests",
+        "range": "{{shown}} of {{total}}",
+        "serviceFails": "This service failed {{failed}} of {{requests}} times in this period."
     }
 }
