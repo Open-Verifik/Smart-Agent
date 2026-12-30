@@ -65,7 +65,6 @@ import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity }
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
 import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
-import { BackgroundStylePickerComponent } from 'app/shared/backdrop/background-style-picker.component';
 import { doorPalette } from './preview/door-palette.util';
 import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
@@ -205,7 +204,6 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         SetupUserInterfaceComponent,
         AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
-        BackgroundStylePickerComponent,
     ],
     templateUrl: './smart-access-setup-host.component.html',
     styleUrls: ['./smart-access-setup-host.component.scss'],
@@ -526,11 +524,10 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-access/projects']);
     }
 
-    get backgroundStyleControl(): FormControl {
-        return this.form.get('branding.backgroundStyle') as FormControl;
-    }
+    /** Null on the classic page, which has its own looks and colors. */
+    get doorColors(): Record<string, string> | null {
+        if (this.signInSettings.get('signInDesign')?.value !== 'door') return null;
 
-    get doorColors(): Record<string, string> {
         return doorPalette(this.brandingValue()?.buttonColor);
     }
 

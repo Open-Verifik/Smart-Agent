@@ -29,6 +29,7 @@ import {
 } from '../../preview/preview-verify-shell/verify-style';
 import { canChooseV4 } from '../../../enrollment-client.util';
 import { V4_DEFAULT_FIELD, v4Palette } from '../../preview/preview-v4/v4-palette';
+import { contrast } from '../../../../../smart-access/projects/setup/preview/door-palette.util';
 import { chosenBackground, VerifyBackgroundPickerComponent } from './verify-background-picker.component';
 import { VerifyStylePickerComponent } from '../../../verify-style-picker.component';
 
@@ -72,6 +73,8 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
     @Input() loading = false;
     @Input() saving = false;
     @Input() showFlowOrder?: boolean;
+    /** The door's colors, on the SmartAccess projects that use it. It has no looks, no banner and one color. */
+    @Input() doorColors: Record<string, string> | null = null;
 
     readonly customOverrides = new Set<string>();
 
@@ -149,6 +152,16 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         }
     }
 
+    /** The door doesn't ask for the button's text color, but the emailed sign-in link still uses it. */
+    private _keepButtonTextReadable(buttonColor: unknown): void {
+        const text = this.brandingFormGroup?.get('buttonTextColor');
+
+        if (!/^#[0-9a-f]{6}$/i.test(`${buttonColor}`)) return;
+
+        text?.setValue(contrast('#ffffff', `${buttonColor}`) >= 4.5 ? '#ffffff' : '#0c0a08');
+        text?.markAsDirty();
+    }
+
     private _destroySubscriptions(): void {
         this._subscriptions.forEach((sub) => sub.unsubscribe());
         this._subscriptions = [];
@@ -172,6 +185,7 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
                 const sub = ctrl.valueChanges.subscribe(() => {
                     if (!this._isApplyingDefaults) {
                         this.customOverrides.add(field);
+                        if (field === 'buttonColor' && this.isDoor) this._keepButtonTextReadable(ctrl.value);
                     }
                 });
                 this._subscriptions.push(sub);
@@ -264,6 +278,21 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
     /** v4 has no banner and works out every color from the button's, so the rest isn't asked. */
     get isV4(): boolean {
         return this.offersV4 && this.enrollmentClientControl?.value === 'v4';
+    }
+
+    get isDoor(): boolean {
+        return !!this.doorColors;
+    }
+
+    /** These designs work out every other color from the button's and can have a background. */
+    get usesOneColor(): boolean {
+        return this.isV4 || this.isDoor;
+    }
+
+    get colorsHint(): string {
+        if (this.isDoor) return 'smartAccessSignIn.design.colors_hint';
+
+        return this.isV4 ? 'smartEnrollProjects.setup.ui.colors.subtitleV4' : 'smartEnrollProjects.setup.ui.colors.subtitle';
     }
 
     /** The six looks, which always have a background beside the steps. Setups that share this step still have the older pages. */

@@ -221,4 +221,26 @@ describe('SetupUserInterfaceComponent - Style Presets and Color Overrides', () =
             }
         }
     });
+
+    it('7. The door keeps the hidden button text readable when the button color changes', () => {
+        const text = () => component.brandingFormGroup?.get('buttonTextColor')?.value;
+
+        component.brandingFormGroup?.get('buttonColor')?.setValue('#ffe14d');
+        expect(text()).toBe('#ffffff');
+
+        component.doorColors = { '--field': '#ffe14d' };
+        component.brandingFormGroup?.get('buttonColor')?.setValue('#ffe14d');
+        expect(text()).toBe('#0c0a08');
+        component.brandingFormGroup?.get('buttonColor')?.setValue('#2563eb');
+        expect(text()).toBe('#ffffff');
+    });
+
+    it('8. One color and a background are asked for the door, and all of them for the classic page', () => {
+        expect(component.usesOneColor).toBe(false);
+        expect(component.colorsHint).toBe('smartEnrollProjects.setup.ui.colors.subtitle');
+
+        component.doorColors = { '--field': '#2563eb' };
+        expect(component.usesOneColor).toBe(true);
+        expect(component.colorsHint).toBe('smartAccessSignIn.design.colors_hint');
+    });
 });

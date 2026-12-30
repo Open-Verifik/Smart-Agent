@@ -39,6 +39,22 @@ export const contrast = (a: string, b: string): number => {
 
 const readableOn = (background: string): string => (contrast(WHITE, background) >= READABLE ? WHITE : INK);
 
+/** On a phone the text is on a sheet in front of the door, in a shade of the page. */
+const solidSheet = (field: Rgb, on: string): string => {
+    if (on !== WHITE) return toHex(mix(field, 255, 0.5));
+
+    const lighter = toHex(mix(field, 255, 0.12));
+
+    return contrast(WHITE, lighter) >= READABLE ? lighter : toHex(mix(field, 0, 0.14));
+};
+
+/** Over a backdrop the same sheet is glass. */
+export const glassSheet = (backdrop: string, on: string): string => {
+    if (on !== WHITE) return 'rgb(255 255 255 / 0.5)';
+
+    return backdrop === 'night' ? 'rgb(255 255 255 / 0.12)' : 'rgb(0 0 0 / 0.24)';
+};
+
 /** The same colors the hosted page works out from the button color, so the preview tells the truth. */
 export const doorPalette = (buttonColor: unknown): Record<string, string> => {
     const saved = parseHex(buttonColor);
@@ -47,5 +63,7 @@ export const doorPalette = (buttonColor: unknown): Record<string, string> => {
     // The door frame has to show on black too, so there it is lighter.
     const deep = toHex(contrast(field, '#000000') < 1.5 ? mix(rgb, 255, 0.24) : mix(rgb, 0, 0.26));
 
-    return { '--field': field, '--on': readableOn(field), '--deep': deep, '--on-deep': readableOn(deep) };
+    const on = readableOn(field);
+
+    return { '--field': field, '--on': on, '--deep': deep, '--on-deep': readableOn(deep), '--sheet': solidSheet(rgb, on) };
 };

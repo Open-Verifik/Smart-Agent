@@ -8,7 +8,8 @@
             "new": "Novo",
             "door": "A porta",
             "door_detail": "Uma pergunta por vez. A porta se abre quando a pessoa entra.",
-            "looks_hint": "Os estilos de verificação abaixo são para a página clássica. A porta usa a cor do seu botão e seu logo."
+            "colors": "Cor do botão e fundo",
+            "colors_hint": "A cor do seu botão pinta a página toda. As cores do texto são calculadas a partir dela para que sempre dê para ler."
         },
         "greeting": {
             "title": "Receber quem volta",
