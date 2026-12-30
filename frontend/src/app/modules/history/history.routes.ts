@@ -1,10 +1,9 @@
 import { Routes } from '@angular/router';
-import { HistoryComponent } from './history.component';
+import { HistoryPageComponent } from './history-page.component';
 
 export default [
     {
         path: '',
-        component: HistoryComponent,
+        component: HistoryPageComponent,
     },
 ] as Routes;
-

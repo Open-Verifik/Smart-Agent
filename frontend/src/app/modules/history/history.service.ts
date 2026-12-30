@@ -27,6 +27,11 @@ export interface ApiRequest {
     apiResponse?: unknown;
     timestamp?: string | number;
     serviceId?: string;
+    country?: string;
+    /** A simulated answer. */
+    isSandbox?: boolean;
+    exception?: { code?: string | number; message?: string } | null;
+    response?: unknown;
 }
 
 export interface ApiRequestResponse {
@@ -38,6 +43,12 @@ export interface ApiRequestResponse {
 }
 
 export interface HistoryListParams {
+    /** A plate, document, name, service or request id. */
+    search?: string;
+    /** Codes of the services whose translated name matches `search`, comma separated. */
+    searchCodes?: string;
+    /** More columns than the usual ones. */
+    moreColumns?: string;
     like_code?: string;
     limit?: number;
     page?: number;
@@ -59,7 +70,17 @@ export interface HistoryFeatureMeta {
     nameES?: string;
 }
 
+/** Counted like the history list, with only the credits that were really taken. */
+export interface HistoryFigures {
+    success: number;
+    failed: number;
+    pending: number;
+    costUSD: number;
+}
+
 export interface HistoryTopSalesRow {
+    /** Missing on servers before 2026-12-30. */
+    history?: HistoryFigures;
     _id: string;
     total: number;
     ok: number;
@@ -70,6 +91,7 @@ export interface HistoryTopSalesRow {
 }
 
 export interface HistoryTopSalesTotals {
+    history?: HistoryFigures;
     total: number;
     ok: number;
     failed: number;
@@ -227,12 +249,14 @@ export class HistoryService {
             .pipe(map((res) => normalizeTopSales(res)));
 
     private _listQuery = (params: HistoryListParams = {}) => ({
-        columns: LIST_COLUMNS,
+        columns: params.moreColumns ? `${LIST_COLUMNS} ${params.moreColumns}` : LIST_COLUMNS,
         lean: true,
         sort: '-createdAt',
         page: params.page ?? 1,
         limit: params.limit ?? 10,
         like_code: params.like_code,
+        search: params.search,
+        searchCodes: params.searchCodes,
         where_code: params.where_code,
         historyBucket: params.historyBucket,
         whereGTE_createdAt: params.whereGTE_createdAt,

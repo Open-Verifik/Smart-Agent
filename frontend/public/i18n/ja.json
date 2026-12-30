@@ -16451,5 +16451,169 @@
                 "open": "見る"
             }
         }
+    },
+    "requestHistory": {
+        "title": "リクエスト履歴",
+        "sub30": "過去30日間にチームが依頼した内容と、それぞれの回答の料金です。",
+        "sub": "チームが依頼した内容と、それぞれの回答の料金です。",
+        "figures": {
+            "label": "表示",
+            "all": "すべてのリクエスト",
+            "success": "回答あり",
+            "failed": "失敗",
+            "cost": "料金"
+        },
+        "search": "ナンバー、書類番号、サービス",
+        "clear": "検索を消去",
+        "period": {
+            "label": "期間",
+            "today": "今日",
+            "last_7": "過去7日間",
+            "last_30": "過去30日間",
+            "this_month": "今月",
+            "last_month": "先月",
+            "custom": "日付を選ぶ",
+            "all": "全期間"
+        },
+        "from": "開始日",
+        "to": "終了日",
+        "filters": "絞り込み",
+        "filter": {
+            "status": "結果",
+            "service": "サービス",
+            "country": "国",
+            "costCenter": "コストセンター",
+            "team": "チーム",
+            "any": "すべて",
+            "pending": "保存された回答なし",
+            "clear": "絞り込みを解除"
+        },
+        "download": "ダウンロード",
+        "downloading": "ダウンロード中",
+        "day": {
+            "today": "今日",
+            "yesterday": "昨日"
+        },
+        "count": {
+            "one": "1件",
+            "many": "{{count}}件"
+        },
+        "found": {
+            "none": "「{{query}}」は見つかりませんでした",
+            "one": "{{query}}に関するリクエスト1件",
+            "many": "{{query}}に関するリクエスト{{count}}件"
+        },
+        "inARow": "{{count}}回連続",
+        "photo": "写真",
+        "reason": {
+            "noAnswer": "情報元が応答しませんでした",
+            "unavailable": "情報元を利用できません",
+            "notFound": "記録が見つかりません",
+            "photo": "写真を読み取れませんでした",
+            "input": "入力内容に誤りがありました",
+            "credits": "クレジット不足",
+            "access": "このサービスを利用する権限がありません",
+            "tooMany": "同時リクエストが多すぎます",
+            "ours": "当社側で問題が発生しました",
+            "other": "回答できませんでした",
+            "pending": "保存された回答なし"
+        },
+        "head": {
+            "answered": "回答あり",
+            "answeredIn": "{{time}}で回答",
+            "noAnswer": "情報元が応答しませんでした",
+            "unavailable": "情報元を利用できません",
+            "notFound": "記録が見つかりませんでした",
+            "photo": "写真を読み取れませんでした",
+            "input": "入力内容に誤りがありました",
+            "credits": "クレジットが足りませんでした",
+            "access": "このサービスを利用する権限がありません",
+            "tooMany": "同時リクエストが多すぎました",
+            "ours": "当社側で問題が発生しました",
+            "other": "回答できませんでした",
+            "pending": "回答は保存されていません"
+        },
+        "text": {
+            "noAnswer": "{{time}}待ちましたが、応答がありませんでした。",
+            "unavailable": "しばらくしてからもう一度お試しください。",
+            "notFound": "情報元から応答はありましたが、この内容に一致する記録はありません。",
+            "photo": "書類全体が写った、より鮮明な写真でお試しください。",
+            "input": "下の内容を確認して、もう一度依頼してください。",
+            "credits": "クレジットを追加して、もう一度依頼してください。",
+            "access": "アカウントの所有者に利用権限を依頼してください。",
+            "tooMany": "少し待ってから、もう一度依頼してください。",
+            "ours": "もう一度お試しください。続く場合はご連絡ください。",
+            "other": "下の内容を確認して、もう一度依頼してください。",
+            "pending": "リクエストが処理待ちか、回答が保存されませんでした。"
+        },
+        "notChargedText": "料金はかかっていません。",
+        "seconds": "{{count}}秒",
+        "someTime": "しばらく",
+        "asked": "依頼した内容",
+        "cameBack": "返ってきた内容",
+        "cost": "料金",
+        "credits": "クレジット",
+        "gone": "回答はすでに保存されていません。",
+        "detailFailed": "回答を読み込めませんでした。",
+        "notCharged": "無料",
+        "example": "サンプル",
+        "exampleText": "サンドボックスモードのサンプルです。クレジットは使われていません。",
+        "again": "もう一度依頼",
+        "tryAgain": "もう一度試す",
+        "full": "回答をすべて見る",
+        "short": "表示を減らす",
+        "onlyFailed": "このサービスの失敗だけを見る",
+        "api": "API：",
+        "copy": "コピー",
+        "copied": "コピーしました",
+        "service": {
+            "title": "このサービス（{{period}}）",
+            "requests": "リクエスト",
+            "failed": "失敗"
+        },
+        "records": {
+            "none": "なし",
+            "one": "1件",
+            "many": "{{count}}件"
+        },
+        "yes": "はい",
+        "no": "いいえ",
+        "more": "もっと見る",
+        "services": "よく使うサービス",
+        "failedCount": "{{count}}件失敗",
+        "x402": {
+            "title": "クレジットで支払い。",
+            "text": "ウォレット（x402）で支払ったリクエストは別の一覧にあります。",
+            "link": "見る"
+        },
+        "loading": "リクエストを読み込んでいます",
+        "loadFailed": "リクエストを読み込めませんでした",
+        "loadFailedText": "接続を確認して、もう一度お試しください。",
+        "tooLong": "検索する量が多すぎます",
+        "tooLongText": "期間を短くして、もう一度検索してください。",
+        "none": "リクエストはありません",
+        "noneText": "別の期間や条件でお試しください。",
+        "browse": "サービスを見る",
+        "field": {
+            "document": "書類",
+            "documentNumber": "書類番号",
+            "documentType": "書類の種類",
+            "plate": "ナンバー",
+            "vin": "車台番号",
+            "licenseNumber": "免許証番号",
+            "fullName": "氏名",
+            "name": "名前",
+            "firstName": "名",
+            "lastName": "姓",
+            "businessName": "会社",
+            "dateOfBirth": "生年月日",
+            "folio": "受付番号",
+            "phone": "電話番号",
+            "email": "メール",
+            "country": "国",
+            "city": "市区町村",
+            "status": "状態",
+            "photo": "写真"
+        }
     }
 }
