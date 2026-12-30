@@ -60,6 +60,30 @@
             "directory_busy": "Está em curso outra alteração a esta lista. Tente novamente daqui a pouco.",
             "directory_name_in_use": "Já tem uma lista com este nome.",
             "other": "Não foi possível guardar. Tente novamente."
+        },
+        "list": {
+            "selected": "Pessoa selecionada",
+            "view": "Como mostrar a lista",
+            "actions_for": "Ações para {{name}}",
+            "copy_id": "Copiar ID",
+            "copied": "Copiado",
+            "last_method": "Último acesso com",
+            "sign_ins": "Acessos",
+            "first_seen": "Primeiro acesso",
+            "external_id": "ID externo",
+            "none_match": "Ninguém corresponde a estes filtros.",
+            "clear": "Limpar filtros",
+            "methods": {
+                "email": "E-mail",
+                "phone": "Telefone",
+                "face": "Rosto",
+                "magic_link": "Link por e-mail"
+            },
+            "block_title": "Bloquear {{name}}?",
+            "block_body": "As sessões abertas são encerradas e a pessoa não poderá entrar até ser desbloqueada.",
+            "erase_title": "Excluir {{name}}?",
+            "erase_body": "A conta, as sessões e as passkeys são apagadas para sempre. Não é possível desfazer.",
+            "all_projects": "Isto vale para os {{count}} projetos que compartilham esta lista."
         }
     }
 }
