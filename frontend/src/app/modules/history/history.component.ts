@@ -25,11 +25,11 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 import { DateTime } from 'luxon';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { catchError, debounceTime, switchMap, takeUntil } from 'rxjs/operators';
-import * as XLSX from 'xlsx';
 import { environment } from '../../../environments/environment';
 import { AgentWalletService } from '../chat/services/agent-wallet.service';
 import {
@@ -42,10 +42,8 @@ import {
     isHistoryRequestNotCharged,
     resolveHistoryExportCost,
 } from './history-charge.util';
-import {
-    POSTMAN_HISTORY_PREFILL_STORAGE_KEY,
-    PostmanHistoryPrefillPayload,
-} from '../postman/postman-history-prefill';
+import { HistoryExportFormat, writeHistoryExport } from './history-export.util';
+import { rememberHistoryRequest } from './history-repeat.util';
 import { getAppFeatureCatalogCopy } from '../postman/postman-endpoint-copy.util';
 import {
     ApiRequest,
@@ -64,7 +62,6 @@ import { StaffPermissionService, StaffRbacApiService, TeamDto } from 'app/core/p
 import { HistoryRequestDialogComponent, HistoryRequestDialogResult } from './history-request-dialog.component';
 
 export type DatePreset = 'all' | 'custom' | 'last_month' | 'this_month' | 'this_week' | 'today';
-export type HistoryExportFormat = 'csv' | 'json' | 'xlsx';
 export type HistoryStatus = 'failed' | 'pending' | 'success';
 export type HistorySectionId = HistoryStatus | 'x402';
 
@@ -88,7 +85,6 @@ interface HistorySectionCopy {
 }
 
 const EXPORT_MAX = 10000;
-const EXPORT_INPUT_KEYS = ['documentType', 'documentNumber', 'plate', 'vin', 'business', 'fullName'] as const;
 const EXPORT_PAGE_SIZE = 200;
 const DEFAULT_PAGE_SIZE = 10;
 const CREDIT_SECTIONS: HistoryStatus[] = ['success', 'failed', 'pending'];
@@ -116,6 +112,7 @@ const createSection = (id: HistorySectionId): HistorySectionState => ({
     standalone: true,
     imports: [
         CommonModule,
+        DesignSwitchComponent,
         FormsModule,
         ReactiveFormsModule,
         RouterLink,
@@ -544,16 +541,7 @@ export class HistoryComponent implements OnInit, OnDestroy {
 
     repeatRequest = (request: ApiRequest): void => {
         if (!this.canRepeatRequest(request)) return;
-        const payload: PostmanHistoryPrefillPayload = {
-            v: 1,
-            source: 'history',
-            code: request.code,
-            paramValues: this._buildRepeatParams(request.params),
-            paymentMode: this.mode(),
-            method: request.method,
-            requestId: request._id,
-        };
-        sessionStorage.setItem(POSTMAN_HISTORY_PREFILL_STORAGE_KEY, JSON.stringify(payload));
+        rememberHistoryRequest(request, this.mode());
         this._router.navigate(['/postman'], { queryParams: { code: request.code } });
     };
 
@@ -747,91 +735,18 @@ export class HistoryComponent implements OnInit, OnDestroy {
         return 0;
     };
 
-    private _writeExportFile = (format: HistoryExportFormat, rows: ApiRequest[], sectionId: HistorySectionId): void => {
-        const fileName = this._exportFileName(format, sectionId);
-        if (format === 'json') {
-            const payload = rows.map((row) => this._mapExportJson(row));
-            this._downloadBlob(
-                new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' }),
-                fileName
-            );
-            return;
-        }
-        const inputKeys = EXPORT_INPUT_KEYS.filter((key) => rows.some((row) => this._scalarParam(row, key)));
-        const sheet = XLSX.utils.json_to_sheet(rows.map((row) => this._mapExportSheetRow(row, inputKeys)));
-        if (format === 'csv') {
-            this._downloadBlob(
-                new Blob([`\uFEFF${XLSX.utils.sheet_to_csv(sheet)}`], { type: 'text/csv;charset=utf-8;' }),
-                fileName
-            );
-            return;
-        }
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, sheet, 'History');
-        XLSX.writeFile(workbook, fileName);
-    };
-
-    private _scalarParam = (row: ApiRequest, key: string): string => {
-        const params = row.params;
-        if (!params || typeof params !== 'object') return '';
-        const value = params[key];
-        if (value == null || value === '' || typeof value === 'object') return '';
-        return String(value);
-    };
-
-    private _exportDocument = (row: ApiRequest): string => {
-        const label = this.documentLabel(row);
-        return label === '—' ? '' : label;
-    };
-
-    private _exportCost = (row: ApiRequest): string =>
-        resolveHistoryExportCost(row, this.formatCost, this._t('history.notCharged'));
-
-    private _exportParams = (row: ApiRequest): Record<string, unknown> => {
-        const params = row.params;
-        if (!params || typeof params !== 'object') return {};
-        return Object.entries(params).reduce<Record<string, unknown>>((acc, [key, value]) => {
-            if (!key.startsWith('_')) acc[key] = value;
-            return acc;
-        }, {});
-    };
-
-    private _mapExportJson = (row: ApiRequest): Record<string, unknown> => {
-        const inputs = EXPORT_INPUT_KEYS.reduce<Record<string, string>>((acc, key) => {
-            const value = this._scalarParam(row, key);
-            if (value) acc[key] = value;
-            return acc;
-        }, {});
-        return {
-            status: this.historyStatusLabel(row),
-            statusCode: row.statusCode ?? null,
-            service: this.featureTitle(row.code),
-            code: row.code ?? '',
-            endpoint: row.endpoint ?? '',
-            document: this._exportDocument(row),
-            ...inputs,
-            createdAt: row.createdAt ?? '',
-            cost: this._exportCost(row),
-            params: this._exportParams(row),
-        };
-    };
-
-    private _mapExportSheetRow = (row: ApiRequest, inputKeys: readonly string[]): Record<string, string | number> => {
-        const record: Record<string, string | number> = {
-            [this._t('history.table.status')]: this.historyStatusLabel(row),
-            [this._t('history.table.statusCode')]: row.statusCode ?? '',
-            [this._t('history.table.service')]: this.featureTitle(row.code),
-            [this._t('history.table.code')]: row.code ?? '',
-            [this._t('history.table.endpoint')]: row.endpoint ?? '',
-            [this._t('history.table.document')]: this._exportDocument(row),
-        };
-        inputKeys.forEach((key) => {
-            record[this._t(`history.table.${key}`)] = this._scalarParam(row, key);
+    private _writeExportFile = (format: HistoryExportFormat, rows: ApiRequest[], sectionId: HistorySectionId): void =>
+        writeHistoryExport(format, rows, this._exportFileName(format, sectionId), {
+            text: (key) => this._t(key),
+            status: this.historyStatusLabel,
+            service: (row) => this.featureTitle(row.code),
+            document: (row) => {
+                const label = this.documentLabel(row);
+                return label === '—' ? '' : label;
+            },
+            date: (row) => this.formatDate(row.createdAt || row.timestamp),
+            cost: (row) => resolveHistoryExportCost(row, this.formatCost, this._t('history.notCharged')),
         });
-        record[this._t('history.table.date')] = this.formatDate(row.createdAt || row.timestamp);
-        record[this._t('history.table.cost')] = this._exportCost(row);
-        return record;
-    };
 
     private _exportFileName = (format: HistoryExportFormat, sectionId: HistorySectionId): string => {
         const range = this._dateRangeForPreset(this.datePreset);
@@ -839,17 +754,6 @@ export class HistoryComponent implements OnInit, OnDestroy {
         const to = range?.end.toFormat('yyyy-MM-dd') ?? 'all';
         const stamp = DateTime.now().toFormat('yyyy-MM-dd_HHmm');
         return `smartcheck-history_${sectionId}_${from}_${to}_${stamp}.${format}`;
-    };
-
-    private _downloadBlob = (blob: Blob, fileName: string): void => {
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = fileName;
-        document.body.appendChild(anchor);
-        anchor.click();
-        document.body.removeChild(anchor);
-        URL.revokeObjectURL(url);
     };
 
     private _t = (key: string, params?: Record<string, string | number>): string =>
@@ -926,13 +830,5 @@ export class HistoryComponent implements OnInit, OnDestroy {
                 this._cdr.markForCheck();
             },
         });
-    };
-
-    private _buildRepeatParams = (params: any): Record<string, unknown> => {
-        if (!params || typeof params !== 'object') return {};
-        return Object.keys(params).reduce<Record<string, unknown>>((acc, key) => {
-            if (!key.startsWith('_')) acc[key] = params[key];
-            return acc;
-        }, {});
     };
 }
