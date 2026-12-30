@@ -1,4 +1,20 @@
 {
+    "backgroundStyle": {
+        "title": "Fond de la page",
+        "subtitle": "Chacun est calculé à partir de la couleur de votre bouton. Le texte y reste toujours lisible.",
+        "solid": "Uni",
+        "solid_detail": "Votre couleur, sans effet",
+        "frost": "Verre givré",
+        "frost_detail": "Clair, avec un verre doux",
+        "night": "Verre de nuit",
+        "night_detail": "Sombre, avec un verre lumineux",
+        "crystal": "Cristal",
+        "crystal_detail": "Votre couleur derrière un verre cannelé",
+        "aurora": "Aurore",
+        "aurora_detail": "Blanc, avec de pâles rideaux de lumière",
+        "silk": "Soie",
+        "silk_detail": "Des bandes de couleur brossées"
+    },
     "appFooter": {
         "apiDocumentation": "Documentation API",
         "privacyPolicy": "Politique de confidentialité",

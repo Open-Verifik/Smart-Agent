@@ -78,6 +78,7 @@
                 [class.max-w-full]="deviceType === 'mobile'"
             >
                 <access-door-preview
+                    [backgroundStyle]="effectiveBranding.backgroundStyle"
                     [app]="appName"
                     [color]="effectiveBranding.buttonColor"
                     [isWide]="deviceType === 'desktop'"

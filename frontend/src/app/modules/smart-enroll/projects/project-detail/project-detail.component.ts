@@ -90,6 +90,7 @@ interface BrandingPreview {
     buttonColor: string;
     buttonTextColor: string;
     backgroundColor: string;
+    backgroundStyle?: string;
     imageBackgroundColor: string;
 }
 
@@ -472,6 +473,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             buttonColor: b.buttonColor || '#2563eb',
             buttonTextColor: b.buttonTextColor || b.buttonTxtColor || '#ffffff',
             backgroundColor: b.backgroundColor || b.bgColor || '#ffffff',
+            backgroundStyle: b.backgroundStyle,
             imageBackgroundColor: b.imageBackgroundColor || '#ffffff',
         };
     });

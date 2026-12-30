@@ -38,6 +38,7 @@ const createForm = (settings: Record<string, string> = {}, flow: Record<string, 
         name: new FormControl('Aurora'),
         target: new FormControl(flow['target'] ?? 'personal'),
         branding: new FormGroup({
+            backgroundStyle: new FormControl(flow['backgroundStyle'] ?? 'solid'),
             buttonColor: new FormControl(flow['buttonColor'] ?? '#3f3f46'),
             buttonTextColor: new FormControl('#ffffff'),
             logo: new FormControl('https://example.com/white.png'),
@@ -222,6 +223,16 @@ describe('SmartEnroll v4: the preview', () => {
         expect(preview.logo).toBe('dark.png');
         preview.branding = { backgroundColor: '#fff', logo: 'white.png', logoOnWhite: '' };
         expect(preview.logo).toBe('white.png');
+    });
+
+    it('draws the background the project picked, and the plain color otherwise', () => {
+        const plain = open({}, { branding: { backgroundColor: '#fff', buttonColor: '#2642ff', buttonTextColor: '#ffffff' } });
+
+        expect(plain.backdrop).toBe('solid');
+        expect(plain.palette).toEqual(v4Palette('#2642ff', '#ffffff'));
+        plain.branding = { ...plain.branding!, backgroundStyle: 'silk' };
+        expect(plain.backdrop).toBe('silk');
+        expect(plain.palette['--button']).toBe('#2642ff');
     });
 
     it('walks through the steps the project asks for, in its order', () => {

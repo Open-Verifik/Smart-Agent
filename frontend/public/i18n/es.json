@@ -1,4 +1,20 @@
 {
+    "backgroundStyle": {
+        "title": "Fondo de la página",
+        "subtitle": "Cada uno sale del color de tu botón. El texto encima siempre se puede leer.",
+        "solid": "Liso",
+        "solid_detail": "Tu color, sin nada más",
+        "frost": "Vidrio esmerilado",
+        "frost_detail": "Claro, con vidrio suave",
+        "night": "Vidrio nocturno",
+        "night_detail": "Oscuro, con vidrio que brilla",
+        "crystal": "Cristal",
+        "crystal_detail": "Tu color detrás de un vidrio acanalado",
+        "aurora": "Aurora",
+        "aurora_detail": "Blanco, con cortinas de luz pálida",
+        "silk": "Seda",
+        "silk_detail": "Franjas de color cepilladas"
+    },
     "appFooter": {
         "apiDocumentation": "Documentación API",
         "privacyPolicy": "Políticas de privacidad",
