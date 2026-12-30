@@ -168,6 +168,7 @@
                                     [saving]="savingExecutor()"
                                     [showBadge]="false"
                                     [compact]="true"
+                                    [onlyThisTab]="needsThisTab(configuration()!.visitaFlow)"
                                     hintKey="batchDashboard.executorHint"
                                     (executorChange)="setConfigExecutor($event)"
                                 />

@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "S'exécute en arrière-plan. Vous pouvez fermer cet onglet ; le lot continue.",
         "runModeSyncHint": "Cet onglet appelle chaque endpoint. Le fermer arrête le lot.",
+        "runModeOnlyThisTab": "Cette recherche obtient le document du propriétaire à partir de la plaque, ce qui ne fonctionne qu’avec cet onglet ouvert.",
         "saving": "Enregistrement...",
         "next": "Suivant",
         "selectEndpoints": "Sélectionner les points de terminaison",

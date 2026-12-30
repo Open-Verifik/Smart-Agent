@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "백그라운드에서 실행됩니다. 이 탭을 닫아도 배치는 계속됩니다.",
         "runModeSyncHint": "이 탭에서 각 엔드포인트를 호출합니다. 탭을 닫으면 배치가 멈춥니다.",
+        "runModeOnlyThisTab": "이 조회는 번호판으로 소유자의 문서를 찾으므로 이 탭이 열려 있을 때만 작동합니다.",
         "saving": "저장 중...",
         "next": "다음",
         "selectEndpoints": "엔드포인트 선택",

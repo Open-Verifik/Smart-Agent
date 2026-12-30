@@ -23,11 +23,11 @@ import { SmartBatchExecutor } from './smart-batch.service';
             }
             <div
                 class="inline-flex rounded-full bg-stone-100 p-0.5 dark:bg-gray-800"
-                [matTooltip]="hintKey | transloco"
+                [matTooltip]="(onlyThisTab ? 'createBatchConfig.runModeOnlyThisTab' : hintKey) | transloco"
             >
                 <button
                     type="button"
-                    [disabled]="saving"
+                    [disabled]="saving || onlyThisTab"
                     [class]="optionClass('queue')"
                     (click)="select('queue')"
                 >
@@ -50,6 +50,8 @@ export class BatchExecutorControlComponent {
     @Input() saving = false;
     @Input() showBadge = true;
     @Input() compact = false;
+    /** The flow can't run in the background. */
+    @Input() onlyThisTab = false;
     @Input() hintKey = 'createBatchConfig.runModeAsyncHint';
 
     @Output() executorChange = new EventEmitter<SmartBatchExecutor>();

@@ -1710,6 +1710,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Runs in the background. You can close this tab; we keep processing the batch.",
         "runModeSyncHint": "This tab calls each endpoint. Closing it stops the batch.",
+        "runModeOnlyThisTab": "This lookup takes the owner’s document from the plate, which only works while this tab is open.",
         "saving": "Saving...",
         "next": "Next",
         "selectEndpoints": "What do you want to look up",

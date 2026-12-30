@@ -247,6 +247,7 @@ import {
     writeFlowDraft,
     writeStoredFlow,
 } from './visita-guide-flow-draft';
+import { needsThisTab } from '../current-owner.util';
 import { guideStepPath, isGuideStep, parseGuideUrl, serializeGuideUrl } from './visita-guide-url';
 import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
@@ -741,7 +742,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const graph = this._state.flowGraph();
         const inputValues = this._state.inputValues();
         const features = this._state.selectedFeatures();
-        const executor = this._state.executor();
+        const executor = this.executor();
         untracked(() => {
             if (!this._guideUrlReady) return;
             if (!endpointNodes(graph).length) {
@@ -761,7 +762,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     entities = this._state.entities;
     countryIsos = this._state.countryIsos;
     mode = this._state.mode;
-    executor = this._state.executor;
+    onlyThisTab = computed(() => needsThisTab(this._state.flowGraph()));
+    executor = computed(() => (this.onlyThisTab() ? 'browser' : this._state.executor()));
     inputValues = this._state.inputValues;
     inputFields = this._state.inputFields;
     requiredInputFields = computed(() => this.inputFields().filter((field) => field.required));
@@ -2409,7 +2411,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     selectGuideExecutor(executor: 'queue' | 'browser'): void {
         const next = executor === 'browser' ? 'browser' : 'queue';
-        if (this._state.executor() === next) return;
+        if (this.executor() === next || (this.onlyThisTab() && next === 'queue')) return;
         this._state.executor.set(next);
         const graph = this._state.flowGraph();
         const configId = this._state.configId();
