@@ -110,6 +110,80 @@
             />
         </div>
     </ng-template>
+    <ng-template #guideCrumbs>
+        <div
+            class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+        >
+            <a
+                routerLink="/home"
+                class="cursor-pointer text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
+                >Verifik</a
+            >
+            <mat-icon class="icon-size-4 mx-2 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
+            <a
+                routerLink="/smart-reports"
+                class="cursor-pointer text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
+                >{{ t('nav.smart_reports') }}</a
+            >
+        </div>
+    </ng-template>
+    <ng-template #guideChips>
+        @if (entities().length || hasCountries()) {
+            <div
+                class="flex flex-wrap text-xs"
+                [class.gap-2]="!isLayoutStep()"
+                [class.gap-1]="isLayoutStep()"
+                [class.mt-2]="isLayoutStep()"
+            >
+                @for (key of entityTitleKeys(); track key) {
+                    <span
+                        class="rounded-full border border-stone-200 bg-white py-1 text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
+                        [class.px-3]="!isLayoutStep()"
+                        [class.px-2]="isLayoutStep()"
+                        >{{ t(key) }}</span
+                    >
+                }
+                @if (hasCountries()) {
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white py-1 text-stone-700 transition hover:border-stone-950 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-white"
+                        [class.px-3]="!isLayoutStep()"
+                        [class.px-2]="isLayoutStep()"
+                        (click)="openCountryStep()"
+                    >
+                        @for (badge of countryFlagBadges(); track badge.iso) {
+                            @if (badge.src; as flagSrc) {
+                                <img
+                                    [src]="flagSrc"
+                                    alt=""
+                                    class="h-3.5 w-5 shrink-0 rounded-[2px] object-cover ring-1 ring-black/10 dark:ring-white/15"
+                                />
+                            } @else {
+                                <span aria-hidden="true">{{ badge.emoji }}</span>
+                            }
+                        }
+                        <span>{{ countryLabel() }}</span>
+                    </button>
+                }
+                @if (mode() === 'batch') {
+                    <span
+                        class="rounded-full border border-stone-200 bg-white py-1 text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
+                        [class.px-3]="!isLayoutStep()"
+                        [class.px-2]="isLayoutStep()"
+                        >{{ t('visitaGuide.modeBatch') }}</span
+                    >
+                }
+                @if (mode() === 'single') {
+                    <span
+                        class="rounded-full border border-stone-200 bg-white py-1 text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
+                        [class.px-3]="!isLayoutStep()"
+                        [class.px-2]="isLayoutStep()"
+                        >{{ t('visitaGuide.modeSingle') }}</span
+                    >
+                }
+            </div>
+        }
+    </ng-template>
     <div
         class="flex min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950"
         [class.min-h-screen]="!isFillViewportStep()"
@@ -136,25 +210,17 @@
                 }
 
                 <div class="flex min-w-0 flex-1 flex-col gap-2">
-                @if (!isReportStudio() && !isEndpointsStep()) {
-                <div
-                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
-                >
-                    <a
-                        routerLink="/home"
-                        class="cursor-pointer text-zinc-700 underline-offset-4 hover:underline dark:text-zinc-300"
-                        >Verifik</a
-                    >
-                    <mat-icon class="icon-size-4 mx-2 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
-                    <span class="cursor-default text-zinc-600 dark:text-zinc-300">{{
-                        t('visitaGuide.brand')
-                    }}</span>
-                </div>
+                @if (!isReportStudio() && !isEndpointsStep() && !isExplainerStep()) {
+                    <ng-container [ngTemplateOutlet]="guideCrumbs" />
                 }
 
                 <!-- Row 1: Navigation, spacious editable template title & primary actions (always flex-wrap safe) -->
                 <div class="flex min-w-0 flex-wrap items-center justify-between gap-2.5">
-                    <div class="flex min-w-0 flex-1 items-center gap-2">
+                    <div
+                        class="flex min-w-0 flex-1 items-center gap-2"
+                        [class.basis-full]="isExplainerStep()"
+                        [class.sm:basis-0]="isExplainerStep()"
+                    >
                         @if (isReportStudio()) {
                             <button
                                 type="button"
@@ -238,6 +304,12 @@
                                         {{ t('visitaGuide.nowHint') }}
                                     </p>
                                 }
+                            } @else {
+                                <!-- These steps have their title in the page, so the path and the choices take its place. -->
+                                <div class="flex min-h-[46px] flex-wrap items-center gap-x-4 gap-y-2">
+                                    <ng-container [ngTemplateOutlet]="guideCrumbs" />
+                                    <ng-container [ngTemplateOutlet]="guideChips" />
+                                </div>
                             }
                         </div>
                     </div>
@@ -459,7 +531,7 @@
                             <div
                                 class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
                                 role="tablist"
-                                [attr.aria-label]="t('visitaGuide.brand')"
+                                [attr.aria-label]="t('nav.smart_reports')"
                             >
                                 @for (studio of reportStudioSteps; track studio.key; let index = $index) {
                                     <button
@@ -602,60 +674,8 @@
                     </div>
                 }
 
-                @if ((entities().length || hasCountries()) && !isReportStudio()) {
-                    <div
-                        class="flex flex-wrap text-xs"
-                        [class.gap-2]="!isLayoutStep()"
-                        [class.gap-1]="isLayoutStep()"
-                        [class.mt-2]="isLayoutStep()"
-                    >
-                        @for (key of entityTitleKeys(); track key) {
-                            <span
-                                class="rounded-full border border-stone-200 bg-white py-1 text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
-                                [class.px-3]="!isLayoutStep()"
-                                [class.px-2]="isLayoutStep()"
-                                >{{ t(key) }}</span
-                            >
-                        }
-                        @if (hasCountries()) {
-                            <button
-                                type="button"
-                                class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white py-1 text-stone-700 transition hover:border-stone-950 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200 dark:hover:border-white"
-                                [class.px-3]="!isLayoutStep()"
-                                [class.px-2]="isLayoutStep()"
-                                (click)="openCountryStep()"
-                            >
-                                @for (badge of countryFlagBadges(); track badge.iso) {
-                                    @if (badge.src; as flagSrc) {
-                                        <img
-                                            [src]="flagSrc"
-                                            alt=""
-                                            class="h-3.5 w-5 shrink-0 rounded-[2px] object-cover ring-1 ring-black/10 dark:ring-white/15"
-                                        />
-                                    } @else {
-                                        <span aria-hidden="true">{{ badge.emoji }}</span>
-                                    }
-                                }
-                                <span>{{ countryLabel() }}</span>
-                            </button>
-                        }
-                        @if (mode() === 'batch') {
-                            <span
-                                class="rounded-full border border-stone-200 bg-white py-1 text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
-                                [class.px-3]="!isLayoutStep()"
-                                [class.px-2]="isLayoutStep()"
-                                >{{ t('visitaGuide.modeBatch') }}</span
-                            >
-                        }
-                        @if (mode() === 'single') {
-                            <span
-                                class="rounded-full border border-stone-200 bg-white py-1 text-stone-700 dark:border-gray-800 dark:bg-gray-900 dark:text-stone-200"
-                                [class.px-3]="!isLayoutStep()"
-                                [class.px-2]="isLayoutStep()"
-                                >{{ t('visitaGuide.modeSingle') }}</span
-                            >
-                        }
-                    </div>
+                @if (!isReportStudio() && !isExplainerStep()) {
+                    <ng-container [ngTemplateOutlet]="guideChips" />
                 }
                 </div>
             </div>
