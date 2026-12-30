@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "Fondo junto a los pasos",
+        "stageSubtitle": "En una computadora va a la izquierda, y en un teléfono va arriba.",
+        "scene": "El dibujo del diseño",
+        "scene_detail": "Hecho para el diseño que elegiste",
+        "picture": "Tu imagen",
+        "picture_detail": "Una foto o imagen tuya",
+        "plain": "Color liso",
+        "plain_detail": "Solo el color de tu botón",
         "title": "Fondo de la página",
         "subtitle": "Cada uno sale del color de tu botón. El texto encima siempre se puede leer.",
         "solid": "Liso",
@@ -10769,6 +10777,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "Contacto",
+                "document": "Tu documento",
+                "selfie": "Tu rostro",
+                "done": "Listo"
+            },
             "acceptedBody": "Aceptamos estos documentos con foto para este proyecto.",
             "acceptedTitle": "Documentos aceptados",
             "agreementsTitle": "Revisa y acepta",

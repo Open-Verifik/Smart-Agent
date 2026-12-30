@@ -40,6 +40,7 @@ import {
     catchError,
     finalize,
     of,
+    map,
     switchMap,
     takeUntil,
     throwError,
@@ -63,8 +64,7 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
-import { backdropOf } from 'app/shared/backdrop/backdrop';
-import { BackgroundStylePickerComponent } from 'app/shared/backdrop/background-style-picker.component';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { doorPalette } from './preview/door-palette.util';
 import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
@@ -204,7 +204,6 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         SetupUserInterfaceComponent,
         AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
-        BackgroundStylePickerComponent,
     ],
     templateUrl: './smart-access-setup-host.component.html',
     styleUrls: ['./smart-access-setup-host.component.scss'],
@@ -261,6 +260,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     readonly humanIdSourcesLoaded = signal(false);
 
     projectId = '';
+    /** Shared list of people a new project starts with; empty for its own. */
+    sharedList = '';
     stepIndex = 0;
     project: AccessProjectLike = {} as AccessProjectLike;
 
@@ -441,8 +442,26 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         const projectId = `${this.project?._id ?? ''}`.trim();
         const v3Call = projectId
             ? this._setup.updateProject(projectId, body as Partial<AccessProjectLike> & { projectFlowType?: 'login' })
-            : this._setup.createProject(body as Partial<AccessProjectLike> & { projectFlowType?: 'login' });
+            : this._setup
+                  .createProject(body as Partial<AccessProjectLike> & { projectFlowType?: 'login' })
+                  .pipe(switchMap((created) => this._useSharedList(created)));
         return this._withPendingWhitelist(v3Call);
+    }
+
+    /** The project exists by now, so a list that can't be used leaves it with its own and says so. */
+    private _useSharedList(created: { data: AccessProjectLike }): Observable<{ data: AccessProjectLike }> {
+        const list = this.sharedList;
+        const id = `${created?.data?._id ?? ''}`;
+        if (!list || !id) return of(created);
+
+        this.sharedList = '';
+        return this._projects.addToDirectory(list, id).pipe(
+            map(() => created),
+            catchError(() => {
+                this._snack.open(this._t('smartAccessPeople.setup.not_added'), this._t('close'), { duration: 8000 });
+                return of(created);
+            })
+        );
     }
 
     private _withPendingWhitelist(
@@ -505,11 +524,10 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-access/projects']);
     }
 
-    get backgroundStyleControl(): FormControl {
-        return this.form.get('branding.backgroundStyle') as FormControl;
-    }
+    /** Null on the classic page, which has its own looks and colors. */
+    get doorColors(): Record<string, string> | null {
+        if (this.signInSettings.get('signInDesign')?.value !== 'door') return null;
 
-    get doorColors(): Record<string, string> {
         return doorPalette(this.brandingValue()?.buttonColor);
     }
 
@@ -688,7 +706,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                     (p?.branding?.backgroundColor || defaultBranding.backgroundColor)!,
                     Validators.required,
                 ],
-                backgroundStyle: [backdropOf(p?.branding?.backgroundStyle)],
+                backgroundStyle: [savedBackgroundOf(p?.branding?.backgroundStyle)],
                 buttonColor: [
                     (p?.branding?.buttonColor || defaultBranding.buttonColor)!,
                     Validators.required,

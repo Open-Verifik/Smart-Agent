@@ -158,6 +158,23 @@ const mergeSmartAccessSignInPatch = (
     .pipe(
       map((patch) => deepMergeTranslations(merged, patch)),
       catchError(() => of(merged)),
+      switchMap((withSignIn) => mergeSmartAccessPeoplePatch(http, lang, withSignIn)),
+    );
+
+/** SmartAccess lists of people that several projects share. */
+const mergeSmartAccessPeoplePatch = (
+  http: HttpClient,
+  lang: string,
+  merged: Translation,
+): Observable<Translation> =>
+  http
+    .get<Translation>(`./i18n/patches/smart-access-people-${lang}.json`, {
+      responseType: 'json',
+      observe: 'body',
+    })
+    .pipe(
+      map((patch) => deepMergeTranslations(merged, patch)),
+      catchError(() => of(merged)),
     );
 
 /** Optional patch files for AppFeature URL strings (avoids editing root-owned features-*.json). */

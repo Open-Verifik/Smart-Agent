@@ -24,7 +24,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { backdropOf } from 'app/shared/backdrop/backdrop';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { Observable, Subject, of, takeUntil, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -46,6 +46,7 @@ import { DEFAULT_PHONE_COUNTRY_CODE } from 'app/core/constants/phone-country-cod
 import { CountryService } from 'app/core/services/country.service';
 
 import { SetupBreadcrumbsComponent } from './breadcrumbs/breadcrumbs.component';
+import { FollowWindowDirective } from './preview/follow-window.directive';
 import { SmartEnrollPreviewComponent } from './preview/smart-enroll-preview.component';
 import { SetupFormFactory } from './setup-form.factory';
 import { PreviewView, SetupService } from './setup.service';
@@ -132,6 +133,7 @@ const V3_SIGNUP_FORM_KEYS_BUSINESS = [
         SetupLivenessComponent,
         SetupIntegrationsComponent,
         SetupUserInterfaceComponent,
+        FollowWindowDirective,
         SmartEnrollPreviewComponent,
         FlowCostSummaryComponent,
     ],
@@ -396,7 +398,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             version: [project?.version ?? 3, [Validators.required]],
             branding: this._formBuilder.group({
                 backgroundColor: [project?.branding?.backgroundColor || defaultBranding.backgroundColor, [Validators.required]],
-                backgroundStyle: [backdropOf(project?.branding?.backgroundStyle)],
+                backgroundStyle: [savedBackgroundOf(project?.branding?.backgroundStyle)],
                 buttonColor: [project?.branding?.buttonColor || defaultBranding.buttonColor, [Validators.required]],
                 buttonTextColor: [project?.branding?.buttonTextColor || defaultBranding.buttonTextColor, [Validators.required]],
                 image: [project?.branding?.image || defaultBranding.image],

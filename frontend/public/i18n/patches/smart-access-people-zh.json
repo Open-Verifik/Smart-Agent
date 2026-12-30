@@ -1,0 +1,65 @@
+{
+    "smartAccessPeople": {
+        "card": {
+            "title": "用户",
+            "own": "此项目有自己的用户列表。",
+            "own_detail": "与您的其他项目共享后，每个人只需注册一次即可使用全部项目。",
+            "shared": "共享列表：{{name}}",
+            "shared_detail": "用户注册一次即可使用这里的所有项目。封禁某人会在所有项目中生效。",
+            "people": "列表中的用户：{{count}}",
+            "projects": "共享此列表的项目",
+            "this_project": "此项目",
+            "hidden": "您无法打开的项目：{{count}}",
+            "see_people": "查看用户",
+            "load_failed": "无法加载用户列表。",
+            "retry": "重试"
+        },
+        "share": {
+            "start": "共享用户",
+            "which": "哪个列表？",
+            "new": "新的共享列表",
+            "name": "列表名称",
+            "name_hint": "例如：客户。然后在其他项目各自的页面中添加它们。",
+            "checking": "正在检查两个列表中重复的用户",
+            "joining": "加入列表的用户：{{count}}。他们的账户和通行密钥保持不变。",
+            "matches": "两个列表中都有的用户：{{count}}。他们各有两个账户，因此暂时无法共享。",
+            "confirm": "共享",
+            "saving": "正在保存",
+            "done": "此项目现在使用共享列表。"
+        },
+        "stop": {
+            "start": "停止共享",
+            "title": "要让此项目恢复自己的列表吗？",
+            "returning": "随此项目离开的用户：{{count}}。他们最初在这里注册。",
+            "elsewhere": "其中还使用其他项目、需要在那里重新注册的用户：{{count}}。",
+            "here": "使用此项目但在其他项目注册、需要在这里重新注册的用户：{{count}}。",
+            "last": "没有其他项目使用此列表，因此列表会被删除。用户保留在此项目中。",
+            "confirm": "停止共享",
+            "done": "此项目已恢复自己的列表。"
+        },
+        "cancel": "取消",
+        "setup": {
+            "title": "谁可以登录",
+            "own": "自己的用户列表",
+            "own_detail": "从空列表开始，不包含其他项目的用户。",
+            "shared_detail": "与 {{projects}} 共享。在那里注册的用户可直接在此登录。",
+            "unused": "尚无项目使用。",
+            "not_added": "项目已使用自己的用户列表创建。您可以在项目页面共享列表。"
+        },
+        "users": {
+            "shared": "此列表（{{name}}）由 {{count}} 个项目共享。在此封禁或删除用户会对所有项目生效。",
+            "used_here": "仅显示使用过此项目的用户",
+            "confirm_block": "在所有项目中封禁",
+            "confirm_erase": "从所有项目中删除"
+        },
+        "errors": {
+            "directory_has_matching_people": "有用户同时存在于两个列表中，此项目暂时无法加入。",
+            "test_mode_mismatch": "测试模式的项目不能与非测试模式的项目共享用户。",
+            "project_has_too_many_people": "此项目的用户过多，无法在此加入列表。请联系支持团队。",
+            "project_without_sign_in": "请先完成此项目的登录设置。",
+            "directory_busy": "此列表正在进行其他更改，请稍后重试。",
+            "directory_name_in_use": "您已有同名列表。",
+            "other": "无法保存，请重试。"
+        }
+    }
+}

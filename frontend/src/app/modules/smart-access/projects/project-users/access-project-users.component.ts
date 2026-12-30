@@ -10,10 +10,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import type { Observable } from 'rxjs';
-import type { AuthSessionRow, AuthUserRow, PasskeyCredentialRow } from '../smart-access-projects.types';
+import type { AuthDirectory, AuthSessionRow, AuthUserRow, PasskeyCredentialRow } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
 
@@ -37,6 +38,7 @@ type PasskeyStatusFilter = 'active' | 'revoked' | 'all';
         MatPaginatorModule,
         MatProgressSpinnerModule,
         MatSelectModule,
+        MatSlideToggleModule,
         MatSnackBarModule,
         TranslocoModule,
     ],
@@ -71,6 +73,13 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     userStatusFilter = signal<UserStatusFilter>('all');
     busyUserId = signal<string | null>(null);
     confirmEraseUserId = signal<string | null>(null);
+    confirmBlockUserId = signal<string | null>(null);
+
+    /** The list this project shares with others, if any. */
+    directory = signal<AuthDirectory | null>(null);
+    /** Several projects use this list, so what happens here to a person happens in all of them. */
+    sharedWithOthers = computed(() => (this.directory()?.projectCount ?? 0) > 1);
+    onlyUsedHere = signal(false);
 
     // Sessions tab state
     sessions = signal<AuthSessionRow[]>([]);
@@ -116,6 +125,12 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
             },
         });
 
+        this._projectsService.listDirectories(this.projectId).subscribe({
+            next: ([directory]) => this.directory.set(directory ?? null),
+            // The list itself still loads; only the note about sharing is missing.
+            error: () => this.directory.set(null),
+        });
+
         this.fetchUsers();
         if (this.activeTab() === 'sessions') {
             this.fetchSessions();
@@ -157,6 +172,12 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.fetchUsers();
     }
 
+    onUsedHereChange(onlyUsedHere: boolean): void {
+        this.onlyUsedHere.set(onlyUsedHere);
+        this.usersPageIndex = 0;
+        this.fetchUsers();
+    }
+
     onUsersPageChange(event: PageEvent): void {
         this.usersPageIndex = event.pageIndex;
         this.usersPageSize = event.pageSize;
@@ -182,6 +203,7 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
             .listAuthUsers(this.projectId, this.usersPageIndex + 1, this.usersPageSize, {
                 search: this.userSearchInput,
                 status: this.userStatusFilter(),
+                usedHere: this.onlyUsedHere(),
             })
             .subscribe({
                 next: (res) => {
@@ -312,8 +334,13 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
 
     toggleBlockUser(user: AuthUserRow): void {
         if (this.busyUserId()) return;
-        this.busyUserId.set(user._id);
         this.confirmEraseUserId.set(null);
+        if (user.status !== 'blocked' && this.sharedWithOthers() && this.confirmBlockUserId() !== user._id) {
+            this.confirmBlockUserId.set(user._id);
+            return;
+        }
+        this.busyUserId.set(user._id);
+        this.confirmBlockUserId.set(null);
 
         const req$: Observable<unknown> =
             user.status === 'blocked'
@@ -340,6 +367,7 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     requestEraseUser(user: AuthUserRow): void {
         if (this.confirmEraseUserId() !== user._id) {
             this.confirmEraseUserId.set(user._id);
+            this.confirmBlockUserId.set(null);
             return;
         }
         if (this.busyUserId()) return;
@@ -357,6 +385,10 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
                 this._toast('smartAccessProjects.setup.api_error');
             },
         });
+    }
+
+    cancelBlock(): void {
+        this.confirmBlockUserId.set(null);
     }
 
     cancelErase(): void {

@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "步骤旁的背景",
+        "stageSubtitle": "在电脑上位于左侧，在手机上位于顶部。",
+        "scene": "该设计的图案",
+        "scene_detail": "专为所选设计绘制",
+        "picture": "您的图片",
+        "picture_detail": "您自己的照片或图片",
+        "plain": "纯色",
+        "plain_detail": "仅使用按钮颜色",
         "title": "页面背景",
         "subtitle": "每种背景都由您的按钮颜色生成，上面的文字始终清晰易读。",
         "solid": "纯色",
@@ -10438,6 +10446,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "联系方式",
+                "document": "证件",
+                "selfie": "人脸",
+                "done": "完成"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",
