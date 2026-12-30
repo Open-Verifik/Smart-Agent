@@ -15823,6 +15823,8 @@
         }
     },
     "seasonal": {
+        "newYear": "새해 복 많이 받으세요!",
+        "celebrate": "축하하기",
         "holidayBadge": "윈터 릴리스 · 즐거운 연말 보내세요",
         "snowToggle": "눈 내리기",
         "snowOn": "ON",
