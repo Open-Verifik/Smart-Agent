@@ -62,6 +62,7 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
+import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
 import {
     SmartAccessLeaveDialogComponent,
@@ -197,6 +198,7 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         AccessLoginMethodsStepComponent,
         AccessWhitelistStepComponent,
         SetupUserInterfaceComponent,
+        AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
     ],
     templateUrl: './smart-access-setup-host.component.html',
@@ -498,6 +500,10 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-access/projects']);
     }
 
+    get signInSettings(): FormGroup {
+        return this.form.get(LOGIN_SETTINGS_PREFIX) as FormGroup;
+    }
+
     /** Live branding object fed to the side preview. */
     brandingValue(): AccessProjectLike['branding'] {
         return this.form?.get('branding')?.value as AccessProjectLike['branding'];
@@ -517,7 +523,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                   '');
         const baseUrl = `${baseRaw}`.replace(/\/+$/, '');
         if (!baseUrl || this.projectId === 'new') return;
-        const style = `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
+        const isDoor = this.form?.get(`${LOGIN_SETTINGS_PREFIX}.signInDesign`)?.value === 'door';
+        const style = isDoor ? 'door' : `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
         const query = style ? `?style=${encodeURIComponent(style)}` : '';
         window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank', 'noopener,noreferrer');
     }
@@ -764,6 +771,9 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                                   combinedSignInFirstPasskey: [flowLogin.combinedSignInFirstPasskey === true],
                               }
                             : {}),
+                        signInDesign: [flowLogin?.signInDesign === 'door' ? 'door' : 'classic'],
+                        rememberLastSignIn: [flowLogin?.rememberLastSignIn !== false],
+                        neutralSignInMessages: [flowLogin?.neutralSignInMessages === true],
                     },
                     { validators: loginSettingsGroupValidator }
                 ),
@@ -977,7 +987,9 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         } else if (this.stepIndex === 2) {
             projectFlow = { ...projectFlow, integrations, oauth, security };
         } else if (this.stepIndex === 3) {
-            projectFlow = { ...projectFlow, onboardingSettings };
+            // The design of the sign-in page is chosen here. The rest goes with it, because the server fills gaps with defaults.
+            const designChanged = SIGN_IN_DESIGN_KEYS.some((key) => this.form.get(`${LOGIN_SETTINGS_PREFIX}.${key}`)?.dirty);
+            projectFlow = { ...projectFlow, onboardingSettings, ...(designChanged ? { loginSettings } : {}) };
             return {
                 branding,
                 projectFlow,

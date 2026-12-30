@@ -56,8 +56,8 @@ import {
     smartAccessRecordStatusClass,
 } from './smart-access-records-guide.util';
 
+import { AccessRefusedSignInsComponent } from './access-refused-sign-ins.component';
 import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
-
 /** Status filter — extend as backend enumerations are confirmed */
 type LoginStatusOpt = string;
 
@@ -93,6 +93,7 @@ const DATE_PRESETS: DatePreset[] = ['all', 'today', 'thisWeek', 'lastWeek', 'thi
         MatSelectModule,
         MatSnackBarModule,
         TranslocoModule,
+        AccessRefusedSignInsComponent,
         SmartAccessDeveloperKitComponent,
     ],
     templateUrl: './access-project-records.component.html',

@@ -875,10 +875,28 @@
                                         {{ t('smartAccessProjects.detail.previewSubtitle') }}
                                     </p>
                                 </div>
+                                <div class="border-t border-zinc-200/85 px-6 pt-5 pb-5 dark:border-zinc-800">
+                                    <access-sign-in-design
+                                        [settings]="signInSettings(form)"
+                                        [color]="brandingPreview()?.buttonColor"
+                                    ></access-sign-in-design>
+                                    <div class="flex justify-end">
+                                        <button
+                                            mat-stroked-button
+                                            type="button"
+                                            class="rounded-xl"
+                                            [disabled]="signInDesignSaving()"
+                                            (click)="saveSignInDesign(form)"
+                                        >
+                                            {{ t(signInDesignSaving() ? 'smartAccessSignIn.saving' : 'smartAccessSignIn.save') }}
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="preview-container">
                                     <access-sign-in-preview
                                         [form]="form"
                                         [branding]="brandingPreview()"
+                                        [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
                                     ></access-sign-in-preview>
                                 </div>
                             </section>

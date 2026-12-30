@@ -42,6 +42,7 @@ import type {
     VerifyStepUpProofResponse,
 } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
+import { AccessSignInDesignComponent } from '../setup/access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
 import {
     SmartAccessDeveloperKitComponent,
@@ -114,6 +115,7 @@ interface LoginPreview {
         MatSlideToggleModule,
         MatSnackBarModule,
         TranslocoModule,
+        AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
         ProjectFlowOtpEmailEditorComponent,
         SmartAccessDeveloperKitComponent,
@@ -148,6 +150,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
 
     /** Reactive form used only to drive the sign-in preview widget. */
     previewForm = signal<FormGroup | null>(null);
+    signInDesignSaving = signal(false);
     sessionPolicyForm = signal<FormGroup | null>(null);
     magicLinkForm = signal<FormGroup | null>(null);
     mfaForm = signal<FormGroup | null>(null);
@@ -683,6 +686,48 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 this._pendingFragment = null;
             }
         }, 80);
+    }
+
+    signInSettings(form: FormGroup): FormGroup {
+        return form.get('projectFlow.loginSettings') as FormGroup;
+    }
+
+    saveSignInDesign(form: FormGroup): void {
+        const flow = this._flowOrTell();
+        if (!flow?._id || this.signInDesignSaving()) return;
+
+        const { signInDesign, rememberLastSignIn, neutralSignInMessages } = this.signInSettings(form).getRawValue();
+        const nextLoginSettings: SmartAccessLoginSettings = {
+            ...(flow.loginSettings ?? {}),
+            signInDesign,
+            rememberLastSignIn,
+            neutralSignInMessages,
+        };
+
+        this.signInDesignSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { loginSettings: nextLoginSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.loginSettings ?? nextLoginSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, loginSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.signInSettings(form).markAsPristine();
+                this.signInDesignSaving.set(false);
+                this._toast('smartAccessSignIn.saved');
+            },
+            error: () => {
+                this.signInDesignSaving.set(false);
+                this._toast('smartAccessSignIn.save_failed');
+            },
+        });
+    }
+
+    private _toast(key: string): void {
+        this._snack.open(this._transloco.translate(key), this._transloco.translate('close'), { duration: 2500 });
     }
 
     saveMagicLinkSettings(): void {
@@ -1648,7 +1693,9 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         const flow = smartAccessLoginFlow(proj);
         const ls = flow?.loginSettings ?? {};
         return this._fb.group({
+            name: [proj.name ?? ''],
             projectFlow: this._fb.group({
+                onboardingSettings: this._fb.group({ verifyStyle: [flow?.onboardingSettings?.verifyStyle || 'a'] }),
                 loginSettings: this._fb.group({
                     email: [!!ls.email],
                     emailGateway: [ls.emailGateway || 'none'],
@@ -1663,6 +1710,10 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                     searchMinScore: [ls.searchMinScore ?? 0.85],
                     searchMode: [ls.searchMode || 'FAST'],
                     showFaceLivenessRecommendation: [!!ls.showFaceLivenessRecommendation],
+                    humanId: [ls.humanId === true],
+                    signInDesign: [ls.signInDesign === 'door' ? 'door' : 'classic'],
+                    rememberLastSignIn: [ls.rememberLastSignIn !== false],
+                    neutralSignInMessages: [ls.neutralSignInMessages === true],
                 }),
             }),
         });
