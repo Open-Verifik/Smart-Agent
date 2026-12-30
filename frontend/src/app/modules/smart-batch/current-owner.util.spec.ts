@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveStepParams } from './batch-param-resolver';
-import { rankVehicleOwners, withCurrentOwners } from './current-owner.util';
+import { needsThisTab, rankVehicleOwners, withCurrentOwners } from './current-owner.util';
 
 const past = { documentType: 'CC', documentNumber: '1.111', ownershipStartDate: '01/02/2012', ownershipEndDate: '03/04/2019' };
 const current = { documentType: 'CC', documentNumber: '2.222', ownershipStartDate: '03/04/2019', ownershipEndDate: null };
@@ -25,6 +25,12 @@ describe('the current owner of a vehicle', () => {
     it('leaves out who has no document, and other answers as they are', () => {
         expect(rankVehicleOwners({ owners: [{ fullName: 'ANA' }] })).toEqual([]);
         expect(withCurrentOwners({ 1: { plate: 'JKX482' } })).toEqual({ 1: { plate: 'JKX482' } });
+    });
+
+    it('keeps the flows that need it in the open page', () => {
+        const flow = (fromPath?: string) => ({ edges: [{ from: 'a', to: 'b', ...(fromPath ? { fromPath } : {}) }] });
+
+        expect([flow('activeOwner.documentNumber'), flow('owners.0.documentNumber'), flow(), undefined].map(needsThisTab)).toEqual([true, false, false, false]);
     });
 
     it("gives the other sources the owner's document", () => {

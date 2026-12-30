@@ -1710,6 +1710,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Corre en segundo plano. Puedes cerrar esta pestaña; seguimos procesando el lote.",
         "runModeSyncHint": "Esta pestaña llama cada endpoint. Si la cierras, el lote se detiene.",
+        "runModeOnlyThisTab": "Esta consulta saca el documento del dueño a partir de la placa, y eso solo funciona con esta pestaña abierta.",
         "saving": "Guardando...",
         "next": "Siguiente",
         "selectEndpoints": "Qué quieres consultar",

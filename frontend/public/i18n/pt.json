@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Roda em segundo plano. Você pode fechar esta aba; o lote continua.",
         "runModeSyncHint": "Esta aba chama cada endpoint. Fechá-la interrompe o lote.",
+        "runModeOnlyThisTab": "Esta consulta obtém o documento do dono a partir da placa, o que só funciona com esta aba aberta.",
         "saving": "Salvando...",
         "next": "Avançar",
         "selectEndpoints": "Selecionar endpoints",

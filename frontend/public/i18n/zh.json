@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "在后台运行。关闭此标签页后，批次仍会继续处理。",
         "runModeSyncHint": "此标签页会调用每个接口。关闭后批次会停止。",
+        "runModeOnlyThisTab": "此查询通过车牌获取车主证件，仅在此标签页打开时有效。",
         "saving": "正在保存...",
         "next": "下一步",
         "selectEndpoints": "选择端点",

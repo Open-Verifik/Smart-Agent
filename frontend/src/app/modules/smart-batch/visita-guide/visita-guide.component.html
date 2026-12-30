@@ -1114,7 +1114,9 @@
                                         [class.text-slate-600]="executor() !== 'queue'"
                                         [class.hover:text-slate-900]="executor() !== 'queue'"
                                         [class.dark:text-slate-300]="executor() !== 'queue'"
-                                        [matTooltip]="t('createBatchConfig.runModeAsyncHint')"
+                                        [class.opacity-50]="onlyThisTab()"
+                                        [attr.aria-disabled]="onlyThisTab()"
+                                        [matTooltip]="t(onlyThisTab() ? 'createBatchConfig.runModeOnlyThisTab' : 'createBatchConfig.runModeAsyncHint')"
                                         (click)="selectGuideExecutor('queue')"
                                     >
                                         {{ t('createBatchConfig.runModeAsync') }}

@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "バックグラウンドで実行します。このタブを閉じてもバッチは続きます。",
         "runModeSyncHint": "このタブが各エンドポイントを呼び出します。閉じるとバッチは止まります。",
+        "runModeOnlyThisTab": "この照会はナンバーから所有者の書類を取得するため、このタブを開いている間だけ実行できます。",
         "saving": "保存中...",
         "next": "次へ",
         "selectEndpoints": "エンドポイントを選択",

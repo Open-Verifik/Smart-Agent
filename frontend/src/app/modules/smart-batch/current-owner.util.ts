@@ -76,6 +76,15 @@ export const rankVehicleOwners = (payload: unknown): VehicleOwner[] => {
     return ranked.filter((_owner, index) => keys.indexOf(keys[index]) === index);
 };
 
+/**
+ * The program that runs lists in the background can't pick the current owner, so a flow that needs it runs
+ * in the open page.
+ */
+export const needsThisTab = (flow: unknown): boolean => {
+    const edges = isRow(flow) && Array.isArray(flow['edges']) ? flow['edges'] : [];
+    return edges.some((edge) => isRow(edge) && text(edge['fromPath']).startsWith(`${CURRENT_OWNER_KEY}.`));
+};
+
 /** Earlier answers, with the current owner first in those that are an ownership history. */
 export const withCurrentOwners = (results: Record<string, unknown>): Record<string, unknown> =>
     Object.fromEntries(

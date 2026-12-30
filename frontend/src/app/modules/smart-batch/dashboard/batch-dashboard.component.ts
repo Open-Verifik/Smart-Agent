@@ -15,6 +15,7 @@ import { WebhooksService } from '../../smart-monitor/webhooks/webhooks.service';
 import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-kit.component';
 import { SmartReportKitContext } from '../agent-kit/smart-report-kit-builders.util';
 import { BatchExecutorControlComponent } from '../batch-executor-control.component';
+import { needsThisTab } from '../current-owner.util';
 import { extractRequiredFieldsFromConfig } from '../batch-required-fields.util';
 import {
     BatchConfiguration,
@@ -49,6 +50,8 @@ import { inferBatchCategory, SmartBatchInputModeService } from '../smart-batch-i
     encapsulation: ViewEncapsulation.None,
 })
 export class BatchDashboardComponent implements OnInit {
+    readonly needsThisTab = needsThisTab;
+
     private _smartBatchService = inject(SmartBatchService);
     private _router = inject(Router);
     private _route = inject(ActivatedRoute);
