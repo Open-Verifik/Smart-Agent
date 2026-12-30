@@ -45,12 +45,12 @@
         <aside class="wizard-samples">
             <div class="sample-frame">
                 @if (wizard.frontImage) {
-                    <img class="image-drop__preview" [src]="wizard.frontImage" alt="" />
+                    <img class="image-drop__preview" [src]="wizard.sampleOf('front')" alt="" />
                 }
             </div>
             @if (wizard.requiresBackSide && wizard.backImage) {
                 <div class="sample-frame">
-                    <img class="image-drop__preview" [src]="wizard.backImage" alt="" />
+                    <img class="image-drop__preview" [src]="wizard.sampleOf('back')" alt="" />
                 </div>
             }
             <button mat-stroked-button type="button" class="try-extract" [disabled]="!wizard.canTryExtraction()" (click)="wizard.tryExtraction()">
