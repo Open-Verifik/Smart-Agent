@@ -4,6 +4,7 @@ import {
     buildTopEndpointsPodium,
     canonicalizeServiceCategory,
     computeNiceIntegerYAxisMax,
+    dropFutureDays,
     hasWeeklyActivity,
     humanizeServiceCode,
     resolveServiceDistributionItems,
@@ -118,6 +119,19 @@ describe('home-dashboard utilities', () => {
             expect(populated).toEqual([5, 11]);
             expect(hasWeeklyActivity(populated)).toBe(true);
             expect(computeNiceIntegerYAxisMax(populated, 4)).toBe(12);
+        });
+
+        it('drops the days of the week that have not happened yet', () => {
+            const week = {
+                labels: ['28-Dec', '29-Dec', '30-Dec', '31-Dec', '01-Jan', '02-Jan', '03-Jan'],
+                series: [[1], [2], [], [], [], [], []],
+            };
+            expect(dropFutureDays(week, new Date(2026, 11, 29))).toEqual({
+                labels: ['28-Dec', '29-Dec'],
+                series: [[1], [2]],
+            });
+            expect(dropFutureDays(week, new Date(2027, 0, 1)).labels).toHaveLength(5);
+            expect(dropFutureDays(week, new Date(2027, 5, 1))).toBe(week);
         });
     });
 });

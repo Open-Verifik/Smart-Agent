@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { UserService } from 'app/core/user/user.service';
 import { Subscription } from 'rxjs';
 import { estimateFlowCost, type FlowCostInput } from '../setup/flow-cost.util';
@@ -27,7 +28,7 @@ import { formatUsd, resolveUnifiedPlanTier, type UnifiedPlanTier } from '../unif
 @Component({
     selector: 'project-card-stats',
     standalone: true,
-    imports: [CommonModule, MatTooltipModule],
+    imports: [CommonModule, MatTooltipModule, TranslocoModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     styles: [
         `
@@ -66,7 +67,7 @@ import { formatUsd, resolveUnifiedPlanTier, type UnifiedPlanTier } from '../unif
         >
             <div>
                 <dt class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                    Enrollments
+                    {{ 'projectCardStats.enrollments' | transloco }}
                 </dt>
                 <dd class="m-0 mt-0.5 text-base font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
                     @if (loading()) {
@@ -78,7 +79,7 @@ import { formatUsd, resolveUnifiedPlanTier, type UnifiedPlanTier } from '../unif
             </div>
             <div>
                 <dt class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                    Completed
+                    {{ 'projectCardStats.completed' | transloco }}
                 </dt>
                 <dd class="m-0 mt-0.5 text-base font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
                     @if (loading()) {
@@ -95,7 +96,7 @@ import { formatUsd, resolveUnifiedPlanTier, type UnifiedPlanTier } from '../unif
             </div>
             <div [matTooltip]="costTooltip()">
                 <dt class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                    Per enrollment
+                    {{ 'projectCardStats.perEnrollment' | transloco }}
                 </dt>
                 <dd class="m-0 mt-0.5 text-base font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
                     @if (cost().items.length) {
@@ -120,6 +121,7 @@ import { formatUsd, resolveUnifiedPlanTier, type UnifiedPlanTier } from '../unif
 export class ProjectCardStatsComponent implements OnChanges {
     private _projectsService = inject(SmartEnrollProjectsService);
     private _userService = inject(UserService);
+    private _transloco = inject(TranslocoService);
     private _destroyRef = inject(DestroyRef);
     private _sub?: Subscription;
     private _loadedFor: string | null = null;
@@ -159,10 +161,11 @@ export class ProjectCardStatsComponent implements OnChanges {
 
     costTooltip(): string {
         const cost = this.cost();
-        if (!cost.items.length) return 'Finish the setup to see what each enrollment costs.';
+        if (!cost.items.length) return this._transloco.translate('projectCardStats.finishSetup');
         const lines = cost.items
             .filter((item) => item.unitPrice !== null)
-            .map((item) => `${item.label} ${this.usd(item.amount)}`);
-        return `${lines.join(' · ')}${cost.hasCarrierPricedItems ? ' · plus SMS / WhatsApp at carrier rate' : ''}`;
+            .map((item) => `${this._transloco.translate('projectCardStats.items.' + item.key)} ${this.usd(item.amount)}`);
+        if (cost.hasCarrierPricedItems) lines.push(this._transloco.translate('projectCardStats.carrierRate'));
+        return lines.join(' · ');
     }
 }

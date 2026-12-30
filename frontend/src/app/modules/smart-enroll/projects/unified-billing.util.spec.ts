@@ -147,7 +147,7 @@ describe('UX-1..UX-8 unified credits, zero-face-storage & onboarding UX', () => 
             expect(html).toContain('How Your Unified Credits Work');
             expect(html).toContain('12 months');
             expect(html).toContain('Sandbox Mode');
-            expect(html).toContain('What\'s New: One Global Subscription');
+            expect(html).toContain('billingNews.title');
         });
 
         it('UX-4: SmartScan defaults OCR to Scan Agent ★ and SmartEnroll documents omits Scan Studio picks', () => {

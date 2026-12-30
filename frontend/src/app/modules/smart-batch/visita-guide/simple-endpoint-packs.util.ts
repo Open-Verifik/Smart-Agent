@@ -17,6 +17,7 @@ import {
     FlowGraph,
     FlowGraphNode,
     flowSeedFields,
+    hidePort,
     incomingEdgeForField,
     layoutFlowGraph,
     nodeById,
@@ -1431,6 +1432,8 @@ const chooseLowestFrictionMode = (
                 primary.includes('documentNumber') &&
                 primary.every((field) => field === 'documentNumber' || field === 'documentType');
             if (!onlyDoc) return false;
+            // No other source asks for the type, so the document would need one more field.
+            if (primary.includes('documentType') && !options.sharedDocumentEnums) return false;
             const enums = modeDocumentTypeEnums(mode);
             return enumsOverlap(options.sharedDocumentEnums, enums);
         });
@@ -1533,11 +1536,20 @@ export const autoChainSimpleFlow = (
                       requiredVisibleFields(feature).map((field) => canonicalChainField(field))
                   ),
               ];
+        const openInputs = resolvedProfiles[node.id]?.inputs ?? [];
+        // A list that requires nothing is searched by name: its other inputs would only make the form longer.
+        const byNameOnly =
+            !requiredFields.length && isWatchlistFeature(feature) && openInputs.includes('fullName');
+        if (byNameOnly) {
+            for (const field of openInputs) {
+                if (field !== 'fullName') graph = hidePort(graph, node.id, 'inputs', field);
+            }
+        }
         const fallbackFields = requiredFields.length
             ? requiredFields
-            : (resolvedProfiles[node.id]?.inputs ?? []).filter(
-                  (field) => !OPTIONAL_SHARED_FIELDS.has(field)
-              );
+            : byNameOnly
+              ? ['fullName']
+              : openInputs.filter((field) => !OPTIONAL_SHARED_FIELDS.has(field));
 
         for (const field of fallbackFields) {
             const port = canonicalChainField(field);

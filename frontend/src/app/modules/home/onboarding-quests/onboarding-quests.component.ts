@@ -9,10 +9,18 @@ import {
     ViewEncapsulation,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import type { Onboarding, OnboardingTask } from 'app/core/services/onboarding.service';
+import type { OnboardingExplanationData } from '../onboarding-explanation-modal/onboarding-explanation-modal.component';
+import { FACE_STORAGE_LINK, getQuest, type Quest } from './quest-catalog';
+
+/** A task with what the page shows about it. */
+interface QuestRow extends OnboardingTask {
+    quest: Quest;
+    /** It can't be done until the account turns Face Storage on. */
+    blocked: boolean;
+}
 
 /** Number of open quests surfaced in the "next up" section before the rest are folded away. */
 const NEXT_UP_LIMIT = 3;
@@ -28,7 +36,6 @@ const MILESTONES = [25, 50, 75, 100] as const;
     imports: [
         CommonModule,
         MatIconModule,
-        MatProgressSpinnerModule,
         RouterLink,
         TranslocoModule,
     ],
@@ -39,31 +46,47 @@ const MILESTONES = [25, 50, 75, 100] as const;
 })
 export class OnboardingQuestsComponent {
     readonly onboarding = input<Onboarding | null>(null);
-    readonly verifyingTaskId = input<string | null>(null);
-    readonly verificationError = input<string | null>(null);
-    /** Resolver owned by HomeComponent so route mapping stays in one place. */
-    readonly taskLink = input.required<(taskId: string) => string>();
+    /** Whether the demos that store faces run on this account. */
+    readonly faceStorage = input(true);
 
-    readonly openExplanation = output<{ taskId: string; status: string }>();
+    readonly openExplanation = output<OnboardingExplanationData>();
     readonly startKyc = output<void>();
 
     readonly ringCircumference = RING_CIRCUMFERENCE;
     readonly milestones = MILESTONES;
+    readonly faceStorageLink = FACE_STORAGE_LINK;
 
     /** Completed list stays folded until the user asks for it. */
     readonly completedExpanded = signal(false);
 
-    readonly tasks = computed<OnboardingTask[]>(() => this.onboarding()?.tasks ?? []);
+    /** Every open quest, or only the next ones. */
+    readonly allExpanded = signal(false);
+
+    readonly tasks = computed<QuestRow[]>(() =>
+        (this.onboarding()?.tasks ?? []).map((task) => {
+            const quest = getQuest(task.taskId);
+            return {
+                ...task,
+                quest,
+                blocked: Boolean(quest.needsFaceStorage) && !this.faceStorage(),
+            };
+        })
+    );
 
     readonly completedQuests = computed(() =>
         this.tasks().filter((task) => task.status === 'COMPLETED')
     );
 
+    /** What can be done right away comes first. */
     readonly openQuests = computed(() =>
-        this.tasks().filter((task) => task.status !== 'COMPLETED')
+        this.tasks()
+            .filter((task) => task.status !== 'COMPLETED')
+            .sort((a, b) => Number(a.blocked) - Number(b.blocked))
     );
 
-    readonly nextQuests = computed(() => this.openQuests().slice(0, NEXT_UP_LIMIT));
+    readonly nextQuests = computed(() =>
+        this.allExpanded() ? this.openQuests() : this.openQuests().slice(0, NEXT_UP_LIMIT)
+    );
 
     readonly hiddenQuestCount = computed(() =>
         Math.max(0, this.openQuests().length - NEXT_UP_LIMIT)
@@ -101,12 +124,20 @@ export class OnboardingQuestsComponent {
         return this.progressPercentage() >= milestone;
     }
 
+    toggleAll(): void {
+        this.allExpanded.update((expanded) => !expanded);
+    }
+
     toggleCompleted(): void {
         this.completedExpanded.update((expanded) => !expanded);
     }
 
-    onOpenExplanation(task: OnboardingTask): void {
-        this.openExplanation.emit({ taskId: task.taskId, status: task.status });
+    onOpenExplanation(task: QuestRow): void {
+        this.openExplanation.emit({
+            taskId: task.taskId,
+            status: task.status,
+            ...(task.blocked && { link: FACE_STORAGE_LINK }),
+        });
     }
 
     onStartKyc(): void {

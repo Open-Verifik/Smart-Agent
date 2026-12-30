@@ -152,39 +152,8 @@ import { ApiEndpoint } from '../postman.types';
                 }
             </div>
 
-            <!-- Right: Holiday snow + Guide + Environment pill + CREDITS|x402 (+?) + Split layout toggle -->
+            <!-- Right: Guide + Environment pill + CREDITS|x402 (+?) + Split layout toggle -->
             <div class="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
-                @if (seasonalTheme.isHolidaySeason()) {
-                    <button
-                        type="button"
-                        (click)="seasonalTheme.toggleSnow()"
-                        [matTooltip]="'seasonal.snowToggle' | transloco"
-                        [attr.aria-label]="'seasonal.snowToggle' | transloco"
-                        [attr.aria-pressed]="seasonalTheme.snowEnabled()"
-                        class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-sky-300 hover:text-slate-900 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:text-white"
-                    >
-                        <mat-icon
-                            class="!h-3.5 !w-3.5 !text-[14px] text-sky-500 dark:text-sky-400"
-                            aria-hidden="true"
-                            >ac_unit</mat-icon
-                        >
-                        <span class="hidden lg:inline">{{
-                            'seasonal.snowToggle' | transloco
-                        }}</span>
-                        <span
-                            class="rounded bg-sky-500/15 px-1 text-[9.5px] font-bold text-sky-600 dark:text-sky-400"
-                            aria-hidden="true"
-                        >
-                            {{
-                                (seasonalTheme.snowEnabled()
-                                    ? 'seasonal.snowOn'
-                                    : 'seasonal.snowOff'
-                                ) | transloco
-                            }}
-                        </span>
-                    </button>
-                }
-
                 <!-- Interactive ? Guide Tour Trigger -->
                 <button
                     type="button"

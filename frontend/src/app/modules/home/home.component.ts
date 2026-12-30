@@ -1,4 +1,4 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { CommonModule, DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -34,15 +34,19 @@ import {
 } from './bring-back-offer-modal/bring-back-offer-storage';
 import { HomeGetStartedComponent } from './get-started/get-started.component';
 import { HomeNotificationBannersComponent } from './home-notification-banners/home-notification-banners.component';
-import { DashboardData, HomeService } from './home.service';
+import { DashboardData, HomeService, type UsageTotals } from './home.service';
+import { HomeOverviewComponent, type HomeNews, type HomeOffer } from './overview/home-overview.component';
 import { OnboardingQuestsComponent } from './onboarding-quests/onboarding-quests.component';
-import { OnboardingExplanationModalComponent } from './onboarding-explanation-modal/onboarding-explanation-modal.component';
-import { HomeTutorialModalComponent } from './tutorial-modal/tutorial-modal.component';
+import {
+    type OnboardingExplanationData,
+    OnboardingExplanationModalComponent,
+} from './onboarding-explanation-modal/onboarding-explanation-modal.component';
 import { UsageGlobeComponent, UsageGlobeService } from './usage-globe/usage-globe.component';
 import {
     aggregateWeeklyBuckets,
     buildTopEndpointsPodium,
     computeNiceIntegerYAxisMax,
+    dropFutureDays,
     hasWeeklyActivity,
     humanizeServiceCode,
     PodiumEntry,
@@ -50,7 +54,6 @@ import {
     ServiceDistributionItem,
 } from './home-dashboard.util';
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
-import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 
 type ShortcutAccent = 'blue' | 'sky' | 'emerald' | 'indigo' | 'zinc' | 'rose';
 type ShortcutTier = 'featured' | 'build' | 'observe' | 'billing';
@@ -183,13 +186,14 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
         MatIconModule,
         MatProgressSpinnerModule,
         NgApexchartsModule,
+        NgTemplateOutlet,
+        HomeOverviewComponent,
         RouterLink,
         TranslocoModule,
         HomeNotificationBannersComponent,
         HomeGetStartedComponent,
         OnboardingQuestsComponent,
         UsageGlobeComponent,
-        VerifikSnowfallComponent,
         HumanIdSpotlightComponent,
         SmartAccessPromoComponent,
     ],
@@ -224,9 +228,9 @@ export class HomeComponent implements OnInit {
     readonly accountEnv = inject(AccountEnvironmentService);
 
     isAuthenticated = signal(false);
-    pendingManualReviewsCount = signal(0);
+    userCredits = signal<number | null>(null);
+    accountCreatedAt = signal<string | null>(null);
     openTicketsCount = signal(0);
-    lowCreditsBalance = signal<number | null>(null);
     private readonly _homeHttp = inject(HttpClient);
     private readonly _staffPerms = inject(StaffPermissionService);
     userFirstName = signal('');
@@ -279,9 +283,16 @@ export class HomeComponent implements OnInit {
 
     welcomeCreditsAmount = computed(() => this.pendingWelcomeCredits()?.amount ?? 0);
 
-    onboarding = signal<Onboarding | null>(null);
-    verifyingTaskId = signal<string | null>(null);
-    verificationError = signal<string | null>(null);
+    /** `undefined` while it loads, `null` when it can't be loaded. */
+    onboarding = signal<Onboarding | null | undefined>(undefined);
+    /** Whether the demos that store faces run on this account. */
+    faceStorage = signal(true);
+
+    /** This month's figures: `undefined` while they load, `null` when they can't be loaded. */
+    stats = computed<UsageTotals | null | undefined>(() => {
+        if (this._homeService.countData()) return this._homeService.getAggregatedTotals();
+        return this.loading() ? undefined : null;
+    });
 
     chartWeeklyExpenses: ApexOptions | null = null;
     chartMonthlyExpenses: ApexOptions | null = null;
@@ -302,9 +313,27 @@ export class HomeComponent implements OnInit {
         () => Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
     );
 
-    bringBackExampleReceived = computed(() => {
-        const multiplier = this.bringBackOffer()?.multiplier ?? 2;
-        return 50 * multiplier;
+    /** The recharge offer of today's banners, as one line. */
+    overviewOffer = computed<HomeOffer | null>(() => {
+        const bringBack = this.bringBackOffer();
+        if (bringBack && this.showBringBackPromoBanner()) {
+            return {
+                titleKey: 'addCredits.promo.bringBack.title',
+                multiplier: bringBack.multiplier || 2,
+                expiresAt: bringBack.expiresAt,
+            };
+        }
+        const weekOne = this.weekOneUsd50Promotion();
+        return weekOne && this.showWeekOneUsd50PromoBanner()
+            ? { titleKey: 'addCredits.promo.weekOneUsd50.title', expiresAt: weekOne.expiresAt }
+            : null;
+    });
+
+    /** One piece of news at a time: closing it brings the next one. */
+    overviewNews = computed<HomeNews | null>(() => {
+        if (this.showSmartAccessPromo()) return 'smartAccess';
+        if (this.showHumanIdSpotlight()) return 'humanId';
+        return this.showWhatsNewBillingCard() ? 'billing' : null;
     });
 
     /** Combined podium: dashboard.topCodes.overall enriched with `failed` and monthly `top-sales` fallback */
@@ -527,19 +556,27 @@ export class HomeComponent implements OnInit {
         if (this.isAuthenticated()) {
             this._handleOpenNotificationsQueryParam();
 
-            this._onboardingService.verifyAllTasks().subscribe({
-                next: (res) => this.onboarding.set(res.data),
-                error: (err) => {
-                    console.error('Failed to auto-verify onboarding tasks:', err);
-                    this._onboardingService.getOnboarding().subscribe({
-                        next: (res) => this.onboarding.set(res.data),
-                        error: (e) => console.error('Failed to load onboarding progress:', e),
-                    });
-                },
-            });
+            this._onboardingService
+                .verifyAllTasks()
+                .pipe(
+                    catchError((err) => {
+                        console.error('Failed to auto-verify onboarding tasks:', err);
+                        return this._onboardingService.getOnboarding();
+                    })
+                )
+                .subscribe({
+                    next: ({ data, faceStorage }) => {
+                        this.faceStorage.set(faceStorage ?? true);
+                        this.onboarding.set(data ?? null);
+                    },
+                    error: (err) => {
+                        console.error('Failed to load onboarding progress:', err);
+                        this.onboarding.set(null);
+                    },
+                });
 
             this._loadUserData();
-            this._loadAttentionSummary();
+            this._loadOpenTickets();
         }
 
         this._installApexSvgFix();
@@ -547,24 +584,11 @@ export class HomeComponent implements OnInit {
         this._homeService.fetchStats();
     }
 
-    private _loadAttentionSummary(): void {
+    private _loadOpenTickets(): void {
         const token = typeof localStorage !== 'undefined' ? localStorage.getItem('accessToken') : null;
         if (!token) return;
         const headers = { Authorization: `Bearer ${token}` };
         const apiUrl = environment.apiUrl;
-
-        if (this._staffPerms.canAny([['smartEnrollRecords', 'read'], ['smartEnrollProjects', 'read'], ['humanAuthn', 'read']])) {
-            this._homeHttp
-                .get<{ total?: number; data?: unknown[] }>(`${apiUrl}/v2/app-registrations`, {
-                    headers,
-                    params: { where_status: 'NEEDS_MANUAL_VERIFICATION', perPage: '1', page: '1' },
-                })
-                .pipe(catchError(() => of(null)))
-                .subscribe((res) => {
-                    const count = typeof res?.total === 'number' ? res.total : res?.data?.length ?? 0;
-                    this.pendingManualReviewsCount.set(Math.max(0, count));
-                });
-        }
 
         if (this._staffPerms.can('supportTickets', 'read')) {
             this._homeHttp
@@ -613,9 +637,8 @@ export class HomeComponent implements OnInit {
 
                 this.userFirstName.set(rawName ? rawName.split(/\s+/)[0] : '');
                 const totalCredits = typeof user?.credits === 'number' ? user.credits : null;
-                this.lowCreditsBalance.set(
-                    totalCredits !== null && totalCredits < 25 ? totalCredits : null
-                );
+                this.userCredits.set(totalCredits);
+                this.accountCreatedAt.set(user?.clientCreatedAt ?? user?.createdAt ?? null);
 
                 this.canRecharge.set(typeof user?.canRecharge === 'boolean' ? user.canRecharge : undefined);
                 this.approvalRequestStatus.set(user?.approvalRequestStatus);
@@ -693,72 +716,6 @@ export class HomeComponent implements OnInit {
             return false;
         }
     }
-
-    getTotals(): { total: number; ok: number; failed: number; credits: number } {
-        return this._homeService.getAggregatedTotals();
-    }
-
-    verifyTask(taskId: string): void {
-        this.verifyingTaskId.set(taskId);
-        this.verificationError.set(null);
-        this._onboardingService.verifyTask(taskId).subscribe({
-            next: (res) => {
-                this.verifyingTaskId.set(null);
-                if (res.data?.success) {
-                    this.onboarding.set(res.data.onboarding);
-                } else {
-                    this.verificationError.set(taskId);
-                    setTimeout(() => {
-                        if (this.verificationError() === taskId) {
-                            this.verificationError.set(null);
-                        }
-                    }, 5000);
-                }
-            },
-            error: (err) => {
-                this.verifyingTaskId.set(null);
-                this.verificationError.set(taskId);
-                setTimeout(() => {
-                    if (this.verificationError() === taskId) {
-                        this.verificationError.set(null);
-                    }
-                }, 5000);
-                console.error('Failed to verify task:', err);
-            },
-        });
-    }
-
-    /** Passed by reference into the quest rail, so it must stay bound to the instance. */
-    getTaskLink = (taskId: string): string => {
-        switch (taskId) {
-            case 'test_smartcheck':
-                return '/postman';
-            case 'test_collection_demo':
-                return '/smart-enroll/demos/create-collection';
-            case 'test_add_person_demo':
-                return '/smart-enroll/demos/create-person';
-            case 'test_search_person_demo':
-                return '/smart-enroll/demos/search-person';
-            case 'test_liveness_demo':
-                return '/smart-enroll/demos/liveness';
-            case 'test_humanauthn_creation':
-                return '/smart-enroll/demos/humanid-create-qr';
-            case 'test_humanauthn_decryption':
-                return '/smart-enroll/demos/humanid-decrypt';
-            case 'test_humanauthn_preview':
-                return '/smart-enroll/demos/humanid-preview';
-            case 'subscribe_smart_access':
-                return '/smart-access/projects';
-            case 'subscribe_smart_enroll':
-                return '/smart-enroll/projects';
-            case 'add_billing_details':
-                return '/settings/billing-details';
-            case 'complete_kyc':
-                return '/home';
-            default:
-                return '/home';
-        }
-    };
 
     startKycVerification(): void {
         this.accountEnv.startCompanyVerification();
@@ -851,19 +808,12 @@ export class HomeComponent implements OnInit {
         });
     }
 
-    openTutorial(): void {
-        this._matDialog.open(HomeTutorialModalComponent, {
-            panelClass: 'tutorial-modal-dialog',
-            maxWidth: '500px',
-        });
-    }
-
-    openTaskExplanation(taskId: string, status: string): void {
+    openTaskExplanation(data: OnboardingExplanationData): void {
         this._matDialog.open(OnboardingExplanationModalComponent, {
             panelClass: 'onboarding-explanation-dialog',
             width: '100%',
             maxWidth: '512px',
-            data: { taskId, status },
+            data,
         });
     }
 
@@ -969,7 +919,7 @@ export class HomeComponent implements OnInit {
         this.chartDistribution = data.distribution
             ? this._buildDistributionDonut(data.distribution, theme)
             : null;
-        this.chartUsageLine = data.topCodes ? this._buildUsageBars(data.topCodes, theme) : null;
+        this.chartUsageLine = data.topCodes ? this._buildUsageBars(dropFutureDays(data.topCodes), theme) : null;
     }
 
     private _buildExpenseSparkline(

@@ -177,7 +177,7 @@
                     <span
                         class="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white"
                     >
-                        {{ 'subscriptionPlans.save20' | transloco }}
+                        {{ 'subscriptionPlans.yearlySaving' | transloco }}
                     </span>
                 </button>
             </div>
@@ -846,6 +846,8 @@
             <app-unified-pricing-matrix
                 [focus]="productRatesTab()"
                 [isPublic]="!isAuthenticated()"
+                [features]="catalogFeatures()"
+                [plans]="rawPlans()"
                 (tabChange)="productRatesTab.set($event)"
             ></app-unified-pricing-matrix>
         </section>

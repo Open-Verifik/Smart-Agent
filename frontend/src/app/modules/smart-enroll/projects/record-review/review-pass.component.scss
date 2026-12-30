@@ -1,0 +1,175 @@
+:host {
+    display: block;
+    line-height: 1.45;
+    container: pass / inline-size;
+}
+
+/* White paper on color in both schemes: blue while it waits, green when approved, black when declined. */
+.field {
+    --field: #2440ff;
+    --shadow: #1a30c9;
+
+    padding: 20px;
+    background: var(--field);
+    color: #fff;
+}
+
+.field--approved {
+    --field: #1f7a3d;
+    --shadow: #155a2c;
+}
+
+.field--declined {
+    --field: #0b0b0c;
+    --shadow: #3a3b40;
+}
+
+.pass {
+    margin-right: 6px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff;
+    color: #0b0b0c;
+    box-shadow: 6px 7px 0 var(--shadow);
+}
+
+.pass__person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pass__photo {
+    flex: none;
+    width: 70px;
+    height: 82px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #e9ebf0;
+    cursor: zoom-in;
+
+    &:focus-visible {
+        outline: 3px solid #2440ff;
+        outline-offset: 2px;
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.pass__who {
+    min-width: 0;
+}
+
+.pass__name {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.pass__sent {
+    margin-top: 4px;
+    color: #5a5d66;
+    font-size: 13px;
+}
+
+.seals {
+    display: grid;
+    grid-template-columns: repeat(var(--seals, 3), minmax(0, 1fr));
+    gap: 10px 4px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e6e6e8;
+
+    li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        color: #1f7a3d;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    li.seal--open {
+        color: #0b0b0c;
+    }
+
+    svg {
+        width: 38px;
+    }
+}
+
+.seal__shape {
+    fill: #1f7a3d;
+    stroke: #1f7a3d;
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.seal__shape--accepted {
+    fill: #fff;
+    stroke-width: 2.5;
+}
+
+.seal__check,
+.seal__mark {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.seal__check--accepted {
+    stroke: #1f7a3d;
+}
+
+.seal__mark {
+    stroke: #0b0b0c;
+}
+
+.seal__ring {
+    fill: #fff;
+    stroke: #0b0b0c;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4.4;
+}
+
+.words {
+    margin-top: 22px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.words__outcome {
+    margin-bottom: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+/* Between a phone and a wide window the card is wide, so the words go next to the pass. */
+@container pass (min-width: 560px) {
+    .field {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .pass {
+        flex: 0 0 360px;
+    }
+
+    .words {
+        margin-top: 0;
+        font-size: 15px;
+    }
+}

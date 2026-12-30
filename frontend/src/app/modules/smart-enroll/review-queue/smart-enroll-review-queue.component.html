@@ -4,8 +4,8 @@
         <div>
             <div class="mb-1.5 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 <span>{{ 'reviewQueue.eyebrow' | transloco }}</span>
-                <span class="text-zinc-300 dark:text-zinc-700">·</span>
-                <span class="font-mono text-[11px]">{{ 'reviewQueue.shortcutsHint' | transloco }}</span>
+                <span class="hidden text-zinc-300 dark:text-zinc-700 md:inline">·</span>
+                <span class="hidden font-mono text-[11px] md:inline">{{ 'reviewQueue.shortcutsHint' | transloco }}</span>
             </div>
             <div class="flex items-center gap-2.5">
                 <h1 class="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
@@ -252,7 +252,7 @@
                                     <button
                                         type="button"
                                         (click)="$event.stopPropagation(); openItem(item)"
-                                        class="inline-flex h-7 items-center gap-1 rounded-md bg-zinc-950 px-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                                        class="rq-review inline-flex h-7 items-center justify-center gap-1 rounded-md bg-zinc-950 px-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                                     >
                                         <span>{{ 'reviewQueue.review' | transloco }}</span>
                                         <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">arrow_forward</mat-icon>

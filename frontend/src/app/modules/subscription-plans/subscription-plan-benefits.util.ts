@@ -77,12 +77,12 @@ export type FormattedBenefitRow = {
 };
 
 /**
- * Maps changesInPrices to display rows; skips non-meaningful apiRequest rows.
+ * Maps changesInPrices to display rows; skips what the plan has switched off and non-meaningful apiRequest rows.
  */
 export const formatBenefitRowsFromChanges = (changes: ChangesInPrice[]): FormattedBenefitRow[] => {
     return (changes || [])
         .map((change): FormattedBenefitRow | null => {
-            if (!isMeaningfulPriceChangeRow(change)) {
+            if (change.active === false || !isMeaningfulPriceChangeRow(change)) {
                 return null;
             }
             if (change.group || change.baseCategory) {

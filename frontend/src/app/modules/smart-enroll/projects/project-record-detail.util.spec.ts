@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 import {
     buildRecordChecklist,
+    currentReviewerDecision,
     humanizeDocumentFieldValue,
     resolveRecordVerdict,
     resolveTabDotTone,
@@ -95,6 +96,20 @@ describe('project-record-detail.util', () => {
         expect(judge('COMPLETED', { nameState: null }).row('names')).toBeUndefined();
     });
 
+    it('says a check never ran once the sign-up is finished, and pending only while it can still run', () => {
+        const never: Partial<RecordChecklistInputs> = { nameState: 'pending', humanIdIssued: false };
+        const notChecked = { tone: 'pending', detail: { key: 'smartEnrollProjects.records.stageState.notChecked' } };
+
+        expect(judge('COMPLETED', never).row('names')).toMatchObject(notChecked);
+        expect(judge('EXPIRED', never).row('names')).toMatchObject(notChecked);
+        expect(judge('COMPLETED', never).row('humanId')).toMatchObject({
+            tone: 'pending',
+            detail: { key: 'smartEnrollProjects.recordDetail.checklist.humanIdNotIssued' },
+        });
+        expect(judge('ONGOING', never).row('names')?.detail).toBeUndefined();
+        expect(judge('COMPLETED', never).verdict.tone).toBe('ok');
+    });
+
     it('credits a reviewer only for the status they set', () => {
         const byStatus = { manualReviewLog: [{ reviewType: 'status', newStatus: 'COMPLETED' }] } as Partial<AppRegistrationDetail>;
         const byNames = { manualReviewLog: [{ reviewType: 'names', newStatus: 'COMPLETED' }] } as Partial<AppRegistrationDetail>;
@@ -129,5 +144,19 @@ describe('project-record-detail.util', () => {
                 nameState: 'ok',
             })
         ).toBeNull();
+    });
+});
+
+describe('currentReviewerDecision', () => {
+    const withLog = (status: string, manualReviewLog: unknown[]) =>
+        ({ status, manualReviewLog }) as unknown as Parameters<typeof currentReviewerDecision>[0];
+
+    it('gives the last status decision while it still holds, and skips name decisions', () => {
+        const approved = { newStatus: 'COMPLETED', note: 'ok' };
+        const names = { reviewType: 'names', newStatus: 'COMPLETED' };
+        expect(currentReviewerDecision(withLog('COMPLETED', [{ newStatus: 'FAILED' }, approved, names]))).toBe(approved);
+        expect(currentReviewerDecision(withLog('NEEDS_MANUAL_VERIFICATION', [approved]))).toBeNull();
+        expect(currentReviewerDecision(withLog('COMPLETED', []))).toBeNull();
+        expect(currentReviewerDecision(null)).toBeNull();
     });
 });

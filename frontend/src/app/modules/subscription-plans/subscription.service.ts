@@ -98,6 +98,13 @@ export class SubscriptionService {
         });
     }
 
+    /** Products the account used in one calendar year, with how many times each. */
+    getProductUse(year: number): Observable<{ data?: { _id: string; total: number }[] }> {
+        return this._httpWrapper.sendRequest('get', `${this.baseUrl}/v2/api-requests/top-sales`, {
+            year: year.toString(),
+        });
+    }
+
     /**
      * Get payment cards
      */

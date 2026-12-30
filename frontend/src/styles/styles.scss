@@ -265,3 +265,26 @@ router-outlet + * {
         transform: none;
     }
 }
+
+/* The decision bar sticks to the bottom of the window. `hidden` on the page's wrappers would make each
+   of them the bar's scroll area, and `clip` cuts the same content without doing that. */
+body.has-decision-bar {
+    project-record-detail,
+    :has(> project-record-detail),
+    :has(> * > project-record-detail) {
+        overflow: clip !important;
+    }
+
+    /* Fills the window when the sign-up is short, so the bar stays at the bottom. */
+    project-record-detail {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+    }
+}
+
+/* Same for the blue panel that stays next to a list while the list scrolls. */
+:is(.overflow-hidden, router-outlet + *):has(request-history, template-catalog, template-version),
+router-outlet + :is(request-history, template-catalog, template-version) {
+    overflow: clip !important;
+}

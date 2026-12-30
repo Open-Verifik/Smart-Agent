@@ -30,6 +30,8 @@ describe('check-list-taxonomy', () => {
         expect(featureMatchesCountries('Chile', ['Colombia'])).toBe(false);
         expect(featureMatchesCountries('Colombia', ['Colombia', 'Chile'])).toBe(true);
         expect(featureMatchesCountries('world', ['Argentina'])).toBe(false);
+        expect(featureMatchesCountries('República Dominicana', ['Dominican Republic'])).toBe(true);
+        expect(featureMatchesCountries('United Kingdom', ['UK'])).toBe(true);
         expect(
             isWorldBackgroundCheck({ country: 'world', category: 'BACKGROUND_CHECK' })
         ).toBe(true);

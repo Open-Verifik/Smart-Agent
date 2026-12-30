@@ -1,0 +1,238 @@
+/* Pages with a list next to a blue panel: document templates and request history. */
+:host {
+    --ink: #0b0b0c;
+    --soft: #5a5d66;
+    --line: #e3e4e8;
+    --paper: #fff;
+    --blue: #2440ff;
+    --tint: #f1f3ff;
+    --red: #b42318;
+
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1192px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    /* The menu can be open or closed, so the page follows its own width and not the window's. */
+    container-type: inline-size;
+}
+
+:host-context(.dark) {
+    --ink: #fafafa;
+    --soft: #a6a8b0;
+    --line: #2c2d33;
+    --paper: #111114;
+    --blue: #8c9bff;
+    --tint: #181b33;
+    --red: #ff9b8f;
+}
+
+svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+
+    /* Lines end between words, also where words have no spaces around them. */
+    &:lang(ko) {
+        word-break: keep-all;
+    }
+
+    &:lang(ja) {
+        word-break: auto-phrase;
+    }
+}
+
+.link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 44px;
+    color: var(--blue);
+    font-weight: 600;
+    text-align: left;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
+.back {
+    gap: 8px;
+    min-width: 0;
+    color: var(--ink);
+    font-size: 16px;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 6px 28px;
+    border-radius: 12px;
+    background: #2440ff;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+
+    &:hover {
+        background: #1a30c9;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
+.link:focus-visible,
+.button:focus-visible {
+    border-radius: 12px;
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.top {
+    display: grid;
+    gap: 14px;
+}
+
+/* Above the title on a phone, as on the other redesigned screens. */
+.top__switch {
+    order: -1;
+}
+
+.desk {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.panel {
+    min-width: 0;
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+.notice {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 28px 20px 32px;
+
+    p {
+        color: var(--soft);
+        font-size: 16px;
+    }
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--line);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: turn 0.9s linear infinite;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 4s;
+    }
+}
+
+/* White on blue in both schemes. */
+.side {
+    min-width: 0;
+    padding: 24px 28px 26px 20px;
+    border-radius: 18px;
+    background: #2440ff;
+    color: #fff;
+}
+
+.side__name {
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+
+    b {
+        display: block;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+}
+
+@container (min-width: 700px) {
+    .top {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .top__switch {
+        order: 0;
+        min-width: 232px;
+    }
+
+    h1 {
+        font-size: 38px;
+    }
+}
+
+@container (min-width: 900px) {
+    .desk {
+        grid-template-columns: minmax(0, 1fr) 412px;
+        gap: 22px;
+        align-items: start;
+        margin-top: 24px;
+    }
+
+    .panel,
+    .side {
+        border-radius: 20px;
+    }
+
+    .side {
+        padding: 32px 40px 30px 32px;
+    }
+}
+
+@media (min-width: 960px) {
+    :host {
+        padding: 36px 32px 56px;
+    }
+}

@@ -417,6 +417,7 @@ const DOCUMENT_FAILURE_REASONS = new Set([
     'document_number_is_not_extracted',
     'document_sides_mismatch',
     'document_liveness_failed',
+    'document_type_mismatch',
     'document_type_not_detected',
     'existing_document_validation_with_document_number',
     'image_is_required',
@@ -746,6 +747,9 @@ const TYPED_NAME_MISMATCH = 'typed_name_mismatch';
 /** Below this the typed name shares little with the registry. 50 to 79% is mostly a missing second name. */
 const TYPED_NAME_REVIEW_PERCENT = 50;
 
+/** Value the server saves when the name was found on an international list, which is searched by name only. */
+const INTERNATIONAL_LIST_HIT = 'international_list_hit';
+
 const hasTypedNameMismatch = (record: AppRegistrationDetail | null): boolean =>
     record?.manualReviewReason === TYPED_NAME_MISMATCH && manualNameReviewDecision(record) !== 'match';
 
@@ -838,6 +842,17 @@ export const resolveBackgroundCheck = (record: AppRegistrationDetail | null): Ba
     const answered = sources.filter((source) => source?.success === true).length;
 
     return answered < sources.length ? { state: 'incomplete', answered, total: sources.length } : { state: 'clean' };
+};
+
+/** Records found by the country's own sources, which answer by ID number and not by name. */
+const hasLocalRecords = (record: AppRegistrationDetail): boolean => {
+    const local = (
+        record.documentValidation as {
+            criminalData?: { local?: { foundRecords?: boolean; sources?: Record<string, { foundRecords?: boolean } | null> } };
+        } | null
+    )?.criminalData?.local;
+
+    return !!local?.foundRecords || Object.values(local?.sources ?? {}).some((source) => source?.foundRecords);
 };
 
 export const buildManualVerificationReasons = (record: AppRegistrationDetail | null): ManualVerificationReason[] => {
@@ -934,6 +949,7 @@ export const buildManualVerificationReasons = (record: AppRegistrationDetail | n
         reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.typedNameMismatch' });
     }
 
+    const listHit = record.manualReviewReason === INTERNATIONAL_LIST_HIT;
     const background = resolveBackgroundCheck(record);
     if (background.state === 'notRun') {
         reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.backgroundNotRun' });
@@ -942,9 +958,10 @@ export const buildManualVerificationReasons = (record: AppRegistrationDetail | n
             key: 'smartEnrollProjects.recordDetail.manualReason.backgroundIncomplete',
             params: { answered: background.answered, total: background.total },
         });
-    } else if (background.state === 'recordsFound') {
+    } else if (background.state === 'recordsFound' && (!listHit || hasLocalRecords(record))) {
         reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.backgroundRecordsFound' });
     }
+    if (listHit) reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.listHit' });
 
     // Better to say that nothing was saved than to leave the reviewer looking for a reason.
     if (!reasons.length) reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.notRecorded' });
