@@ -16437,6 +16437,8 @@
             "PEP": "特别居留许可 (PEP)",
             "PPT": "临时保护许可 (PPT)"
         },
+        "issueDate": "签发日期（可选）",
+        "issueDateHint": "填写后，报告还会核查警方纠正措施（RNMC）。",
         "oneSource": "1 个来源",
         "sources": "{{count}} 个来源",
         "get": "以 {{price}} 获取报告",
@@ -16449,6 +16451,21 @@
         "sampleFailed": "无法加载示例。请关闭后重试。",
         "close": "关闭",
         "missing": "请填写空白栏以获取报告。",
+        "wrong": {
+            "plate": "车牌不正确。汽车为3个字母加3个数字，摩托车为3个字母、2个数字加1个字母。",
+            "number": "证件号码不正确。请检查后重试。",
+            "dni": "DNI为8位数字。",
+            "residentCard": "外国居民证为9个字符。",
+            "date": "日期不正确。请检查后重试。"
+        },
+        "stopped": {
+            "vehicle": "未找到符合这些信息的车辆，因此没有查询其他来源，也未收费。请检查后重试。",
+            "citizen": "未找到持有该证件的人，因此没有查询其他来源，也未收费。请检查后重试。",
+            "company": "未找到该税号的企业，因此没有查询其他来源，也未收费。请检查后重试。",
+            "owner": "该证件不属于现任车主，因此没有查询其他来源，也未收费。请检查，或选择只需车牌的完整报告。",
+            "source": "官方登记机构没有响应，因此没有查询其他来源，也未收费。请几分钟后重试。",
+            "details": "官方登记机构不接受所填写的信息，因此没有查询其他来源，也未收费。请检查后重试。"
+        },
         "credits": "获取此报告还差 {{amount}} 额度。",
         "addCredits": "充值额度",
         "newPrice": "此报告的价格现为 {{amount}}。如接受，请再次点击按钮。",
@@ -16493,7 +16510,7 @@
             "co_citizen_full": "用于合规：增加制裁名单、公职人员和新闻",
             "co_vehicle_basic": "RUNT 官方登记信息",
             "co_vehicle_standard": "罚款、事故、理赔和市场价值",
-            "co_vehicle_full": "标准版全部内容，另加历任车主",
+            "co_vehicle_full": "只需车牌：包含标准的全部内容，另加历任车主",
             "co_company_basic": "DIAN 登记的税号和法定名称",
             "co_company_standard": "用于新供应商：开票情况和国家债务",
             "co_company_full": "用于合规：增加三家监管机构",
@@ -16511,7 +16528,7 @@
             "judicial_disciplinary": "法院和纪律处分记录",
             "financial_risk": "国家债务人",
             "labor_social": "医疗保险",
-            "compliance_local": "监狱记录、新闻和政府合同",
+            "compliance_local": "监狱记录、公职、新闻和政府合同",
             "pep_screening": "公职人员和新闻",
             "politically_exposed": "公职",
             "global_sanctions_core": "制裁名单：OFAC、联合国、欧盟、英国、国际刑警",
@@ -16531,7 +16548,11 @@
             "inspection_capture": "年检和扣押令",
             "background": "背景和官方记录",
             "watchlists_media": "观察名单和新闻",
-            "other": "其他来源"
+            "other": "其他来源",
+            "corrective_measures": "警方纠正措施（RNMC）",
+            "disciplinary": "纪律和财务责任记录",
+            "positions_news_contracts": "公职、新闻和政府合同",
+            "news": "关于此人的新闻"
         }
     },
     "scanResult": {
