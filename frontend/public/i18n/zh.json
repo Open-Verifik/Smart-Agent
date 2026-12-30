@@ -16879,5 +16879,169 @@
                 "open": "查看"
             }
         }
+    },
+    "requestHistory": {
+        "title": "请求历史",
+        "sub30": "您的团队过去 30 天的请求内容，以及每次答复的费用。",
+        "sub": "您的团队的请求内容，以及每次答复的费用。",
+        "figures": {
+            "label": "显示",
+            "all": "所有请求",
+            "success": "已答复",
+            "failed": "失败",
+            "cost": "费用"
+        },
+        "search": "车牌、证件号或服务",
+        "clear": "清除搜索",
+        "period": {
+            "label": "时间段",
+            "today": "今天",
+            "last_7": "过去 7 天",
+            "last_30": "过去 30 天",
+            "this_month": "本月",
+            "last_month": "上个月",
+            "custom": "选择日期",
+            "all": "全部时间"
+        },
+        "from": "从",
+        "to": "到",
+        "filters": "筛选",
+        "filter": {
+            "status": "结果",
+            "service": "服务",
+            "country": "国家",
+            "costCenter": "成本中心",
+            "team": "团队",
+            "any": "全部",
+            "pending": "未保存答复",
+            "clear": "清除筛选"
+        },
+        "download": "下载",
+        "downloading": "正在下载",
+        "day": {
+            "today": "今天",
+            "yesterday": "昨天"
+        },
+        "count": {
+            "one": "1 个请求",
+            "many": "{{count}} 个请求"
+        },
+        "found": {
+            "none": "未找到“{{query}}”",
+            "one": "关于 {{query}} 的 1 个请求",
+            "many": "关于 {{query}} 的 {{count}} 个请求"
+        },
+        "inARow": "连续 {{count}} 次",
+        "photo": "照片",
+        "reason": {
+            "noAnswer": "数据源未响应",
+            "unavailable": "数据源不可用",
+            "notFound": "未找到记录",
+            "photo": "无法读取照片",
+            "input": "请求中有信息不正确",
+            "credits": "余额不足",
+            "access": "无权使用此服务",
+            "tooMany": "同时请求过多",
+            "ours": "我们这边出了问题",
+            "other": "无法答复",
+            "pending": "未保存答复"
+        },
+        "head": {
+            "answered": "已答复",
+            "answeredIn": "{{time}}内答复",
+            "noAnswer": "数据源未响应",
+            "unavailable": "数据源不可用",
+            "notFound": "未找到记录",
+            "photo": "无法读取照片",
+            "input": "请求中有信息不正确",
+            "credits": "余额不足",
+            "access": "无权使用此服务",
+            "tooMany": "同时请求过多",
+            "ours": "我们这边出了问题",
+            "other": "无法答复",
+            "pending": "未保存任何答复"
+        },
+        "text": {
+            "noAnswer": "我们等待了{{time}}，但没有收到响应。",
+            "unavailable": "请稍后重试。",
+            "notFound": "数据源已响应，但没有与这些信息相符的记录。",
+            "photo": "请使用更清晰、能看到整张证件的照片重试。",
+            "input": "请检查下方信息后重新请求。",
+            "credits": "请充值后重新请求。",
+            "access": "请向账户所有者申请权限。",
+            "tooMany": "请稍等片刻后重新请求。",
+            "ours": "请重试。如果仍然失败，请联系我们。",
+            "other": "请检查下方信息后重新请求。",
+            "pending": "请求仍在等待，或其答复未被保存。"
+        },
+        "notChargedText": "未向您收费。",
+        "seconds": "{{count}} 秒",
+        "someTime": "一段时间",
+        "asked": "您的请求",
+        "cameBack": "返回的内容",
+        "cost": "费用",
+        "credits": "余额",
+        "gone": "答复已不再保存。",
+        "detailFailed": "无法加载答复。",
+        "notCharged": "未收费",
+        "example": "示例",
+        "exampleText": "沙盒模式的示例，未使用余额。",
+        "again": "重新请求",
+        "tryAgain": "重试",
+        "full": "查看完整答复",
+        "short": "收起",
+        "onlyFailed": "仅看此服务的失败请求",
+        "api": "API：",
+        "copy": "复制",
+        "copied": "已复制",
+        "service": {
+            "title": "此服务（{{period}}）",
+            "requests": "请求",
+            "failed": "失败"
+        },
+        "records": {
+            "none": "无",
+            "one": "1 条记录",
+            "many": "{{count}} 条记录"
+        },
+        "yes": "是",
+        "no": "否",
+        "more": "显示更多",
+        "services": "最常用的服务",
+        "failedCount": "{{count}} 个失败",
+        "x402": {
+            "title": "使用余额支付。",
+            "text": "使用钱包 (x402) 支付的请求在单独的列表中。",
+            "link": "查看"
+        },
+        "loading": "正在加载请求",
+        "loadFailed": "无法加载请求",
+        "loadFailedText": "请检查网络连接后重试。",
+        "tooLong": "搜索范围太大",
+        "tooLongText": "请选择更短的时间段后重新搜索。",
+        "none": "没有请求",
+        "noneText": "请尝试其他时间段或筛选条件。",
+        "browse": "查看服务",
+        "field": {
+            "document": "证件",
+            "documentNumber": "证件号码",
+            "documentType": "证件类型",
+            "plate": "车牌",
+            "vin": "车架号",
+            "licenseNumber": "驾驶证号",
+            "fullName": "全名",
+            "name": "名称",
+            "firstName": "名",
+            "lastName": "姓",
+            "businessName": "公司",
+            "dateOfBirth": "出生日期",
+            "folio": "编号",
+            "phone": "电话",
+            "email": "邮箱",
+            "country": "国家",
+            "city": "城市",
+            "status": "状态",
+            "photo": "照片"
+        }
     }
 }

@@ -42,7 +42,10 @@ type Problem = '' | 'nameNeeded' | 'fieldNeeded' | 'saveFailed';
     standalone: true,
     imports: [CopyCodeComponent, DesignSwitchComponent, DocumentSampleComponent, TranslocoPipe],
     templateUrl: './template-version.component.html',
-    styleUrls: ['../templates-page.scss', './template-version.component.scss'],
+    styleUrls: [
+        '../../../../../core/screen-design/list-and-panel.scss',
+        './template-version.component.scss',
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplateVersionComponent {

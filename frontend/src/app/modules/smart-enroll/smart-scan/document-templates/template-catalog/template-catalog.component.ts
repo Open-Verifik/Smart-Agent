@@ -1,12 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
     ElementRef,
     inject,
-    Injector,
     input,
     output,
     signal,
@@ -15,6 +13,7 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { InPlaceService } from 'app/core/screen-design/in-place.service';
 import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { SmartScanService } from '../../smart-scan.service';
@@ -60,13 +59,16 @@ interface CountryRow {
         TranslocoPipe,
     ],
     templateUrl: './template-catalog.component.html',
-    styleUrls: ['../templates-page.scss', './template-catalog.component.scss'],
+    styleUrls: [
+        '../../../../../core/screen-design/list-and-panel.scss',
+        './template-catalog.component.scss',
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplateCatalogComponent {
     private readonly _router = inject(Router);
     private readonly _route = inject(ActivatedRoute);
-    private readonly _injector = inject(Injector);
+    private readonly _place = inject(InPlaceService);
     private readonly _scans = inject(SmartScanService);
     readonly words = inject(TemplateWordsService);
 
@@ -289,21 +291,17 @@ export class TemplateCatalogComponent {
     }
 
     openCountryRow(key: string): void {
-        this._go({ country: key, document: null }).then(() =>
-            this._show(() => document.getElementById('open-country'))
-        );
+        this._go({ country: key, document: null }, () => document.getElementById('open-country'));
     }
 
     choose(card: CatalogCard): void {
         // Only a narrow page swaps the list for the ID, and only there the way back is on the page.
-        this._go({ document: card.id }).then(() => this._show(() => this._back()?.nativeElement));
+        this._go({ document: card.id }, () => this._back()?.nativeElement);
     }
 
     backToList(): void {
         const id = this.asked()?.id;
-        this._go({ document: null }).then(() =>
-            this._show(() => (id ? document.getElementById(`doc-${id}`) : null))
-        );
+        this._go({ document: null }, () => (id ? document.getElementById(`doc-${id}`) : null));
     }
 
     scan(card: CatalogCard): void {
@@ -351,23 +349,10 @@ export class TemplateCatalogComponent {
         };
     }
 
-    private _show(element: () => HTMLElement | null | undefined): void {
-        afterNextRender(
-            () => {
-                const target = element();
-                if (!target?.offsetParent) return;
-                target.focus({ preventScroll: true });
-                target.scrollIntoView({ block: 'center' });
-            },
-            { injector: this._injector }
-        );
-    }
-
-    private _go(queryParams: Record<string, string | null>): Promise<boolean> {
-        return this._router.navigate([], {
-            relativeTo: this._route,
-            queryParams,
-            queryParamsHandling: 'merge',
-        });
+    private _go(
+        queryParams: Record<string, string | null>,
+        target?: () => HTMLElement | null | undefined
+    ): void {
+        this._place.go(this._route, queryParams, target);
     }
 }

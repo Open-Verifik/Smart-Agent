@@ -16879,5 +16879,169 @@
                 "open": "Ver"
             }
         }
+    },
+    "requestHistory": {
+        "title": "Histórico de consultas",
+        "sub30": "O que sua equipe consultou nos últimos 30 dias e quanto custou cada resposta.",
+        "sub": "O que sua equipe consultou e quanto custou cada resposta.",
+        "figures": {
+            "label": "Mostrar",
+            "all": "Todas",
+            "success": "Com resposta",
+            "failed": "Com falha",
+            "cost": "Custo"
+        },
+        "search": "Placa, documento ou serviço",
+        "clear": "Limpar a busca",
+        "period": {
+            "label": "Período",
+            "today": "Hoje",
+            "last_7": "Últimos 7 dias",
+            "last_30": "Últimos 30 dias",
+            "this_month": "Este mês",
+            "last_month": "Mês passado",
+            "custom": "Escolher as datas",
+            "all": "Todo o período"
+        },
+        "from": "De",
+        "to": "Até",
+        "filters": "Filtros",
+        "filter": {
+            "status": "Resultado",
+            "service": "Serviço",
+            "country": "País",
+            "costCenter": "Centro de custo",
+            "team": "Equipe",
+            "any": "Todos",
+            "pending": "Sem resposta salva",
+            "clear": "Limpar filtros"
+        },
+        "download": "Baixar",
+        "downloading": "Baixando",
+        "day": {
+            "today": "Hoje",
+            "yesterday": "Ontem"
+        },
+        "count": {
+            "one": "1 consulta",
+            "many": "{{count}} consultas"
+        },
+        "found": {
+            "none": "Nada encontrado para “{{query}}”",
+            "one": "1 consulta sobre {{query}}",
+            "many": "{{count}} consultas sobre {{query}}"
+        },
+        "inARow": "{{count}} vezes seguidas",
+        "photo": "Foto",
+        "reason": {
+            "noAnswer": "a fonte não respondeu",
+            "unavailable": "a fonte não está disponível",
+            "notFound": "nenhum registro encontrado",
+            "photo": "não foi possível ler a foto",
+            "input": "havia um dado incorreto na consulta",
+            "credits": "créditos insuficientes",
+            "access": "sem acesso a este serviço",
+            "tooMany": "consultas demais ao mesmo tempo",
+            "ours": "algo falhou do nosso lado",
+            "other": "não foi possível responder",
+            "pending": "sem resposta salva"
+        },
+        "head": {
+            "answered": "Respondida",
+            "answeredIn": "Respondida em {{time}}",
+            "noAnswer": "A fonte não respondeu",
+            "unavailable": "A fonte não está disponível",
+            "notFound": "Nenhum registro encontrado",
+            "photo": "Não foi possível ler a foto",
+            "input": "Havia um dado incorreto na consulta",
+            "credits": "Não havia créditos suficientes",
+            "access": "Sem acesso a este serviço",
+            "tooMany": "Consultas demais ao mesmo tempo",
+            "ours": "Algo falhou do nosso lado",
+            "other": "Não foi possível responder",
+            "pending": "Nenhuma resposta foi salva"
+        },
+        "text": {
+            "noAnswer": "Esperamos {{time}} e ela não respondeu.",
+            "unavailable": "Tente mais tarde.",
+            "notFound": "A fonte respondeu, mas não tem nada com esses dados.",
+            "photo": "Tente uma foto mais nítida que mostre o documento inteiro.",
+            "input": "Confira os dados abaixo e consulte de novo.",
+            "credits": "Adicione créditos e consulte de novo.",
+            "access": "Peça acesso ao dono da conta.",
+            "tooMany": "Espere um momento e consulte de novo.",
+            "ours": "Tente de novo. Se continuar falhando, escreva para nós.",
+            "other": "Confira os dados abaixo e consulte de novo.",
+            "pending": "A consulta ainda está em espera ou a resposta não foi salva."
+        },
+        "notChargedText": "Você não foi cobrado.",
+        "seconds": "{{count}} segundos",
+        "someTime": "um tempo",
+        "asked": "O que você consultou",
+        "cameBack": "O que voltou",
+        "cost": "Quanto custou",
+        "credits": "Créditos",
+        "gone": "A resposta não está mais salva.",
+        "detailFailed": "Não foi possível carregar a resposta.",
+        "notCharged": "Não cobrada",
+        "example": "Exemplo",
+        "exampleText": "Um exemplo do modo Sandbox. Nenhum crédito foi usado.",
+        "again": "Consultar de novo",
+        "tryAgain": "Tentar de novo",
+        "full": "Ver a resposta completa",
+        "short": "Ver menos",
+        "onlyFailed": "Só as que falharam neste serviço",
+        "api": "Para a API:",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "service": {
+            "title": "Este serviço ({{period}})",
+            "requests": "Consultas",
+            "failed": "Com falha"
+        },
+        "records": {
+            "none": "Nenhum",
+            "one": "1 registro",
+            "many": "{{count}} registros"
+        },
+        "yes": "Sim",
+        "no": "Não",
+        "more": "Ver mais",
+        "services": "Serviços mais usados",
+        "failedCount": "{{count}} com falha",
+        "x402": {
+            "title": "Pagas com créditos.",
+            "text": "As consultas pagas com uma carteira (x402) ficam em uma lista própria.",
+            "link": "Ver"
+        },
+        "loading": "Buscando as consultas",
+        "loadFailed": "Não foi possível carregar as consultas",
+        "loadFailedText": "Verifique sua conexão e tente de novo.",
+        "tooLong": "É muita coisa para buscar",
+        "tooLongText": "Escolha um período mais curto e busque de novo.",
+        "none": "Nenhuma consulta aqui",
+        "noneText": "Tente outro período ou outros filtros.",
+        "browse": "Ver os serviços",
+        "field": {
+            "document": "Documento",
+            "documentNumber": "Número do documento",
+            "documentType": "Tipo de documento",
+            "plate": "Placa",
+            "vin": "Chassi",
+            "licenseNumber": "Número da carteira",
+            "fullName": "Nome completo",
+            "name": "Nome",
+            "firstName": "Nome",
+            "lastName": "Sobrenome",
+            "businessName": "Empresa",
+            "dateOfBirth": "Data de nascimento",
+            "folio": "Folio",
+            "phone": "Telefone",
+            "email": "E-mail",
+            "country": "País",
+            "city": "Cidade",
+            "status": "Situação",
+            "photo": "Foto"
+        }
     }
 }

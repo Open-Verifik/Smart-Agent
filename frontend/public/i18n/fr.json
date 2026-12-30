@@ -16879,5 +16879,169 @@
                 "open": "Les voir"
             }
         }
+    },
+    "requestHistory": {
+        "title": "Historique des requêtes",
+        "sub30": "Ce que votre équipe a demandé ces 30 derniers jours, et le coût de chaque réponse.",
+        "sub": "Ce que votre équipe a demandé, et le coût de chaque réponse.",
+        "figures": {
+            "label": "Afficher",
+            "all": "Toutes",
+            "success": "Avec réponse",
+            "failed": "Échouées",
+            "cost": "Coût"
+        },
+        "search": "Plaque, document ou service",
+        "clear": "Effacer la recherche",
+        "period": {
+            "label": "Période",
+            "today": "Aujourd’hui",
+            "last_7": "7 derniers jours",
+            "last_30": "30 derniers jours",
+            "this_month": "Ce mois-ci",
+            "last_month": "Le mois dernier",
+            "custom": "Choisir les dates",
+            "all": "Depuis le début"
+        },
+        "from": "Du",
+        "to": "Au",
+        "filters": "Filtres",
+        "filter": {
+            "status": "Résultat",
+            "service": "Service",
+            "country": "Pays",
+            "costCenter": "Centre de coûts",
+            "team": "Équipe",
+            "any": "Tous",
+            "pending": "Sans réponse enregistrée",
+            "clear": "Effacer les filtres"
+        },
+        "download": "Télécharger",
+        "downloading": "Téléchargement",
+        "day": {
+            "today": "Aujourd’hui",
+            "yesterday": "Hier"
+        },
+        "count": {
+            "one": "1 requête",
+            "many": "{{count}} requêtes"
+        },
+        "found": {
+            "none": "Aucun résultat pour « {{query}} »",
+            "one": "1 requête sur {{query}}",
+            "many": "{{count}} requêtes sur {{query}}"
+        },
+        "inARow": "{{count}} fois de suite",
+        "photo": "Photo",
+        "reason": {
+            "noAnswer": "la source n’a pas répondu",
+            "unavailable": "la source n’est pas disponible",
+            "notFound": "aucun enregistrement trouvé",
+            "photo": "la photo n’a pas pu être lue",
+            "input": "une donnée de la requête était incorrecte",
+            "credits": "crédits insuffisants",
+            "access": "pas d’accès à ce service",
+            "tooMany": "trop de requêtes à la fois",
+            "ours": "une erreur est survenue de notre côté",
+            "other": "aucune réponse n’a pu être donnée",
+            "pending": "sans réponse enregistrée"
+        },
+        "head": {
+            "answered": "Réponse reçue",
+            "answeredIn": "Réponse en {{time}}",
+            "noAnswer": "La source n’a pas répondu",
+            "unavailable": "La source n’est pas disponible",
+            "notFound": "Aucun enregistrement trouvé",
+            "photo": "La photo n’a pas pu être lue",
+            "input": "Une donnée de la requête était incorrecte",
+            "credits": "Il n’y avait pas assez de crédits",
+            "access": "Pas d’accès à ce service",
+            "tooMany": "Trop de requêtes à la fois",
+            "ours": "Une erreur est survenue de notre côté",
+            "other": "Aucune réponse n’a pu être donnée",
+            "pending": "Aucune réponse n’a été enregistrée"
+        },
+        "text": {
+            "noAnswer": "Nous avons attendu {{time}} sans réponse.",
+            "unavailable": "Réessayez plus tard.",
+            "notFound": "La source a répondu, mais n’a rien avec ces données.",
+            "photo": "Essayez une photo plus nette qui montre tout le document.",
+            "input": "Vérifiez les données ci-dessous et recommencez.",
+            "credits": "Ajoutez des crédits et recommencez.",
+            "access": "Demandez l’accès au propriétaire du compte.",
+            "tooMany": "Attendez un instant et recommencez.",
+            "ours": "Réessayez. Si l’erreur persiste, écrivez-nous.",
+            "other": "Vérifiez les données ci-dessous et recommencez.",
+            "pending": "La requête est encore en attente, ou sa réponse n’a pas été enregistrée."
+        },
+        "notChargedText": "Vous n’avez pas été débité.",
+        "seconds": "{{count}} secondes",
+        "someTime": "un moment",
+        "asked": "Ce que vous avez demandé",
+        "cameBack": "Ce qui est revenu",
+        "cost": "Ce que cela a coûté",
+        "credits": "Crédits",
+        "gone": "La réponse n’est plus enregistrée.",
+        "detailFailed": "La réponse n’a pas pu être chargée.",
+        "notCharged": "Non débité",
+        "example": "Exemple",
+        "exampleText": "Un exemple du mode Sandbox. Aucun crédit n’a été utilisé.",
+        "again": "Demander à nouveau",
+        "tryAgain": "Réessayer",
+        "full": "Voir la réponse complète",
+        "short": "Voir moins",
+        "onlyFailed": "Seulement les échecs de ce service",
+        "api": "Pour l’API :",
+        "copy": "Copier",
+        "copied": "Copié",
+        "service": {
+            "title": "Ce service ({{period}})",
+            "requests": "Requêtes",
+            "failed": "Échouées"
+        },
+        "records": {
+            "none": "Aucun",
+            "one": "1 enregistrement",
+            "many": "{{count}} enregistrements"
+        },
+        "yes": "Oui",
+        "no": "Non",
+        "more": "Voir plus",
+        "services": "Services les plus utilisés",
+        "failedCount": "{{count}} en échec",
+        "x402": {
+            "title": "Payées avec des crédits.",
+            "text": "Les requêtes payées depuis un portefeuille (x402) ont leur propre liste.",
+            "link": "Les voir"
+        },
+        "loading": "Chargement des requêtes",
+        "loadFailed": "Les requêtes n’ont pas pu être chargées",
+        "loadFailedText": "Vérifiez votre connexion et réessayez.",
+        "tooLong": "Cela fait beaucoup à parcourir",
+        "tooLongText": "Choisissez une période plus courte et relancez la recherche.",
+        "none": "Aucune requête ici",
+        "noneText": "Essayez une autre période ou d’autres filtres.",
+        "browse": "Voir les services",
+        "field": {
+            "document": "Document",
+            "documentNumber": "Numéro du document",
+            "documentType": "Type de document",
+            "plate": "Plaque",
+            "vin": "VIN",
+            "licenseNumber": "Numéro de permis",
+            "fullName": "Nom complet",
+            "name": "Nom",
+            "firstName": "Prénom",
+            "lastName": "Nom de famille",
+            "businessName": "Entreprise",
+            "dateOfBirth": "Date de naissance",
+            "folio": "Folio",
+            "phone": "Téléphone",
+            "email": "E-mail",
+            "country": "Pays",
+            "city": "Ville",
+            "status": "Statut",
+            "photo": "Photo"
+        }
     }
 }

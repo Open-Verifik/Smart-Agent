@@ -1,0 +1,543 @@
+<div class="page" [class.page--one]="askedId()">
+    <div class="top">
+        <div class="top__say">
+            <h1 #heading tabindex="-1">{{ 'requestHistory.title' | transloco }}</h1>
+            <p class="top__sub">
+                {{
+                    (period() === 'last_30' ? 'requestHistory.sub30' : 'requestHistory.sub')
+                        | transloco
+                }}
+            </p>
+        </div>
+        <button #back class="link back top__back" type="button" (click)="backToList()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+            {{ 'requestHistory.title' | transloco }}
+        </button>
+        <design-switch class="top__switch" />
+    </div>
+
+    <div
+        class="figures"
+        role="group"
+        [attr.aria-label]="'requestHistory.figures.label' | transloco"
+    >
+        @for (kind of figureKinds; track kind) {
+            <button
+                class="figure"
+                type="button"
+                [class.figure--on]="bucket() === kind"
+                [attr.aria-pressed]="bucket() === kind"
+                (click)="bucket.set(kind)"
+            >
+                <span>{{ 'requestHistory.figures.' + kind | transloco }}</span>
+                <b>{{ totals() ? number(totals()![kind]) : '–' }}</b>
+            </button>
+        }
+        <p class="figure">
+            <span>{{ 'requestHistory.figures.cost' | transloco }}</span>
+            <b>{{ totals() ? sumText(totals()!.costUSD) : '–' }}</b>
+        </p>
+    </div>
+
+    <div class="desk">
+        <div class="panel list" id="requests">
+            <div class="find">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                        d="M15.500 15.500L21 21M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0z"
+                    />
+                </svg>
+                <input
+                    #search
+                    type="search"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="80"
+                    [value]="query()"
+                    [placeholder]="'requestHistory.search' | transloco"
+                    [attr.aria-label]="'requestHistory.search' | transloco"
+                    (input)="query.set(search.value)"
+                    (keydown.escape)="clearSearch()"
+                />
+                @if (query()) {
+                    <button
+                        type="button"
+                        [attr.aria-label]="'requestHistory.clear' | transloco"
+                        (click)="clearSearch()"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                    </button>
+                }
+            </div>
+
+            <div class="tools">
+                <span class="pick">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6.500h16v14H4zM4 11h16M8.500 3.500v5M15.500 3.500v5" />
+                    </svg>
+                    <select
+                        #when
+                        [attr.aria-label]="'requestHistory.period.label' | transloco"
+                        (change)="period.set($any(when.value))"
+                    >
+                        @for (option of periods; track option) {
+                            <option [value]="option" [selected]="option === period()">
+                                {{ 'requestHistory.period.' + option | transloco }}
+                            </option>
+                        }
+                    </select>
+                    <svg class="pick__open" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 9.500l6 6 6-6" />
+                    </svg>
+                </span>
+                <button
+                    class="pick"
+                    type="button"
+                    aria-controls="request-filters"
+                    [attr.aria-expanded]="filtersOpen()"
+                    (click)="filtersOpen.set(!filtersOpen())"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16M7 12h10M10 17h4" />
+                    </svg>
+                    {{ 'requestHistory.filters' | transloco }}
+                    @if (filterCount()) {
+                        <b class="pick__count">{{ filterCount() }}</b>
+                    }
+                </button>
+                <button
+                    class="link tools__download"
+                    type="button"
+                    [matMenuTriggerFor]="formatMenu"
+                    [disabled]="exporting() || !list().total"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4v11M7 10.500l5 5 5-5M5 20h14" />
+                    </svg>
+                    <span>{{
+                        (exporting() ? 'requestHistory.downloading' : 'requestHistory.download')
+                            | transloco
+                    }}</span>
+                </button>
+                <mat-menu #formatMenu="matMenu">
+                    @for (format of formats; track format) {
+                        <button mat-menu-item type="button" (click)="download(format)">
+                            {{ formatKeys[format] | transloco }}
+                        </button>
+                    }
+                </mat-menu>
+            </div>
+
+            @if (period() === 'custom') {
+                <div class="fields">
+                    <label>
+                        {{ 'requestHistory.from' | transloco }}
+                        <input
+                            #from
+                            type="date"
+                            [value]="custom().from"
+                            (change)="custom.set({ from: from.value, to: custom().to })"
+                        />
+                    </label>
+                    <label>
+                        {{ 'requestHistory.to' | transloco }}
+                        <input
+                            #to
+                            type="date"
+                            [value]="custom().to"
+                            (change)="custom.set({ from: custom().from, to: to.value })"
+                        />
+                    </label>
+                </div>
+            }
+
+            @if (filtersOpen()) {
+                <div class="fields" id="request-filters">
+                    <label>
+                        {{ 'requestHistory.filter.status' | transloco }}
+                        <select #result (change)="bucket.set($any(result.value))">
+                            @for (option of buckets; track option) {
+                                <option [value]="option" [selected]="option === bucket()">
+                                    {{
+                                        (option === 'pending'
+                                            ? 'requestHistory.filter.pending'
+                                            : 'requestHistory.figures.' + option
+                                        ) | transloco
+                                    }}
+                                </option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        {{ 'requestHistory.filter.service' | transloco }}
+                        <select #serviceBox (change)="service.set(serviceBox.value)">
+                            <option value="">{{ 'requestHistory.filter.any' | transloco }}</option>
+                            @for (option of serviceOptions(); track option.code) {
+                                <option
+                                    [value]="option.code"
+                                    [selected]="option.code === service()"
+                                >
+                                    {{ option.name }}
+                                </option>
+                            }
+                        </select>
+                    </label>
+                    @if (countries().length) {
+                        <label>
+                            {{ 'requestHistory.filter.country' | transloco }}
+                            <select #countryBox (change)="chooseCountry(countryBox.value)">
+                                <option value="">
+                                    {{ 'requestHistory.filter.any' | transloco }}
+                                </option>
+                                @for (option of countries(); track option.code) {
+                                    <option
+                                        [value]="option.code"
+                                        [selected]="option.code === country()"
+                                    >
+                                        {{ option.name }}
+                                    </option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    @if (costCenters().length) {
+                        <label>
+                            {{ 'requestHistory.filter.costCenter' | transloco }}
+                            <select #centerBox (change)="costCenter.set(centerBox.value)">
+                                <option value="">
+                                    {{ 'requestHistory.filter.any' | transloco }}
+                                </option>
+                                @for (option of costCenters(); track option._id) {
+                                    <option
+                                        [value]="option._id"
+                                        [selected]="option._id === costCenter()"
+                                    >
+                                        {{ option.name }}
+                                    </option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    @if (teams().length) {
+                        <label>
+                            {{ 'requestHistory.filter.team' | transloco }}
+                            <select #teamBox (change)="team.set(teamBox.value)">
+                                <option value="">
+                                    {{ 'requestHistory.filter.any' | transloco }}
+                                </option>
+                                @for (option of teams(); track option._id) {
+                                    <option [value]="option._id" [selected]="option._id === team()">
+                                        {{ option.name }}
+                                    </option>
+                                }
+                            </select>
+                        </label>
+                    }
+                </div>
+            }
+            @if (filterCount()) {
+                <p class="chosen">
+                    @if (service()) {
+                        <span>{{ serviceName(service()) }}</span>
+                    }
+                    <button class="link" type="button" (click)="clearFilters()">
+                        {{ 'requestHistory.filter.clear' | transloco }}
+                    </button>
+                </p>
+            }
+
+            <div aria-live="polite">
+                @switch (list().state) {
+                    @case ('loading') {
+                        <div class="say">
+                            <span class="spinner"></span>
+                            <p>{{ 'requestHistory.loading' | transloco }}</p>
+                        </div>
+                    }
+                    @case ('failed') {
+                        <div class="say">
+                            <h2>{{ 'requestHistory.loadFailed' | transloco }}</h2>
+                            <p>{{ 'requestHistory.loadFailedText' | transloco }}</p>
+                            <button class="button" type="button" (click)="retry()">
+                                {{ 'requestHistory.tryAgain' | transloco }}
+                            </button>
+                        </div>
+                    }
+                    @case ('tooLong') {
+                        <div class="say">
+                            <h2>{{ 'requestHistory.tooLong' | transloco }}</h2>
+                            <p>{{ 'requestHistory.tooLongText' | transloco }}</p>
+                        </div>
+                    }
+                    @default {
+                        @if (term()) {
+                            <h2 class="found">{{ foundTitle() }}</h2>
+                        }
+                        @if (!list().rows.length) {
+                            <div class="say">
+                                @if (!term()) {
+                                    <h2>{{ 'requestHistory.none' | transloco }}</h2>
+                                }
+                                <p>{{ 'requestHistory.noneText' | transloco }}</p>
+                                @if (narrowed()) {
+                                    <button class="link" type="button" (click)="clearFilters()">
+                                        {{ 'requestHistory.filter.clear' | transloco }}
+                                    </button>
+                                } @else {
+                                    <a class="link" routerLink="/postman">{{
+                                        'requestHistory.browse' | transloco
+                                    }}</a>
+                                }
+                            </div>
+                        }
+                    }
+                }
+            </div>
+
+            @for (day of days(); track day.key; let index = $index) {
+                <section>
+                    <h2>
+                        {{ dayName(day) }}
+                        <span>{{ dayNote(day, index) }}</span>
+                    </h2>
+                    <ul>
+                        @for (entry of day.entries; track entry.row._id) {
+                            <li>
+                                <button
+                                    class="request"
+                                    type="button"
+                                    [id]="'request-' + entry.row._id"
+                                    [class.request--on]="shown()?._id === entry.row._id"
+                                    [attr.aria-current]="
+                                        shown()?._id === entry.row._id ? 'true' : null
+                                    "
+                                    (click)="choose(entry.row)"
+                                >
+                                    <svg
+                                        [class]="'mark mark--' + entry.status"
+                                        viewBox="0 0 24 24"
+                                        role="img"
+                                        [attr.aria-label]="statusName(entry.status)"
+                                    >
+                                        <path [attr.d]="marks[entry.status]" />
+                                    </svg>
+                                    <span class="request__name">
+                                        <b>{{ shortName(entry.row) }}</b>
+                                        {{ about(entry, isCut(day, entry)) }}
+                                    </span>
+                                    <time [attr.datetime]="entry.row.createdAt">{{
+                                        timeOf(entry.row)
+                                    }}</time>
+                                    <span class="price" [class.price--paid]="isCharged(entry.row)">
+                                        {{ price(entry.row) }}
+                                    </span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+            @if (hasMore() && list().state === 'ready') {
+                <button class="link more" type="button" [disabled]="loadingMore()" (click)="more()">
+                    {{
+                        (loadingMore() ? 'requestHistory.loading' : 'requestHistory.more')
+                            | transloco
+                    }}
+                </button>
+            }
+        </div>
+
+        @if (shown(); as row) {
+            <section class="side" [attr.aria-label]="shortName(row)">
+                <div class="side__name">
+                    <b>{{ shortName(row) }}</b>
+                    {{ whereAndWhen(row) }}
+                </div>
+                <div class="card">
+                    <h2 class="card__title">
+                        <svg
+                            [class]="'mark mark--' + shownStatus()"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path [attr.d]="marks[shownStatus()]" />
+                        </svg>
+                        {{ title(row) }}
+                    </h2>
+                    @if (explanation(row)) {
+                        <p>{{ explanation(row) }}</p>
+                    }
+                    @if (asked(row).length) {
+                        <h3>{{ 'requestHistory.asked' | transloco }}</h3>
+                        <dl>
+                            @for (fact of asked(row); track fact.key) {
+                                <div>
+                                    <dt>{{ label(fact) }}</dt>
+                                    <dd>{{ value(fact) }}</dd>
+                                </div>
+                            }
+                        </dl>
+                    }
+                    @if (shownStatus() === 'success') {
+                        <h3>{{ 'requestHistory.cameBack' | transloco }}</h3>
+                        @let answered = answer();
+                        @switch (answered.state) {
+                            @case ('loading') {
+                                <p role="status">{{ 'requestHistory.loading' | transloco }}</p>
+                            }
+                            @case ('failed') {
+                                <p>{{ 'requestHistory.detailFailed' | transloco }}</p>
+                            }
+                            @case ('gone') {
+                                <p>{{ 'requestHistory.gone' | transloco }}</p>
+                            }
+                            @case ('ready') {
+                                @if (whole()) {
+                                    <pre tabindex="0" translate="no">{{
+                                        answered.body | json
+                                    }}</pre>
+                                } @else {
+                                    <dl>
+                                        @for (fact of answered.facts; track fact.key) {
+                                            <div>
+                                                <dt>{{ label(fact) }}</dt>
+                                                <dd>{{ value(fact) }}</dd>
+                                            </div>
+                                        }
+                                    </dl>
+                                }
+                            }
+                        }
+                    }
+                    @if (shownStatus() === 'success' || isCharged(row)) {
+                        <h3>{{ 'requestHistory.cost' | transloco }}</h3>
+                        <dl>
+                            <div>
+                                <dt>{{ 'requestHistory.credits' | transloco }}</dt>
+                                <dd>{{ priceText(isCharged(row) ? row.cost : 0) }}</dd>
+                            </div>
+                        </dl>
+                    }
+                    @if (shownStatus() === 'failed') {
+                        @if (shownService(); as service) {
+                            <h3>
+                                {{
+                                    'requestHistory.service.title'
+                                        | transloco
+                                            : {
+                                                  period:
+                                                      ('requestHistory.period.' + period()
+                                                      | transloco),
+                                              }
+                                }}
+                            </h3>
+                            <dl>
+                                <div>
+                                    <dt>{{ 'requestHistory.service.requests' | transloco }}</dt>
+                                    <dd>{{ number(service.requests) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>{{ 'requestHistory.service.failed' | transloco }}</dt>
+                                    <dd>{{ number(service.failed) }}</dd>
+                                </div>
+                            </dl>
+                        }
+                    }
+                </div>
+                <div class="act">
+                    @if (row.code) {
+                        <button class="act__main" type="button" (click)="askAgain(row)">
+                            {{
+                                (shownStatus() === 'success'
+                                    ? 'requestHistory.again'
+                                    : 'requestHistory.tryAgain'
+                                ) | transloco
+                            }}
+                        </button>
+                    }
+                    @if (shownStatus() === 'success' && answer().state === 'ready') {
+                        <button class="act__link" type="button" (click)="whole.set(!whole())">
+                            {{
+                                (whole() ? 'requestHistory.short' : 'requestHistory.full')
+                                    | transloco
+                            }}
+                        </button>
+                    } @else if (shownStatus() === 'failed') {
+                        <button class="act__link" type="button" (click)="onlyFailed(row)">
+                            {{ 'requestHistory.onlyFailed' | transloco }}
+                        </button>
+                    }
+                </div>
+                @if (row.endpoint) {
+                    <div class="api">
+                        <span>
+                            {{ 'requestHistory.api' | transloco }}
+                            <b translate="no">{{ row.endpoint }}</b>
+                        </span>
+                        <button type="button" (click)="copy(row.endpoint)">
+                            <span aria-live="polite">{{
+                                (copied() ? 'requestHistory.copied' : 'requestHistory.copy')
+                                    | transloco
+                            }}</span>
+                        </button>
+                    </div>
+                }
+            </section>
+        } @else if (missing()) {
+            <div class="panel notice side--none">
+                <p>{{ 'requestHistory.detailFailed' | transloco }}</p>
+            </div>
+        }
+    </div>
+
+    @if (services().length) {
+        <section class="services">
+            <h2>
+                {{ 'requestHistory.services' | transloco }}
+                <span class="key" aria-hidden="true">
+                    <i></i>{{ 'requestHistory.figures.success' | transloco }} <i class="failed"></i
+                    >{{ 'requestHistory.figures.failed' | transloco }}
+                </span>
+            </h2>
+            <ul class="panel">
+                @for (row of services(); track row._id) {
+                    <li>
+                        <button class="service" type="button" (click)="chooseService(row._id)">
+                            <b class="service__name">
+                                {{ row.name }}
+                                <small>{{ row.country }}</small>
+                            </b>
+                            <span class="bar" aria-hidden="true">
+                                <i [style.flex-grow]="row.total - failedIn(row)"></i>
+                                <i class="failed" [style.flex-grow]="failedIn(row)"></i>
+                                <i class="rest" [style.flex-grow]="mostRequests() - row.total"></i>
+                            </span>
+                            <span class="service__count">
+                                {{ count(row.total) }}
+                                @if (failedIn(row)) {
+                                    <small>{{
+                                        'requestHistory.failedCount'
+                                            | transloco: { count: number(failedIn(row)) }
+                                    }}</small>
+                                }
+                            </span>
+                            <b>{{ sumText(row.history?.costUSD ?? row.costUSD) }}</b>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <div class="panel wallet">
+        <p>
+            <b>{{ 'requestHistory.x402.title' | transloco }}</b>
+            {{ 'requestHistory.x402.text' | transloco }}
+        </p>
+        <a class="link" routerLink="." [queryParams]="{ view: 'x402' }">{{
+            'requestHistory.x402.link' | transloco
+        }}</a>
+    </div>
+</div>
