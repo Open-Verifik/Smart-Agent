@@ -182,12 +182,10 @@ h1:focus {
         letter-spacing: -0.01em;
     }
 
-    .period {
-        > svg:first-child {
-            display: none;
-        }
+    .bar .period > svg:first-child {
+        display: none;
 
-        select {
+        + select {
             padding-left: 12px;
         }
     }
