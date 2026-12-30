@@ -134,7 +134,13 @@
                                             </button>
                                         </div>
                                     }
-                                    <access-basic-setup-step [form]="form" [loading]="loading()" [saving]="saving()"></access-basic-setup-step>
+                                    <access-basic-setup-step
+                                        [form]="form"
+                                        [loading]="loading()"
+                                        [saving]="saving()"
+                                        [isNew]="projectId === 'new'"
+                                        (peopleChoice)="sharedList = $event"
+                                    ></access-basic-setup-step>
                                 }
                                 @case (1) {
                                     <access-login-methods-step
