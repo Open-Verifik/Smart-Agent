@@ -73,6 +73,11 @@ describe('names of fields', () => {
         expect(readableFieldName(field('x', 'REG'))).toBe('REG');
     });
 
+    it('reads a long made-up name at once', () => {
+        const name = `a${'0'.repeat(5000)}!`;
+        expect(readableFieldName(field('x', name))).toBe(`A${name.slice(1)}`);
+    });
+
     it('says what is printed only when the template knows it', () => {
         expect(nameOnDocument(field('dateOfBirth', 'FECHA DE NACIMIENTO'))).toBe(
             'FECHA DE NACIMIENTO'
