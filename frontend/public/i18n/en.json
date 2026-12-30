@@ -13925,7 +13925,9 @@
             "required": "Required",
             "optional": "Optional",
             "updated": "Updated",
-            "continueSetup": "Continue Setup"
+            "continueSetup": "Continue Setup",
+            "demo": "Demo",
+            "demoNote": "Sample companies to explore. Approve or reject them freely: nothing here is real, sent or charged."
         },
         "list": {
             "title": "SmartBusiness Projects (KYB)",
@@ -14645,6 +14647,10 @@
                 "many": "{{count}} things need your eyes before you decide.",
                 "approved": "This company is approved. The evidence stays here.",
                 "declined": "This company is not approved. The evidence stays here."
+            },
+            "facts": {
+                "type": "Type",
+                "place": "Location"
             },
             "lookTitle": "Look at these first",
             "lookedTitle": "What needed a look",

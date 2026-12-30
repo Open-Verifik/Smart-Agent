@@ -43,6 +43,8 @@ export class SmartBusinessService {
             with: ['projectFlows'],
             sort: '-updatedAt',
             populates: ['projectMembers', 'client'],
+            // Only this list shows the KYB demo project. The API creates it on the first visit.
+            includeKybDemo: 'true',
         };
         if (team) params['team'] = team;
         return this._http
@@ -309,6 +311,7 @@ export class SmartBusinessService {
         return {
             _id: String(src?._id || src?.registrationId || ''),
             projectId: resolvedProjectId,
+            isDemo: src?.isDemo === true,
             status,
             company: {
                 legalName: c?.legalName || '',

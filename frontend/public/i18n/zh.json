@@ -13608,7 +13608,9 @@
             "required": "必填",
             "optional": "选填",
             "updated": "更新时间",
-            "continueSetup": "继续设置"
+            "continueSetup": "继续设置",
+            "demo": "演示",
+            "demoNote": "供您体验的虚构示例公司。可随意批准或拒绝：这里的数据均非真实，也不会发送消息或产生费用。"
         },
         "list": {
             "badge": "SmartBusiness • 企业认证 (KYB)",
@@ -14348,6 +14350,10 @@
                 "many": "决定之前，有 {{count}} 件事需要您查看。",
                 "approved": "该公司已获批准。证据保留在此。",
                 "declined": "该公司未获批准。证据保留在此。"
+            },
+            "facts": {
+                "type": "类型",
+                "place": "所在地"
             },
             "lookTitle": "请先查看这些",
             "lookedTitle": "曾需查看的事项",
