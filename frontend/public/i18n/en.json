@@ -16856,5 +16856,169 @@
                 "open": "See them"
             }
         }
+    },
+    "requestHistory": {
+        "title": "Request history",
+        "sub30": "What your team asked for in the last 30 days, and what each answer cost.",
+        "sub": "What your team asked for, and what each answer cost.",
+        "figures": {
+            "label": "Show",
+            "all": "All requests",
+            "success": "Answered",
+            "failed": "Failed",
+            "cost": "Cost"
+        },
+        "search": "Plate, document or service",
+        "clear": "Clear the search",
+        "period": {
+            "label": "Period",
+            "today": "Today",
+            "last_7": "Last 7 days",
+            "last_30": "Last 30 days",
+            "this_month": "This month",
+            "last_month": "Last month",
+            "custom": "Choose the dates",
+            "all": "All time"
+        },
+        "from": "From",
+        "to": "To",
+        "filters": "Filters",
+        "filter": {
+            "status": "Result",
+            "service": "Service",
+            "country": "Country",
+            "costCenter": "Cost center",
+            "team": "Team",
+            "any": "All",
+            "pending": "No answer saved",
+            "clear": "Clear filters"
+        },
+        "download": "Download",
+        "downloading": "Downloading",
+        "day": {
+            "today": "Today",
+            "yesterday": "Yesterday"
+        },
+        "count": {
+            "one": "1 request",
+            "many": "{{count}} requests"
+        },
+        "found": {
+            "none": "Nothing found for “{{query}}”",
+            "one": "1 request about {{query}}",
+            "many": "{{count}} requests about {{query}}"
+        },
+        "inARow": "{{count}} times in a row",
+        "photo": "Photo",
+        "reason": {
+            "noAnswer": "the source didn’t answer",
+            "unavailable": "the source isn’t available",
+            "notFound": "no record found",
+            "photo": "the photo couldn’t be read",
+            "input": "something in the request wasn’t right",
+            "credits": "not enough credits",
+            "access": "no access to this service",
+            "tooMany": "too many requests at once",
+            "ours": "something failed on our side",
+            "other": "it couldn’t be answered",
+            "pending": "no answer saved"
+        },
+        "head": {
+            "answered": "Answered",
+            "answeredIn": "Answered in {{time}}",
+            "noAnswer": "The source didn’t answer",
+            "unavailable": "The source isn’t available",
+            "notFound": "No record found",
+            "photo": "The photo couldn’t be read",
+            "input": "Something in the request wasn’t right",
+            "credits": "There weren’t enough credits",
+            "access": "No access to this service",
+            "tooMany": "Too many requests at once",
+            "ours": "Something failed on our side",
+            "other": "It couldn’t be answered",
+            "pending": "No answer was saved"
+        },
+        "text": {
+            "noAnswer": "We waited {{time}} and it didn’t reply.",
+            "unavailable": "Try again later.",
+            "notFound": "The source answered, but it has nothing with these data.",
+            "photo": "Try a sharper photo that shows the whole document.",
+            "input": "Check the data below and ask again.",
+            "credits": "Add credits and ask again.",
+            "access": "Ask the owner of the account for access.",
+            "tooMany": "Wait a moment and ask again.",
+            "ours": "Try again. If it keeps failing, write to us.",
+            "other": "Check the data below and ask again.",
+            "pending": "The request is still waiting, or its answer wasn’t stored."
+        },
+        "notChargedText": "You weren’t charged.",
+        "seconds": "{{count}} seconds",
+        "someTime": "some time",
+        "asked": "What you asked",
+        "cameBack": "What came back",
+        "cost": "What it cost",
+        "credits": "Credits",
+        "gone": "The answer isn’t stored any more.",
+        "detailFailed": "The answer couldn’t be loaded.",
+        "notCharged": "Not charged",
+        "example": "Example",
+        "exampleText": "An example from Sandbox mode. No credits were used.",
+        "again": "Ask again",
+        "tryAgain": "Try again",
+        "full": "See the full answer",
+        "short": "See less",
+        "onlyFailed": "Only the failed ones of this service",
+        "api": "For the API:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "service": {
+            "title": "This service ({{period}})",
+            "requests": "Requests",
+            "failed": "Failed"
+        },
+        "records": {
+            "none": "None",
+            "one": "1 record",
+            "many": "{{count}} records"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "more": "Show more",
+        "services": "Most used services",
+        "failedCount": "{{count}} failed",
+        "x402": {
+            "title": "Paid with credits.",
+            "text": "Requests paid from a wallet (x402) are in their own list.",
+            "link": "See them"
+        },
+        "loading": "Getting the requests",
+        "loadFailed": "The requests couldn’t be loaded",
+        "loadFailedText": "Check your connection and try again.",
+        "tooLong": "That’s a lot to search through",
+        "tooLongText": "Choose a shorter period and search again.",
+        "none": "No requests here",
+        "noneText": "Try another period or other filters.",
+        "browse": "See the services",
+        "field": {
+            "document": "Document",
+            "documentNumber": "Document number",
+            "documentType": "Document type",
+            "plate": "Plate",
+            "vin": "VIN",
+            "licenseNumber": "License number",
+            "fullName": "Full name",
+            "name": "Name",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "businessName": "Company",
+            "dateOfBirth": "Date of birth",
+            "folio": "Folio",
+            "phone": "Phone",
+            "email": "Email",
+            "country": "Country",
+            "city": "City",
+            "status": "Status",
+            "photo": "Photo"
+        }
     }
 }
