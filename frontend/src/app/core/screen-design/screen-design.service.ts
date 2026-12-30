@@ -16,8 +16,8 @@ const readSaved = (): ScreenDesign => {
 /**
  * Lets the team compare a redesigned screen with the one customers have.
  *
- * One choice for every redesigned screen. Where the switch isn't available (production), everyone
- * gets the new design, whatever is saved in the browser.
+ * One choice for every redesigned screen. Where the switch isn't available (production), screens
+ * always keep today's design, whatever is saved in the browser.
  */
 @Injectable({ providedIn: 'root' })
 export class ScreenDesignService {
@@ -25,7 +25,7 @@ export class ScreenDesignService {
 
     private readonly _saved = signal<ScreenDesign>(readSaved());
 
-    readonly design = computed<ScreenDesign>(() => (this.available ? this._saved() : 'new'));
+    readonly design = computed<ScreenDesign>(() => (this.available ? this._saved() : 'today'));
     readonly isNew = computed(() => this.design() === 'new');
 
     choose(design: ScreenDesign): void {
