@@ -14654,7 +14654,8 @@
                     "sex": "Sexo",
                     "blood": "Tipo sanguíneo",
                     "height": "Altura"
-                }
+                },
+                "yes": "Sim"
             }
         }
     },

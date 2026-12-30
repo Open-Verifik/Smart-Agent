@@ -4,42 +4,31 @@
             <span [class]="verdictClass(verdict)">{{ text }}</span>
         </ng-template>
 
-        <div class="review">
+        <review-header
+            headingId="company-dossier-heading"
+            [backLabel]="t('back')"
+            [facts]="facts"
+            [name]="dossier.company.legalName || t('noName')"
+            [projectId]="projectId"
+            (back)="leave.emit()"
+        >
+            <span [class]="'state state--' + state">{{ t('state.' + state) }}</span>
+            @if (dossier.isDemo) {
+                <span class="state state--demo">{{ all('smartBusiness.common.demo') }}</span>
+            }
+        </review-header>
+
+        <div class="review page">
             <div class="top">
-                <header class="head">
-                    <button class="back" type="button" (click)="leave.emit()">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-                        {{ t('back') }}
-                    </button>
-                    <div class="card card--company">
-                        <p class="marks">
-                            <span [class]="'state state--' + state">{{ t('state.' + state) }}</span>
-                            @if (dossier.isDemo) {
-                                <span class="state state--demo">{{ all('smartBusiness.common.demo') }}</span>
-                            }
-                        </p>
-                        <h1 id="company-dossier-heading" tabindex="-1">{{ dossier.company.legalName || t('noName') }}</h1>
-                        @if (!isCount) {
-                            <p class="summary">{{ t('summary.' + summaryKey) }}</p>
-                        }
-                        @if (facts.length) {
-                            <dl class="facts">
-                                @for (fact of facts; track fact.key) {
-                                    <div>
-                                        <dt>{{ t(fact.key) }}</dt>
-                                        <dd>{{ fact.value }}</dd>
-                                    </div>
-                                }
-                            </dl>
-                        }
-                        @if (dossier.isDemo) {
-                            <p class="demo">{{ all('smartBusiness.common.demoNote') }}</p>
-                        }
-                    </div>
-                </header>
+                @if (dossier.isDemo) {
+                    <p class="demo">{{ all('smartBusiness.common.demoNote') }}</p>
+                }
+                @if (!isCount) {
+                    <p class="card summary">{{ t('summary.' + summaryKey) }}</p>
+                }
 
                 @if (findings.length) {
-                    <section class="part" aria-labelledby="review-look-title">
+                    <section class="card" aria-labelledby="review-look-title">
                         <div>
                             <h2 id="review-look-title">{{ t(isDecided ? 'lookedTitle' : 'lookTitle') }}</h2>
                             @if (isCount) {

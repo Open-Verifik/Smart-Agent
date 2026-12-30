@@ -2,37 +2,22 @@
     <ng-container *transloco="let all">
         @let who = person();
 
-        <div class="check">
-            <header class="head">
-                <button class="back" type="button" (click)="leave.emit()">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-                    {{ dossier().company.legalName || t('noName') }}
-                </button>
-                <div class="card card--company">
-                    <p class="marks">
-                        <span [class]="'pill pill--' + who.identity">{{ t('owners.identityIs.' + who.identity) }}</span>
-                        @if (dossier().isDemo) {
-                            <span class="state state--demo">{{ all('smartBusiness.common.demo') }}</span>
-                        }
-                    </p>
-                    <h1 id="rep-kyc-heading" tabindex="-1">{{ who.name }}</h1>
-                    <p class="summary">
-                        {{ t(member().isUBO ? 'owners.owner' : 'owners.signer') }}
-                        @if (member().isUBO && (member().isPrimary || member().role === 'legal_representative')) {
-                            · {{ t('owners.signs') }}
-                        }
-                    </p>
-                    <dl class="facts">
-                        @for (fact of facts(); track fact.labelKey) {
-                            <div>
-                                <dt>{{ all(fact.labelKey) }}</dt>
-                                <dd>{{ fact.value }}</dd>
-                            </div>
-                        }
-                    </dl>
-                </div>
-            </header>
+        <review-header
+            headingId="rep-kyc-heading"
+            [backLabel]="dossier().company.legalName || t('noName')"
+            [companyName]="dossier().company.legalName || t('noName')"
+            [facts]="facts()"
+            [name]="who.name"
+            [projectId]="projectId()"
+            (back)="leave.emit()"
+        >
+            <span [class]="'pill pill--' + who.identity">{{ t('owners.identityIs.' + who.identity) }}</span>
+            @if (dossier().isDemo) {
+                <span class="state state--demo">{{ all('smartBusiness.common.demo') }}</span>
+            }
+        </review-header>
 
+        <div class="check page">
             <aside class="side" aria-labelledby="person-seals-title">
                 <section class="card">
                     <h2 id="person-seals-title">{{ t('passedTitle') }}</h2>

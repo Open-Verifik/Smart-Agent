@@ -4,6 +4,7 @@ import type { BusinessMemberKYCRecord, BusinessRegistrationDossier } from '../..
 import { ProofPhoto, aboutPerson } from '../company-review/company-proof.util';
 import type { OpenedPhoto } from '../company-review/company-review.component';
 import { findingsOf, hasLink, listTitleKey, nameOf, personRow, plain, readable } from '../company-review/company-review.util';
+import { ReviewHeaderComponent } from '../company-review/review-header.component';
 import { ReviewProofComponent } from '../company-review/review-proof.component';
 import { ReviewSealsComponent } from '../company-review/review-seals.component';
 import { likeness, moreOnId, personSeals } from './person-check.util';
@@ -15,7 +16,7 @@ const IN_THE_HEADLINE = ['idAnother', 'personFailed', 'personToReview'];
 @Component({
     selector: 'person-check',
     standalone: true,
-    imports: [ReviewProofComponent, ReviewSealsComponent, TranslocoModule],
+    imports: [ReviewHeaderComponent, ReviewProofComponent, ReviewSealsComponent, TranslocoModule],
     templateUrl: './person-check.component.html',
     styleUrl: './person-check.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +25,7 @@ export class PersonCheckComponent {
     private _transloco = inject(TranslocoService);
 
     readonly dossier = input.required<BusinessRegistrationDossier>();
+    readonly projectId = input('');
     readonly member = input.required<BusinessMemberKYCRecord>();
 
     readonly copyLink = output<BusinessMemberKYCRecord>();
@@ -50,9 +52,12 @@ export class PersonCheckComponent {
     readonly canResend = computed(() => !this.dossier().isDemo && this.person().identity !== 'ok');
 
     readonly facts = computed(() => {
-        const { documentNumber, documentType, email, isUBO, ownershipPercentage, phone, verifiedAt } = this.member();
+        const { documentNumber, documentType, email, isPrimary, isUBO, ownershipPercentage, phone, role, verifiedAt } = this.member();
+
+        const signs = !isUBO || isPrimary || role === 'legal_representative';
 
         return [
+            { labelKey: 'smartBusiness.review.compare.signs', value: signs ? this._transloco.translate('smartBusiness.review.person.yes') : '' },
             { labelKey: 'smartBusiness.review.proof.share', value: isUBO ? `${ownershipPercentage || 0}%` : '' },
             { labelKey: 'smartEnrollProjects.review.fields.documentNumber', value: [documentNumber && documentType, documentNumber].filter(Boolean).join(' ') },
             { labelKey: 'smartBusiness.review.details.email', value: email || '' },

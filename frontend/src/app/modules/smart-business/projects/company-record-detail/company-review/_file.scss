@@ -35,7 +35,6 @@ $act-ink: #0c0a08;
     --bad: #fca5a5;
 }
 
-h1,
 h2,
 h3,
 p,
@@ -54,18 +53,6 @@ fieldset {
 ul,
 ol {
     list-style: none;
-}
-
-h1 {
-    font-size: 2.125rem;
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1.08;
-    overflow-wrap: anywhere;
-
-    &:focus {
-        outline: none;
-    }
 }
 
 h2 {
@@ -122,21 +109,11 @@ button {
     color: var(--muted);
 }
 
-.head {
-    display: grid;
-    justify-items: start;
-}
-
-.back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-height: 2.75rem;
-    margin-left: -0.375rem;
-    padding: 0 0.5rem 0 0;
-    border-radius: 0.75rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
+/* The same room around the page as in a SmartEnroll record. */
+.page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 2rem;
 }
 
 .state,
@@ -186,8 +163,10 @@ button {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     padding: 1.375rem;
-    border-radius: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
     background: var(--page);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
     scroll-margin-top: 5rem;
 
     &:focus {
@@ -204,43 +183,14 @@ button {
     }
 }
 
-.card--company {
-    gap: 0.75rem;
-    width: 100%;
-    margin-top: 0.5rem;
-}
-
-.facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.875rem 2.5rem;
-    margin-top: 0.375rem;
-    padding-top: 1.125rem;
-    border-top: 1.5px solid var(--line);
-
-    dt {
-        font-size: 0.875rem;
-        color: var(--muted);
-    }
-
-    dd {
-        font-size: 1.0625rem;
-        font-weight: 700;
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-    }
-}
-
 .summary {
-    max-width: 44rem;
     font-size: 1.0625rem;
     line-height: 1.45;
     color: var(--muted);
 }
 
 .demo {
-    margin-top: 0.375rem;
-    padding: 0.75rem 1rem;
+    padding: 0.875rem 1.375rem;
     border-radius: 0.875rem;
     background: var(--chosen);
     font-size: 0.9375rem;
@@ -283,9 +233,8 @@ dd {
 }
 
 @container (min-width: 40rem) {
-    h1 {
-        font-size: 2.75rem;
-        line-height: 1.05;
+    .page {
+        padding: 1.75rem 1.75rem 2.5rem;
     }
 
     .card {
@@ -299,6 +248,6 @@ dd {
         top: 1.5rem;
         max-height: calc(100vh - 3rem);
         overflow-y: auto;
-        border-radius: 1.25rem;
+        border-radius: 1rem;
     }
 }

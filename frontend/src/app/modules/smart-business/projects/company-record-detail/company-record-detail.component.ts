@@ -11,7 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -43,7 +43,6 @@ export interface PreviewModalItem {
     standalone: true,
     imports: [
         CommonModule,
-        RouterModule,
         MatButtonModule,
         MatIconModule,
         MatProgressSpinnerModule,
@@ -116,6 +115,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     activeTransitionMemberId = signal<string>('');
     previewModalItem = signal<PreviewModalItem | null>(null);
 
+    private _companyScroll = 0;
     private _safeUrlCache = new Map<string, SafeResourceUrl>();
     private _boundDialogs = new WeakSet<HTMLDialogElement>();
 
@@ -362,6 +362,21 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
         );
     }
 
+    /** A person's page starts at its top, and going back returns to where the company's was left. */
+    private _scrollFor(direction: 'forward' | 'backward'): void {
+        if (typeof document === 'undefined') return;
+
+        let area = document.querySelector<HTMLElement>('company-record-detail')?.parentElement;
+
+        while (area && !(area.scrollHeight > area.clientHeight && /auto|scroll/.test(getComputedStyle(area).overflowY))) area = area.parentElement;
+
+        const scroller = area || document.scrollingElement;
+        if (!scroller) return;
+        if (direction === 'forward') this._companyScroll = scroller.scrollTop;
+        const top = direction === 'forward' ? 0 : this._companyScroll;
+        setTimeout(() => scroller.scrollTo({ behavior: 'instant', top }));
+    }
+
     private _runDirectionalViewTransition(
         updateFn: () => void,
         direction: 'forward' | 'backward',
@@ -370,6 +385,7 @@ export class SmartBusinessCompanyRecordDetailComponent implements OnInit, OnDest
     ): void {
         const doc = typeof document !== 'undefined' ? (document as any) : null;
         const applyUpdate = () => {
+            this._scrollFor(direction);
             updateFn();
             this._cdr?.detectChanges?.();
             this._cdr?.markForCheck?.();

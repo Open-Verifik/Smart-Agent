@@ -11,17 +11,11 @@
 .evidence {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+    gap: 1.25rem;
 }
 
 .evidence {
     gap: 1.25rem;
-}
-
-.part {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
 }
 
 .looks {
@@ -101,8 +95,10 @@
 .decision {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-radius: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
     background: var(--page);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
     gap: 1rem;
     padding: 1.375rem;
 }
@@ -486,7 +482,18 @@ fieldset {
     }
 }
 
+@container (max-width: 30rem) {
+    .look,
+    .look__proof {
+        padding: 0.875rem;
+    }
+}
+
 @container (min-width: 40rem) {
+    .decision {
+        padding: 1.625rem;
+    }
+
     .row,
     .row--head {
         display: grid;

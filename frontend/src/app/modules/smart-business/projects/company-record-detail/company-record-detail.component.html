@@ -1,89 +1,52 @@
 <ng-container *transloco="let t">
     <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-        <!-- Top Header -->
-        <header class="border-b border-stone-200/90 bg-white px-5 py-5 dark:border-gray-800 dark:bg-gray-900 md:px-8">
-            <div class="mx-auto flex w-full max-w-7xl flex-col gap-4">
-                <!-- Breadcrumbs -->
-                <nav aria-label="Breadcrumb" class="flex flex-wrap items-center text-xs font-medium text-stone-500 dark:text-stone-400">
-                    <a routerLink="/smart-business/projects" class="cursor-pointer text-stone-700 hover:underline dark:text-stone-300">
-                        SmartBusiness
-                    </a>
-                    <mat-icon class="icon-size-4 mx-1.5 text-stone-400">chevron_right</mat-icon>
-                    <a [routerLink]="['/smart-business/projects', projectId, 'records']" class="cursor-pointer text-stone-700 hover:underline dark:text-stone-300">
-                        {{ t('smartBusiness.dossier.breadcrumbRecords') }}
-                    </a>
-                    <mat-icon class="icon-size-4 mx-1.5 text-stone-400">chevron_right</mat-icon>
-
-                    @if (selectedMember(); as activeRep) {
-                        <button
-                            type="button"
-                            (click)="closeMemberDrawer($event)"
-                            class="cursor-pointer text-stone-700 hover:text-emerald-600 hover:underline dark:text-stone-300"
-                        >
-                            {{ dossier()?.company?.legalName || recordId }}
-                        </button>
-                        <mat-icon class="icon-size-4 mx-1.5 text-stone-400">chevron_right</mat-icon>
-                        <span class="font-semibold text-stone-900 dark:text-white">
-                            {{ activeRep.firstName }} {{ activeRep.lastName }}
-                        </span>
-                    } @else {
-                        <span class="font-semibold text-stone-900 dark:text-white">
-                            {{ dossier()?.company?.legalName || recordId }}
-                        </span>
-                    }
-                </nav>
+        @if (loading()) {
+            <div class="flex flex-1 items-center justify-center py-24">
+                <mat-spinner diameter="40"></mat-spinner>
             </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="flex flex-auto flex-col px-5 py-6 md:px-8">
-            <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
-                @if (loading()) {
-                    <div class="flex flex-1 items-center justify-center py-24">
-                        <mat-spinner diameter="40"></mat-spinner>
-                    </div>
-                } @else if (loadFailed()) {
-                    <div
-                        role="alert"
-                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 px-5 py-4 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
-                    >
-                        <span>{{ t('smartBusiness.dossier.loadErrorBody') }}</span>
-                        <button mat-flat-button type="button" (click)="reload()" class="rounded-xl bg-stone-900 text-white dark:bg-white dark:text-stone-900">
-                            {{ t('smartBusiness.dossier.retry') }}
-                        </button>
-                    </div>
-                } @else {
-                    @if (selectedMember(); as member) {
-                        <person-check
-                            class="kyc-subview-stage"
-                            [dossier]="dossier()!"
-                            [member]="member"
-                            (copyLink)="copyInviteUrl($event)"
-                            (leave)="closeMemberDrawer()"
-                            (openPhoto)="openImagePreview($event.url, $event.title, $event.of)"
-                            (resendLink)="resendInvite($event)"
-                        />
-                    } @else if (dossier()) {
-                        <company-review
-                            class="company-dossier-stage"
-                            [dossier]="dossier()!"
-                            [isAsking]="asking()"
-                            [isSaving]="saving()"
-                            (approve)="approve($event)"
-                            (askAgain)="askChecksAgain()"
-                            (askForPapers)="askForPapers($event)"
-                            (copyLink)="copyInviteUrl($event)"
-                            (decline)="decline($event)"
-                            (leave)="returnToRecords()"
-                            (openPaper)="openDocumentPreview($event)"
-                            (openPerson)="selectMember($event)"
-                            (openPhoto)="openImagePreview($event.url, $event.title, $event.of)"
-                            (resendLink)="resendInvite($event)"
-                        />
-                    }
-                }
+        } @else if (loadFailed()) {
+            <div
+                role="alert"
+                class="m-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 px-5 py-4 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100 md:m-7"
+            >
+                <span>{{ t('smartBusiness.dossier.loadErrorBody') }}</span>
+                <span class="flex flex-wrap gap-2">
+                    <button mat-stroked-button type="button" (click)="returnToRecords()" class="rounded-xl">{{ t('smartBusiness.review.back') }}</button>
+                    <button mat-flat-button type="button" (click)="reload()" class="rounded-xl bg-stone-900 text-white dark:bg-white dark:text-stone-900">
+                        {{ t('smartBusiness.dossier.retry') }}
+                    </button>
+                </span>
             </div>
-        </main>
+        } @else if (selectedMember()) {
+            <person-check
+                class="kyc-subview-stage"
+                [dossier]="dossier()!"
+                [member]="selectedMember()!"
+                [projectId]="projectId"
+                (copyLink)="copyInviteUrl($event)"
+                (leave)="closeMemberDrawer()"
+                (openPhoto)="openImagePreview($event.url, $event.title, $event.of)"
+                (resendLink)="resendInvite($event)"
+            />
+        } @else if (dossier()) {
+            <company-review
+                class="company-dossier-stage"
+                [dossier]="dossier()!"
+                [isAsking]="asking()"
+                [isSaving]="saving()"
+                [projectId]="projectId"
+                (approve)="approve($event)"
+                (askAgain)="askChecksAgain()"
+                (askForPapers)="askForPapers($event)"
+                (copyLink)="copyInviteUrl($event)"
+                (decline)="decline($event)"
+                (leave)="returnToRecords()"
+                (openPaper)="openDocumentPreview($event)"
+                (openPerson)="selectMember($event)"
+                (openPhoto)="openImagePreview($event.url, $event.title, $event.of)"
+                (resendLink)="resendInvite($event)"
+            />
+        }
 
         <!-- Native Modal Dialog: Fullscreen Document / Image Lightbox -->
         <dialog

@@ -26,6 +26,7 @@ import {
     sourceRows,
     stateOf,
 } from './company-review.util';
+import { ReviewHeaderComponent } from './review-header.component';
 import { ReviewProofComponent } from './review-proof.component';
 import { ReviewSealsComponent, ShownSeal } from './review-seals.component';
 
@@ -63,13 +64,14 @@ type Mode = 'choose' | 'approve' | 'ask' | 'decline';
 @Component({
     selector: 'company-review',
     standalone: true,
-    imports: [HasStaffPermissionDirective, NgTemplateOutlet, ReviewProofComponent, ReviewSealsComponent, TranslocoModule],
+    imports: [HasStaffPermissionDirective, NgTemplateOutlet, ReviewHeaderComponent, ReviewProofComponent, ReviewSealsComponent, TranslocoModule],
     templateUrl: './company-review.component.html',
     styleUrl: './company-review.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CompanyReviewComponent implements OnChanges {
     @Input({ required: true }) dossier!: BusinessRegistrationDossier;
+    @Input() projectId = '';
     @Input() isAsking = false;
     @Input() isSaving = false;
 
@@ -152,13 +154,13 @@ export class CompanyReviewComponent implements OnChanges {
     }
 
     /** What tells this company apart from another one with a similar name. */
-    get facts(): { key: string; value: string }[] {
+    get facts(): { labelKey: string; value: string }[] {
         const { checkDigit, city, country, entityType, taxId } = this.dossier.company;
 
         return [
-            { key: 'compare.taxNumber', value: [taxId, checkDigit].filter(Boolean).join('-') },
-            { key: 'facts.type', value: entityType || '' },
-            { key: 'facts.place', value: [city, this._country(country)].filter(Boolean).join(', ') },
+            { labelKey: 'smartBusiness.review.compare.taxNumber', value: [taxId, checkDigit].filter(Boolean).join('-') },
+            { labelKey: 'smartBusiness.review.facts.type', value: entityType || '' },
+            { labelKey: 'smartBusiness.review.facts.place', value: [city, this._country(country)].filter(Boolean).join(', ') },
         ].filter(({ value }) => value);
     }
 

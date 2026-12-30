@@ -14951,7 +14951,8 @@
                     "sex": "Sex",
                     "blood": "Blood type",
                     "height": "Height"
-                }
+                },
+                "yes": "Yes"
             }
         }
     },
