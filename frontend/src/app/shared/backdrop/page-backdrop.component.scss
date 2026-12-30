@@ -1,0 +1,72 @@
+:host {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    overflow: hidden;
+    background: rgb(var(--bd-1));
+    container-type: size;
+    pointer-events: none;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Three glass shapes, as on the hosted pages. */
+i {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    &:nth-of-type(1) {
+        top: -12cqmax;
+        left: -7cqmax;
+        width: 34cqmax;
+    }
+
+    &:nth-of-type(2) {
+        right: -6cqmax;
+        bottom: -5cqmax;
+        width: 27cqmax;
+    }
+
+    &:nth-of-type(3) {
+        top: 58cqh;
+        left: 44cqw;
+        width: 12cqmax;
+    }
+}
+
+:host([data-look='frost']) {
+    background:
+        radial-gradient(48% 62% at 14% 16%, rgb(var(--bd-2)), rgb(var(--bd-2) / 0) 74%),
+        radial-gradient(56% 70% at 88% 92%, rgb(var(--bd-3)), rgb(var(--bd-3) / 0) 76%),
+        radial-gradient(46% 54% at 90% 6%, rgb(var(--bd-4)), rgb(var(--bd-4) / 0) 76%),
+        radial-gradient(50% 46% at 22% 100%, rgb(var(--bd-4)), rgb(var(--bd-4) / 0) 76%),
+        rgb(var(--bd-1));
+
+    i {
+        background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.08) 46%, rgb(var(--bd-3) / 0.42));
+        box-shadow:
+            inset 0 0 0 1px rgb(255 255 255 / 0.65),
+            0 2cqmax 5cqmax rgb(var(--bd-3) / 0.3);
+    }
+}
+
+:host([data-look='night']) {
+    background:
+        radial-gradient(38% 52% at 16% 22%, rgb(var(--bd-2)), rgb(var(--bd-2) / 0) 76%),
+        radial-gradient(40% 52% at 84% 90%, rgb(var(--bd-3)), rgb(var(--bd-3) / 0) 78%),
+        radial-gradient(30% 40% at 60% 0%, rgb(var(--bd-4) / 0.6), rgb(var(--bd-4) / 0) 78%),
+        rgb(var(--bd-1));
+
+    i {
+        background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 44%, rgb(var(--bd-2) / 0.5));
+        box-shadow:
+            inset 0 0 0 1px rgb(255 255 255 / 0.17),
+            0 2cqmax 6cqmax rgb(0 0 0 / 0.4);
+    }
+}

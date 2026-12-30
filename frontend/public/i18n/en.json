@@ -1,4 +1,20 @@
 {
+    "backgroundStyle": {
+        "title": "Page background",
+        "subtitle": "Each one is worked out from your button color. The text on it is always readable.",
+        "solid": "Solid",
+        "solid_detail": "Your plain color",
+        "frost": "Frosted glass",
+        "frost_detail": "Light, with soft glass",
+        "night": "Night glass",
+        "night_detail": "Dark, with glowing glass",
+        "crystal": "Crystal",
+        "crystal_detail": "Your color behind ribbed glass",
+        "aurora": "Aurora",
+        "aurora_detail": "White, with pale curtains of light",
+        "silk": "Silk",
+        "silk_detail": "Brushed bands of color"
+    },
     "appFooter": {
         "apiDocumentation": "API Documentation",
         "privacyPolicy": "Privacy Policy",

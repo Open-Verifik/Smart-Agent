@@ -1,4 +1,20 @@
 {
+    "backgroundStyle": {
+        "title": "页面背景",
+        "subtitle": "每种背景都由您的按钮颜色生成，上面的文字始终清晰易读。",
+        "solid": "纯色",
+        "solid_detail": "仅使用您的颜色",
+        "frost": "磨砂玻璃",
+        "frost_detail": "明亮，柔和的玻璃",
+        "night": "夜色玻璃",
+        "night_detail": "深色，发光的玻璃",
+        "crystal": "水晶",
+        "crystal_detail": "棱纹玻璃后的品牌色",
+        "aurora": "极光",
+        "aurora_detail": "白底，淡淡的光幕",
+        "silk": "丝绸",
+        "silk_detail": "刷痕般的彩色条带"
+    },
     "appFooter": {
         "apiDocumentation": "API 文档",
         "privacyPolicy": "隐私政策",

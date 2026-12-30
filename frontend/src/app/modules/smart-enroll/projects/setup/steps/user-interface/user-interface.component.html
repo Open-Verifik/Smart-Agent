@@ -255,6 +255,14 @@
                     ></swatch-picker>
                 }
             </div>
+
+            @if (isV4 && backgroundStyleControl; as control) {
+                <background-style-picker
+                    class="mt-6 block border-t border-stone-200/90 pt-6 dark:border-gray-700"
+                    [control]="control"
+                    [palette]="v4Colors"
+                ></background-style-picker>
+            }
         </section>
     </div>
 </ng-container>

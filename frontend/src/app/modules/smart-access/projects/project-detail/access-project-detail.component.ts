@@ -72,6 +72,7 @@ interface BrandingPreview {
     buttonColor: string;
     buttonTextColor: string;
     backgroundColor: string;
+    backgroundStyle?: string;
     imageBackgroundColor: string;
 }
 
@@ -312,6 +313,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
             buttonColor: (b['buttonColor'] as string) || '#2563eb',
             buttonTextColor: (b['buttonTextColor'] as string) || (b['buttonTxtColor'] as string) || '#ffffff',
             backgroundColor: (b['backgroundColor'] as string) || (b['bgColor'] as string) || '#ffffff',
+            backgroundStyle: b['backgroundStyle'] as string | undefined,
             imageBackgroundColor: (b['imageBackgroundColor'] as string) || '#ffffff',
         };
     });
