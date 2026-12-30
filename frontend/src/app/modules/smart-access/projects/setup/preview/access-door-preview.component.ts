@@ -3,7 +3,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { backdropOf, backdropPalette } from 'app/shared/backdrop/backdrop';
 import { PageBackdropComponent } from 'app/shared/backdrop/page-backdrop.component';
-import { doorPalette } from './door-palette.util';
+import { doorPalette, glassSheet } from './door-palette.util';
 
 export type DoorPreviewWay = 'face' | 'passkey' | 'code' | 'link';
 
@@ -73,6 +73,10 @@ export class AccessDoorPreviewComponent {
     readonly palette = computed(() => {
         const palette = doorPalette(this.color());
 
-        return { ...palette, ...backdropPalette(this.backdrop(), palette) };
+        const glass = backdropPalette(this.backdrop(), palette);
+
+        if (this.backdrop() !== 'solid') glass['--sheet'] = glassSheet(this.backdrop(), glass['--on']);
+
+        return { ...palette, ...glass };
     });
 }
