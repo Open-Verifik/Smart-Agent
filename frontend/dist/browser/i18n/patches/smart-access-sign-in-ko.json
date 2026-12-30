@@ -1,0 +1,44 @@
+{
+    "smartAccessSignIn": {
+        "design": {
+            "title": "로그인 페이지 디자인",
+            "subtitle": "로고와 색상을 사용합니다. 언제든지 바꿀 수 있습니다.",
+            "classic": "클래식",
+            "classic_detail": "모든 옵션이 한 화면에 있는 양식입니다.",
+            "new": "신규",
+            "door": "문",
+            "door_detail": "한 번에 한 가지만 묻습니다. 로그인하면 문이 열립니다.",
+            "looks_hint": "아래의 인증 스타일은 클래식 페이지에만 적용됩니다. 문은 버튼 색상과 로고를 사용합니다."
+        },
+        "greeting": {
+            "title": "다시 온 사람 맞이하기",
+            "detail": "전에 쓴 브라우저에서는 한 번의 동작으로 들어옵니다. 공용 컴퓨터에서는 끄세요."
+        },
+        "neutral": {
+            "title": "중립적인 로그인 메시지",
+            "detail": "페이지는 모두에게 같은 답을 보여 줍니다. 자세한 내용은 로그인 기록에서 확인할 수 있습니다."
+        },
+        "save": "로그인 페이지 저장",
+        "saving": "저장 중",
+        "saved": "로그인 페이지를 저장했습니다.",
+        "save_failed": "저장하지 못했습니다. 다시 시도하세요.",
+        "preview": {
+            "app": "내 앱",
+            "title": "어떻게 들어가시겠어요?",
+            "face": "내 얼굴",
+            "passkey": "패스키",
+            "code": "코드",
+            "link": "링크"
+        },
+        "refused": {
+            "title": "거부된 로그인",
+            "detail": "액세스 규칙이 거부한 최근 시도입니다.",
+            "not_in_whitelist": "액세스 목록에 없음",
+            "auth_user_blocked": "차단된 사람",
+            "method_email": "이메일 코드",
+            "method_phone": "전화 코드",
+            "method_magicLink": "이메일 링크",
+            "method_other": "기타"
+        }
+    }
+}

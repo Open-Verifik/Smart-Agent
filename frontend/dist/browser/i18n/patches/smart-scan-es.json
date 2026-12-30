@@ -110,7 +110,14 @@
       "inspectSchema": "Ver Esquema",
       "editBtn": "Editar",
       "testScanBtn": "Probar Escaneo",
-      "actionsCol": "Acciones"
+      "actionsCol": "Acciones",
+      "unlinkedBadge": "Plantilla API",
+      "uncategorized": "Sin categoría",
+      "unlinkedHint": "Creada por la API sin tipo de documento. Elige si el escaneo necesita el reverso.",
+      "requiresBackSideHelp": "Activado pide el frente y el reverso. Desactivado deja el escaneo solo con el frente.",
+      "saveSides": "Guardar",
+      "sidesSaved": "Plantilla actualizada.",
+      "sidesSaveError": "No se pudo actualizar esta plantilla."
     }
   }
 }
