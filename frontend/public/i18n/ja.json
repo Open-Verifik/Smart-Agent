@@ -6265,7 +6265,7 @@
             "approvedHere": "この登録を承認しました",
             "declinedHere": "この登録を却下しました",
             "sent": "{{when}}に送信",
-            "sealsCount": "{{total}}個中{{done}}個のシールがそろっています。",
+            "sealsCount": "{{total}}件中{{done}}件のチェックに合格",
             "faceMatches": "顔は身分証の写真と一致しています（{{score}}%）。",
             "seeBackground": "各情報源の回答を見る",
             "onlyOne": "確認が必要なのはこの点だけです。ほかはすべて合格しています。",

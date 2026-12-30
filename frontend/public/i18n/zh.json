@@ -6265,7 +6265,7 @@
             "approvedHere": "您已批准此注册",
             "declinedHere": "您已拒绝此注册",
             "sent": "{{when}}提交",
-            "sealsCount": "{{total}} 个印章中已盖 {{done}} 个。",
+            "sealsCount": "{{total}} 项检查中有 {{done}} 项通过",
             "faceMatches": "人脸与证件照片一致（{{score}}%）。",
             "seeBackground": "查看各来源的结果",
             "onlyOne": "只有这一项需要查看，其余均已通过。",

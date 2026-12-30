@@ -6575,7 +6575,7 @@
             "approvedHere": "Aprobaste este registro",
             "declinedHere": "Rechazaste este registro",
             "sent": "Enviado {{when}}",
-            "sealsCount": "{{done}} de {{total}} sellos están en su lugar.",
+            "sealsCount": "{{done}} de {{total}} verificaciones aprobadas",
             "faceMatches": "La cara coincide con la foto del documento ({{score}}%).",
             "seeBackground": "Ver qué respondió cada fuente",
             "onlyOne": "Solo esto necesita una revisión. Todo lo demás pasó.",
