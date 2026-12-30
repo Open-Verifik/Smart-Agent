@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "Background beside the steps",
+        "stageSubtitle": "On a computer it stands on the left, and on a phone on top.",
+        "scene": "The look's own drawing",
+        "scene_detail": "Made for the look you picked",
+        "picture": "Your picture",
+        "picture_detail": "A photo or image of your own",
+        "plain": "Plain color",
+        "plain_detail": "Just your button color",
         "title": "Page background",
         "subtitle": "Each one is worked out from your button color. The text on it is always readable.",
         "solid": "Solid",
@@ -10768,6 +10776,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "Contact",
+                "document": "Your ID",
+                "selfie": "Your face",
+                "done": "Done"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",

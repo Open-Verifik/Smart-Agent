@@ -1,5 +1,13 @@
 {
     "backgroundStyle": {
+        "stageTitle": "단계 옆 배경",
+        "stageSubtitle": "컴퓨터에서는 왼쪽에, 휴대폰에서는 위쪽에 표시됩니다.",
+        "scene": "디자인 전용 그림",
+        "scene_detail": "선택한 디자인에 맞춘 그림",
+        "picture": "내 이미지",
+        "picture_detail": "직접 올린 사진이나 이미지",
+        "plain": "단색",
+        "plain_detail": "버튼 색상만",
         "title": "페이지 배경",
         "subtitle": "모두 버튼 색상에서 만들어집니다. 배경 위의 글자는 항상 읽기 쉽습니다.",
         "solid": "단색",
@@ -10437,6 +10445,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "연락처",
+                "document": "신분증",
+                "selfie": "얼굴",
+                "done": "완료"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",
