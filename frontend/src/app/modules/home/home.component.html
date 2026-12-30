@@ -5,6 +5,9 @@
 
 @if (isAuthenticated()) {
     <div class="home-container">
+        @if (seasonalTheme.isNewYear()) {
+            <verifik-new-year-greeting />
+        }
         <app-home-notification-banners></app-home-notification-banners>
         <home-overview
             [name]="userFirstName()"
@@ -23,6 +26,9 @@
     </div>
 } @else {
     <div class="home-container">
+        @if (seasonalTheme.isNewYear()) {
+            <verifik-new-year-greeting />
+        }
         <div class="mb-8">
             <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white mb-1.5">
                 {{ 'home.welcome.title' | transloco }}

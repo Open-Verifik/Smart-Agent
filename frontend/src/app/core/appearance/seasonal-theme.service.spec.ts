@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+    isNewYearDate,
     isSeasonalHolidayDate,
     parseHolidayQueryOverride,
+    resolveCelebratedYear,
     resolveInitialSnowEnabled,
+    toLocalDayKey,
 } from './seasonal-theme.util';
 
 describe('seasonal-theme pure helpers', () => {
@@ -22,6 +25,25 @@ describe('seasonal-theme pure helpers', () => {
             expect(isSeasonalHolidayDate(new Date(2027, 0, 1, 0, 0))).toBe(true);
             expect(isSeasonalHolidayDate(new Date(2027, 0, 6, 23, 59))).toBe(true);
             expect(isSeasonalHolidayDate(new Date(2027, 0, 7, 0, 0))).toBe(false);
+        });
+    });
+
+    describe('New Year', () => {
+        it('runs from December 26 through January 6', () => {
+            expect(isNewYearDate(new Date(2026, 11, 25, 23, 59))).toBe(false);
+            expect(isNewYearDate(new Date(2026, 11, 26, 0, 0))).toBe(true);
+            expect(isNewYearDate(new Date(2027, 0, 6, 23, 59))).toBe(true);
+            expect(isNewYearDate(new Date(2027, 0, 7, 0, 0))).toBe(false);
+        });
+
+        it('welcomes the same year on both sides of midnight', () => {
+            expect(resolveCelebratedYear(new Date(2026, 11, 31, 23, 59))).toBe(2027);
+            expect(resolveCelebratedYear(new Date(2027, 0, 1, 0, 0))).toBe(2027);
+        });
+
+        it('gives each calendar day its own key', () => {
+            expect(toLocalDayKey(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
+            expect(toLocalDayKey(new Date(2027, 0, 1, 0, 0))).toBe('2027-1-1');
         });
     });
 

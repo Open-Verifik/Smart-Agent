@@ -15853,6 +15853,8 @@
         }
     },
     "seasonal": {
+        "newYear": "Bonne année !",
+        "celebrate": "Fêter",
         "holidayBadge": "Édition d'hiver · Joyeuses fêtes",
         "snowToggle": "Neige festive",
         "snowOn": "ON",

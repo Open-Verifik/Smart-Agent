@@ -15853,6 +15853,8 @@
         }
     },
     "seasonal": {
+        "newYear": "ハッピーニューイヤー！",
+        "celebrate": "お祝いする",
         "holidayBadge": "ウィンターリリース · ハッピーホリデー",
         "snowToggle": "雪エフェクト",
         "snowOn": "ON",
