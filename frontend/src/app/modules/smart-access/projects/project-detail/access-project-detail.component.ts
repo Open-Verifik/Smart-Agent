@@ -60,6 +60,7 @@ import {
     isValidDetailTab,
     resolveDetailTabForFragment,
 } from './smart-access-project-readiness.util';
+import { AccessSharedPeopleComponent } from './access-shared-people.component';
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
 import { thresholdScoreBarClass } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
 import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
@@ -117,6 +118,7 @@ interface LoginPreview {
         MatSnackBarModule,
         TranslocoModule,
         AccessSignInDesignComponent,
+        AccessSharedPeopleComponent,
         AccessSignInPreviewComponent,
         ProjectFlowOtpEmailEditorComponent,
         SmartAccessDeveloperKitComponent,

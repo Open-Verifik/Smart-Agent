@@ -40,6 +40,7 @@ import {
     catchError,
     finalize,
     of,
+    map,
     switchMap,
     takeUntil,
     throwError,
@@ -261,6 +262,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     readonly humanIdSourcesLoaded = signal(false);
 
     projectId = '';
+    /** Shared list of people a new project starts with; empty for its own. */
+    sharedList = '';
     stepIndex = 0;
     project: AccessProjectLike = {} as AccessProjectLike;
 
@@ -441,8 +444,26 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         const projectId = `${this.project?._id ?? ''}`.trim();
         const v3Call = projectId
             ? this._setup.updateProject(projectId, body as Partial<AccessProjectLike> & { projectFlowType?: 'login' })
-            : this._setup.createProject(body as Partial<AccessProjectLike> & { projectFlowType?: 'login' });
+            : this._setup
+                  .createProject(body as Partial<AccessProjectLike> & { projectFlowType?: 'login' })
+                  .pipe(switchMap((created) => this._useSharedList(created)));
         return this._withPendingWhitelist(v3Call);
+    }
+
+    /** The project exists by now, so a list that can't be used leaves it with its own and says so. */
+    private _useSharedList(created: { data: AccessProjectLike }): Observable<{ data: AccessProjectLike }> {
+        const list = this.sharedList;
+        const id = `${created?.data?._id ?? ''}`;
+        if (!list || !id) return of(created);
+
+        this.sharedList = '';
+        return this._projects.addToDirectory(list, id).pipe(
+            map(() => created),
+            catchError(() => {
+                this._snack.open(this._t('smartAccessPeople.setup.not_added'), this._t('close'), { duration: 8000 });
+                return of(created);
+            })
+        );
     }
 
     private _withPendingWhitelist(

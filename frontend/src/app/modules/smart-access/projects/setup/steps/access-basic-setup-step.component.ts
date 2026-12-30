@@ -4,9 +4,11 @@ import {
     ChangeDetectorRef,
     Component,
     DestroyRef,
+    EventEmitter,
     Input,
     OnChanges,
     OnInit,
+    Output,
     SimpleChanges,
     inject,
 } from '@angular/core';
@@ -23,6 +25,8 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { CountryOption, CountryService } from 'app/core/services/country.service';
 import { PROJECT_DEFAULT_LANGUAGES } from 'app/modules/smart-enroll/projects/setup/steps/basic-setup/basic-setup.component';
+
+import { AccessPeopleChoiceComponent } from '../access-people-choice.component';
 
 /**
  * Step 0 — Smart Access Basic project setup.
@@ -43,6 +47,7 @@ import { PROJECT_DEFAULT_LANGUAGES } from 'app/modules/smart-enroll/projects/set
         MatInputModule,
         MatSelectModule,
         TranslocoModule,
+        AccessPeopleChoiceComponent,
     ],
     templateUrl: './access-basic-setup-step.component.html',
     styleUrls: ['./access-basic-setup-step.component.scss'],
@@ -52,6 +57,9 @@ export class AccessBasicSetupStepComponent implements OnInit, OnChanges {
     @Input() form!: FormGroup;
     @Input() loading = false;
     @Input() saving = false;
+    /** A project that does not exist yet can start with a shared list of people. */
+    @Input() isNew = false;
+    @Output() readonly peopleChoice = new EventEmitter<string>();
 
     private _countryService = inject(CountryService);
     private _transloco = inject(TranslocoService);

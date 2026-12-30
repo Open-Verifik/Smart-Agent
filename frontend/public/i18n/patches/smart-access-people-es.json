@@ -1,0 +1,65 @@
+{
+    "smartAccessPeople": {
+        "card": {
+            "title": "Personas",
+            "own": "Este proyecto tiene su propia lista de personas.",
+            "own_detail": "Compártela con tus otros proyectos y cada persona se registra una sola vez para todos.",
+            "shared": "Lista compartida: {{name}}",
+            "shared_detail": "Las personas se registran una vez y pueden usar todos estos proyectos. Si bloqueas a alguien, queda bloqueado en todos.",
+            "people": "Personas en la lista: {{count}}",
+            "projects": "Proyectos que la comparten",
+            "this_project": "Este proyecto",
+            "hidden": "Proyectos que no puedes abrir: {{count}}",
+            "see_people": "Ver personas",
+            "load_failed": "No pudimos cargar la lista de personas.",
+            "retry": "Reintentar"
+        },
+        "share": {
+            "start": "Compartir personas",
+            "which": "¿Qué lista?",
+            "new": "Una nueva lista compartida",
+            "name": "Nombre de la lista",
+            "name_hint": "Por ejemplo, Clientes. Luego agrega tus otros proyectos desde su propia página.",
+            "checking": "Revisando quién está en ambas listas",
+            "joining": "Personas que entran a la lista: {{count}}. Conservan sus cuentas y passkeys.",
+            "matches": "Personas que ya están en ambas listas: {{count}}. Aún no se puede compartir, porque cada una tiene dos cuentas.",
+            "confirm": "Compartir personas",
+            "saving": "Guardando",
+            "done": "Este proyecto ya usa la lista compartida."
+        },
+        "stop": {
+            "start": "Dejar de compartir",
+            "title": "¿Volver a darle a este proyecto su propia lista?",
+            "returning": "Personas que se van con este proyecto: {{count}}. Se registraron primero aquí.",
+            "elsewhere": "De ellas, personas que también usan los otros proyectos y tendrán que registrarse de nuevo allí: {{count}}.",
+            "here": "Personas que usan este proyecto pero se registraron en otro, y tendrán que registrarse de nuevo aquí: {{count}}.",
+            "last": "Ningún otro proyecto usa esta lista, así que se elimina. Las personas se quedan en este proyecto.",
+            "confirm": "Dejar de compartir",
+            "done": "Este proyecto vuelve a tener su propia lista."
+        },
+        "cancel": "Cancelar",
+        "setup": {
+            "title": "Quién puede entrar",
+            "own": "Su propia lista de personas",
+            "own_detail": "Empieza vacía. No incluye a nadie de tus otros proyectos.",
+            "shared_detail": "Compartida con {{projects}}. Quienes se registraron allí ya pueden entrar aquí.",
+            "unused": "Ningún proyecto la usa todavía.",
+            "not_added": "El proyecto se creó con su propia lista de personas. Puedes compartir una lista desde su página."
+        },
+        "users": {
+            "shared": "Esta lista, {{name}}, la comparten {{count}} proyectos. Bloquear o borrar a alguien aquí se aplica a todos.",
+            "used_here": "Solo quienes usaron este proyecto",
+            "confirm_block": "Bloquear en todos los proyectos",
+            "confirm_erase": "Borrar de todos los proyectos"
+        },
+        "errors": {
+            "directory_has_matching_people": "Alguien ya está en ambas listas, así que este proyecto aún no puede entrar.",
+            "test_mode_mismatch": "Un proyecto en modo de prueba no puede compartir personas con uno que no lo está.",
+            "project_has_too_many_people": "Este proyecto tiene demasiadas personas para entrar a una lista desde aquí. Contacta a soporte.",
+            "project_without_sign_in": "Primero termina de configurar el inicio de sesión de este proyecto.",
+            "directory_busy": "Hay otro cambio en curso en esta lista. Intenta de nuevo en un momento.",
+            "directory_name_in_use": "Ya tienes una lista con este nombre.",
+            "other": "No pudimos guardarlo. Intenta de nuevo."
+        }
+    }
+}
