@@ -1,5 +1,42 @@
+/* Table, tabs and dialog looks come from the SmartEnroll records page (see styleUrls). */
 :host {
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
+}
+
+/* These pages hold at most 50 rows, so the page scrolls and not the table. */
+.records-table-wrap {
+    max-height: none;
+}
+
+.records-table.is-refreshing {
+    opacity: 0.55;
+    transition: opacity 150ms ease 150ms;
+}
+
+/* The mark of the selected person goes with the panel beside the list, which phones don't have. */
+@media (max-width: 1279px) {
+    .records-row.is-selected,
+    :host-context(.dark) .records-row.is-selected {
+        box-shadow: none;
+    }
+}
+
+/* Neutral greys here, to match the panels around the table. */
+:host-context(.dark) .records-table thead th {
+    border-bottom-color: rgb(39 39 42);
+    background-color: rgb(24 24 27);
+    color: rgb(161 161 170);
+}
+
+:host-context(.dark) .records-table tbody td {
+    border-bottom-color: rgb(39 39 42);
+}
+
+@container (width < 680px) {
+    :host-context(.dark) .records-table tbody tr {
+        border-color: rgb(39 39 42);
+        background-color: rgb(24 24 27);
+    }
 }
