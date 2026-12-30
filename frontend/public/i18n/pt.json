@@ -16677,7 +16677,7 @@
             "open": "Precisa de atenção"
         },
         "side": {
-            "count": "{{done}} de {{total}} selos no lugar",
+            "count": "{{done}} de {{total}} verificações aprovadas",
             "chosen": "É o documento que você escolheu.",
             "notThere": "Os dados vêm de um documento, mas o original não estava lá.",
             "doubt": "Não confie nestes dados até ver o original.",

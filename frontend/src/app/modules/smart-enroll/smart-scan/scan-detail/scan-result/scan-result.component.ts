@@ -17,14 +17,13 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { FuseHighlightService } from '@fuse/components/highlight/highlight.service';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { ReportsStartState } from 'app/modules/smart-batch/reports-start/reports-start.state';
 import { formatPrice } from 'app/modules/smart-batch/reports-start/reports-start.util';
 import { countryIso2 } from 'app/modules/smart-batch/smart-batch-country.util';
 import { SmartBatchService } from 'app/modules/smart-batch/smart-batch.service';
 import { DateTime } from 'luxon';
 import { catchError, of } from 'rxjs';
-import { SEAL_PATH } from '../../../projects/record-review/seal-path';
 import { DocumentLivenessForensicsPanelComponent } from '../../document-liveness/document-liveness-forensics-panel.component';
 import {
     buildDefaultLivenessConfig,
@@ -57,6 +56,14 @@ import {
 
 const LIVENESS_FEATURE = 'document-liveness';
 const COPIED_MS = 1500;
+const OPEN_OUTCOMES: ReadonlySet<ScanOutcome> = new Set<ScanOutcome>([
+    'erased',
+    'review',
+    'unchecked',
+    'uncheckable',
+    'almost',
+]);
+
 /** Longer names of a document don't fit under a seal, which then says "Document". */
 const LONGEST_SEAL = 28;
 
@@ -90,15 +97,15 @@ export interface ScanPhotoOpened {
     selector: 'scan-result',
     standalone: true,
     imports: [
-        DesignSwitchComponent,
         DocumentLivenessForensicsPanelComponent,
         NgTemplateOutlet,
+        PageHeadComponent,
         RouterLink,
         ScanToolSmartCheckResultComponent,
         TranslocoPipe,
     ],
     templateUrl: './scan-result.component.html',
-    styleUrls: ['./scan-result.component.scss'],
+    styleUrls: ['../../../../../core/screen-design/admin-look.scss', './scan-result.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScanResultComponent {
@@ -141,7 +148,6 @@ export class ScanResultComponent {
     readonly erase = output<void>();
     readonly remove = output<void>();
 
-    readonly sealPath = SEAL_PATH;
     readonly longestSeal = LONGEST_SEAL;
     readonly lang = toSignal(this._transloco.langChanges$, { initialValue: this._transloco.getActiveLang() });
 
@@ -161,6 +167,13 @@ export class ScanResultComponent {
     readonly outcome = computed<ScanOutcome | null>(() => {
         const evidence = this._evidence();
         return evidence ? outcomeOf(evidence) : null;
+    });
+    /** The color of the verdict: fine, not usable, or still open. */
+    readonly tone = computed<'good' | 'bad' | 'open'>(() => {
+        const outcome = this.outcome();
+        if (outcome === 'passed') return 'good';
+        if (!outcome || OPEN_OUTCOMES.has(outcome)) return 'open';
+        return 'bad';
     });
     readonly seals = computed<ScanSeal[]>(() => {
         const evidence = this._evidence();
