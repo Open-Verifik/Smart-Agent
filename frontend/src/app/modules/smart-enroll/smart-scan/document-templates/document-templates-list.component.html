@@ -1,3 +1,15 @@
+@if (hasNewDesign && screen.isNew()) {
+    <template-catalog
+        [cards]="catalogItems()"
+        [loading]="loading()"
+        [failed]="!!error()"
+        [lastCountry]="lastCountry()"
+        [basePath]="basePath"
+        [scanPath]="scanBasePath"
+        (retry)="loadCatalog()"
+        (chooseSides)="editUnlinkedTemplate($event)"
+    />
+} @else {
 <div
     class="doc-templates-root flex flex-col flex-auto min-w-0 min-h-screen bg-stone-50/70 dark:bg-gray-950 p-6 md:p-8"
     *transloco="let t"
@@ -41,6 +53,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 shrink-0">
+                @if (hasNewDesign) {
+                    <design-switch />
+                }
                 <!-- View Mode Toggle -->
                 <div
                     class="inline-flex items-center rounded-xl border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-1"
@@ -659,4 +674,4 @@
         }
     </div>
 </div>
-
+}
