@@ -14185,7 +14185,8 @@
                         "company": "por empresa",
                         "person": "por pessoa",
                         "both": "por empresa e por pessoa"
-                    }
+                    },
+                    "peopleNext": "O preço da verificação do documento e do rosto de cada pessoa está na próxima etapa."
                 }
             },
             "reps": {
@@ -14212,7 +14213,38 @@
                 "notificationChannelDesc": "Canal utilizado para enviar o link de verificação quando o representante não está presente.",
                 "whatsappDirect": "WhatsApp Direto",
                 "emailChannel": "E-mail",
-                "whatsappAndEmailRecommended": "WhatsApp e E-mail (Recomendado)"
+                "whatsappAndEmailRecommended": "WhatsApp e E-mail (Recomendado)",
+                "person": {
+                    "title": "Quanto custa cada pessoa",
+                    "text": "Cada verificação ativada usa seus créditos toda vez que alguém a faz, ao mesmo preço do SmartEnroll. Ative só as que você precisa.",
+                    "tab": "Documento e rosto",
+                    "each": "Por pessoa que passa na primeira tentativa",
+                    "perPerson": "por pessoa",
+                    "credits": "{{amount}} créditos",
+                    "people": "Pessoas na empresa",
+                    "fewer": "Uma pessoa a menos",
+                    "more": "Uma pessoa a mais",
+                    "together": "{{count}} pessoas: {{amount}} créditos",
+                    "plan": "Preços do seu plano: {{plan}}",
+                    "note": "Uma verificação é cobrada mesmo que a pessoa não passe, e de novo se ela repetir. Se não conseguimos fazê-la, não é cobrada.",
+                    "compared": "Também comparamos, sem custo, o nome e o número do documento com os que a empresa informou. Se forem diferentes, um revisor decide.",
+                    "scan": {
+                        "title": "Ler o documento",
+                        "text": "Lê o que o documento diz e verifica de que país ele é."
+                    },
+                    "fakes": {
+                        "title": "Procurar documentos falsos",
+                        "text": "Procura a foto de uma tela, uma cópia impressa, um retrato trocado ou uma imagem editada."
+                    },
+                    "face": {
+                        "title": "Verificação do rosto",
+                        "text": "Confirma que há uma pessoa real diante da câmera."
+                    },
+                    "match": {
+                        "title": "Comparar o rosto com o documento",
+                        "plus": "Mais {{amount}} para compará-lo com o documento."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Passo 4: Integrações, Webhooks e Redirecionamentos",
@@ -14389,6 +14421,10 @@
                     "title": "{{name}} não passou na verificação de documento e rosto",
                     "text": "Abra a verificação para ver o que aconteceu."
                 },
+                "idAnother": {
+                    "title": "O documento usado por {{name}} diz outra coisa",
+                    "text": "A empresa informou {{given}}. O documento diz {{read}}."
+                },
                 "personToReview": {
                     "title": "A verificação de identidade de {{name}} precisa de uma pessoa",
                     "text": "Compare a foto com o documento."
@@ -14496,7 +14532,8 @@
                 "open": "Ver a verificação",
                 "resend": "Reenviar o link",
                 "copy": "Copiar o link",
-                "none": "A empresa ainda não adicionou ninguém."
+                "none": "A empresa ainda não adicionou ninguém.",
+                "idDiffers": "Não corresponde"
             },
             "papers": {
                 "title": "Documentos",

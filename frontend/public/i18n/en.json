@@ -14468,7 +14468,8 @@
                         "company": "per company",
                         "person": "per person",
                         "both": "per company and per person"
-                    }
+                    },
+                    "peopleNext": "The ID and face check of each person is priced in the next step."
                 }
             },
             "reps": {
@@ -14495,7 +14496,38 @@
                 "notificationChannelDesc": "Channel used to dispatch the verification link when a representative is not present on-site.",
                 "whatsappDirect": "Direct WhatsApp",
                 "emailChannel": "Email",
-                "whatsappAndEmailRecommended": "WhatsApp & Email (Recommended)"
+                "whatsappAndEmailRecommended": "WhatsApp & Email (Recommended)",
+                "person": {
+                    "title": "What each person costs",
+                    "text": "Each check you turn on uses your credits every time someone does it, at the same price as in SmartEnroll. Turn on only the ones you need.",
+                    "tab": "ID and face",
+                    "each": "For each person who passes on the first try",
+                    "perPerson": "per person",
+                    "credits": "{{amount}} credits",
+                    "people": "People in the company",
+                    "fewer": "One person fewer",
+                    "more": "One person more",
+                    "together": "{{count}} people: {{amount}} credits",
+                    "plan": "Prices of your plan: {{plan}}",
+                    "note": "A check is charged even when the person doesn't pass it, and again if they repeat it. One we couldn't do isn't charged.",
+                    "compared": "We also compare the name and number on the ID with the ones the company gave, at no cost. If they differ, a reviewer decides.",
+                    "scan": {
+                        "title": "Read the ID",
+                        "text": "Reads what the ID says and checks which country it is from."
+                    },
+                    "fakes": {
+                        "title": "Look for fake IDs",
+                        "text": "Looks for a photo of a screen, a printed copy, a changed portrait or an edited image."
+                    },
+                    "face": {
+                        "title": "Face check",
+                        "text": "Checks that a real person is in front of the camera."
+                    },
+                    "match": {
+                        "title": "Compare the face with the ID",
+                        "plus": "Plus {{amount}} to compare it with the ID."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Step 4: Integrations, Webhooks & Redirects",
@@ -14686,6 +14718,10 @@
                     "title": "{{name}} didn't pass the ID and face check",
                     "text": "Open the check to see what happened."
                 },
+                "idAnother": {
+                    "title": "The ID {{name}} used says something else",
+                    "text": "The company gave {{given}}. The ID says {{read}}."
+                },
                 "personToReview": {
                     "title": "The ID and face check of {{name}} needs a person",
                     "text": "Compare the photo with the ID."
@@ -14793,7 +14829,8 @@
                 "open": "See the check",
                 "resend": "Send the link again",
                 "copy": "Copy the link",
-                "none": "The company hasn’t added anyone yet."
+                "none": "The company hasn’t added anyone yet.",
+                "idDiffers": "Doesn't match"
             },
             "papers": {
                 "title": "Papers",

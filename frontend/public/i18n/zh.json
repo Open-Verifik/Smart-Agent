@@ -14185,7 +14185,8 @@
                         "company": "每家公司",
                         "person": "每人",
                         "both": "每家公司和每人"
-                    }
+                    },
+                    "peopleNext": "每个人的证件与人脸核验价格见下一步。"
                 }
             },
             "reps": {
@@ -14212,7 +14213,38 @@
                 "notificationChannelDesc": "当法定代表人不在现场时，用于向其发送远程验证链接的渠道。",
                 "whatsappDirect": "WhatsApp 直发",
                 "emailChannel": "电子邮件",
-                "whatsappAndEmailRecommended": "WhatsApp 与电子邮件（推荐）"
+                "whatsappAndEmailRecommended": "WhatsApp 与电子邮件（推荐）",
+                "person": {
+                    "title": "每个人的费用",
+                    "text": "您开启的每项核验，每次有人进行时都会使用您的积分，价格与 SmartEnroll 相同。只开启您需要的即可。",
+                    "tab": "证件与人脸",
+                    "each": "每位一次通过的人员",
+                    "perPerson": "每人",
+                    "credits": "{{amount}} 积分",
+                    "people": "公司人数",
+                    "fewer": "减少一人",
+                    "more": "增加一人",
+                    "together": "{{count}} 人：{{amount}} 积分",
+                    "plan": "您的套餐价格：{{plan}}",
+                    "note": "即使未通过，核验也会收费；重做会再次收费。我们未能完成的核验不收费。",
+                    "compared": "我们还会免费将证件上的姓名和号码与公司提供的进行比对。如不一致，由审核人员决定。",
+                    "scan": {
+                        "title": "读取证件",
+                        "text": "读取证件内容，并检查证件来自哪个国家。"
+                    },
+                    "fakes": {
+                        "title": "查找伪造证件",
+                        "text": "查找翻拍屏幕、打印件、被替换的头像或经过编辑的图片。"
+                    },
+                    "face": {
+                        "title": "人脸核验",
+                        "text": "确认镜头前是真人。"
+                    },
+                    "match": {
+                        "title": "将人脸与证件比对",
+                        "plus": "与证件比对另加 {{amount}}。"
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "第 4 步：系统集成、Webhook 与跳转链接",
@@ -14389,6 +14421,10 @@
                     "title": "{{name}} 未通过证件和人脸核验",
                     "text": "打开核验记录查看原因。"
                 },
+                "idAnother": {
+                    "title": "{{name}} 使用的证件内容不一致",
+                    "text": "公司提供的是 {{given}}。证件上是 {{read}}。"
+                },
                 "personToReview": {
                     "title": "{{name}} 的身份核验需要人工查看",
                     "text": "请将照片与证件比对。"
@@ -14496,7 +14532,8 @@
                 "open": "查看核验",
                 "resend": "重新发送链接",
                 "copy": "复制链接",
-                "none": "公司尚未添加任何人。"
+                "none": "公司尚未添加任何人。",
+                "idDiffers": "不一致"
             },
             "papers": {
                 "title": "文件",

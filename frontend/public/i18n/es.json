@@ -14468,7 +14468,8 @@
                         "company": "por empresa",
                         "person": "por persona",
                         "both": "por empresa y por persona"
-                    }
+                    },
+                    "peopleNext": "El precio de la revisión del documento y el rostro de cada persona está en el siguiente paso."
                 }
             },
             "reps": {
@@ -14495,7 +14496,38 @@
                 "notificationChannelDesc": "Canal utilizado para despachar el enlace de verificación cuando el representante no completa el flujo en sitio.",
                 "whatsappDirect": "WhatsApp Directo",
                 "emailChannel": "Correo Electrónico",
-                "whatsappAndEmailRecommended": "WhatsApp y Correo (Recomendado)"
+                "whatsappAndEmailRecommended": "WhatsApp y Correo (Recomendado)",
+                "person": {
+                    "title": "Lo que cuesta cada persona",
+                    "text": "Cada revisión que activas usa tus créditos cada vez que alguien la hace, al mismo precio que en SmartEnroll. Activa solo las que necesites.",
+                    "tab": "Documento y rostro",
+                    "each": "Por cada persona que pasa al primer intento",
+                    "perPerson": "por persona",
+                    "credits": "{{amount}} créditos",
+                    "people": "Personas en la empresa",
+                    "fewer": "Una persona menos",
+                    "more": "Una persona más",
+                    "together": "{{count}} personas: {{amount}} créditos",
+                    "plan": "Precios de tu plan: {{plan}}",
+                    "note": "Una revisión se cobra aunque la persona no la pase, y otra vez si la repite. Si no pudimos hacerla, no se cobra.",
+                    "compared": "También comparamos el nombre y el número del documento con los que dio la empresa, sin costo. Si son distintos, decide un revisor.",
+                    "scan": {
+                        "title": "Leer el documento",
+                        "text": "Lee lo que dice el documento y revisa de qué país es."
+                    },
+                    "fakes": {
+                        "title": "Buscar documentos falsos",
+                        "text": "Busca la foto de una pantalla, una copia impresa, un retrato cambiado o una imagen editada."
+                    },
+                    "face": {
+                        "title": "Revisión del rostro",
+                        "text": "Comprueba que hay una persona real frente a la cámara."
+                    },
+                    "match": {
+                        "title": "Comparar el rostro con el documento",
+                        "plus": "Más {{amount}} por compararlo con el documento."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Paso 4: Integraciones, Webhooks & Redirecciones",
@@ -14686,6 +14718,10 @@
                     "title": "{{name}} no pasó la revisión de identidad y rostro",
                     "text": "Abre la revisión para ver qué pasó."
                 },
+                "idAnother": {
+                    "title": "El documento que usó {{name}} dice otra cosa",
+                    "text": "La empresa dio {{given}}. El documento dice {{read}}."
+                },
                 "personToReview": {
                     "title": "La revisión de identidad de {{name}} necesita a una persona",
                     "text": "Compara la foto con el documento."
@@ -14793,7 +14829,8 @@
                 "open": "Ver la revisión",
                 "resend": "Reenviar el enlace",
                 "copy": "Copiar el enlace",
-                "none": "La empresa todavía no agrega a nadie."
+                "none": "La empresa todavía no agrega a nadie.",
+                "idDiffers": "No coincide"
             },
             "papers": {
                 "title": "Documentos",

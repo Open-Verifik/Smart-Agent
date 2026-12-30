@@ -334,6 +334,8 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                     requireDocumentScan: [
                         defaultFlow.representativesPolicy?.requireDocumentScan ?? true,
                     ],
+                    // It costs credits, so it stays off until the client turns it on.
+                    documentLiveness: [false],
                     notificationChannel: [
                         defaultFlow.representativesPolicy?.notificationChannel || 'both',
                     ],
@@ -685,6 +687,14 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                 screening: Boolean(rawValue.projectFlow?.business?.screening ?? true),
                 liveChecks: Boolean(usesLiveChecks),
                 officialRegistryChecks: endpointsToLegacyRegistryChecks(bizEndpoints),
+            },
+            representativesPolicy: {
+                ...(rawValue.projectFlow?.representativesPolicy || {}),
+                // Hidden while no ID is asked for, so it can't stay on where nobody sees it.
+                documentLiveness: Boolean(
+                    rawValue.projectFlow?.representativesPolicy?.requireDocumentScan &&
+                        rawValue.projectFlow?.representativesPolicy?.documentLiveness
+                ),
             },
             onboardingSettings: {
                 ...(rawValue.projectFlow?.onboardingSettings || {}),

@@ -14185,7 +14185,8 @@
                         "company": "회사당",
                         "person": "1인당",
                         "both": "회사당, 1인당"
-                    }
+                    },
+                    "peopleNext": "각 사람의 신분증과 얼굴 확인 가격은 다음 단계에 나옵니다."
                 }
             },
             "reps": {
@@ -14212,7 +14213,38 @@
                 "notificationChannelDesc": "대표자가 현장에 없을 때 본인 확인 링크를 발송할 채널을 선택합니다.",
                 "whatsappDirect": "WhatsApp 다이렉트",
                 "emailChannel": "이메일",
-                "whatsappAndEmailRecommended": "WhatsApp 및 이메일 모두 (권장)"
+                "whatsappAndEmailRecommended": "WhatsApp 및 이메일 모두 (권장)",
+                "person": {
+                    "title": "1인당 비용",
+                    "text": "켜 놓은 확인은 누군가 진행할 때마다 크레딧을 사용하며, 가격은 SmartEnroll과 같습니다. 필요한 것만 켜세요.",
+                    "tab": "신분증과 얼굴",
+                    "each": "한 번에 통과한 사람 1명당",
+                    "perPerson": "1인당",
+                    "credits": "{{amount}}크레딧",
+                    "people": "회사 구성원 수",
+                    "fewer": "한 명 줄이기",
+                    "more": "한 명 늘리기",
+                    "together": "{{count}}명: {{amount}}크레딧",
+                    "plan": "내 요금제 가격: {{plan}}",
+                    "note": "확인은 통과하지 못해도 청구되고, 다시 하면 또 청구됩니다. 진행하지 못한 확인은 청구되지 않습니다.",
+                    "compared": "신분증의 이름과 번호를 회사가 입력한 것과 무료로 비교합니다. 다르면 검토자가 결정합니다.",
+                    "scan": {
+                        "title": "신분증 읽기",
+                        "text": "신분증의 내용을 읽고 어느 나라 것인지 확인합니다."
+                    },
+                    "fakes": {
+                        "title": "위조 신분증 찾기",
+                        "text": "화면을 찍은 사진, 인쇄본, 바뀐 얼굴 사진, 편집된 이미지를 찾습니다."
+                    },
+                    "face": {
+                        "title": "얼굴 확인",
+                        "text": "카메라 앞에 실제 사람이 있는지 확인합니다."
+                    },
+                    "match": {
+                        "title": "얼굴과 신분증 비교",
+                        "plus": "신분증과 비교하는 데 {{amount}}가 추가됩니다."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "4단계: 외부 연동, 웹훅 및 리다이렉트",
@@ -14389,6 +14421,10 @@
                     "title": "{{name}} 님이 신분증 및 얼굴 확인을 통과하지 못했습니다",
                     "text": "확인 결과를 열어 무슨 일이 있었는지 보세요."
                 },
+                "idAnother": {
+                    "title": "{{name}} 님이 사용한 신분증의 내용이 다릅니다",
+                    "text": "회사가 입력한 내용: {{given}}. 신분증: {{read}}."
+                },
                 "personToReview": {
                     "title": "{{name}} 님의 신원 확인은 사람이 검토해야 합니다",
                     "text": "사진과 신분증을 비교하세요."
@@ -14496,7 +14532,8 @@
                 "open": "확인 결과 보기",
                 "resend": "링크 다시 보내기",
                 "copy": "링크 복사",
-                "none": "회사가 아직 아무도 추가하지 않았습니다."
+                "none": "회사가 아직 아무도 추가하지 않았습니다.",
+                "idDiffers": "불일치"
             },
             "papers": {
                 "title": "서류",

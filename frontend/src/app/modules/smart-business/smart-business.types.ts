@@ -69,6 +69,8 @@ export interface RepresentativesPolicySettings {
     uboOwnershipThreshold: number; // e.g. 25
     requireLiveness: boolean;
     requireDocumentScan: boolean;
+    /** Looks for fake IDs, at its own price. */
+    documentLiveness?: boolean;
     notificationChannel: 'whatsapp' | 'email' | 'both';
     livenessMinScore: number;
     compareMinScore: number;
@@ -281,6 +283,8 @@ export interface BusinessMemberKYCRecord {
     faceCompareScore?: number;
     biometricStatus?: string | null;
     documentValidation?: MemberDocumentValidationRecord | null;
+    /** Whether the ID says the name and number that the company gave. Absent for people who verified before it existed. */
+    idMatch?: { isMismatch: boolean; name: string; number: string } | null;
     verifiedAt?: string;
     inviteSentAt?: string;
     inviteUrl?: string;
