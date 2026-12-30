@@ -6265,7 +6265,7 @@
             "approvedHere": "Você aprovou este cadastro",
             "declinedHere": "Você recusou este cadastro",
             "sent": "Enviado {{when}}",
-            "sealsCount": "{{done}} de {{total}} selos estão no lugar.",
+            "sealsCount": "{{done}} de {{total}} verificações aprovadas",
             "faceMatches": "O rosto corresponde à foto do documento ({{score}}%).",
             "seeBackground": "Ver o que cada fonte respondeu",
             "onlyOne": "Só isto precisa de atenção. Todo o resto passou.",

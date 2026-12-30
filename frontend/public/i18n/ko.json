@@ -6265,7 +6265,7 @@
             "approvedHere": "이 가입을 승인했습니다",
             "declinedHere": "이 가입을 거절했습니다",
             "sent": "{{when}} 제출",
-            "sealsCount": "{{total}}개 중 {{done}}개의 확인 도장이 찍혔습니다.",
+            "sealsCount": "검사 {{total}}개 중 {{done}}개 통과",
             "faceMatches": "얼굴이 신분증 사진과 일치합니다({{score}}%).",
             "seeBackground": "각 출처의 응답 보기",
             "onlyOne": "이 부분만 확인하면 됩니다. 나머지는 모두 통과했습니다.",

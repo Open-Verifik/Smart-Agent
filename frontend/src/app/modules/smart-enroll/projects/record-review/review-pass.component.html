@@ -1,7 +1,20 @@
 @let r = review();
 
-<div class="field" [class.field--approved]="outcome()?.approved" [class.field--declined]="outcome()?.approved === false">
-    <div class="pass">
+<div class="pass">
+    @if (outcome(); as done) {
+        <p class="outcome" [class.outcome--approved]="done.approved" [class.outcome--declined]="!done.approved">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path [attr.d]="done.approved ? 'M5 12.5l4.5 4.5L19 7.5' : 'M7 7l10 10M17 7L7 17'" />
+            </svg>
+            {{
+                (done.approved
+                    ? 'smartEnrollProjects.review.decided.approvedShort'
+                    : 'smartEnrollProjects.review.decided.declinedShort'
+                ) | transloco
+            }}
+        </p>
+    }
+    <div class="pass__main">
         <div class="pass__person">
             @if (selfie(); as photo) {
                 <button
@@ -20,27 +33,23 @@
                 }
             </div>
         </div>
+    </div>
+
+    <div class="pass__checks">
         @if (r.seals.length) {
-            <ul class="seals" [style.--seals]="r.seals.length === 4 ? 2 : r.seals.length < 3 ? r.seals.length : 3">
+            <p class="count">{{
+                'smartEnrollProjects.review.sealsCount'
+                    | transloco: { done: sealsInPlace(), total: r.seals.length }
+            }}</p>
+            <ul class="checks">
                 @for (seal of r.seals; track seal.key) {
-                    <li [class.seal--open]="!seal.ok && !outcome()?.approved">
-                        <svg viewBox="-2 -2 52 52" aria-hidden="true">
-                            @if (seal.ok) {
-                                <path class="seal__shape" [attr.d]="sealPath" />
-                                <path class="seal__check" d="M16 25l6 6 11-13" />
-                            } @else if (outcome()?.approved) {
-                                <path class="seal__shape seal__shape--accepted" [attr.d]="sealPath" />
-                                <path class="seal__check seal__check--accepted" d="M16 25l6 6 11-13" />
-                            } @else {
-                                <circle class="seal__ring" cx="24" cy="24" r="21" />
-                                <path class="seal__mark" d="M24 14v13M24 33.5v.5" />
-                            }
-                        </svg>
+                    @let accepted = !seal.ok && outcome()?.approved;
+                    <li>
                         <span>{{ 'smartEnrollProjects.review.seal.' + seal.key | transloco }}</span>
-                        <span class="sr-only">{{
+                        <span class="pill" [class.pill--success]="seal.ok">{{
                             (seal.ok
                                 ? 'smartEnrollProjects.review.seal.passed'
-                                : outcome()?.approved
+                                : accepted
                                   ? 'smartEnrollProjects.review.seal.accepted'
                                   : 'smartEnrollProjects.review.seal.open'
                             ) | transloco
@@ -49,32 +58,11 @@
                 }
             </ul>
         }
-    </div>
-
-    <div class="words">
-        @if (outcome(); as done) {
-            <p class="words__outcome">
-                {{
-                    (done.approved
-                        ? 'smartEnrollProjects.review.decided.approvedShort'
-                        : 'smartEnrollProjects.review.decided.declinedShort'
-                    ) | transloco
-                }}
-            </p>
-        }
-        @if (r.seals.length) {
-            <p>
-                <b>{{
-                    'smartEnrollProjects.review.sealsCount'
-                        | transloco: { done: sealsInPlace(), total: r.seals.length }
-                }}</b>
-            </p>
-        }
         @if (outcome()?.approved && sealsInPlace() < r.seals.length) {
-            <p>{{ 'smartEnrollProjects.review.decided.accepted' | transloco }}</p>
+            <p class="also">{{ 'smartEnrollProjects.review.decided.accepted' | transloco }}</p>
         }
         @if (r.facePercent !== null) {
-            <p>{{ 'smartEnrollProjects.review.faceMatches' | transloco: { score: r.facePercent } }}</p>
+            <p class="also">{{ 'smartEnrollProjects.review.faceMatches' | transloco: { score: r.facePercent } }}</p>
         }
     </div>
 </div>

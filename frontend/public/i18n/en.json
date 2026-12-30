@@ -6575,7 +6575,7 @@
             "approvedHere": "You approved this sign-up",
             "declinedHere": "You declined this sign-up",
             "sent": "Sent {{when}}",
-            "sealsCount": "{{done}} of {{total}} seals are in place.",
+            "sealsCount": "{{done}} of {{total}} checks passed",
             "faceMatches": "The face matches the photo on the ID ({{score}}%).",
             "seeBackground": "See what each source answered",
             "onlyOne": "Only this needs a look. Everything else passed.",
