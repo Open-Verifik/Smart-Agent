@@ -75,7 +75,7 @@ const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.s
 /** A name for a field without a text of its own, from what the document calls it. */
 export const readableFieldName = (field: DocumentTypeField): string => {
     const raw = (field.name || field.mapKey || '').trim();
-    if (/^[a-z]+([A-Z_\d][A-Za-z\d]*)*$/.test(raw)) {
+    if (/^[a-z][A-Za-z_\d]*$/.test(raw)) {
         return sentence(
             raw
                 .replace(/([a-z\d])([A-Z])/g, '$1 $2')
