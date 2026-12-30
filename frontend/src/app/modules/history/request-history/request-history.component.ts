@@ -16,7 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService, StaffRbacApiService, type TeamDto } from 'app/core/permissions';
 import { InPlaceService } from 'app/core/screen-design/in-place.service';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { countryName } from 'app/core/usage/country-geo';
 import { UsageApiService, type CostCenter } from 'app/core/usage/usage-api.service';
 import { DateTime } from 'luxon';
@@ -98,10 +98,10 @@ const EMPTY: RowsState = { rows: [], total: 0, page: 1, state: 'loading' };
     selector: 'request-history',
     standalone: true,
     imports: [
-        DesignSwitchComponent,
         JsonPipe,
         MatMenuModule,
         NgTemplateOutlet,
+        PageHeadComponent,
         RouterLink,
         TranslocoPipe,
     ],
@@ -120,7 +120,7 @@ export class RequestHistoryComponent {
     private readonly _snack = inject(MatSnackBar);
     private readonly _transloco = inject(TranslocoService);
 
-    private readonly _heading = viewChild<ElementRef<HTMLElement>>('heading');
+    private readonly _head = viewChild(PageHeadComponent);
     private readonly _back = viewChild<ElementRef<HTMLElement>>('back');
     private readonly _panel = viewChild<ElementRef<HTMLElement>>('panel');
     private readonly _searchBox = viewChild<ElementRef<HTMLInputElement>>('search');
@@ -775,7 +775,7 @@ export class RequestHistoryComponent {
 
     /** Back to the list, from the top, because the figures are other ones too. */
     private _toList(): void {
-        this._go({ request: null }, () => this._heading()?.nativeElement);
+        this._go({ request: null }, () => this._head()?.heading);
     }
 
     private _go(
