@@ -4057,7 +4057,8 @@
                 "image_is_required": "Nenhuma imagem chegou ao scanner",
                 "insecure_image_url": "Não foi possível obter a imagem",
                 "prompt_template_not_found": "Este documento não tem modelo de leitura",
-                "reverify_document_mismatch": "O novo documento é de outra pessoa"
+                "reverify_document_mismatch": "O novo documento é de outra pessoa",
+                "document_type_mismatch": "A foto mostra outro documento"
             }
         }
     },
@@ -4816,7 +4817,8 @@
                 "scan_failed": "A leitura falhou.",
                 "unspecified": "A leitura falhou e não registrou nenhum motivo.",
                 "document_liveness_failed": "O documento não parecia um original físico.",
-                "reverify_document_mismatch": "O documento enviado para a reverificação não corresponde ao que está no registro."
+                "reverify_document_mismatch": "O documento enviado para a reverificação não corresponde ao que está no registro.",
+                "document_type_mismatch": "A foto mostra outro documento, não o que foi escolhido."
             },
             "livenessBand": {
                 "nearMiss": "Pouco abaixo do mínimo: uma pessoa real com uma captura um pouco ruim, vale tentar de novo.",
@@ -16086,6 +16088,202 @@
             "background": "Antecedentes e registros oficiais",
             "watchlists_media": "Listas de controle e notícias",
             "other": "Outras fontes"
+        }
+    },
+    "scanResult": {
+        "failed": {
+            "title": "Não foi possível abrir este escaneamento",
+            "text": "Ele pode ter sido apagado ou ser de outra conta.",
+            "check": "Não foi possível carregar o resultado da verificação. Recarregue a página para tentar de novo.",
+            "list": "Ver todos os escaneamentos"
+        },
+        "loading": "Abrindo o escaneamento",
+        "title": {
+            "notChosen": "Esta foto não é do documento que você escolheu",
+            "otherDocument": "Este é outro documento",
+            "numberUnread": "Não foi possível ler o número do documento",
+            "typeUnknown": "O documento não foi reconhecido",
+            "failed": "Não foi possível ler o documento",
+            "rejected": "Este documento não passou",
+            "erased": "As fotos e os dados foram apagados",
+            "sidesMismatch": "A frente e o verso não combinam",
+            "duplicate": "Outro registro já tem este número",
+            "otherPerson": "Este documento é de outra pessoa",
+            "screen": "Esta é a foto de uma tela",
+            "copy": "Esta é uma cópia impressa",
+            "face": "O rosto do documento parece trocado",
+            "edited": "Esta imagem parece editada",
+            "notReal": "Este não parece ser o documento original",
+            "barcodeMismatch": "O código de barras diz outra coisa",
+            "review": "Alguém precisa olhar este documento",
+            "expired": "Este documento está vencido",
+            "notFound": "O registro oficial não tem este documento",
+            "unchecked": "O documento foi lido. É o original?",
+            "uncheckedPaper": "O documento foi lido. É o original?",
+            "uncheckable": "O documento foi lido",
+            "almost": "É o original, mas falta uma verificação",
+            "passed": "Este documento passou nas {{total}} verificações",
+            "passedPaper": "Este documento passou nas {{total}} verificações"
+        },
+        "text": {
+            "notChosen": "Você escolheu “{{document}}”, e a foto não mostra esse documento.",
+            "chose": "Você escolheu “{{document}}”.",
+            "otherDocument": "Você escolheu “{{document}}”, e a foto mostra “{{found}}”.",
+            "numberUnread": "A foto pode estar borrada ou cortada, ou mostrar outra coisa.",
+            "typeUnknown": "Não conseguimos saber que tipo de documento é.",
+            "failed": "Tente de novo com uma foto mais nítida.",
+            "rejected": "O escaneamento está marcado como falho. Nenhum motivo foi salvo.",
+            "erased": "Só ficou o registro do escaneamento.",
+            "sidesMismatch": "São de dois documentos diferentes.",
+            "duplicate": "O mesmo número de documento já foi usado antes.",
+            "otherPerson": "Não é a pessoa que foi verificada antes.",
+            "screen": "O documento não estava na frente da câmera. Peça uma foto do original.",
+            "copy": "O documento não estava na frente da câmera. Peça uma foto do original.",
+            "face": "Podem ter colocado outra foto sobre a original.",
+            "edited": "O texto ou a foto podem ter sido alterados no computador.",
+            "notReal": "Peça uma nova foto do documento original.",
+            "barcodeMismatch": "A frente e o código de barras deveriam dizer o mesmo. Veja os dados marcados abaixo.",
+            "review": "As verificações não bastaram para decidir.",
+            "expired": "Peça um que ainda seja válido.",
+            "notFound": "Compare o número abaixo com a foto. Ele pode ter sido lido errado.",
+            "unchecked": "Isso ainda não foi verificado. Procuramos fotos de telas, cópias impressas, rostos trocados e imagens editadas.",
+            "uncheckable": "Não podemos verificar se é o original, porque a foto não está salva.",
+            "almostBarcode": "Não foi possível ler o código de barras, então ele não foi comparado com a frente.",
+            "almostRegistry": "O registro oficial não deu um resultado.",
+            "passed": "É o documento que você escolheu, e é o original.",
+            "passedBarcode": "É o documento original, e o código de barras diz o mesmo que a frente."
+        },
+        "action": {
+            "again": "Escanear de novo",
+            "choose": "Escolher outro documento",
+            "another": "Escanear outro",
+            "check": "Verificar o documento por {{price}}",
+            "checkPaper": "Verificar o documento por {{price}}",
+            "checkFree": "Verificar se é o original",
+            "checking": "Verificando, leva alguns segundos…",
+            "report": "Obter um relatório desta pessoa",
+            "reportCompany": "Obter um relatório desta empresa",
+            "signUp": "Ver o cadastro da pessoa"
+        },
+        "error": {
+            "credits": "Você não tem créditos suficientes para esta verificação.",
+            "addCredits": "Adicionar créditos",
+            "check": "A verificação não terminou. Tente de novo em alguns minutos."
+        },
+        "sandbox": {
+            "before": "Você está no modo Sandbox: o resultado será um exemplo e nada é cobrado.",
+            "after": "Resultado de exemplo do modo Sandbox. A foto não foi verificada de verdade."
+        },
+        "tips": {
+            "title": "Para a foto dar certo",
+            "real": "O documento original",
+            "realText": "Não uma tela nem uma cópia",
+            "corners": "Os quatro cantos",
+            "cornersText": "Com um pouco de espaço em volta",
+            "shine": "Sem brilho",
+            "shineText": "Incline até conseguir ler tudo"
+        },
+        "looked": {
+            "title": "O que procuramos",
+            "found": "Encontrado",
+            "clear": "Não encontrado",
+            "skipped": "Não verificado",
+            "screen": "Uma tela",
+            "copy": "Uma cópia impressa",
+            "face": "Um rosto trocado",
+            "edited": "Uma imagem editada",
+            "screenText": "A foto tem marcas de uma tela, como os pixels ou a borda.",
+            "copyText": "A foto tem marcas de papel ou tinta, não de um documento original.",
+            "faceText": "A foto da pessoa não combina com o resto do documento.",
+            "editedText": "Algumas letras ou áreas não combinam com o resto da imagem."
+        },
+        "data": {
+            "title": "O que o documento diz",
+            "titlePaper": "O que o documento diz",
+            "copy": "Copiar tudo",
+            "copied": "Copiado",
+            "barcode": "O código de barras diz {{value}}",
+            "empty": "Este escaneamento não tem dados salvos."
+        },
+        "field": {
+            "name": "Nome",
+            "firstName": "Nome",
+            "lastName": "Sobrenome",
+            "number": "Número do documento",
+            "born": "Data de nascimento",
+            "birthplace": "Local de nascimento",
+            "gender": "Sexo",
+            "blood": "Tipo sanguíneo",
+            "nationality": "Nacionalidade",
+            "issued": "Data de emissão",
+            "expires": "Validade",
+            "address": "Endereço",
+            "plate": "Placa do veículo",
+            "license": "Categoria da carteira"
+        },
+        "seal": {
+            "document": "Documento",
+            "real": "Original",
+            "realPaper": "Original",
+            "barcode": "Código de barras",
+            "registry": "Registro oficial",
+            "passed": "Passou",
+            "open": "Precisa de atenção"
+        },
+        "side": {
+            "count": "{{done}} de {{total}} selos no lugar",
+            "chosen": "É o documento que você escolheu.",
+            "notThere": "Os dados vêm de um documento, mas o original não estava lá.",
+            "doubt": "Não confie nestes dados até ver o original.",
+            "checkedOn": "Verificado em {{date}}.",
+            "nothing": "Nada foi lido"
+        },
+        "photo": {
+            "notSaved": "A foto não foi salva com este escaneamento.",
+            "deleted": "A foto foi apagada em {{date}}.",
+            "noStorage": "Sua conta não guarda fotos.",
+            "broken": "Não foi possível abrir a foto. Recarregue a página para tentar de novo.",
+            "enlarge": "Ampliar a foto",
+            "front": "Frente",
+            "back": "Verso"
+        },
+        "row": {
+            "close": "Ocultar",
+            "data": {
+                "action": "Ver os dados"
+            },
+            "note": {
+                "title": "O que o leitor anotou"
+            },
+            "checks": {
+                "title": "Todas as verificações",
+                "text": "pontuações, limites e avisos.",
+                "action": "Ver o detalhe"
+            },
+            "registry": {
+                "title": "Registro oficial",
+                "text": "o que a fonte respondeu."
+            },
+            "dev": {
+                "title": "Para desenvolvedores",
+                "text": "escaneamento {{id}}, a resposta completa em JSON.",
+                "action": "Ver o JSON",
+                "copyId": "Copiar o ID do escaneamento",
+                "cost": "Custo: {{amount}}"
+            },
+            "another": {
+                "title": "Mais documentos",
+                "text": "escaneie outro do mesmo tipo."
+            },
+            "privacy": {
+                "title": "Privacidade",
+                "both": "você pode apagar este escaneamento, ou só as fotos.",
+                "scan": "você pode apagar este escaneamento.",
+                "until": "as fotos serão apagadas sozinhas em {{date}}.",
+                "action": "Apagar",
+                "photos": "Apagar só as fotos",
+                "all": "Apagar todo o escaneamento"
+            }
         }
     }
 }
