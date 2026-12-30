@@ -109,10 +109,6 @@
         box-shadow 0.18s ease;
 }
 
-.shell-banner {
-    display: none;
-}
-
 .dimmed {
     filter: brightness(0.55);
     pointer-events: none;
@@ -216,23 +212,6 @@
     height: var(--logo-h, 30px);
     max-height: var(--logo-h, 30px);
     max-width: var(--logo-max-w, 232px);
-}
-
-.progress {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 20px;
-}
-
-.progress span {
-    flex: 1;
-    height: 4px;
-    border-radius: var(--style-radius-progress, 9999px);
-    background: var(--style-line, #e8ebe6);
-}
-
-.progress span.filled {
-    background: var(--style-mark, #163300);
 }
 
 h1,
@@ -367,8 +346,7 @@ select:focus {
 }
 
 .primary,
-.secondary,
-.shutter {
+.secondary {
     width: 100%;
     min-height: 44px;
     font-family: var(--style-body-font, "Inter", sans-serif);
@@ -420,7 +398,6 @@ select:focus {
 
 .phone-row,
 .choices,
-.modes,
 .otp {
     display: flex;
     gap: 8px;
@@ -447,14 +424,12 @@ select:focus {
     letter-spacing: 0;
 }
 
-.modes,
 .choices {
     background: var(--style-segment, #e8ebe6);
     border-radius: var(--style-radius-button, 9999px);
     padding: 4px;
 }
 
-.modes button,
 .choices button {
     flex: 1;
     border: 0;
@@ -470,7 +445,6 @@ select:focus {
     cursor: pointer;
 }
 
-.modes button.on,
 .choices button.on {
     background: var(--style-segment-on, #fff);
     color: var(--style-segment-on-text, #163300);
@@ -623,36 +597,6 @@ select:focus {
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
 }
 
-.well {
-    position: relative;
-    overflow: hidden;
-    border-radius: 16px;
-    background: #111;
-    aspect-ratio: 4 / 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    .well-bg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        opacity: 0.55;
-    }
-
-    .well-id {
-        position: relative;
-        z-index: 1;
-        width: 72%;
-        max-height: 76%;
-        object-fit: contain;
-        border-radius: 10px;
-        margin-top: 22px;
-    }
-}
-
 .preview {
     width: 100%;
     border-radius: 12px;
@@ -662,44 +606,6 @@ select:focus {
     max-height: 200px;
 }
 
-.pill {
-    position: absolute;
-    left: 50%;
-    top: 14px;
-    z-index: 2;
-    transform: translateX(-50%);
-    background: var(--style-ink, #0e0f0c);
-    color: var(--style-card, #ffffff);
-    border-radius: var(--style-radius-button, 9999px);
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.shutter {
-    width: 60px;
-    height: 60px;
-    min-height: 60px;
-    border-radius: 50%;
-    border: 3px solid var(--style-ink, #0e0f0c);
-    background: transparent;
-    box-shadow: none;
-    align-self: center;
-    position: relative;
-
-    &::after {
-        content: "";
-        position: absolute;
-        inset: 5px;
-        border-radius: 50%;
-        background: var(--style-cta, #9fe870);
-    }
-}
-
-.id-icon,
-.bust,
-.clock,
 .icon {
     width: 68px;
     height: 68px;
@@ -711,28 +617,10 @@ select:focus {
     flex: none;
 }
 
-.icon,
-.clock {
+.icon {
     border-radius: 50%;
     font-size: 28px;
     font-weight: 700;
-}
-
-.selfie-well {
-    width: 184px;
-    height: 184px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 3px solid var(--style-mark, #163300);
-    position: relative;
-    margin: 4px auto;
-    background: #111;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
 }
 
 .check {
@@ -1073,7 +961,6 @@ select:focus {
     --accent-text: #000000;
 }
 
-.page.style-b .modes button,
 .page.style-b .choices button {
     border: 1.5px solid #444444;
     border-radius: 4px;
@@ -1112,143 +999,182 @@ a,
     position: relative;
 }
 
-.page.style-e .pill {
-    background: #ffffff;
-    color: #151581;
-    border: 1px solid #a1a1cd;
-}
-
-.page.style-e .capture .pill::after {
-    content: "";
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-left: 8px;
-    border-radius: 50%;
-    vertical-align: middle;
-    background: linear-gradient(90deg, rgba(21, 21, 129, 0.8), rgba(180, 120, 220, 0.8), rgba(255, 160, 200, 0.8));
-}
-
-.page.style-f .modes button,
 .page.style-f .choices button,
-.page.style-f .shutter,
 .page.style-f .back {
     border: 1px solid #000000;
 }
 
-/* ==========================================================================
-   Desktop Split Banner Layout
-   Activates ONLY when:
-   - has-banner is active
-   - deviceType is explicitly desktop (.is-desktop)
-   - and container width is >= 820px
-   ========================================================================== */
-.page.is-desktop.has-banner {
-    background: var(--style-page, #e8ebe6);
+/* The background is on the left of a computer, and on top of a phone or tablet with the page as a sheet over its edge. */
+.page {
+    --panel: var(--style-card, #ffffff);
+    --rail: #dfe3dc;
+    --sheet: 28px;
 
-    @container preview-shell (min-width: 820px) {
-        .shell-layout {
-            flex-direction: row;
-            align-items: stretch;
-        }
-
-        .shell-main {
-            flex: 1 1 50%;
-            width: 50%;
-            min-width: 0;
-            padding: 24px 16px;
-        }
-
-        .shell-banner {
-            display: flex;
-            flex: 1 1 50%;
-            width: 50%;
-            min-width: 0;
-            min-height: 100%;
-            position: relative;
-            overflow: hidden;
-            border-left: 1px solid rgba(127, 127, 127, 0.12);
-        }
-    }
-
-    @container preview-shell (max-width: 819px) {
-        .shell-layout {
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .shell-main {
-            width: 100%;
-            max-width: 100%;
-            padding: 20px 14px;
-        }
-
-        .shell-banner {
-            display: none !important;
-        }
-    }
-
-    .card {
-        border-radius: var(--style-radius-card, 28px);
-        box-shadow: var(--style-card-shadow, none);
-        min-height: 580px;
-    }
+    background: var(--panel);
 }
 
-/* Single column for tablet or desktop when no banner is shown */
-.page:not(.compact):not(.is-desktop),
-.page.is-desktop:not(.has-banner) {
-    background: var(--style-page, #e8ebe6);
+.page.style-b,
+.page.style-f {
+    --rail: #cfcfcf;
+    --sheet: 0px;
+}
 
-    .shell-main {
-        padding: 20px 14px;
-    }
+.page.style-c {
+    --rail: #d6dae1;
+}
 
-    .shell-banner {
-        display: none !important;
-    }
+.page.style-d {
+    --panel: #0a1730;
+    --rail: #27436d;
+}
 
-    .card {
-        max-width: 392px;
-        min-height: 580px;
-        border-radius: var(--style-radius-card, 28px);
-        box-shadow: var(--style-card-shadow, none);
-    }
+.page.style-e {
+    --rail: #dedef0;
+}
+
+.shell-stage {
+    flex: none;
+    width: 100%;
+    height: 240px;
+}
+
+.shell-stage .brand.is-chip {
+    padding: 7px 12px;
+    border-radius: min(var(--style-radius-input, 14px), 14px);
+    background: var(--panel);
+}
+
+.shell-stage .brand:not(.is-chip) {
+    color: inherit;
+}
+
+.shell-stage .brand img {
+    max-height: min(var(--logo-h, 40px), 40px);
+}
+
+.shell-main {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(var(--sheet) * -1);
+    padding: 0;
+    border-radius: var(--sheet) var(--sheet) 0 0;
+    background: var(--panel);
+}
+
+.page.style-f .shell-main {
+    border-top: 2px solid #000000;
+}
+
+.card {
+    flex: 1;
+    max-width: 440px;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
 }
 
 .page.compact {
     max-width: 356px;
     margin: 0 auto;
-    width: 100%;
-    background: var(--style-page-mobile, #ffffff);
-    padding: var(--style-page-pad, 0);
-
-    .shell-main {
-        padding: 0;
-    }
-
-    .shell-banner {
-        display: none !important;
-    }
-
-    .card {
-        flex: 1;
-        border-radius: var(--style-radius-card-mobile, 0);
-    }
-}
-
-/* Banner media presentation */
-.banner-media {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    min-height: 580px;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    border: 1px solid rgba(127, 127, 127, 0.2);
+    border-radius: 24px;
     overflow: hidden;
 }
 
+.rail {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        flex: 1;
+        min-width: 0;
+        color: var(--body);
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.25;
+    }
+
+    i {
+        display: block;
+        height: 5px;
+        margin-bottom: 7px;
+        border-radius: var(--style-radius-progress, 9px);
+        background: var(--rail);
+    }
+
+    span {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        overflow-wrap: anywhere;
+    }
+
+    svg {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 3.2;
+    }
+
+    .is-done i,
+    .is-now i {
+        background: var(--style-mark, #163300);
+    }
+
+    .is-done,
+    .is-now {
+        color: var(--style-ink, var(--title));
+    }
+
+    .is-now {
+        font-weight: 700;
+    }
+}
+
+@container preview-shell (min-width: 820px) {
+    .page.is-desktop {
+        .shell-layout {
+            display: grid;
+            grid-template-columns: 55.5% minmax(0, 1fr);
+        }
+
+        .shell-stage {
+            position: sticky;
+            top: 0;
+            height: 680px;
+        }
+
+        .shell-main {
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .card {
+            justify-content: center;
+        }
+
+        .body {
+            flex: none;
+        }
+    }
+
+    .page.is-desktop.style-f .shell-main {
+        border-top: 0;
+        border-left: 2px solid #000000;
+    }
+}
 
 .consent-rows li {
     display: flex;
@@ -1274,14 +1200,6 @@ a,
 
 /* Progress: the track and the filled part need their own colours. Reusing the border colour made the Notebook look
    (black borders) paint every bar black, so nothing showed how far along the person is. */
-.page .progress span {
-    background: var(--style-progress-track, #e2e2e2);
-    transition: background-color 0.3s ease;
-}
-
-.page .progress span.filled {
-    background: var(--style-progress-fill, var(--style-ink, #000000));
-}
 
 .page.style-a { --style-progress-track: #d6dbd2; }
 .page.style-b { --style-progress-track: #d4d4d4; }
@@ -1291,9 +1209,6 @@ a,
 .page.style-f { --style-progress-track: #d2d2d2; }
 
 @media (prefers-reduced-motion: reduce) {
-    .page .progress span {
-        transition: none;
-    }
 }
 
 /* Privacy policy reads as a link: underlined, with room to breathe */
@@ -1382,67 +1297,8 @@ a,
 }
 
 /* Illustrations replace the old empty bordered squares */
-.id-icon,
-.bust {
-    width: auto;
-    height: auto;
-    border: 0;
-    border-radius: 0;
-    display: grid;
-    place-items: center;
-    margin-bottom: 8px;
-    color: var(--style-ink, var(--title));
-}
-
-.id-icon svg {
-    width: 128px;
-    height: auto;
-}
-
-.bust svg {
-    width: 96px;
-    height: auto;
-}
 
 /* Capture hint: one line (the old pill was squeezed into half the width and wrapped), with an ID-shaped guide */
-.capture .pill {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: max-content;
-    max-width: calc(100% - 24px);
-    padding: 9px 16px;
-    font-size: 14px;
-    line-height: 1.3;
-    text-align: center;
-    z-index: 2;
-}
-
-.capture .pill svg {
-    width: 18px;
-    height: 18px;
-    flex: none;
-}
-
-.capture .guide {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.capture .guide::before {
-    content: "";
-    width: 84%;
-    aspect-ratio: 1.586 / 1;
-    border: 2px dashed rgba(255, 255, 255, 0.92);
-    border-radius: 14px;
-    /* dims everything outside the frame so the eye lands on where the ID goes */
-    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.28);
-}
 
 /* ==========================================================================
    OCR Review & Document Verification Step
@@ -1466,11 +1322,6 @@ a,
     border-radius: 16px;
     border: 1px solid var(--style-line, rgba(127, 127, 127, 0.22));
     background: rgba(127, 127, 127, 0.06);
-}
-
-.ocr-summary-card.is-mismatch {
-    border-color: rgba(245, 158, 11, 0.45);
-    background: rgba(245, 158, 11, 0.08);
 }
 
 .ocr-media-pair {
@@ -1503,15 +1354,6 @@ a,
     border-radius: 4px;
     border: 1.5px solid var(--style-card, #fff);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
-
-.ocr-doc-thumb {
-    width: 64px;
-    height: 42px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1.5px solid var(--style-line, rgba(127, 127, 127, 0.25));
-    display: block;
 }
 
 .ocr-summary-meta {
@@ -1547,73 +1389,6 @@ a,
 .ocr-status-pill.ok {
     background: rgba(34, 197, 94, 0.16);
     color: #22c55e;
-}
-
-.ocr-status-pill.warn {
-    background: rgba(245, 158, 11, 0.18);
-    color: #f59e0b;
-}
-
-.ocr-doc-preview-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-}
-
-.ocr-doc-preview {
-    width: 100%;
-    max-height: 180px;
-    object-fit: contain;
-    border-radius: 12px;
-    border: 1px solid var(--style-line, rgba(127, 127, 127, 0.22));
-    background: rgba(127, 127, 127, 0.04);
-}
-
-.ocr-doc-hint {
-    margin: 0;
-    font-size: 12.5px;
-    color: var(--body);
-    text-align: center;
-}
-
-.ocr-mismatch-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    background: rgba(245, 158, 11, 0.08);
-}
-
-.ocr-mismatch-row {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.ocr-mismatch-label {
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--body);
-}
-
-.ocr-mismatch-val {
-    font-size: 14.5px;
-    font-weight: 600;
-    color: var(--style-ink, var(--title));
-}
-
-.ocr-mismatch-reason {
-    margin: 4px 0 0;
-    padding-top: 8px;
-    border-top: 1px solid rgba(245, 158, 11, 0.22);
-    font-size: 13.5px;
-    line-height: 1.45;
-    color: var(--style-ink, var(--title));
 }
 
 .ocr-fields-card {
@@ -1797,40 +1572,6 @@ a,
     flex-shrink: 0;
 }
 
-.ocr-mini-spinner {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    animation: spin 0.7s linear infinite;
-    flex-shrink: 0;
-}
-
-.ocr-val-mismatch {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.ocr-val-mismatch p {
-    margin: 0;
-    font-size: 13.5px;
-    color: var(--style-ink, var(--title));
-}
-
-.ocr-manual-btn {
-    align-self: flex-start;
-    background: none;
-    border: 1px solid var(--style-ink, var(--title));
-    border-radius: 9999px;
-    padding: 6px 12px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--style-ink, var(--title));
-    cursor: pointer;
-}
-
 /* ==========================================================================
    Submitted / Results Screen (Requirement R3)
    ========================================================================== */
@@ -1868,95 +1609,6 @@ a,
         margin: 0 auto;
         max-width: 320px;
         opacity: 0.85;
-    }
-}
-
-.submitted-media {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: 4px 0 10px;
-}
-
-.submitted-face {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--style-card, #ffffff);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-    display: block;
-}
-
-.submitted-mini-doc {
-    position: absolute;
-    left: -14px;
-    bottom: 0px;
-    width: 52px;
-    height: 35px;
-    object-fit: cover;
-    border-radius: 7px;
-    border: 2px solid var(--style-card, #ffffff);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
-    background: var(--style-input-bg, #001533);
-
-    &.doc-fallback {
-        display: grid;
-        place-items: center;
-        color: var(--accent, #3b82f6);
-
-        svg {
-            width: 22px;
-            height: 22px;
-        }
-    }
-}
-
-.submitted-doc {
-    width: 176px;
-    max-height: 118px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 2px solid var(--style-ink, var(--title));
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-    display: block;
-}
-
-.submitted-badge {
-    position: absolute;
-    right: -4px;
-    bottom: 0px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #16a34a;
-    color: #ffffff;
-    border: 2.5px solid var(--style-card, #ffffff);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45);
-
-    svg {
-        width: 16px;
-        height: 16px;
-    }
-}
-
-.submitted-icon-circle {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: rgba(34, 197, 94, 0.12);
-    color: #22c55e;
-    border: 2px solid rgba(34, 197, 94, 0.35);
-    display: grid;
-    place-items: center;
-    margin-bottom: 6px;
-
-    svg {
-        width: 38px;
-        height: 38px;
     }
 }
 
@@ -2150,8 +1802,7 @@ a,
 .page.style-f {
     .ocr-summary-card,
     .ocr-fields-card,
-    .ocr-validation-card,
-    .ocr-doc-preview {
+    .ocr-validation-card {
         border-color: #000000;
     }
     .ocr-edit-toggle {
@@ -2161,18 +1812,6 @@ a,
         border: 2px solid #000000;
         box-shadow: 3px 3px 0 #000000;
         border-radius: 10px;
-    }
-    .submitted-face {
-        border: 3px solid #000000;
-        box-shadow: 3px 3px 0 #000000;
-    }
-    .submitted-mini-doc {
-        border: 2px solid #000000;
-        box-shadow: 2px 2px 0 #000000;
-    }
-    .submitted-badge {
-        border: 2px solid #000000;
-        box-shadow: 2px 2px 0 #000000;
     }
     .submitted-row {
         border-bottom-color: #000000;

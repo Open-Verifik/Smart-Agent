@@ -25,10 +25,12 @@ import {
     parseVerifyStyle,
     VERIFY_STYLE_COLOR_DEFAULTS,
     VerifyStyleColorDefaults,
+    VerifyStyleId,
 } from '../../preview/preview-verify-shell/verify-style';
 import { canChooseV4 } from '../../../enrollment-client.util';
 import { V4_DEFAULT_FIELD, v4Palette } from '../../preview/preview-v4/v4-palette';
 import { contrast } from '../../../../../smart-access/projects/setup/preview/door-palette.util';
+import { chosenBackground, VerifyBackgroundPickerComponent } from './verify-background-picker.component';
 import { VerifyStylePickerComponent } from '../../../verify-style-picker.component';
 
 type BrandImage = 'logo' | 'logoOnWhite' | 'image';
@@ -59,6 +61,7 @@ const TWO_MEGABYTES = 2 * 1024 * 1024;
         TranslocoModule,
         FileDropZoneComponent,
         BackgroundStylePickerComponent,
+        VerifyBackgroundPickerComponent,
         SwatchPickerComponent,
         VerifyStylePickerComponent,
     ],
@@ -292,8 +295,30 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         return this.isV4 ? 'smartEnrollProjects.setup.ui.colors.subtitleV4' : 'smartEnrollProjects.setup.ui.colors.subtitle';
     }
 
+    /** The six looks, which always have a background beside the steps. Setups that share this step still have the older pages. */
+    get isV3(): boolean {
+        const type = this.form?.get('projectFlow.type')?.value;
+        const target = this.form?.get('target')?.value ?? this.form?.get('projectFlow.target')?.value;
+
+        if (this.isV4 || target === 'business') return false;
+
+        return type === 'humanAuthn' || (type === 'onboarding' && Boolean(this.enrollmentClientControl?.value === 'v2' || this._savedLook));
+    }
+
+    get verifyLook(): VerifyStyleId {
+        return this._savedLook || 'a';
+    }
+
+    get hasPictureBackground(): boolean {
+        return chosenBackground(this.backgroundStyleControl?.value, this.imageValue('image')) === 'picture';
+    }
+
     get backgroundStyleControl(): FormControl | null {
         return (this.brandingFormGroup?.get('backgroundStyle') as FormControl) || null;
+    }
+
+    private get _savedLook(): VerifyStyleId | null {
+        return parseVerifyStyle(this.verifyStyleControl?.value);
     }
 
     get v4Colors(): Record<string, string> {
