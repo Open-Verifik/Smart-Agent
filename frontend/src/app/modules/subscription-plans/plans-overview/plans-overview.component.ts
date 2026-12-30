@@ -9,11 +9,12 @@ import {
     signal,
     untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { getVerifikDocsTopicUrl } from 'app/core/docs/verifik-docs-urls';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import type { BringBackOffer } from 'app/core/user/user.types';
 import {
     DEFAULT_BASE_REQUEST_PRICE,
@@ -70,9 +71,9 @@ interface PlanColumn {
 @Component({
     selector: 'plans-overview',
     standalone: true,
-    imports: [DesignSwitchComponent, RouterLink, TranslocoPipe],
+    imports: [NgTemplateOutlet, PageHeadComponent, RouterLink, TranslocoPipe],
     templateUrl: './plans-overview.component.html',
-    styleUrls: ['./plans-overview.component.scss'],
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './plans-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlansOverviewComponent {
