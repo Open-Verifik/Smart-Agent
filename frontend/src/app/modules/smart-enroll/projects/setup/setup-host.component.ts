@@ -69,6 +69,7 @@ import {
 } from '../unified-billing.util';
 import { UserService } from 'app/core/user/user.service';
 import { FlowCostSummaryComponent } from './flow-cost-summary.component';
+import { PROJECT_NOT_IN_ACCOUNT_KEY, openableProject } from 'app/core/projects/openable-project.util';
 
 /** v3 smartEnrollKYCUpdateFields — signUpForm.* keys only (personal onboarding). */
 const V3_SIGNUP_FORM_KEYS_PERSONAL = [
@@ -236,7 +237,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         this.loading.set(true);
         this._setup.requestProject(id, { populates: ['projectFlows'] }).subscribe({
             next: (res) => {
-                const project = (res?.data ?? null) as Project | null;
+                const project = openableProject(res?.data);
                 if (project) {
                     const primaryFlow = this._pickEditableProjectFlow(project);
                     project.target =
@@ -245,14 +246,18 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                         '';
                     this._setup.project = project;
                 } else {
-                    this._setup.project = this._setup.getDefaultProject() as Project;
+                    this._leaveUnopened(PROJECT_NOT_IN_ACCOUNT_KEY);
                 }
             },
-            error: () => {
-                this._snack.open(this._t('smartEnrollProjects.setup.api_error'), this._t('close'), { duration: 3000 });
-                this._setup.project = this._setup.getDefaultProject() as Project;
-            },
+            error: () => this._leaveUnopened('smartEnrollProjects.loadError'),
         });
+    }
+
+    /** A blank form here would look like the project and could not be saved to it. */
+    private _leaveUnopened(key: string): void {
+        this._snack.open(this._t(key), this._t('close'), { duration: 8000 });
+        this.form?.markAsPristine();
+        this.returnToProjects();
     }
 
     private _pickEditableProjectFlow(project: Project | null | undefined): any {

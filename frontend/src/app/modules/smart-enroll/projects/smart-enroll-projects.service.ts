@@ -18,6 +18,7 @@ import type {
     ProjectMemberLookupRow,
     ResolvableAppRegistrationStatus,
 } from './smart-enroll-projects.types';
+import { openableProject } from 'app/core/projects/openable-project.util';
 
 /** Matches client-panel project-record getRecord() onboarding populates */
 export const APP_REGISTRATION_DETAIL_POPULATES: string[] = [
@@ -225,7 +226,7 @@ export class SmartEnrollProjectsService {
                 headers: this.authHeaders,
             })
             .pipe(
-                map((res) => res?.data ?? null),
+                map((res) => openableProject(res?.data)),
                 catchError((err) => {
                     console.error('Error loading project:', err);
                     return throwError(() => err);

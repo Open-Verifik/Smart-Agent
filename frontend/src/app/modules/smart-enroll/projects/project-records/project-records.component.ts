@@ -64,6 +64,7 @@ import {
     type VerificationChecksSummary,
     type VerificationStageState,
 } from './project-records.util';
+import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
 
 type DatePreset = 'all' | 'today' | 'thisWeek' | 'lastWeek' | 'thisMonth' | 'custom';
 type RecordsViewMode = 'table' | 'cards';
@@ -153,6 +154,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
 
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
+    private _unopened = inject(UnopenedProjectService);
     private _projectsService = inject(SmartEnrollProjectsService);
     private _perm = inject(StaffPermissionService);
     private _sanitizer = inject(DomSanitizer);
@@ -1028,6 +1030,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
     private _loadProjectName(): void {
         this._projectsService.getProject(this.projectId).subscribe({
             next: (p) => {
+                if (!p) this._unopened.leave('/smart-enroll/projects');
                 this.project.set(p);
                 this.projectName.set(p?.name ?? null);
             },

@@ -33,6 +33,7 @@ import type {
     VerifyStepUpProofPayload,
     VerifyStepUpProofResponse,
 } from './smart-access-projects.types';
+import { openableProject } from 'app/core/projects/openable-project.util';
 
 const LOGIN_TYPE = 'login';
 
@@ -136,8 +137,7 @@ export class SmartAccessProjectsService {
                 headers: this.authHeaders,
             })
             .pipe(
-                // The server answers a project this account can't open with an empty object, not an error.
-                map((res) => (res?.data?._id ? res.data : null)),
+                map((res) => openableProject(res?.data)),
                 catchError((err) => {
                     console.error('Error loading Smart Access project:', err);
                     return throwError(() => err);

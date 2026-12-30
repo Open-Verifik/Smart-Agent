@@ -6540,6 +6540,7 @@
             "integrationsTitle": "Após o início de sessão",
             "integrationsSubtitle": "Para onde os utilizadores são redirecionados depois de um início de sessão bem-sucedido.",
             "notInThisAccount": "Não é possível abrir este projeto a partir da conta em que você entrou. Ele pode ser de outra conta ou ter sido excluído. Troque de conta e tente novamente.",
+            "noSignInSettings": "Nada foi alterado. Este projeto ainda não tem configurações de login. Conclua primeiro a configuração.",
             "redirectSave": {
                 "saved": "Salvo. As pessoas vão para este endereço depois de entrar.",
                 "cleared": "Salvo. Agora as pessoas ficam na página de confirmação depois de entrar.",

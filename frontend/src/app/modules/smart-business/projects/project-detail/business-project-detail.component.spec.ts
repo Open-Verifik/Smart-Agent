@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { mapTypes } from 'app/core/data-retention/retention.util';
 import { BusinessProjectDetailComponent } from './business-project-detail.component';
 import type { BusinessProject } from '../../smart-business.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 describe('BusinessProjectDetailComponent', () => {
     let component: BusinessProjectDetailComponent;
@@ -144,7 +145,7 @@ describe('BusinessProjectDetailComponent', () => {
         component.ngOnInit();
         expect(component.project()).toBeNull();
         expect(component.loading()).toBe(false);
-        expect(component.errorKey()).toBe('smartBusiness.detail.projectNotFound');
+        expect(component.errorKey()).toBe(PROJECT_NOT_IN_ACCOUNT_KEY);
     });
 
     it('should set errorKey if loading fails', () => {

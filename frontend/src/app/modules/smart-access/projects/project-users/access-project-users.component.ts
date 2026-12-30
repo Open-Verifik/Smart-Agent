@@ -15,6 +15,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import type { Observable } from 'rxjs';
 import type { AuthSessionRow, AuthUserRow, PasskeyCredentialRow } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
+import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
 
 type DirectoryTab = 'users' | 'sessions' | 'passkeys';
 type UserStatusFilter = 'all' | 'active' | 'blocked';
@@ -45,6 +46,7 @@ type PasskeyStatusFilter = 'active' | 'revoked' | 'all';
 export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
+    private _unopened = inject(UnopenedProjectService);
     private _projectsService = inject(SmartAccessProjectsService);
     private _snack = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
@@ -108,7 +110,10 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         }
 
         this._projectsService.getProject(this.projectId).subscribe({
-            next: (proj) => this.projectName.set(proj?.name ?? null),
+            next: (proj) => {
+                if (!proj) this._unopened.leave('/smart-access/projects');
+                this.projectName.set(proj?.name ?? null);
+            },
         });
 
         this.fetchUsers();

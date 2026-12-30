@@ -11,6 +11,7 @@ import type {
     RegistryCheckStatus,
     RequestedPaper,
 } from './smart-business.types';
+import { openableProject } from 'app/core/projects/openable-project.util';
 
 @Injectable({ providedIn: 'root' })
 export class SmartBusinessService {
@@ -58,7 +59,7 @@ export class SmartBusinessService {
             );
     }
 
-    getProject(id: string): Observable<BusinessProject> {
+    getProject(id: string): Observable<BusinessProject | null> {
         return this._http
             .get<{ data: BusinessProject }>(`${this.v3Url}/projects/${id}`, {
                 headers: this.authHeaders,
@@ -68,7 +69,7 @@ export class SmartBusinessService {
                 },
             })
             .pipe(
-                map((res) => res.data),
+                map((res) => openableProject(res?.data)),
                 catchError((err) => throwError(() => err))
             );
     }

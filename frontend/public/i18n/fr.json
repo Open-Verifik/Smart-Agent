@@ -6540,6 +6540,7 @@
             "integrationsTitle": "Post-login",
             "integrationsSubtitle": "Where users are redirected after a successful login.",
             "notInThisAccount": "Impossible d'ouvrir ce projet depuis le compte connecté. Il appartient peut-être à un autre compte ou a été supprimé. Changez de compte et réessayez.",
+            "noSignInSettings": "Rien n'a été modifié. Ce projet n'a pas encore de réglages de connexion. Terminez d'abord sa configuration.",
             "redirectSave": {
                 "saved": "Enregistré. Les personnes arrivent à cette adresse après la connexion.",
                 "cleared": "Enregistré. Les personnes restent désormais sur la page de confirmation après la connexion.",

@@ -62,6 +62,7 @@ import {
 } from './smart-access-project-readiness.util';
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
 import { thresholdScoreBarClass } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 interface BrandingPreview {
     logo?: string;
@@ -456,7 +457,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
             this._projectsService.getProject(id).subscribe({
                 next: (proj) => {
                     if (!proj) {
-                        this.errorKey.set('smartAccessProjects.detail.notInThisAccount');
+                        this.errorKey.set(PROJECT_NOT_IN_ACCOUNT_KEY);
                     } else {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
@@ -692,7 +693,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     saveSignInDesign(form: FormGroup): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.signInDesignSaving()) return;
 
         const { signInDesign, rememberLastSignIn, neutralSignInMessages } = this.signInSettings(form).getRawValue();
@@ -730,7 +731,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     saveMagicLinkSettings(): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         const form = this.magicLinkForm();
         if (!flow?._id || !form || this.magicLinkSaving()) return;
 
@@ -789,7 +790,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     saveMfaPolicy(): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         const form = this.mfaForm();
         if (!flow?._id || !form || this.mfaSaving()) return;
 
@@ -974,6 +975,19 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         this.redirectSaveResult.set(null);
         this.redirectUrlDraft.set(this.integrationsPreview().redirectUrl || '');
         this.editingRedirectUrl.set(nextOpen);
+    }
+
+    /** The sign-in settings to change. Without any, says so instead of leaving the button silent. */
+    private _flowOrTell(): ReturnType<typeof smartAccessLoginFlow> {
+        const flow = this.flow();
+        if (!flow?._id) {
+            this._snack.open(
+                this._transloco.translate('smartAccessProjects.detail.noSignInSettings'),
+                this._transloco.translate('close'),
+                { duration: 6000 }
+            );
+        }
+        return flow;
     }
 
     /** The form stays open with the address in it when it can't be saved. */
@@ -1225,7 +1239,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     authorizeTestCallbackAndRetry(): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.redirectSaving()) return;
         const cleanUrl = this.testCallbackUrl();
         this.redirectSaving.set(true);
@@ -1512,7 +1526,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     toggleAttackMode(enable: boolean): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.attackModeBusy()) return;
         this.attackModeBusy.set(true);
         this._projectsService
@@ -1546,7 +1560,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     toggleDeviceBlock(device: AuthDeviceRow): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.deviceActionBusyId()) return;
         this.deviceActionBusyId.set(device._id);
         const obs =
