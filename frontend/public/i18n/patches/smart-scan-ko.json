@@ -9,6 +9,7 @@
     "stepSelectHelp": "이 계정에서 이미 스캔한 유형부터 시작합니다. 다른 국가나 문서가 필요하면 아래 전체 목록을 사용하세요.",
     "stepReviewTitle": "읽을 항목 확인",
     "stepReviewHelp": "스캔이 요청할 항목입니다. 앞면과 뒷면은 따로 표시되므로, 양쪽에 있는 이름은 중복이 아닙니다.",
+    "stepReviewHelpOne": "스캔이 요청할 항목입니다.",
     "stepUploadTitle": "사진 추가",
     "stepUploadHelp": "방금 확인한 항목이 있는 면을 업로드하세요. 뒷면이 있는 문서만 두 번째 사진을 요청합니다.",
     "stepResultsTitle": "추출 결과 보기",
@@ -111,6 +112,59 @@
       "editBtn": "편집",
       "testScanBtn": "스캔 테스트",
       "actionsCol": "작업"
+    },
+    "review": {
+      "onePhoto": "사진 1장: 앞면",
+      "onePhotoHelp": "뒷면 사진은 필요 없습니다.",
+      "twoPhotos": "사진 2장: 앞면과 뒷면",
+      "twoPhotosHelp": "먼저 앞면, 그다음 뒷면입니다.",
+      "noSample": "아직 견본 이미지가 없습니다",
+      "reads": "스캔이 읽는 내용",
+      "noFields": "항목 목록은 스캔 후에 표시됩니다.",
+      "changeFields": "항목 변경",
+      "extras": "추가 확인",
+      "extrasHelp": "선택 사항입니다. 없어도 스캔할 수 있습니다.",
+      "checkHelp": "사진을 읽은 뒤 공식 출처에서 데이터를 조회합니다.",
+      "addCheck": "확인 선택",
+      "changeCheck": "확인 변경"
+    },
+    "checkStep": {
+      "title": "정부 확인 추가",
+      "about": "사진을 읽은 뒤 여기서 선택한 출처에서 데이터를 조회합니다.",
+      "copy": "{{code}}은(는) 모든 계정이 함께 쓰므로, 확인은 같은 항목을 가진 내 사본에 저장됩니다.",
+      "pickTitle": "{{document}} 확인",
+      "pickHelp": "이 문서에 맞는 확인이 먼저 나옵니다.",
+      "mapTitle": "확인에 보내는 값",
+      "mapHelp": "각 항목에 문서의 어떤 값을 보낼지 선택하세요.",
+      "mapMissing": "값을 선택하세요",
+      "connect": "연결하고 스캔으로 돌아가기",
+      "without": "확인 없이 돌아가기",
+      "remove": "확인 해제"
+    },
+    "picker": {
+      "search": "이름이나 주제로 검색",
+      "clear": "검색 지우기",
+      "found": "확인 {{count}}개 찾음",
+      "foundOne": "확인 1개 찾음",
+      "none": "확인 없이 사진만 읽기",
+      "noneHelp": "스캔이 문서의 데이터를 알려 줍니다.",
+      "needs": "추가로 필요: {{fields}}",
+      "needsPhoto": "사진이 필요하지만 스캔은 사진을 보내지 않습니다.",
+      "nothing": "“{{text}}” 검색 결과가 없습니다",
+      "topic": {
+        "best": "{{code}}에 가장 잘 맞음",
+        "identity": "개인과 신분증",
+        "records": "기록, 법원, 감시 목록",
+        "work": "직장, 건강, 교육",
+        "driving": "운전과 차량",
+        "company": "회사와 세금",
+        "other": "기타",
+        "photo": "사진이 필요한 확인"
+      },
+      "lookup": {
+        "driving": "번호판으로 차량 조회",
+        "other": "신분 조회"
+      }
     }
   }
 }

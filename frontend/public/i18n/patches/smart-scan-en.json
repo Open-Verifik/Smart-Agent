@@ -9,6 +9,7 @@
     "stepSelectHelp": "Start with a type this account already scans. The full catalog is there when you need a different country or document.",
     "stepReviewTitle": "Review what will be read",
     "stepReviewHelp": "These are the fields the scan will ask for. Front and back stay separate, so a name that appears on both sides is not a duplicate.",
+    "stepReviewHelpOne": "These are the fields the scan will ask for.",
     "stepUploadTitle": "Add the photo",
     "stepUploadHelp": "Upload the side that holds the fields you just reviewed. A second photo is asked for only when the document has a back.",
     "stepResultsTitle": "Read the extraction",
@@ -118,6 +119,59 @@
       "saveSides": "Save",
       "sidesSaved": "Template updated.",
       "sidesSaveError": "Could not update this template."
+    },
+    "review": {
+      "onePhoto": "One photo: the front",
+      "onePhotoHelp": "You don’t need a photo of the back.",
+      "twoPhotos": "Two photos: front and back",
+      "twoPhotosHelp": "First the front, then the back.",
+      "noSample": "No sample picture yet",
+      "reads": "What the scan reads",
+      "noFields": "The list of fields appears after the scan.",
+      "changeFields": "Change these fields",
+      "extras": "Extra checks",
+      "extrasHelp": "Optional. You can scan without them.",
+      "checkHelp": "After reading the photo, look the data up in an official source.",
+      "addCheck": "Choose a check",
+      "changeCheck": "Change the check"
+    },
+    "checkStep": {
+      "title": "Add a government check",
+      "about": "After the photo is read, the scan looks up the data in the source you choose here.",
+      "copy": "{{code}} is shared by every account, so your check is saved on your own copy of it, with the same fields.",
+      "pickTitle": "Checks for {{document}}",
+      "pickHelp": "The ones that fit this document come first.",
+      "mapTitle": "What the check receives",
+      "mapHelp": "Choose which value of the document goes in each one.",
+      "mapMissing": "Choose a value",
+      "connect": "Connect and go back to the scan",
+      "without": "Go back without a check",
+      "remove": "Take the check off"
+    },
+    "picker": {
+      "search": "Search by name or topic",
+      "clear": "Clear the search",
+      "found": "{{count}} checks found",
+      "foundOne": "1 check found",
+      "none": "No check, only read the photo",
+      "noneHelp": "The scan gives you the data on the document.",
+      "needs": "Also needs: {{fields}}",
+      "needsPhoto": "Needs a photo, which a scan doesn’t send to a check.",
+      "nothing": "Nothing found for “{{text}}”",
+      "topic": {
+        "best": "Best match for {{code}}",
+        "identity": "People and IDs",
+        "records": "Records, courts and watchlists",
+        "work": "Work, health and education",
+        "driving": "Driving and vehicles",
+        "company": "Companies and taxes",
+        "other": "Others",
+        "photo": "Checks that need a photo"
+      },
+      "lookup": {
+        "driving": "Vehicle by plate",
+        "other": "ID lookup"
+      }
     }
   }
 }

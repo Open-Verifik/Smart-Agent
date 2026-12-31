@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -116,6 +116,7 @@ export class ScanResultComponent {
     private readonly _batch = inject(SmartBatchService);
     private readonly _reports = inject(ReportsStartState);
     private readonly _router = inject(Router);
+    private readonly _location = inject(Location);
     private readonly _highlight = inject(FuseHighlightService);
     private readonly _sanitizer = inject(DomSanitizer);
     private readonly _destroyRef = inject(DestroyRef);
@@ -410,6 +411,12 @@ export class ScanResultComponent {
         else if (id === 'report') this._openReport();
         else if (id === 'signUp') void this._router.navigate(this.signUpLink() ?? []);
         else this.scanNew(id !== 'choose');
+    }
+
+    /** Back to where the scan was opened from, with its search and filters. Opened from a link, to the list. */
+    close(): void {
+        if (Number(window.history.state?.navigationId) > 1) this._location.back();
+        else void this._router.navigate([`${this.basePath()}/list`]);
     }
 
     runCheck(config: DocumentLivenessRunConfig): void {

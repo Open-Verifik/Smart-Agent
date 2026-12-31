@@ -1,103 +1,151 @@
 <div class="scan-review-panel rounded-2xl border border-zinc-200/85 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-    <div class="space-y-6 p-6 md:p-8">
-        <!-- Document Summary Strip -->
-        <div class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200/85 bg-zinc-50/70 px-4 py-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <span class="text-lg leading-none">{{ flag() }}</span>
-            <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                    <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {{ documentType().code }} — {{ documentType().name }}
+    <div class="space-y-6 p-4 sm:p-6 md:p-8">
+        <!-- The chosen document: its name, the photos it needs and what is read from them -->
+        <section class="overflow-hidden rounded-xl border border-zinc-200/85 dark:border-zinc-800">
+            <header
+                class="flex items-start gap-3 border-b border-zinc-200/85 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+                data-testid="review-document"
+            >
+                <span class="text-2xl leading-6" aria-hidden="true">{{ flag() }}</span>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-base font-semibold leading-6 text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-100">
+                        {{ documentType().name }}
+                    </h3>
+                    <p class="mt-0.5 text-[13px] leading-5 text-zinc-500 [overflow-wrap:anywhere] dark:text-zinc-400">
+                        {{ documentType().code }} · {{ countryLabel() }} · {{ categoryLabel() }}
                     </p>
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
-                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-zinc-500">
-                            {{ requiresBackSide() ? 'flip' : 'crop_portrait' }}
-                        </mat-icon>
-                        {{ (requiresBackSide() ? 'smartScan.backRequired' : 'smartScan.onePhoto') | transloco }}
-                    </span>
                 </div>
-                <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                    {{ countryLabel() }} · {{ categoryLabel() }} ·
-                    <span class="uppercase tracking-wider text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">
-                        {{ (documentType().client ? 'smartScan.yourFields' : 'smartScan.verifikFields') | transloco }}
-                    </span>
-                </p>
-            </div>
-            <button
-                type="button"
-                (click)="changeDocument.emit()"
-                class="shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-                {{ 'smartScan.changeDocument' | transloco }}
-            </button>
-        </div>
+                <button
+                    type="button"
+                    (click)="changeDocument.emit()"
+                    [attr.aria-label]="'smartScan.changeDocument' | transloco"
+                    class="-my-1.5 min-h-[44px] shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3.5 text-[13px] font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                    {{ 'smartScan.changeCountry' | transloco }}
+                </button>
+            </header>
 
-        <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-            {{ (requiresBackSide() ? 'smartScan.backPhotoHelp' : 'smartScan.onePhotoHelp') | transloco }}
-        </p>
-
-        <!-- Verification Add-Ons: Official Registry SmartCheck + Document Liveness & Forensics -->
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <!-- Left: Official Registry SmartCheck -->
-            <section
-                class="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200/85 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40"
-                data-testid="review-smartcheck-card"
-            >
-                <div class="flex items-start gap-3">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                        <mat-icon class="!h-5 !w-5 !text-[20px]">verified</mat-icon>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                                {{ 'smartScan.governmentCheckTitle' | transloco }}
-                            </span>
-                            @if (linkedFeature()) {
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                    {{ 'smartScan.liveness.connected' | transloco }}
-                                </span>
-                            } @else {
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/80 bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
-                                    {{ 'smartScan.liveness.optional' | transloco }}
-                                </span>
-                            }
-                        </div>
-
-                        @if (linkedFeature(); as feature) {
-                            <p class="mt-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                                {{ 'smartScan.governmentCheckLinked' | transloco: { name: feature.name } }}
-                            </p>
-                            @if (feature.url) {
-                                <code class="mt-1.5 inline-block max-w-full truncate rounded border border-zinc-200/80 bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                                    {{ feature.url }}
-                                </code>
-                            }
-                        } @else {
-                            <p class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                                {{ 'smartScan.governmentCheckMissing' | transloco }}
-                            </p>
+            <div class="grid grid-cols-1 divide-y divide-zinc-200/80 lg:grid-cols-2 lg:divide-x lg:divide-y-0 dark:divide-zinc-800">
+                <div class="p-4 md:p-6" data-testid="review-photos">
+                    <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        {{ 'smartScan.review.' + (requiresBackSide() ? 'twoPhotos' : 'onePhoto') | transloco }}
+                    </h4>
+                    <p class="mt-0.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                        {{ 'smartScan.review.' + (requiresBackSide() ? 'twoPhotosHelp' : 'onePhotoHelp') | transloco }}
+                    </p>
+                    <div class="mt-4 grid gap-3" [ngClass]="requiresBackSide() ? 'grid-cols-2' : 'grid-cols-1'">
+                        @for (photo of photos(); track photo.side) {
+                            <figure class="min-w-0">
+                                @if (photo.src) {
+                                    <button
+                                        type="button"
+                                        class="block w-full cursor-zoom-in overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-2 dark:border-zinc-800 dark:bg-zinc-950/60"
+                                        [attr.aria-label]="photo.label | transloco"
+                                        (click)="openImagePreview(photo.src, documentType().name)"
+                                    >
+                                        <img [src]="photo.src" alt="" class="max-h-56 w-full object-contain" />
+                                    </button>
+                                } @else {
+                                    <div
+                                        class="flex h-32 items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 p-3 text-center text-[13px] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/30 dark:text-zinc-400"
+                                    >
+                                        {{ 'smartScan.review.noSample' | transloco }}
+                                    </div>
+                                }
+                                @if (requiresBackSide()) {
+                                    <figcaption class="mt-1.5 text-center text-[13px] text-zinc-600 dark:text-zinc-400">
+                                        {{ photo.label | transloco }}
+                                    </figcaption>
+                                }
+                            </figure>
                         }
                     </div>
                 </div>
 
-                @if (!linkedFeature()) {
-                    <div class="flex justify-end border-t border-zinc-200/75 pt-3 dark:border-zinc-800">
-                        <button
-                            type="button"
-                            (click)="connectCheck.emit()"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                        >
-                            {{ 'smartScan.governmentCheckSetup' | transloco }}
-                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">arrow_forward</mat-icon>
-                        </button>
+                <div class="p-4 md:p-6" data-testid="review-fields">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            {{ 'smartScan.review.reads' | transloco }}
+                        </h4>
+                        <span class="text-[13px] text-zinc-500 dark:text-zinc-400">
+                            {{ (documentType().client ? 'smartScan.yourFields' : 'smartScan.verifikFields') | transloco }}
+                        </span>
                     </div>
-                }
+                    @for (group of fieldGroups(); track group.label) {
+                        @if (requiresBackSide()) {
+                            <h5 class="mt-4 text-[13px] font-medium text-zinc-600 dark:text-zinc-400">{{ group.label | transloco }}</h5>
+                        }
+                        <div class="mt-2 flex flex-wrap gap-1.5">
+                            @for (field of group.fields; track field.mapKey + $index) {
+                                <ng-container *ngTemplateOutlet="fieldChip; context: { $implicit: field }" />
+                            }
+                        </div>
+                    } @empty {
+                        <p class="mt-2 text-[13px] text-zinc-500 dark:text-zinc-400">{{ 'smartScan.review.noFields' | transloco }}</p>
+                    }
+                    <button
+                        type="button"
+                        class="mt-2 min-h-[44px] text-[13px] font-semibold text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
+                        (click)="changeFields.emit()"
+                    >
+                        {{ 'smartScan.review.changeFields' | transloco }}
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Extras: the official registry and the check of the card itself -->
+        <section>
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ 'smartScan.review.extras' | transloco }}</h3>
+            <p class="mt-0.5 text-[13px] text-zinc-600 dark:text-zinc-400">{{ 'smartScan.review.extrasHelp' | transloco }}</p>
+        <div class="mt-3 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <section
+                class="flex flex-col gap-3 rounded-xl border border-zinc-200/85 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40"
+                data-testid="review-smartcheck-card"
+            >
+                <div class="flex items-start gap-3">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                        <mat-icon class="icon-size-5">verified</mat-icon>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                {{ 'smartScan.governmentCheckTitle' | transloco }}
+                            </h4>
+                            @if (linkedFeature()) {
+                                <span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-emerald-700 dark:text-emerald-300">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                    {{ 'smartScan.liveness.connected' | transloco }}
+                                </span>
+                            }
+                        </div>
+                        @if (linkedFeature(); as feature) {
+                            <p class="mt-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                {{ 'smartScan.governmentCheckLinked' | transloco: { name: feature.name } }}
+                            </p>
+                            @if (feature.url) {
+                                <code class="mt-1 block break-all font-mono text-xs text-zinc-500 dark:text-zinc-400">{{ feature.url }}</code>
+                            }
+                        } @else {
+                            <p class="mt-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                {{ 'smartScan.review.checkHelp' | transloco }}
+                            </p>
+                        }
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    (click)="connectCheck.emit()"
+                    data-testid="review-connect-check"
+                    class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3.5 text-[13px] font-semibold text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                    {{ (linkedFeature() ? 'smartScan.review.changeCheck' : 'smartScan.review.addCheck') | transloco }}
+                    <mat-icon class="icon-size-4">arrow_forward</mat-icon>
+                </button>
             </section>
 
-            <!-- Right: Document Liveness & Anti-Spoofing Forensics -->
             <section
-                class="flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors"
+                class="flex flex-col gap-3 rounded-xl border p-4 transition-colors"
                 [ngClass]="
                     livenessConfig().enabled
                         ? 'border-zinc-900/85 bg-white shadow-sm dark:border-zinc-300/80 dark:bg-zinc-900'
@@ -108,13 +156,13 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-start gap-3 min-w-0">
                         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200/90 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
-                            <mat-icon class="!h-5 !w-5 !text-[20px]">verified_user</mat-icon>
+                            <mat-icon class="icon-size-5">verified_user</mat-icon>
                         </div>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                <h4 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                     {{ 'smartScan.liveness.title' | transloco }}
-                                </span>
+                                </h4>
                                 <verifik-docs-link topic="documentLiveness"></verifik-docs-link>
                                 @if (livenessConfig().enabled) {
                                     <span class="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 bg-zinc-50 px-2 py-0.5 text-[10px] font-medium text-zinc-800 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
@@ -123,7 +171,7 @@
                                     </span>
                                 }
                             </div>
-                            <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                            <p class="mt-1 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
                                 {{ 'smartScan.liveness.reviewDesc' | transloco }}
                             </p>
                         </div>
@@ -134,7 +182,7 @@
                         (change)="toggleLivenessEnabled($event.checked)"
                         color="primary"
                         data-testid="review-liveness-toggle"
-                        aria-label="Enable Document Liveness & Forensics"
+                        [aria-label]="'smartScan.liveness.title' | transloco"
                     ></mat-slide-toggle>
                 </div>
 
@@ -162,7 +210,7 @@
                                     "
                                 >
                                     <span class="flex items-center gap-1.5 truncate">
-                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px] shrink-0">{{ chip.icon }}</mat-icon>
+                                        <mat-icon class="icon-size-3.5 shrink-0">{{ chip.icon }}</mat-icon>
                                         <span class="truncate">{{ chip.label | transloco }}</span>
                                     </span>
                                     <span
@@ -210,118 +258,7 @@
                 }
             </section>
         </div>
-
-        <!-- Sample Preview + Extracted Fields -->
-        <div
-            class="grid grid-cols-1 gap-0 divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200/85 lg:grid-cols-2 lg:divide-x lg:divide-y-0 dark:divide-zinc-800 dark:border-zinc-800"
-        >
-            <div class="space-y-4 p-5 md:p-6">
-                <h4 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    {{ 'smartScan.previewTitle' | transloco }}
-                </h4>
-                @if (frontSample()) {
-                    <div class="overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-2 dark:border-zinc-800 dark:bg-zinc-950/60">
-                        <button
-                            type="button"
-                            class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-                            [attr.aria-label]="documentType().name"
-                            (click)="openImagePreview(frontSample(), documentType().name)"
-                        >
-                            <img
-                                [src]="frontSample()"
-                                [alt]="documentType().name"
-                                class="max-h-56 w-full object-contain"
-                            />
-                        </button>
-                    </div>
-                } @else {
-                    <div class="flex h-40 items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 dark:border-zinc-700 dark:bg-zinc-950/30">
-                        <span class="text-xs text-zinc-500 dark:text-zinc-400">Front side preview not available</span>
-                    </div>
-                }
-                @if (requiresBackSide()) {
-                    @if (backSample()) {
-                        <div class="overflow-hidden rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-2 dark:border-zinc-800 dark:bg-zinc-950/60">
-                            <button
-                                type="button"
-                                class="block w-full cursor-zoom-in border-0 bg-transparent p-0"
-                                [attr.aria-label]="documentType().name"
-                                (click)="openImagePreview(backSample(), documentType().name)"
-                            >
-                                <img
-                                    [src]="backSample()"
-                                    [alt]="documentType().name + ' (back)'"
-                                    class="max-h-56 w-full object-contain"
-                                />
-                            </button>
-                        </div>
-                    } @else {
-                        <div class="flex h-32 items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 dark:border-zinc-700 dark:bg-zinc-950/30">
-                            <span class="text-xs text-zinc-500 dark:text-zinc-400">Back side preview not available</span>
-                        </div>
-                    }
-                }
-            </div>
-
-            <div class="space-y-4 p-5 md:p-6">
-                <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/40 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
-                        {{ 'smartScan.stageLabel' | transloco: { number: 1 } }}
-                    </p>
-                    <h4 class="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {{ 'smartScan.frontPhotoTitle' | transloco }}
-                    </h4>
-                    <p class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                        {{ 'smartScan.frontPhotoHelp' | transloco }}
-                    </p>
-                    @if (frontFields().length > 0) {
-                        <div class="mt-3 flex flex-wrap gap-1.5">
-                            @for (field of frontFields(); track field.mapKey + $index) {
-                                <ng-container *ngTemplateOutlet="fieldChip; context: { $implicit: field }" />
-                            }
-                        </div>
-                    }
-                </div>
-                @if (requiresBackSide()) {
-                    <div class="rounded-xl border border-zinc-200/85 bg-zinc-50/40 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
-                        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
-                            {{ 'smartScan.stageLabel' | transloco: { number: 2 } }}
-                        </p>
-                        <h4 class="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                            {{ 'smartScan.backPhotoTitle' | transloco }}
-                        </h4>
-                        <p class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                            {{ 'smartScan.backPhotoHelp' | transloco }}
-                        </p>
-                        @if (backFields().length > 0) {
-                            <div class="mt-3 flex flex-wrap gap-1.5">
-                                @for (field of backFields(); track field.mapKey + $index) {
-                                    <ng-container *ngTemplateOutlet="fieldChip; context: { $implicit: field }" />
-                                }
-                            </div>
-                        }
-                    </div>
-                }
-                <p class="text-xs text-zinc-600 dark:text-zinc-400">
-                    {{ 'smartScan.changeFieldsPrompt' | transloco }}
-                    <button
-                        type="button"
-                        class="font-semibold text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
-                        (click)="changeFields.emit()"
-                    >
-                        {{ 'smartScan.changeFieldsAction' | transloco }}
-                    </button>
-                </p>
-                @if (frontFields().length === 0 && backFields().length === 0) {
-                    <div class="flex flex-col items-center justify-center py-8 text-center">
-                        <mat-icon class="!h-9 !w-9 !text-[36px] mb-2 text-zinc-300 dark:text-zinc-700">list_alt</mat-icon>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                            Field definitions will be available after scanning.
-                        </p>
-                    </div>
-                }
-            </div>
-        </div>
+        </section>
 
         <!-- Primary Action -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800">
@@ -336,11 +273,11 @@
             <button
                 type="button"
                 (click)="proceed.emit()"
-                class="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 sm:w-auto text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 data-testid="review-proceed-btn"
             >
                 <span>{{ 'smartScan.proceedToScan' | transloco }}</span>
-                <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">arrow_forward</mat-icon>
+                <mat-icon class="icon-size-4 !text-white dark:!text-zinc-900">arrow_forward</mat-icon>
             </button>
         </div>
     </div>
