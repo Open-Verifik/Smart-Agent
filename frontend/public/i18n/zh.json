@@ -2286,7 +2286,7 @@
         },
         "onboarding": {
             "title": "探索并获取积分",
-            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $23.00 USD）。奖励将记入您的账户余额中。",
+            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $23.00 USD）。购买积分或付费套餐后，奖励将计入您的账户余额。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
             "verify": "验证",
             "verifying": "正在检查...",
@@ -2365,12 +2365,12 @@
             "quests": {
                 "nextUp": "接下来",
                 "activeQuest": "进行中的任务",
-                "questsRemaining": "还差 {{count}} 个任务即可解锁奖励",
+                "questsRemaining": "剩余任务：{{count}}。每完成一个可获得 $1.00 USD。",
                 "moreQuests": "之后还有 {{count}} 个任务",
                 "completedCount": "已完成 ({{count}})",
                 "milestoneReached": "{{value}}% 里程碑",
                 "allDoneTitle": "全部任务已完成",
-                "allDoneBody": "您已完成整个清单，奖励即将发放。",
+                "rewardLocked": "购买积分或付费套餐后计入余额",
                 "rewardPending": "待批准",
                 "rewardActive": "已计入余额",
                 "showFewer": "收起部分任务",
@@ -8920,8 +8920,8 @@
         "subtitle": "管理您的积分和支付方式",
         "availableCredits": "可用积分",
         "pendingWelcome": {
-            "title": "{{amount}} 欢迎积分已锁定",
-            "body": "完成首次购买或身份验证即可解锁这些积分。"
+            "title": "{{amount}} 免费积分已锁定",
+            "body": "购买积分或付费套餐即可全部解锁。身份验证仅解锁欢迎积分，不包括任务奖励。"
         },
         "purchaseCredits": "购买积分",
         "addCard": "添加卡片",

@@ -21,8 +21,18 @@ export interface Onboarding {
   totalRewardedAmount: number;
 }
 
+/** Where the quest rewards are. Only a paid purchase or paid plan puts them in the balance. */
+export interface QuestRewards {
+  /** Some reward earned isn't in the balance yet. */
+  pending: boolean;
+  /** The account hasn't bought credits or a paid plan. Pending without this means that our team is reviewing it. */
+  needsPurchase: boolean;
+}
+
 export interface OnboardingResponse {
   data: Onboarding;
+  /** Missing on servers older than this field. */
+  rewards?: QuestRewards;
   /** Whether the demos that store faces run on this account. */
   faceStorage?: boolean;
 }
