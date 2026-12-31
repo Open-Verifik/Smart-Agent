@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, untracked } from '@angular/core';
 import { environment } from 'environments/environment';
 import { firstValueFrom, tap, timeout } from 'rxjs';
 
@@ -673,11 +673,17 @@ export class SmartFleetService {
         return this._httpClient.get<{ data: FleetPlanOverview }>(`${environment.apiUrl}/v2/fleet/plan`);
     }
 
-    /** Loads dashboard summary once per session for shared nav alert counts. */
+    /**
+     * Loads dashboard summary once per session for shared nav alert counts. Untracked, because an
+     * effect that calls this would otherwise run again after each failed request, without end.
+     */
     ensureDashboard(): void {
-        if (this.dashboard() || this.isLoadingDashboard() || this._dashboardRequested) return;
-        this._dashboardRequested = true;
-        this.getDashboard().subscribe({ error: () => (this._dashboardRequested = false) });
+        untracked(() => {
+            if (this.dashboard() || this.isLoadingDashboard() || this._dashboardRequested) return;
+
+            this._dashboardRequested = true;
+            this.getDashboard().subscribe({ error: () => (this._dashboardRequested = false) });
+        });
     }
 
     // ── Dashboard ────────────────────────────────────────────────
