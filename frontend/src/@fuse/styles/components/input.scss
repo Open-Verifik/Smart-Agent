@@ -1,3 +1,15 @@
+/*
+ * The page allows both schemes, so without this the browser follows the device and not the app. A field the browser
+ * fills in then gets the device's text color: white on white when the phone is dark and the app is light.
+ */
+body.light {
+    color-scheme: light;
+}
+
+body.dark {
+    color-scheme: dark;
+}
+
 input,
 textarea {
     background: transparent;
