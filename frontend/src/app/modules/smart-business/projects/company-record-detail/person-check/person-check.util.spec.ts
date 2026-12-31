@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { personFacts } from '../company-review/company-proof.util';
 import { likeness, moreOnId, personSeals } from './person-check.util';
 
-const read = { documentNumber: '1.020|X9', fullName: 'VALERIA MONTES', placeOfBirth: 'CALI|CALI (VALLE)', sex: 'F' };
+const read = { documentNumber: '1.020|X9', fullName: 'MARIA MONTES', placeOfBirth: 'CALI|CALI (VALLE)', sex: 'F' };
 const seals = (member: any, { identity = 'ok', lists = 'ok' }: any = {}) => {
-    const full = { documentNumber: '1020', fullName: 'Valeria Montes', ...member };
+    const full = { documentNumber: '1020', fullName: 'Maria Montes', ...member };
 
     return Object.fromEntries(personSeals({ identity, lists, member: full, name: full.fullName }, personFacts(full)).map(({ isOk, labelKey }) => [labelKey.split('.').pop(), isOk]));
 };
