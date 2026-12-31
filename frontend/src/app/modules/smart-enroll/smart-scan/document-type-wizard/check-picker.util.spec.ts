@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppFeatureOption } from '../smart-scan.types';
-import { checkGroups, checkName, checkOptions, fieldWords, searchChecks, topicOf } from './check-picker.util';
+import { checkGroups, checkName, checkOptions, fieldWords, numberFieldFor, searchChecks, topicOf } from './check-picker.util';
 
 const check = (url: string, name: string, dependencies: AppFeatureOption['dependencies'], more: Partial<AppFeatureOption> = {}): AppFeatureOption => ({
     _id: url,
@@ -82,5 +82,20 @@ describe('check picker', () => {
     it('writes a field as words', () => {
         expect(fieldWords('expeditionDate')).toBe('Expedition date');
         expect(fieldWords('primer_apellido')).toBe('Primer apellido');
+    });
+
+    it('finds the number of a document that has another name for it', () => {
+        const ine = [
+            { name: 'NOMBRE/NAME', mapKey: 'fullName' },
+            { name: 'CLAVE DE ELECTOR', mapKey: 'electorKey' },
+            { name: 'CURP', mapKey: 'curp' },
+            { name: 'SEXO / SEX', mapKey: 'sex' },
+        ];
+        const asks = 'Primary INE identifier: CIC (9 digits), OCR (13 digits), or clave de elector (18 characters).';
+        expect(numberFieldFor(asks, ine)).toBe('electorKey');
+        expect(numberFieldFor('El valor CURP a validar.', ine)).toBe('curp');
+        expect(numberFieldFor('Document number to look up.', ine)).toBe('');
+        expect(numberFieldFor('Document number (required if not using fullName)', ine)).toBe('');
+        expect(numberFieldFor(null, ine)).toBe('');
     });
 });
