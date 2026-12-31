@@ -15,8 +15,8 @@ import type {
     SmartAgentWeekOneUsd50Promotion,
     User,
 } from '../../core/user/user.types';
+import { SessionService } from '../../core/services/session.service';
 import { UserService } from '../../core/user/user.service';
-import { AuthModalComponent } from '../../layout/common/auth-modal/auth-modal.component';
 import {
     extractClientSettingsPayload,
     invoiceBillingDetailsComplete,
@@ -82,6 +82,7 @@ export class AddCreditsComponent implements OnInit {
     private _paymentService = inject(PaymentService);
     private _subscriptionService = inject(SubscriptionService);
     private _dialog = inject(MatDialog);
+    private _sessionService = inject(SessionService);
     private _authService = inject(AuthService);
     private _userService = inject(UserService);
     private _activatedRoute = inject(ActivatedRoute);
@@ -161,8 +162,7 @@ export class AddCreditsComponent implements OnInit {
         const hasToken = !!localStorage.getItem('accessToken');
 
         if (!hasToken) {
-            // Open auth modal if no JWT token
-            this.openAuthModal();
+            this._sessionService.openSignIn({ replace: true });
 
             return;
         }
@@ -629,15 +629,6 @@ export class AddCreditsComponent implements OnInit {
             console.error('Error parsing card expiration date:', err);
             return false;
         }
-    }
-
-    openAuthModal(): void {
-        this._dialog.open(AuthModalComponent, {
-            panelClass: 'auth-modal-dialog',
-            width: '400px',
-            maxWidth: '100vw',
-            disableClose: true, // Prevent closing without auth
-        });
     }
 
     onCardDeleted(cardId: string): void {

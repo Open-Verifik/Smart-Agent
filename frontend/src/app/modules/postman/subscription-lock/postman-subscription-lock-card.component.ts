@@ -233,7 +233,7 @@ export class PostmanSubscriptionLockCardComponent implements OnInit {
 
     requestAccess(): void {
         if (!this._session.isTokenValid()) {
-            this._session.openAuthModal();
+            this._session.openSignIn();
             return;
         }
 
