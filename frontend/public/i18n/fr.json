@@ -4756,6 +4756,34 @@
             "backScan": "Verso",
             "documentFace": "Portrait du document",
             "documentLiveness": "Vivacité du document",
+            "mrz": {
+                "title": "Recto et verso comparés",
+                "verdict": {
+                    "confirmed": "Ils correspondent",
+                    "mismatch": "Ils ne correspondent pas",
+                    "unreadable": "Verso non lu"
+                },
+                "says": {
+                    "confirmed": "Les lignes de lecture automatique (MRZ) du verso portent le même nom et la même date de naissance que le recto.",
+                    "mismatch": "Les lignes de lecture automatique (MRZ) du verso portent un autre nom ou une autre date de naissance. Il s’agit de deux documents, ou le recto a été modifié.",
+                    "unreadable": "Les lignes de lecture automatique (MRZ) du verso n’ont pas pu être lues en entier, il n’y a donc rien à comparer avec le recto. Essayez avec une photo plus nette du verso."
+                },
+                "front": "Recto",
+                "back": "Verso",
+                "same": "Identique",
+                "different": "Différent",
+                "onlyOnBack": "Aussi dans les lignes du verso",
+                "male": "Homme",
+                "female": "Femme",
+                "field": {
+                    "fullName": "Nom",
+                    "dateOfBirth": "Date de naissance",
+                    "sex": "Sexe",
+                    "dateOfExpiry": "Expire",
+                    "documentNumber": "Numéro du document",
+                    "nationality": "Nationalité"
+                }
+            },
             "barcode": {
                 "title": "Code-barres du verso",
                 "attempts": "{{count}} tentatives de lecture",
@@ -16747,6 +16775,7 @@
             "face": "Le visage du document semble avoir été remplacé",
             "edited": "Cette image semble avoir été modifiée",
             "notReal": "Ce document ne semble pas être l’original",
+            "mrzMismatch": "Le recto et le verso ne correspondent pas",
             "barcodeMismatch": "Le code-barres indique autre chose",
             "review": "Quelqu’un doit vérifier ce document",
             "expired": "Ce document a expiré",
@@ -16776,15 +16805,18 @@
             "face": "Une autre photo a peut-être été placée sur l’originale.",
             "edited": "Le texte ou la photo ont peut-être été modifiés sur ordinateur.",
             "notReal": "Demandez une nouvelle photo du document original.",
+            "mrzMismatch": "Les lignes du verso portent un autre nom ou une autre date de naissance. Il s’agit de deux documents, ou le recto a été modifié.",
             "barcodeMismatch": "Le recto et le code-barres devraient dire la même chose. Regardez les lignes marquées ci-dessous.",
             "review": "Les vérifications n’ont pas suffi pour décider.",
             "expired": "Demandez-en un qui soit encore valide.",
             "notFound": "Comparez le numéro ci-dessous avec la photo. Il a peut-être été mal lu.",
             "unchecked": "Cela n’a pas encore été vérifié. Nous cherchons les photos d’écran, les copies imprimées, les visages remplacés et les images modifiées.",
             "uncheckable": "Nous ne pouvons pas vérifier si c’est l’original, car la photo n’est pas enregistrée.",
+            "almostMrz": "Les lignes du verso n’ont pas pu être lues et n’ont donc pas été comparées au recto.",
             "almostBarcode": "Le code-barres n’a pas pu être lu et n’a donc pas été comparé au recto.",
             "almostRegistry": "Le registre officiel n’a donné aucun résultat.",
             "passed": "C’est le document choisi, et c’est l’original.",
+            "passedMrz": "C’est l’original, et son verso dit la même chose que le recto.",
             "passedBarcode": "C’est l’original, et son code-barres dit la même chose que le recto.",
             "checkUnloaded": "Rechargez la page pour réessayer. Le reste du scan est ci-dessous."
         },
@@ -16851,6 +16883,7 @@
             "real": "Original",
             "realPaper": "Original",
             "barcode": "Code-barres",
+            "mrz": "Recto et verso concordants",
             "registry": "Registre officiel",
             "passed": "Validé",
             "open": "À vérifier"
@@ -16864,6 +16897,7 @@
             "nothing": "Rien n’a été lu"
         },
         "photo": {
+            "backNotSaved": "Le verso a été lu, mais sa photo n’a pas été enregistrée avec ce scan.",
             "notSaved": "La photo n’est pas enregistrée avec ce scan.",
             "deleted": "La photo a été supprimée le {{date}}.",
             "noStorage": "Votre compte n’enregistre pas les photos.",
@@ -16923,6 +16957,7 @@
             "photos": "Photos",
             "twoPhotos": "Recto et verso",
             "onePhoto": "Une photo",
+            "backNotSaved": "Recto. Le verso a été lu, mais sa photo n’a pas été enregistrée",
             "backMissing": "Recto seulement, il manque le verso",
             "method": "Lu avec",
             "template": "Champs",

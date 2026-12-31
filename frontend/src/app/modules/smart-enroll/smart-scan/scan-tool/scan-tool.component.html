@@ -1198,6 +1198,12 @@
 
                             <div class="space-y-3">
                                 <barcode-validation-panel [validation]="barcodeValidation()" [flush]="true" />
+                                @if (mrzValidation(); as validation) {
+                                    <mrz-validation-panel
+                                        class="border-b border-stone-200/90 pb-4 text-stone-900 dark:border-gray-700 dark:text-white"
+                                        [validation]="validation"
+                                    />
+                                }
                                 @for (section of extractionSections(); track section.id) {
                                     @if (section.fields.length) {
                                         <div class="space-y-2">
@@ -1282,12 +1288,20 @@
 
                             <div class="space-y-3">
                                 <barcode-validation-panel [validation]="barcodeValidation()" [flush]="true" />
+                                @if (mrzValidation(); as validation) {
+                                    <mrz-validation-panel
+                                        class="border-b border-stone-200/90 pb-4 text-stone-900 dark:border-gray-700 dark:text-white"
+                                        [validation]="validation"
+                                    />
+                                }
                                 <h4 class="font-semibold text-stone-900 dark:text-white">
                                     {{ 'smartScan.extractedFields' | transloco }}
                                 </h4>
-                                <p class="text-xs text-stone-500">
-                                    {{ (requiresBackSide ? 'smartScan.backPhotoHelp' : 'smartScan.onePhotoHelp') | transloco }}
-                                </p>
+                                @if (requiresBackSide || !scanResult()?.backUrl) {
+                                    <p class="text-xs text-stone-500">
+                                        {{ (requiresBackSide ? 'smartScan.backPhotoHelp' : 'smartScan.onePhotoHelp') | transloco }}
+                                    </p>
+                                }
                                 @for (section of extractionSections(); track section.id) {
                                     @if (section.fields.length) {
                                         <div class="space-y-2">
