@@ -4,6 +4,8 @@ export type VerifyStyleId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 
 export interface BusinessBranding {
     backgroundColor: string;
+    /** What stands behind the hosted pages. */
+    backgroundStyle?: string;
     buttonColor: string;
     buttonTextColor: string;
     image?: string | null;
@@ -24,7 +26,8 @@ export interface BusinessDataProtection {
 }
 
 export interface BusinessOnboardingSettings {
-    enrollmentClient?: 'v2' | 'legacy';
+    /** `v4` is the company file. The rest are the earlier pages, in one of the six looks. */
+    enrollmentClient?: 'v2' | 'v4' | 'legacy';
     verifyStyle?: VerifyStyleId | string;
     flowOrder?: 'consent_first' | 'contact_first' | '';
     requiresSignature?: boolean;

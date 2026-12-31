@@ -7,6 +7,8 @@ import type {
     BusinessProjectFlow,
     VerifyStyleId,
 } from '../../smart-business.types';
+import { V4_DEFAULT_FIELD } from 'app/modules/smart-enroll/projects/setup/preview/preview-v4/v4-palette';
+import { COMPANY_FILE_CLIENT, offersCompanyFile } from '../../company-pages/company-pages.util';
 import { BUSINESS_VERIFY_STYLES, BUSINESS_WIZARD_STEPS, BusinessWizardStep, StyleOption } from './business-setup.types';
 
 @Injectable({ providedIn: 'root' })
@@ -65,8 +67,10 @@ export class BusinessSetupService {
     get defaultBranding(): BusinessBranding {
         return {
             backgroundColor: '#e8ebe6',
-            buttonColor: '#9fe870',
-            buttonTextColor: '#163300',
+            backgroundStyle: 'solid',
+            ...(offersCompanyFile()
+                ? { buttonColor: V4_DEFAULT_FIELD, buttonTextColor: '#ffffff' }
+                : { buttonColor: '#9fe870', buttonTextColor: '#163300' }),
             image: '',
             imageBackgroundColor: '#ffffff',
             logo: '',
@@ -109,7 +113,8 @@ export class BusinessSetupService {
             status: 'draft',
             version: 3,
             onboardingSettings: {
-                enrollmentClient: 'v2',
+                // A new project starts with the new pages. One that exists keeps what it had.
+                enrollmentClient: offersCompanyFile() ? COMPANY_FILE_CLIENT : 'v2',
                 verifyStyle: 'a',
                 flowOrder: 'consent_first',
                 requiresSignature: false,
@@ -191,6 +196,17 @@ export class BusinessSetupService {
             textColor: style.ink,
             titleColor: style.ink,
         });
+        brandingGroup.markAsDirty();
+    }
+
+    /** A color nobody chose gives way to the company file's blue. One of the project's own stays. */
+    applyCompanyFileColor(brandingGroup: any): void {
+        const current = String(brandingGroup?.get('buttonColor')?.value || '').toLowerCase();
+        const untouched = ['', '#059669', '#14ae5c', ...this.styles.map((style) => style.buttonBg.toLowerCase())];
+
+        if (!brandingGroup || !untouched.includes(current)) return;
+
+        brandingGroup.patchValue({ buttonColor: V4_DEFAULT_FIELD, buttonTextColor: '#ffffff' });
         brandingGroup.markAsDirty();
     }
 

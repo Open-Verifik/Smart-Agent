@@ -14713,6 +14713,117 @@
                 },
                 "yes": "Sim"
             }
+        },
+        "companyPages": {
+            "name": "Pasta da empresa",
+            "intro": {
+                "title": "Como ficam as suas páginas",
+                "subtitle": "Escolha o design, o que fica atrás e a sua cor. A prévia mostra as páginas como a empresa as vê."
+            },
+            "design": {
+                "title": "Design",
+                "subtitle": "O que a empresa e os sócios veem.",
+                "file_detail": "Uma pergunta por vez. A pasta se completa e recebe um selo a cada verificação.",
+                "new": "Novo",
+                "looks": "Páginas anteriores",
+                "looks_detail": "O formulário em etapas, em um de seis estilos."
+            },
+            "street": "Uma rua",
+            "street_detail": "As janelas se acendem a cada selo",
+            "pictureSubtitle": "JPG ou PNG, até 2MB. Escurecemos um pouco para que o texto possa ser lido.",
+            "color": {
+                "title": "Sua cor",
+                "subtitle": "Dela saem o fundo e os botões dos e-mails. O texto sobre ela sempre pode ser lido."
+            },
+            "logoSubtitle": "Vai nos e-mails. As páginas mostram o nome do seu projeto. PNG ou JPG, até 512KB.",
+            "screens": {
+                "start": "Início",
+                "company": "Empresa",
+                "papers": "Documentos",
+                "owners": "Sócios",
+                "done": "Aprovada"
+            },
+            "page": {
+                "address": "Endereço",
+                "country": "País",
+                "name": "Razão social",
+                "registered": "Registrada em",
+                "representedBy": "Representada por",
+                "secured": "Protegido pela Verifik",
+                "step": "Etapa {{step}} de {{total}}",
+                "taxNumber": "Número fiscal",
+                "aside": {
+                    "start": "Abra a pasta da sua empresa",
+                    "startSub": "Ela se completa a cada verificação.",
+                    "which": "Diga qual é a empresa",
+                    "whichSub": "O registro preenche o resto.",
+                    "open": "Sua pasta está aberta",
+                    "openSub": "Cada verificação soma um selo."
+                },
+                "file": {
+                    "label": "A pasta da empresa. {{count}} de 4 selos no lugar.",
+                    "for": "Para {{project}}",
+                    "record": "Dados do registro",
+                    "papers": "Documentos",
+                    "owners": "Sócios"
+                },
+                "seal": {
+                    "company": "Empresa",
+                    "papers": "Papéis",
+                    "owners": "Sócios",
+                    "you": "Você"
+                },
+                "start": {
+                    "title": "Vamos verificar sua empresa",
+                    "sub": "{{project}} pede isso antes de abrir sua conta.",
+                    "number": "O número fiscal",
+                    "numberSub": "O registro preenche o resto",
+                    "papers": "Os documentos",
+                    "papersSub": "Um PDF ou uma foto de cada um",
+                    "owners": "Os sócios",
+                    "ownersSub": "O e-mail ou o telefone deles",
+                    "you": "Seu documento e seu rosto",
+                    "youSub": "Uma foto e um olhar rápido para a câmera",
+                    "go": "Começar"
+                },
+                "found": {
+                    "title": "Esta é a sua empresa?",
+                    "sub": "É isto que diz o registro oficial.",
+                    "yes": "Sim, é esta",
+                    "wrong": "Algo está errado"
+                },
+                "papers": {
+                    "title": "Adicione os documentos da empresa",
+                    "sub": "Em PDF ou em fotos, como você tiver.",
+                    "sent": "Recebido",
+                    "next": "Adicionar o próximo",
+                    "why": {
+                        "deed": "Mostra que a empresa existe e quem pode assinar por ela.",
+                        "tax": "Mostra o número fiscal da empresa.",
+                        "address": "Mostra onde a empresa funciona hoje.",
+                        "bank": "Mostra que a conta está em nome da empresa.",
+                        "other": "{{project}} pede este documento."
+                    }
+                },
+                "owners": {
+                    "aside": "Quase completo",
+                    "asideSub": "O selo dos donos chega quando todos se verificam.",
+                    "again": "Enviar de novo",
+                    "me": "Me verificar agora",
+                    "sub": "Atualiza sozinho.",
+                    "title": "{{count}} de {{total}} verificados",
+                    "done": "Verificação pronta",
+                    "invited": "Link enviado",
+                    "you": "Você"
+                },
+                "approved": {
+                    "aside": "O cadastro está completo",
+                    "asideSub": "{{project}} aceitou.",
+                    "title": "{{company}} foi aprovada",
+                    "sub": "Desde {{date}}.",
+                    "leave": "Ir para {{project}}"
+                }
+            }
         }
     },
     "verify": {
