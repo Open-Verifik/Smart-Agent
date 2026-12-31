@@ -288,7 +288,7 @@
                                             <span>{{ t('smartEnrollProjects.setup.documents.screening.subtitle') }}</span>
                                         </div>
                                     </div>
-                                    <mat-slide-toggle formControlName="screening"></mat-slide-toggle>
+                                    <mat-slide-toggle formControlName="screening" (change)="onScreeningToggled($event.checked)"></mat-slide-toggle>
                                 </div>
 
                                 @if (formGroup?.get('screening')?.value) {
