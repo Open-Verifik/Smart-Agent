@@ -4279,11 +4279,6 @@
         "totalRequests": "{{count}} 件のリクエスト",
         "noRequests": "生体認証 API リクエストはまだありません"
     },
-    "designSwitch": {
-        "label": "このページのデザイン",
-        "today": "現在",
-        "new": "新しいデザイン"
-    },
     "smartEnrollProjects": {
         "title": "プロジェクト",
         "subtitle": "Smart Enroll プロジェクトを表示し、登録記録を開きます。",

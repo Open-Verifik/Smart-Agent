@@ -76,8 +76,8 @@ export const environment = {
     get companyFileAvailable(): boolean {
         return isStaging() || isSandbox();
     },
-    /** Shows the switch between today's design and a new one. Never where customers are. */
-    get designSwitchAvailable(): boolean {
+    /** The redesigned screens. Production keeps the previous ones until the release. */
+    get newScreensAvailable(): boolean {
         return isStaging() || isSandbox();
     },
     get documentationBaseUrl(): string {

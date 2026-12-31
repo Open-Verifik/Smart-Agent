@@ -20,7 +20,6 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey, projectIdFromRef } from 'app/core/data-retention/manual-erase.util';
@@ -69,7 +68,6 @@ const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
         MatIconModule,
         MatMenuModule,
         BarcodeValidationPanelComponent,
-        DesignSwitchComponent,
         DocumentLivenessForensicsPanelComponent,
         ScanResultComponent,
         ScanToolSmartCheckResultComponent,
