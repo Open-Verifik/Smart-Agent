@@ -14687,6 +14687,117 @@
                 },
                 "yes": "Oui"
             }
+        },
+        "companyPages": {
+            "name": "Dossier de l'entreprise",
+            "intro": {
+                "title": "L’apparence de vos pages",
+                "subtitle": "Choisissez le design, l'arrière-plan et votre couleur. L'aperçu montre les pages telles que l'entreprise les voit."
+            },
+            "design": {
+                "title": "Design",
+                "subtitle": "Ce que voient l'entreprise et ses associés.",
+                "file_detail": "Une question à la fois. Le dossier se remplit et reçoit un sceau à chaque vérification.",
+                "new": "Nouveau",
+                "looks": "Pages précédentes",
+                "looks_detail": "Le formulaire par étapes, dans l’un des six styles."
+            },
+            "street": "Une rue",
+            "street_detail": "Ses fenêtres s'allument à chaque sceau",
+            "pictureSubtitle": "JPG ou PNG, jusqu'à 2 Mo. Nous l'assombrissons un peu pour que le texte reste lisible.",
+            "color": {
+                "title": "Votre couleur",
+                "subtitle": "Elle donne l'arrière-plan et les boutons des e-mails. Le texte reste toujours lisible."
+            },
+            "logoSubtitle": "Il figure dans les e-mails. Les pages affichent le nom de votre projet. PNG ou JPG, jusqu'à 512 Ko.",
+            "screens": {
+                "start": "Début",
+                "company": "Entreprise",
+                "papers": "Documents",
+                "owners": "Associés",
+                "done": "Approuvée"
+            },
+            "page": {
+                "address": "Adresse",
+                "country": "Pays",
+                "name": "Raison sociale",
+                "registered": "Immatriculée",
+                "representedBy": "Représentée par",
+                "secured": "Sécurisé par Verifik",
+                "step": "Étape {{step}} sur {{total}}",
+                "taxNumber": "Numéro fiscal",
+                "aside": {
+                    "start": "Ouvrez le dossier de votre entreprise",
+                    "startSub": "Il se remplit à chaque vérification.",
+                    "which": "Dites-nous de quelle entreprise il s'agit",
+                    "whichSub": "Le registre complète le reste.",
+                    "open": "Votre dossier est ouvert",
+                    "openSub": "Chaque vérification ajoute un sceau."
+                },
+                "file": {
+                    "label": "Le dossier de l'entreprise. {{count}} sceaux sur 4 en place.",
+                    "for": "Pour {{project}}",
+                    "record": "Extrait du registre",
+                    "papers": "Documents",
+                    "owners": "Associés"
+                },
+                "seal": {
+                    "company": "Entreprise",
+                    "papers": "Papiers",
+                    "owners": "Associés",
+                    "you": "Vous"
+                },
+                "start": {
+                    "title": "Vérifions votre entreprise",
+                    "sub": "{{project}} le demande avant d'ouvrir votre compte.",
+                    "number": "Son numéro fiscal",
+                    "numberSub": "Le registre complète le reste",
+                    "papers": "Ses documents",
+                    "papersSub": "Un PDF ou une photo de chacun",
+                    "owners": "Ses associés",
+                    "ownersSub": "Leur e-mail ou leur téléphone",
+                    "you": "Votre pièce d'identité et votre visage",
+                    "youSub": "Une photo et un court regard vers la caméra",
+                    "go": "Commencer"
+                },
+                "found": {
+                    "title": "Est-ce votre entreprise ?",
+                    "sub": "Voici ce qu'indique le registre officiel.",
+                    "yes": "Oui, c'est elle",
+                    "wrong": "Il y a une erreur"
+                },
+                "papers": {
+                    "title": "Ajoutez les documents de l'entreprise",
+                    "sub": "En PDF ou en photos, comme vous les avez.",
+                    "sent": "Reçu",
+                    "next": "Ajouter le suivant",
+                    "why": {
+                        "deed": "Il montre que l'entreprise existe et qui peut signer pour elle.",
+                        "tax": "Il montre le numéro fiscal de l'entreprise.",
+                        "address": "Il montre où l'entreprise travaille aujourd'hui.",
+                        "bank": "Il montre que le compte est au nom de l'entreprise.",
+                        "other": "{{project}} le demande."
+                    }
+                },
+                "owners": {
+                    "aside": "Presque complet",
+                    "asideSub": "Le sceau des propriétaires arrive quand tous sont vérifiés.",
+                    "again": "Renvoyer",
+                    "me": "Me faire vérifier maintenant",
+                    "sub": "La page se met à jour toute seule.",
+                    "title": "{{count}} sur {{total}} vérifiés",
+                    "done": "Vérification faite",
+                    "invited": "Lien envoyé",
+                    "you": "Vous"
+                },
+                "approved": {
+                    "aside": "Le dossier est complet",
+                    "asideSub": "{{project}} l'a accepté.",
+                    "title": "{{company}} est approuvée",
+                    "sub": "Depuis le {{date}}.",
+                    "leave": "Aller chez {{project}}"
+                }
+            }
         }
     },
     "verify": {

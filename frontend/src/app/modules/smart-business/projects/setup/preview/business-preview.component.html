@@ -1,3 +1,6 @@
+@if (isCompanyFile) {
+<company-preview [form]="form" [stepIndex]="activeStepIndex"></company-preview>
+} @else {
 <ng-container *transloco="let t">
 <div class="flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
     <!-- Header with Device & Screen Bar -->
@@ -421,3 +424,4 @@
     </div>
 </div>
 </ng-container>
+}

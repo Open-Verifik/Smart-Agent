@@ -18,6 +18,8 @@ const localDefaults = {
     plateReportBrandTitle: 'Verifik',
     kycBaseUrl: 'https://access.app',
     smartEnrollV4Available: true,
+    /** The new pages where a company verifies. */
+    companyFileAvailable: true,
     /** Shows the switch between today's design and a new one. */
     designSwitchAvailable: true,
     rpcUrl: 'https://api.avax.network/ext/bc/C/rpc',

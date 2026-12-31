@@ -18,8 +18,8 @@ import {
 } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
-import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
+import { companyLink, usesCompanyFile } from '../../company-pages/company-pages.util';
 import { SmartBusinessService } from '../../smart-business.service';
 import { BusinessProject, BusinessProjectFlow } from '../../smart-business.types';
 import { BUSINESS_VERIFY_STYLES } from '../setup/business-setup.types';
@@ -247,9 +247,7 @@ export class BusinessProjectListComponent implements OnInit {
     }
 
     getLiveVerificationUrl(p: BusinessProject): string {
-        if (!p?._id) return '';
-        const base = (environment.kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
-        return `${base}/verify-business/${p._id}`;
+        return companyLink(p?._id, this.currentFlow(p));
     }
 
     getStyleId(p: BusinessProject): string {
@@ -259,6 +257,10 @@ export class BusinessProjectListComponent implements OnInit {
     }
 
     getStyleName(p: BusinessProject): string {
+        if (usesCompanyFile(this.currentFlow(p))) {
+            return this._transloco?.translate('smartBusiness.companyPages.name') || 'Company file';
+        }
+
         const styleId = this.getStyleId(p);
         const translated = this._transloco?.translate(`smartBusiness.styles.${styleId}_name`);
         if (translated && translated !== `smartBusiness.styles.${styleId}_name`) {

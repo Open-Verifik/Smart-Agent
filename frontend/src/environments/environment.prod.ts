@@ -72,6 +72,10 @@ export const environment = {
         return isStaging() || isSandbox() ? 'https://sandbox-access.verifik.co' : 'https://access.verifik.co';
     },
     smartEnrollV4Available: true,
+    /** The new pages where a company verifies. Production doesn't host them yet. */
+    get companyFileAvailable(): boolean {
+        return isStaging() || isSandbox();
+    },
     /** Shows the switch between today's design and a new one. Never where customers are. */
     get designSwitchAvailable(): boolean {
         return isStaging() || isSandbox();
