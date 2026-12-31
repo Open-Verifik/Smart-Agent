@@ -16509,24 +16509,6 @@
             "stopped": "Stopped",
             "failed": "Failed"
         },
-        "list": {
-            "title": "Many at once:",
-            "text": "upload a spreadsheet and get this report for each row.",
-            "action": "Upload a list"
-        },
-        "saved": {
-            "title": "Saved lookups:",
-            "one": "1 set of sources you can run again.",
-            "text": "{{count}} sets of sources you can run again.",
-            "action": "See them"
-        },
-        "design": {
-            "title": "Report design:",
-            "ready": "{{count}} ready-made. Choose what it shows.",
-            "logo": "You can add your logo.",
-            "logoPrice": "Your logo costs {{price}} more a report.",
-            "action": "See the designs"
-        },
         "about": {
             "co_citizen_basic": "Name and ID in the Civil Registry",
             "co_citizen_standard": "To hire or rent: police, courts, debts and health insurance",
@@ -16576,6 +16558,42 @@
             "disciplinary": "Disciplinary and fiscal records",
             "positions_news_contracts": "Public positions, news and state contracts",
             "news": "News about the person"
+        },
+        "ways": {
+            "title": "More ways to start",
+            "own": "Design your own report",
+            "ownText": "One or more countries, people and vehicles together, and your own PDF design.",
+            "scratch": "Create a template from scratch",
+            "scratchText": "Design the PDF with sample data. It runs nothing and costs nothing.",
+            "sources": "Choose the sources yourself",
+            "sourcesText": "Every source we have, in one or more countries.",
+            "list": "Upload a list",
+            "listText": "A spreadsheet, and this report for each of its rows.",
+            "saved": "Saved lookups and batches",
+            "savedText": "Run a set of sources again, see its results and edit it.",
+            "savedOne": "1 set of sources to run again, with its results.",
+            "savedCount": "{{count}} sets of sources to run again, with their results.",
+            "designs": "PDF templates",
+            "designsText": "See, change and create report designs.",
+            "designsReady": "{{count}} ready-made. Choose what they show.",
+            "logo": "You can add your logo.",
+            "logoPrice": "Your logo costs {{price}} more a report."
+        },
+        "all": "See all",
+        "facts": {
+            "title": "How it fits together",
+            "lookup": {
+                "name": "A lookup is a set of sources",
+                "text": "You pick the sources once and they run together, in order. It is saved as a configuration."
+            },
+            "template": {
+                "name": "A template is the design",
+                "text": "It decides how the answers look in the PDF, with your brand. You can use it with any lookup."
+            },
+            "many": {
+                "name": "One record or thousands",
+                "text": "Run a lookup for one person, vehicle or company, or upload a CSV or Excel file with many."
+            }
         }
     },
     "scanResult": {

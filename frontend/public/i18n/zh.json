@@ -16529,24 +16529,6 @@
             "stopped": "已停止",
             "failed": "失败"
         },
-        "list": {
-            "title": "批量查询：",
-            "text": "上传电子表格，为每一行获取此报告。",
-            "action": "上传名单"
-        },
-        "saved": {
-            "title": "已保存的查询：",
-            "one": "1 组可再次使用的来源。",
-            "text": "{{count}} 组可再次使用的来源。",
-            "action": "查看"
-        },
-        "design": {
-            "title": "报告样式：",
-            "ready": "{{count}} 种现成样式，可选择显示内容。",
-            "logo": "可添加您的徽标。",
-            "logoPrice": "添加徽标每份报告另收 {{price}}。",
-            "action": "查看样式"
-        },
         "about": {
             "co_citizen_basic": "民事登记处的姓名和证件",
             "co_citizen_standard": "用于招聘或租赁：警方、法院、债务和医保",
@@ -16596,6 +16578,42 @@
             "disciplinary": "纪律和财务责任记录",
             "positions_news_contracts": "公职、新闻和政府合同",
             "news": "关于此人的新闻"
+        },
+        "ways": {
+            "title": "其他开始方式",
+            "own": "设计您自己的报告",
+            "ownText": "一个或多个国家，人员和车辆一起，并使用您自己的 PDF 设计。",
+            "scratch": "从头创建模板",
+            "scratchText": "用示例数据设计 PDF。不会查询，也不收费。",
+            "sources": "自行选择数据源",
+            "sourcesText": "一个或多个国家的全部数据源。",
+            "list": "上传列表",
+            "listText": "上传电子表格，为每一行生成此报告。",
+            "saved": "已保存的查询和批次",
+            "savedText": "再次运行一组数据源，查看结果并编辑。",
+            "savedOne": "1 组可再次运行的数据源及其结果。",
+            "savedCount": "{{count}} 组可再次运行的数据源及其结果。",
+            "designs": "PDF 模板",
+            "designsText": "查看、修改和创建报告设计。",
+            "designsReady": "{{count}} 个可直接使用。选择要显示的内容。",
+            "logo": "可添加您的徽标。",
+            "logoPrice": "添加徽标每份报告另收 {{price}}。"
+        },
+        "all": "查看全部",
+        "facts": {
+            "title": "整体如何配合",
+            "lookup": {
+                "name": "查询是一组数据源",
+                "text": "只需选择一次数据源，它们就会按顺序一起运行，并保存为配置。"
+            },
+            "template": {
+                "name": "模板就是设计",
+                "text": "决定结果在 PDF 中的样式，可加入您的品牌，适用于任何查询。"
+            },
+            "many": {
+                "name": "一条或数千条记录",
+                "text": "可查询一个人、一辆车或一家公司，也可上传包含多条记录的 CSV 或 Excel 文件。"
+            }
         }
     },
     "scanResult": {
