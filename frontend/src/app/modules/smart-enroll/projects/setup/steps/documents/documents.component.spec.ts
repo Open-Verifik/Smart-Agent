@@ -158,7 +158,7 @@ describe('SetupDocumentsComponent', () => {
         });
     });
 
-    it('leaves a project saved with the switch off and a check on as it is until the switch is used', () => {
+    it('does not change the checks until the person uses the switch', () => {
         const component = buildComponent(['Colombia'], false);
         component.formGroup.patchValue({ informationVerification: true, screening: false });
         component.formGroup.get('screening')?.enable();

@@ -71,6 +71,7 @@ import {
 } from '../unified-billing.util';
 import { UserService } from 'app/core/user/user.service';
 import { FlowCostSummaryComponent } from './flow-cost-summary.component';
+import { isScreeningOn } from './screening-state.util';
 import { PROJECT_NOT_IN_ACCOUNT_KEY, openableProject } from 'app/core/projects/openable-project.util';
 
 /** v3 smartEnrollKYCUpdateFields — signUpForm.* keys only (personal onboarding). */
@@ -486,7 +487,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                     criminalHistoryVerificationEndpoints: [currentData?.business?.criminalHistoryVerificationEndpoints || []],
                     documentTypes: this._factory.createDocumentTypesWithDefaults(currentData?.business?.documentTypes || [], 'business'),
                     informationVerification: [currentData?.business?.informationVerification || false],
-                    screening: [currentData?.business?.screening || false],
+                    screening: [isScreeningOn(currentData?.business)],
                 },
                 { validators: SetupFormFactory.validators.documentsScreening() }
             ),
@@ -499,7 +500,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                     documentLiveness: [currentData?.documents?.documentLiveness || false],
                     documentTypes: this._factory.createDocumentTypesWithDefaults(currentData?.documents?.documentTypes || [], 'personal'),
                     informationVerification: [currentData?.documents?.informationVerification || false],
-                    screening: [currentData?.documents?.screening || false],
+                    screening: [isScreeningOn(currentData?.documents)],
                     verificationMethods: [
                         this._normalizeVerificationMethods(currentData?.documents?.verificationMethods),
                         [Validators.required],
@@ -547,7 +548,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                             'personal'
                         ),
                         informationVerification: [currentData?.representatives?.documents?.informationVerification || false],
-                        screening: [currentData?.representatives?.documents?.screening || false],
+                        screening: [isScreeningOn(currentData?.representatives?.documents)],
                         verificationMethods: [
                             this._normalizeVerificationMethods(currentData?.representatives?.documents?.verificationMethods),
                             [Validators.required],
