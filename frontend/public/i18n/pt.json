@@ -4756,6 +4756,34 @@
             "backScan": "Verso",
             "documentFace": "Retrato do documento",
             "documentLiveness": "Vivacidade do documento",
+            "mrz": {
+                "title": "Frente e verso comparados",
+                "verdict": {
+                    "confirmed": "Combinam",
+                    "mismatch": "Não combinam",
+                    "unreadable": "Verso não lido"
+                },
+                "says": {
+                    "confirmed": "As linhas de leitura automática (MRZ) do verso têm o mesmo nome e a mesma data de nascimento da frente.",
+                    "mismatch": "As linhas de leitura automática (MRZ) do verso têm outro nome ou outra data de nascimento. São dois documentos, ou a frente foi alterada.",
+                    "unreadable": "Não foi possível ler por completo as linhas de leitura automática (MRZ) do verso, então não há com o que comparar a frente. Tente uma foto mais nítida do verso."
+                },
+                "front": "Frente",
+                "back": "Verso",
+                "same": "Igual",
+                "different": "Diferente",
+                "onlyOnBack": "Também nas linhas do verso",
+                "male": "Homem",
+                "female": "Mulher",
+                "field": {
+                    "fullName": "Nome",
+                    "dateOfBirth": "Data de nascimento",
+                    "sex": "Sexo",
+                    "dateOfExpiry": "Validade",
+                    "documentNumber": "Número do documento",
+                    "nationality": "Nacionalidade"
+                }
+            },
             "barcode": {
                 "title": "Código de barras do verso",
                 "attempts": "{{count}} tentativas de leitura",
@@ -16747,6 +16775,7 @@
             "face": "O rosto do documento parece trocado",
             "edited": "Esta imagem parece editada",
             "notReal": "Este não parece ser o documento original",
+            "mrzMismatch": "A frente e o verso não combinam",
             "barcodeMismatch": "O código de barras diz outra coisa",
             "review": "Alguém precisa olhar este documento",
             "expired": "Este documento está vencido",
@@ -16776,15 +16805,18 @@
             "face": "Podem ter colocado outra foto sobre a original.",
             "edited": "O texto ou a foto podem ter sido alterados no computador.",
             "notReal": "Peça uma nova foto do documento original.",
+            "mrzMismatch": "As linhas do verso têm outro nome ou outra data de nascimento. São dois documentos, ou a frente foi alterada.",
             "barcodeMismatch": "A frente e o código de barras deveriam dizer o mesmo. Veja os dados marcados abaixo.",
             "review": "As verificações não bastaram para decidir.",
             "expired": "Peça um que ainda seja válido.",
             "notFound": "Compare o número abaixo com a foto. Ele pode ter sido lido errado.",
             "unchecked": "Isso ainda não foi verificado. Procuramos fotos de telas, cópias impressas, rostos trocados e imagens editadas.",
             "uncheckable": "Não podemos verificar se é o original, porque a foto não está salva.",
+            "almostMrz": "Não foi possível ler as linhas do verso, então elas não foram comparadas com a frente.",
             "almostBarcode": "Não foi possível ler o código de barras, então ele não foi comparado com a frente.",
             "almostRegistry": "O registro oficial não deu um resultado.",
             "passed": "É o documento que você escolheu, e é o original.",
+            "passedMrz": "É o documento original, e o verso diz o mesmo que a frente.",
             "passedBarcode": "É o documento original, e o código de barras diz o mesmo que a frente.",
             "checkUnloaded": "Recarregue a página para tentar de novo. O resto da digitalização está abaixo."
         },
@@ -16851,6 +16883,7 @@
             "real": "Original",
             "realPaper": "Original",
             "barcode": "Código de barras",
+            "mrz": "Frente e verso combinam",
             "registry": "Registro oficial",
             "passed": "Passou",
             "open": "Precisa de atenção"
@@ -16864,6 +16897,7 @@
             "nothing": "Nada foi lido"
         },
         "photo": {
+            "backNotSaved": "O verso foi lido, mas a foto dele não foi salva com este escaneamento.",
             "notSaved": "A foto não foi salva com este escaneamento.",
             "deleted": "A foto foi apagada em {{date}}.",
             "noStorage": "Sua conta não guarda fotos.",
@@ -16923,6 +16957,7 @@
             "photos": "Fotos",
             "twoPhotos": "Frente e verso",
             "onePhoto": "Uma foto",
+            "backNotSaved": "Frente. O verso foi lido, mas a foto não foi salva",
             "backMissing": "Só a frente, falta o verso",
             "method": "Lido com",
             "template": "Campos",

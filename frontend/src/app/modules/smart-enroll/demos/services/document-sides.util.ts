@@ -1,17 +1,11 @@
 import type { CedulaBarcodeValidation } from '../../projects/barcode-validation-panel.component';
+import type { MrzValidation } from '../../projects/mrz-validation.util';
 import type { ScanResult } from '../../smart-scan/smart-scan.types';
 
 /** What the page can say about the front and the back being one document. */
 export type SidesVerdict = 'match' | 'mismatch' | 'unreadable' | 'unsupported';
 
 export type DocumentField = { key: string; value: string };
-
-/** The front compared with the lines of letters and digits (MRZ) on the back, as the reading returns it. */
-export type MrzValidation = {
-    decoded?: boolean;
-    verdict?: 'confirmed' | 'mismatch' | 'unreadable';
-    compared?: { field: string; front?: string; back?: string; agrees?: boolean }[];
-};
 
 /** The kinds of document a person carries, in the order they are offered. */
 export const DOCUMENT_KINDS = ['government_id', 'passport', 'license'] as const;

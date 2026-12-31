@@ -25,6 +25,8 @@ import { SmartBatchService } from 'app/modules/smart-batch/smart-batch.service';
 import { DateTime } from 'luxon';
 import { catchError, of } from 'rxjs';
 import { barcodeFieldsOf } from '../../../projects/barcode-validation-panel.component';
+import { MrzValidationPanelComponent } from '../../../projects/mrz-validation-panel.component';
+import { mrzOnlyOnBackOf, mrzRowsOf, mrzVerdictOf } from '../../../projects/mrz-validation.util';
 import { DocumentLivenessForensicsPanelComponent } from '../../document-liveness/document-liveness-forensics-panel.component';
 import { buildDefaultLivenessConfig } from '../../document-liveness/document-liveness-forensics.util';
 import { resolveScanStatusTone } from '../../scan-list/scan-list.util';
@@ -44,9 +46,11 @@ import {
     classificationOf,
     fieldGroupsOf,
     fieldsOf,
+    isBackNotSaved,
     isFake,
     isPaper,
     isUnread,
+    mrzOf,
     outcomeOf,
     reportSubjectOf,
     sealsOf,
@@ -66,6 +70,9 @@ const OPEN_OUTCOMES: ReadonlySet<ScanOutcome> = new Set<ScanOutcome>([
     'uncheckable',
     'almost',
 ]);
+
+/** Why a real document still has an open check. */
+const ALMOST_TEXTS: Partial<Record<ScanSeal['key'], string>> = { barcode: 'almostBarcode', mrz: 'almostMrz' };
 
 /** Longer names of a document don't fit under a seal, which then says "Document". */
 const LONGEST_SEAL = 28;
@@ -101,6 +108,7 @@ export interface ScanPhotoOpened {
     standalone: true,
     imports: [
         DocumentLivenessForensicsPanelComponent,
+        MrzValidationPanelComponent,
         NgTemplateOutlet,
         PageHeadComponent,
         RouterLink,
@@ -208,6 +216,15 @@ export class ScanResultComponent {
         return scan ? barcodeOf(scan) : null;
     });
     readonly barcodeFields = computed(() => barcodeFieldsOf(this.barcode()));
+    readonly mrz = computed(() => {
+        const scan = this.scan();
+        return scan ? mrzOf(scan) : null;
+    });
+    readonly mrzVerdict = computed(() => mrzVerdictOf(this.mrz()));
+    readonly backNotSaved = computed(() => {
+        const scan = this.scan();
+        return !!scan && isBackNotSaved(scan);
+    });
     /** Help for the next photo. */
     readonly showsTips = computed(() => {
         const outcome = this.outcome();
@@ -251,12 +268,12 @@ export class ScanResultComponent {
         if (outcome === 'almost') {
             return this.seals()
                 .filter((seal) => !seal.ok)
-                .map((seal) => this._translate(`${T}almost${seal.key === 'barcode' ? 'Barcode' : 'Registry'}`))
+                .map((seal) => this._translate(T + (ALMOST_TEXTS[seal.key] ?? 'almostRegistry')))
                 .join(' ');
         }
         if (outcome === 'passed') {
-            const barcode = !isPaper(scan) && this.seals().some((seal) => seal.key === 'barcode');
-            return this._translate(`${T}${barcode ? 'passedBarcode' : 'passed'}`);
+            const has = (key: ScanSeal['key']) => !isPaper(scan) && this.seals().some((seal) => seal.key === key);
+            return this._translate(T + (has('barcode') ? 'passedBarcode' : has('mrz') ? 'passedMrz' : 'passed'));
         }
         return this._translate(T + outcome);
     });
@@ -352,7 +369,7 @@ export class ScanResultComponent {
         const possible: ActionId[] = [];
         const add = (...ids: ActionId[]) => possible.push(...ids);
         if (isUnread(outcome)) add('again', this.signUpLink() ? 'signUp' : 'choose');
-        else if (isFake(outcome) || ['sidesMismatch', 'barcodeMismatch', 'expired'].includes(outcome)) add('again', 'signUp');
+        else if (isFake(outcome) || ['sidesMismatch', 'barcodeMismatch', 'mrzMismatch', 'expired'].includes(outcome)) add('again', 'signUp');
         else if (outcome === 'unchecked') add('check', 'report', 'signUp');
         else if (['duplicate', 'otherPerson', 'rejected', 'review'].includes(outcome)) add('signUp', 'again');
         else if (outcome === 'notFound') add('again', 'signUp');
@@ -442,9 +459,10 @@ export class ScanResultComponent {
                 ? this.json()
                 : what === 'id'
                   ? (this.scan()?._id ?? '')
-                  : this.fields()
-                        .map((field) => `${this._fieldName(field)}: ${field.value}`)
-                        .join('\n');
+                  : [
+                        ...this.fields().map((field) => `${this._fieldName(field)}: ${field.value}`),
+                        ...this._mrzLines(),
+                    ].join('\n');
         void navigator.clipboard.writeText(text).then(() => {
             this.copied.set(what);
             if (this._copiedTimer) clearTimeout(this._copiedTimer);
@@ -459,6 +477,21 @@ export class ScanResultComponent {
 
     private _fieldName(field: { labelKey: string | null; label: string }): string {
         return field.labelKey ? this._translate(`scanResult.field.${field.labelKey}`) : field.label;
+    }
+
+    /** What the back says, for whoever copies the data. */
+    private _mrzLines(): string[] {
+        const validation = this.mrz();
+        if (!validation) return [];
+        const M = 'smartEnrollProjects.recordDetail.mrz.';
+        const name = (key: string) => this._translate(`${M}field.${key}`);
+        const back = this._translate(`${M}back`);
+        return [
+            `${this._translate(`${M}title`)}: ${this._translate(`${M}verdict.${this.mrzVerdict()}`)}`,
+            ...[...mrzRowsOf(validation, this.lang()).map((row) => ({ key: row.key, value: row.back })), ...mrzOnlyOnBackOf(validation, this.lang())].map(
+                ({ key, value }) => `${name(key)} (${back}): ${['male', 'female'].includes(value) ? this._translate(M + value) : value}`
+            ),
+        ];
     }
 
     /** The scan's document type, when it has one: a failed scan can say "None". */
@@ -499,6 +532,7 @@ export class ScanResultComponent {
         const T = 'scanResult.about.';
         if (!scan.url && !scan.backUrl) return this._whyNoPhoto(scan);
         if (scan.url && scan.backUrl) return this._translate(`${T}twoPhotos`);
+        if (isBackNotSaved(scan)) return this._translate(`${T}backNotSaved`);
         const needsBack = scan.scanTemplate ? scan.scanTemplate.requiresBackSide : Object.keys(scan.fieldMapping?.back ?? {}).length > 0;
         return this._translate(T + (needsBack ? 'backMissing' : 'onePhoto'));
     }

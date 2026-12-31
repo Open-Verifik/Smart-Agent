@@ -5084,6 +5084,34 @@
             "backScan": "Reverso",
             "documentFace": "Retrato del documento",
             "documentLiveness": "Vivacidad del documento",
+            "mrz": {
+                "title": "Frente y reverso comparados",
+                "verdict": {
+                    "confirmed": "Coinciden",
+                    "mismatch": "No coinciden",
+                    "unreadable": "Reverso sin leer"
+                },
+                "says": {
+                    "confirmed": "Las líneas de lectura mecánica (MRZ) del reverso tienen el mismo nombre y la misma fecha de nacimiento que el frente.",
+                    "mismatch": "Las líneas de lectura mecánica (MRZ) del reverso tienen otro nombre u otra fecha de nacimiento. Son dos documentos, o el frente fue alterado.",
+                    "unreadable": "No se pudieron leer completas las líneas de lectura mecánica (MRZ) del reverso, así que no hay con qué comparar el frente. Prueba con una foto más nítida del reverso."
+                },
+                "front": "Frente",
+                "back": "Reverso",
+                "same": "Igual",
+                "different": "Diferente",
+                "onlyOnBack": "También en las líneas del reverso",
+                "male": "Hombre",
+                "female": "Mujer",
+                "field": {
+                    "fullName": "Nombre",
+                    "dateOfBirth": "Fecha de nacimiento",
+                    "sex": "Sexo",
+                    "dateOfExpiry": "Vence",
+                    "documentNumber": "Número de documento",
+                    "nationality": "Nacionalidad"
+                }
+            },
             "barcode": {
                 "title": "Código de barras del reverso",
                 "attempts": "Intentos de lectura: {{count}}",
@@ -16727,6 +16755,7 @@
             "face": "La cara del documento parece cambiada",
             "edited": "Esta imagen parece editada",
             "notReal": "Este no parece el documento original",
+            "mrzMismatch": "El frente y el reverso no coinciden",
             "barcodeMismatch": "El código de barras dice otra cosa",
             "review": "Alguien tiene que revisar este",
             "expired": "Este documento está vencido",
@@ -16756,15 +16785,18 @@
             "face": "Puede que hayan puesto otra foto sobre la original.",
             "edited": "Puede que hayan cambiado el texto o la foto en un computador.",
             "notReal": "Pide una foto nueva del documento original.",
+            "mrzMismatch": "Las líneas del reverso tienen otro nombre u otra fecha de nacimiento. Son dos documentos, o el frente fue alterado.",
             "barcodeMismatch": "El frente y el código de barras deberían decir lo mismo. Mira los datos marcados abajo.",
             "review": "Las verificaciones no bastaron para decidir.",
             "expired": "Pide uno que esté vigente.",
             "notFound": "Compara el número de abajo con la foto. Puede que se haya leído mal.",
             "unchecked": "Eso no se ha verificado todavía. Buscamos fotos de pantallas, copias impresas, caras cambiadas e imágenes editadas.",
             "uncheckable": "No podemos verificar si es el original porque la foto no está guardada.",
+            "almostMrz": "No se pudieron leer las líneas del reverso, así que no se compararon con el frente.",
             "almostBarcode": "No se pudo leer el código de barras, así que no se comparó con el frente.",
             "almostRegistry": "El registro oficial no dio un resultado.",
             "passed": "Es el documento que elegiste y es el original.",
+            "passedMrz": "Es el documento original y su reverso dice lo mismo que el frente.",
             "passedBarcode": "Es el documento original y su código de barras dice lo mismo que el frente.",
             "checkUnloaded": "Recarga la página para intentarlo de nuevo. Lo demás del escaneo está abajo."
         },
@@ -16831,6 +16863,7 @@
             "real": "Original",
             "realPaper": "Original",
             "barcode": "Código de barras",
+            "mrz": "Frente y reverso coinciden",
             "registry": "Registro oficial",
             "passed": "Pasó",
             "open": "Necesita revisión"
@@ -16844,6 +16877,7 @@
             "nothing": "No se leyó nada"
         },
         "photo": {
+            "backNotSaved": "El reverso se leyó, pero su foto no se guardó con este escaneo.",
             "notSaved": "La foto no se guardó con este escaneo.",
             "deleted": "La foto se borró el {{date}}.",
             "noStorage": "Tu cuenta no guarda fotos.",
@@ -16903,6 +16937,7 @@
             "photos": "Fotos",
             "twoPhotos": "Frente y reverso",
             "onePhoto": "Una foto",
+            "backNotSaved": "Frente. El reverso se leyó, pero su foto no se guardó",
             "backMissing": "Solo el frente, falta el reverso",
             "method": "Leído con",
             "template": "Campos",
