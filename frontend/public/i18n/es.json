@@ -2589,7 +2589,7 @@
         },
         "onboarding": {
             "title": "Explora y obtén créditos",
-            "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $23.00 USD en total). Las recompensas se acreditarán al saldo de tu cuenta.",
+            "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $23.00 USD en total). Las recompensas se añaden al saldo de tu cuenta cuando compras créditos o un plan de pago.",
             "progressBar": "Progreso de la Lista: {{completed}} / {{total}} tareas completadas",
             "verify": "Verificar",
             "verifying": "Comprobando...",
@@ -2668,14 +2668,14 @@
             "quests": {
                 "nextUp": "Siguientes",
                 "activeQuest": "Misión activa",
-                "questsRemaining": "Te quedan {{count}} misiones para desbloquear tus recompensas",
+                "questsRemaining": "Misiones pendientes: {{count}}. Con cada una ganas $1.00 USD.",
                 "moreQuests": "+{{count}} misiones más después de estas",
                 "completedCount": "Completadas ({{count}})",
                 "milestoneReached": "Hito del {{value}}%",
                 "allDoneTitle": "Misiones completadas",
-                "allDoneBody": "Terminaste toda la lista. Tus recompensas están en camino.",
+                "rewardLocked": "Pasa a tu saldo cuando compras créditos o un plan de pago",
                 "rewardPending": "Pendiente de aprobación",
-                "rewardActive": "Activo en tu saldo",
+                "rewardActive": "Añadido a tu saldo",
                 "showFewer": "Mostrar menos misiones",
                 "needsStorage": "Necesita el almacenamiento de rostros ($10 por GB al mes), porque esta demo trabaja con rostros guardados.",
                 "turnOnStorage": "Activarlo"
@@ -9251,8 +9251,8 @@
         "subtitle": "Administra tus créditos y métodos de pago",
         "availableCredits": "Créditos disponibles",
         "pendingWelcome": {
-            "title": "{{amount}} créditos de bienvenida bloqueados",
-            "body": "Haz tu primera compra o verifica tu identidad para desbloquear estos créditos."
+            "title": "{{amount}} créditos gratis bloqueados",
+            "body": "Compra créditos o un plan de pago para desbloquearlos todos. Verificar tu identidad desbloquea solo tus créditos de bienvenida, no las recompensas de tus misiones."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Agregar Tarjeta",

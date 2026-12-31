@@ -2286,7 +2286,7 @@
         },
         "onboarding": {
             "title": "探索してクレジットを獲得",
-            "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDがアカウント残高に加算されます（最大$23.00 USD）。",
+            "subtitle": "これらのタスクを完了して、統合を確認し、APIをテストし、報酬を獲得してください。完了したタスクごとに$1.00 USDを獲得できます（最大$23.00 USD）。報酬は、クレジットまたは有料プランを購入するとアカウント残高に追加されます。",
             "progressBar": "進捗状況: {{completed}} / {{total}} タスク完了",
             "verify": "確認する",
             "verifying": "確認中...",
@@ -2365,12 +2365,12 @@
             "quests": {
                 "nextUp": "次のクエスト",
                 "activeQuest": "進行中のクエスト",
-                "questsRemaining": "報酬の獲得まで残り {{count}} クエスト",
+                "questsRemaining": "残りのクエスト：{{count}}。1つ達成するごとに$1.00 USDを獲得できます。",
                 "moreQuests": "この後さらに {{count}} クエスト",
                 "completedCount": "完了 ({{count}})",
                 "milestoneReached": "{{value}}% のマイルストーン",
                 "allDoneTitle": "すべてのクエストを達成",
-                "allDoneBody": "チェックリストをすべて完了しました。報酬をまもなくお届けします。",
+                "rewardLocked": "クレジットまたは有料プランの購入時に残高へ追加されます",
                 "rewardPending": "承認待ち",
                 "rewardActive": "残高に反映済み",
                 "showFewer": "クエストを減らして表示",
@@ -8920,8 +8920,8 @@
         "subtitle": "クレジットと支払い方法を管理",
         "availableCredits": "利用可能なクレジット",
         "pendingWelcome": {
-            "title": "{{amount}} ウェルカムクレジットがロック中",
-            "body": "初回購入または本人確認で、このクレジットを利用できます。"
+            "title": "{{amount}} 無料クレジットがロック中",
+            "body": "クレジットまたは有料プランを購入すると、すべて利用できます。本人確認で利用できるのはウェルカムクレジットのみで、クエストの報酬は対象外です。"
         },
         "purchaseCredits": "クレジットを購入",
         "addCard": "カードを追加",
