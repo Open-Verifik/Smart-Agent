@@ -339,6 +339,7 @@
         <app-onboarding-quests
             [onboarding]="checklist"
             [faceStorage]="faceStorage()"
+            [rewards]="questRewards()"
             (openExplanation)="openTaskExplanation($event)"
             (startKyc)="startKycVerification()"
         ></app-onboarding-quests>

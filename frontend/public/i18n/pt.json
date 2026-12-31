@@ -2286,7 +2286,7 @@
         },
         "onboarding": {
             "title": "Explore e obtenha créditos",
-            "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $23.00 USD no total). As recompensas serão creditadas no saldo da sua conta.",
+            "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $23.00 USD no total). As recompensas são adicionadas ao saldo da sua conta quando comprar créditos ou um plano pago.",
             "progressBar": "Progresso da Lista: {{completed}} / {{total}} tarefas concluídas",
             "verify": "Verificar",
             "verifying": "Verificando...",
@@ -2365,14 +2365,14 @@
             "quests": {
                 "nextUp": "A seguir",
                 "activeQuest": "Missão ativa",
-                "questsRemaining": "Faltam {{count}} missões para desbloquear suas recompensas",
+                "questsRemaining": "Missões restantes: {{count}}. Cada uma rende $1.00 USD.",
                 "moreQuests": "+{{count}} missões depois destas",
                 "completedCount": "Concluídas ({{count}})",
                 "milestoneReached": "Marco de {{value}}%",
                 "allDoneTitle": "Todas as missões concluídas",
-                "allDoneBody": "Você terminou a lista inteira. Suas recompensas estão a caminho.",
+                "rewardLocked": "Vai para o seu saldo quando comprar créditos ou um plano pago",
                 "rewardPending": "Aguardando aprovação",
-                "rewardActive": "Ativo no seu saldo",
+                "rewardActive": "Adicionado ao seu saldo",
                 "showFewer": "Mostrar menos missões",
                 "needsStorage": "Precisa do armazenamento de rostos (US$ 10 por GB ao mês), porque esta demo usa rostos salvos.",
                 "turnOnStorage": "Ativar"
@@ -8920,8 +8920,8 @@
         "subtitle": "Gerencie seus créditos e métodos de pagamento",
         "availableCredits": "Créditos disponíveis",
         "pendingWelcome": {
-            "title": "{{amount}} créditos de boas-vindas bloqueados",
-            "body": "Faça a primeira compra ou verifique a sua identidade para desbloquear estes créditos."
+            "title": "{{amount}} créditos grátis bloqueados",
+            "body": "Compre créditos ou um plano pago para desbloquear todos. Verificar a sua identidade desbloqueia apenas os créditos de boas-vindas, não as recompensas das missões."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Adicionar Cartão",

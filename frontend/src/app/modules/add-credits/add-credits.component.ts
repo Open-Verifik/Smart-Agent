@@ -107,7 +107,7 @@ export class AddCreditsComponent implements OnInit {
     /** Session-driven bring-back win-back offer. */
     bringBackOffer = signal<BringBackOffer | undefined>(undefined);
 
-    /** Signup welcome credits locked until account approval. */
+    /** Welcome and quest credits not yet in the balance. */
     pendingWelcomeCredits = signal<PendingWelcomeCredits | undefined>(undefined);
 
     showBringBackPromoBanner = computed(
