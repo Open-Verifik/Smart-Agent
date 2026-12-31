@@ -11,7 +11,6 @@
 <app-settings-business-account-empty-state
     *ngIf="!userClientId"
     hintKey="settings.general.sign_in_hint"
-    (userChange)="onBusinessAccountLinked($event)"
 />
 
 <div *ngIf="userClientId && !workspaceLoaded" class="flex items-center justify-center py-12">

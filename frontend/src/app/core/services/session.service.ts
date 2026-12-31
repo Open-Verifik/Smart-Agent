@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { environment } from 'environments/environment';
 import { AuthUtils } from '../auth/auth.utils';
+import { keepReturnPath, signInDoorUrl } from '../auth/sign-in-door';
 
 /**
  * SessionService - Centralized session management
@@ -33,8 +35,6 @@ export class SessionService {
 
     // Storage key for tracking reload attempts
     private readonly RELOAD_TRACKING_KEY = 'session_reload_tracking';
-    private readonly AUTH_MODAL_ID = 'verifik-auth-modal';
-    private _authModalPending = false;
     private readonly _authCacheCleaners: Array<() => void> = [];
 
     constructor() {
@@ -86,8 +86,8 @@ export class SessionService {
      * @param options Configuration options
      * @param options.clearWeb2Only Only clear Web2 credentials (preserve wallet)
      * @param options.silent Don't navigate, just cleanup
-     * @param options.showModal Show auth modal instead of redirecting
-     * @param options.redirectToSignIn Navigate home and open the sign-in dialog
+     * @param options.showModal Open sign-in instead of navigating home
+     * @param options.redirectToSignIn Navigate home and open sign-in
      */
     handleSessionExpired(
         options: {
@@ -129,7 +129,7 @@ export class SessionService {
         }, 1000);
 
         if (options.showModal) {
-            this.openAuthModal();
+            this.openSignIn();
         }
 
         if (options.redirectToSignIn) {
@@ -169,35 +169,18 @@ export class SessionService {
     }
 
     /**
-     * Opens the existing sign-in / create-account dialog.
-     * No-ops when that dialog is already open or about to open.
+     * Leaves for the sign-in page. Afterwards the person is back on the page they are on now.
+     * `replace` is for pages that send people there by themselves, so that Back doesn't bring them here again.
      */
-    openAuthModal(): void {
-        if (this._authModalPending || this._matDialog.getDialogById(this.AUTH_MODAL_ID)) {
-            return;
-        }
+    openSignIn(options: { replace?: boolean } = {}): void {
+        const { hash, pathname, search } = window.location;
 
-        this._authModalPending = true;
-        void import('app/layout/common/auth-modal/auth-modal.component')
-            .then(({ AuthModalComponent }) => {
-                if (this._matDialog.getDialogById(this.AUTH_MODAL_ID)) {
-                    this._authModalPending = false;
-                    return;
-                }
+        keepReturnPath(pathname.startsWith('/bridge') ? '/home' : `${pathname}${search}${hash}`);
 
-                const dialogRef = this._matDialog.open(AuthModalComponent, {
-                    id: this.AUTH_MODAL_ID,
-                    panelClass: 'auth-modal-dialog',
-                    width: '400px',
-                    maxWidth: '100vw',
-                });
-                dialogRef.afterClosed().subscribe(() => {
-                    this._authModalPending = false;
-                });
-            })
-            .catch(() => {
-                this._authModalPending = false;
-            });
+        const url = signInDoorUrl(environment.kycBaseUrl, environment.projectId);
+
+        if (options.replace) window.location.replace(url);
+        else window.location.assign(url);
     }
 
     private _runAuthCacheCleaners(): void {

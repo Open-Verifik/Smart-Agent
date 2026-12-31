@@ -749,7 +749,7 @@ export class StatusCheckComponent implements OnInit, OnDestroy {
 
     openDialog(item: any): void {
         if (!this.isSignedIn) {
-            this._sessionService?.openAuthModal();
+            this._sessionService?.openSignIn();
             return;
         }
 

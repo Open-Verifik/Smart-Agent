@@ -1,13 +1,11 @@
 import { CommonModule } from '@angular/common';
 import {
     Component,
-    EventEmitter,
     Inject,
     Input,
     OnChanges,
     OnDestroy,
     OnInit,
-    Output,
     SimpleChanges,
     signal,
 } from '@angular/core';
@@ -50,7 +48,6 @@ const SUPPORTED_INVOICE_LANGUAGES = new Set(['en', 'es', 'zh', 'ja', 'pt', 'ko']
 })
 export class PaymentHistoryComponent implements OnInit, OnChanges, OnDestroy {
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     loading = signal(false);
     error = signal<string | null>(null);
@@ -87,12 +84,6 @@ export class PaymentHistoryComponent implements OnInit, OnChanges, OnDestroy {
 
     get userClientId(): string | undefined {
         return getBusinessUserClientId(this.user);
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
-        this.loadTransactions();
-        this.loadPaymentLinks();
     }
 
     loadTransactions(page = this.page()): void {

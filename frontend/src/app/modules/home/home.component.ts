@@ -765,8 +765,14 @@ export class HomeComponent implements OnInit {
         return n.toFixed(2);
     }
 
-    openAuthModal(): void {
+    openSignIn(): void {
+        this._sessionService.openSignIn();
+    }
+
+    openWallet(): void {
         this._matDialog.open(AuthModalComponent, {
+            data: { startWithWallet: true },
+            maxWidth: '100vw',
             panelClass: 'auth-modal-dialog',
             width: '400px',
         });

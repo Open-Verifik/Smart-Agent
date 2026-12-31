@@ -509,7 +509,7 @@ export class PricingPageComponent implements OnInit, OnDestroy {
 
     openAuthForAction(event?: Event): void {
         event?.preventDefault();
-        this._session.openAuthModal();
+        this._session.openSignIn();
     }
 
     private _scrollIntoViewAsync(element: HTMLElement, behavior: ScrollBehavior): Promise<void> {
