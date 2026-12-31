@@ -13,6 +13,7 @@ import { DocumentTypeWizardDetailsComponent } from './document-type-wizard-detai
 import { DocumentTypeWizardFieldsComponent } from './document-type-wizard-fields.component';
 import { DocumentTypeWizardSidesComponent } from './document-type-wizard-sides.component';
 import { DocumentTypeWizardSmartCheckComponent } from './document-type-wizard-smart-check.component';
+import { TEMPLATE_COUNTRIES } from '../template-countries';
 import { DOCUMENT_TYPE_WIZARD } from './document-type-wizard.token';
 
 @Component({
@@ -59,33 +60,7 @@ export class DocumentTypeWizardComponent implements OnInit {
         'proof_of_address',
     ];
     readonly fieldTypes = ['string', 'number', 'date', 'boolean'];
-    readonly availableCountries = [
-        'world',
-        'argentina',
-        'bolivia',
-        'brazil',
-        'canada',
-        'chile',
-        'colombia',
-        'costa_rica',
-        'dominican_republic',
-        'ecuador',
-        'el_salvador',
-        'france',
-        'germany',
-        'guatemala',
-        'honduras',
-        'mexico',
-        'panama',
-        'paraguay',
-        'peru',
-        'portugal',
-        'spain',
-        'united_kingdom',
-        'united_states',
-        'uruguay',
-        'venezuela',
-    ];
+    readonly availableCountries = TEMPLATE_COUNTRIES;
 
     get isBusinessMode(): boolean {
         return this._router.url.startsWith('/smart-business');

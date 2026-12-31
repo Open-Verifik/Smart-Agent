@@ -16902,10 +16902,7 @@
             "textOwn": "关闭不需要的内容。您团队使用此证件的扫描和注册都会使用它。",
             "name": "您的版本名称",
             "team": "仅您的团队可见",
-            "preview": "预览",
             "fields": "读取的内容",
-            "backUnused": "扫描仍要求背面，但不会读取其中任何内容。",
-            "onlyFront": "仅要求正面",
             "addField": "添加字段",
             "newField": "证件上的名称是什么？",
             "newFieldHelp": "请按印刷内容填写，以便准确找到。",
@@ -16923,11 +16920,7 @@
             "change": "更改",
             "close": "关闭",
             "pictures": {
-                "title": "图片：",
-                "verifik": "Verifik 的样本。",
-                "yours": "您自己的图片。",
-                "none": "没有样本。",
-                "askBack": "同时要求背面",
+                "heading": "照片",
                 "pick": "选择照片",
                 "help": "您的团队会看到此图片作为示例。请使用不含真实个人信息的图片。"
             },
@@ -16939,12 +16932,36 @@
                 "connect": "连接",
                 "change": "保存并更改"
             },
-            "developers": {
-                "title": "开发人员：",
-                "text": "代码和返回结果中的名称。",
-                "open": "查看"
+            "sidesTitle": "需要拍摄的面",
+            "addFront": "添加正面字段",
+            "addBack": "添加背面字段",
+            "apiName": "API 中的名称",
+            "codeHelp": "扫描和 API 通过代码查找文件。使用与 Verifik 相同的代码时，您团队的扫描会使用您的版本。",
+            "codeNeeded": "请填写代码。",
+            "codeTaken": "您的团队已有使用该代码的文件。",
+            "fieldIncomplete": "此字段需要填写两个名称。",
+            "type": {
+                "string": "文本",
+                "number": "数字",
+                "date": "日期",
+                "boolean": "是或否"
+            },
+            "read": {
+                "go": "从照片中查找字段",
+                "reading": "正在读取照片",
+                "help": "新字段会添加到现有字段中。",
+                "needs": "请先为每一面选择照片。",
+                "found": "找到 {{found}} 个字段，其中 {{added}} 个为新字段。",
+                "none": "未找到字段。请尝试更清晰的照片。",
+                "failed": "无法读取照片。请稍后重试。"
             }
-        }
+        },
+        "view": "文件的显示方式",
+        "viewList": "列表",
+        "viewCards": "卡片",
+        "sideEmpty": "此面不读取任何内容。",
+        "noPicture": "此面暂无样本",
+        "backNotAsked": "扫描此文件时不要求背面。"
     },
     "requestHistory": {
         "sub30": "您的团队过去 30 天的请求内容，以及每次答复的费用。",

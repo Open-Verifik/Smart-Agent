@@ -16882,10 +16882,7 @@
             "textOwn": "Turn off what you don’t need. Your team’s scans and sign-ups with this ID will use it.",
             "name": "Name of your version",
             "team": "Only your team sees it",
-            "preview": "Preview",
             "fields": "What is read",
-            "backUnused": "The scan still asks for the back, and nothing on it is read.",
-            "onlyFront": "Ask only for the front",
             "addField": "Add a field",
             "newField": "What does the ID call it?",
             "newFieldHelp": "Write it as it is printed, so it is easy to find.",
@@ -16903,11 +16900,7 @@
             "change": "Change",
             "close": "Close",
             "pictures": {
-                "title": "Pictures:",
-                "verifik": "Verifik’s sample.",
-                "yours": "your own.",
-                "none": "there is no sample.",
-                "askBack": "Ask for the back too",
+                "heading": "Pictures",
                 "pick": "Choose a photo",
                 "help": "Your team sees this picture as the example. Use one without a real person’s data."
             },
@@ -16919,12 +16912,36 @@
                 "connect": "Connect",
                 "change": "Save and change"
             },
-            "developers": {
-                "title": "For developers:",
-                "text": "the code and the names in the answer.",
-                "open": "See them"
+            "sidesTitle": "Which sides are photographed",
+            "addFront": "Add a field on the front",
+            "addBack": "Add a field on the back",
+            "apiName": "Name in the API",
+            "codeHelp": "Scans and the API find the document by its code. With the same code as Verifik’s, your team’s scans use your version.",
+            "codeNeeded": "Give your version a code.",
+            "codeTaken": "Your team already has a document with that code.",
+            "fieldIncomplete": "This field needs both names.",
+            "type": {
+                "string": "Text",
+                "number": "Number",
+                "date": "Date",
+                "boolean": "Yes or no"
+            },
+            "read": {
+                "go": "Find the fields in the pictures",
+                "reading": "Reading the pictures",
+                "help": "New fields are added to the ones you have.",
+                "needs": "Choose a photo of each side first.",
+                "found": "{{found}} fields found, {{added}} new.",
+                "none": "No fields were found. Try a sharper photo.",
+                "failed": "The pictures couldn’t be read. Try again in a moment."
             }
-        }
+        },
+        "view": "How the documents are shown",
+        "viewList": "List",
+        "viewCards": "Cards",
+        "sideEmpty": "Nothing is read on this side.",
+        "noPicture": "No sample of this side yet",
+        "backNotAsked": "Scans of this document don’t ask for the back."
     },
     "requestHistory": {
         "sub30": "What your team asked for in the last 30 days, and what each answer cost.",
