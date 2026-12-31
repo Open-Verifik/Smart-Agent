@@ -95,13 +95,14 @@ p {
     box-shadow: 0 0 0 2px #f3f4f6;
 }
 
+/* The page drawn small: its own drawing on the left, and its title and button beside it. */
 .swatch {
     display: grid;
-    place-items: center;
-    min-height: 132px;
+    grid-template-columns: 54% minmax(0, 1fr);
+    height: 140px;
+    overflow: hidden;
     border-radius: 12px;
-    padding: 12px;
-    transition: border-color 0.2s ease;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
 :host-context(.dark) .swatch {
@@ -109,13 +110,12 @@ p {
 }
 
 .mini {
+    position: relative;
     display: flex;
-    width: 100%;
-    min-height: 108px;
+    min-width: 0;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    border-radius: 10px;
+    justify-content: center;
+    gap: 18px;
     padding: 12px;
     box-sizing: border-box;
 }

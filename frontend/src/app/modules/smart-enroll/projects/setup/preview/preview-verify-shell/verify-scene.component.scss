@@ -1,0 +1,615 @@
+/* Everything on the stage is drawn in units of its own width, so it fits a phone and a big screen alike. */
+:host {
+    display: block;
+    container-type: size;
+}
+
+.stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sc-stage);
+    color: var(--sc-on);
+}
+
+:host ::ng-deep .stage > page-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: 100%;
+
+    i:nth-of-type(1) {
+        top: -18cqmin;
+        left: -14cqmin;
+        width: 62cqmin;
+    }
+
+    i:nth-of-type(2) {
+        right: -12cqmin;
+        bottom: -10cqmin;
+        width: 50cqmin;
+    }
+
+    i:nth-of-type(3) {
+        top: 62%;
+        left: 8%;
+        width: 20cqmin;
+    }
+}
+
+.picture,
+.drawing,
+.grid {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+}
+
+.picture {
+    background-position: center;
+    background-size: cover;
+
+    /* The logo and the drawings have to stand out on any photo. */
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgb(8 10 14 / 0.42), rgb(8 10 14 / 0.12) 45%, rgb(8 10 14 / 0.34));
+    }
+}
+
+.drawing {
+    overflow: visible;
+}
+
+.drawing--rings {
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    stroke: var(--sc-line);
+    animation: turn 240s linear infinite;
+}
+
+.drawing--sheets path {
+    filter: drop-shadow(0 -6px 10px rgb(13 17 27 / 0.12));
+
+    &:nth-child(1) {
+        fill: var(--sc-one);
+    }
+
+    &:nth-child(2) {
+        fill: var(--sc-two);
+    }
+
+    &:nth-child(3) {
+        fill: var(--sc-line);
+    }
+}
+
+.drawing--dial {
+    stroke: var(--sc-one);
+    animation: turn 180s linear infinite;
+
+    .two {
+        stroke: var(--sc-two);
+    }
+
+    .line {
+        stroke: var(--sc-line);
+    }
+}
+
+.drawing--flower {
+    fill: var(--sc-two);
+    stroke: var(--sc-line);
+    animation: turn 240s linear infinite;
+
+    circle {
+        fill: var(--sc-one);
+    }
+}
+
+.grid {
+    --ink: color-mix(in srgb, var(--sc-line) 17%, transparent);
+
+    background: linear-gradient(var(--ink) 1.5px, transparent 0) 0 0 / 32px 32px, linear-gradient(90deg, var(--ink) 1.5px, transparent 0) 0 0 / 32px 32px;
+}
+
+.number {
+    position: absolute;
+    right: 3cqw;
+    bottom: -13cqh;
+    z-index: -1;
+    margin: 0;
+    color: var(--sc-one);
+    font: 700 min(118cqh, 110cqw) / 1 "Barlow Condensed", "Arial Narrow", sans-serif;
+    letter-spacing: -0.05em;
+}
+
+.logo {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    z-index: 2;
+    max-width: calc(100% - 130px);
+}
+
+/* The drawings ---------------------------------------------------------------------------------------------------- */
+
+.hero {
+    /* One unit is a hundredth of the drawing's width. */
+    --u: min(0.6cqw, 0.62cqh);
+    --shade: drop-shadow(0 22px 26px rgb(0 0 0 / 0.34));
+
+    animation: come 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+:host([data-background="scene"]) {
+    &[data-look="b"] .hero {
+        --shade: none;
+    }
+
+    &[data-look="c"] .hero {
+        --shade: drop-shadow(0 18px 22px rgb(13 17 27 / 0.26));
+    }
+
+    &[data-look="e"] .hero {
+        --shade: drop-shadow(0 18px 26px rgb(21 21 80 / 0.24));
+    }
+
+    &[data-look="f"] .hero {
+        --shade: drop-shadow(6px 6px 0 #000);
+    }
+}
+
+.box {
+    position: relative;
+    width: calc(100 * var(--u));
+    height: calc(100 * var(--u));
+}
+
+.thing {
+    position: absolute;
+    filter: var(--shade);
+}
+
+.thing img,
+.card img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+.badge {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: calc(17 * var(--u));
+    aspect-ratio: 1;
+    border: calc(1.2 * var(--u)) solid var(--sc-stage);
+    border-radius: 50%;
+    background: var(--sc-hot);
+    color: var(--sc-on-hot);
+    animation: pop 0.5s 0.25s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+
+    svg {
+        width: 58%;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.6;
+    }
+
+    &.is-wrong {
+        background: #fff;
+        color: #b91c1c;
+    }
+}
+
+:host([data-background="picture"]) .badge,
+:host(:not([data-background="scene"]):not([data-background="plain"])) .badge {
+    border-color: transparent;
+}
+
+.box--welcome {
+    .thing--card {
+        top: 28%;
+        left: 0;
+        width: 77%;
+        rotate: -7deg;
+        animation: bob 7s ease-in-out infinite;
+    }
+
+    .thing--face {
+        top: 0;
+        right: -3%;
+        width: 41%;
+        rotate: 4deg;
+        animation: bob 8s -3s ease-in-out infinite;
+    }
+
+    .thing--code {
+        bottom: 2%;
+        left: 28%;
+        display: flex;
+        align-items: center;
+        gap: calc(3.4 * var(--u));
+        padding: calc(4 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
+        border-radius: calc(5 * var(--u));
+        background: #fff;
+        color: #14161a;
+        rotate: 3deg;
+        animation: bob 6s -1.5s ease-in-out infinite;
+    }
+}
+
+.tile {
+    display: grid;
+    place-items: center;
+    width: calc(11 * var(--u));
+    aspect-ratio: 1;
+    border-radius: calc(2.8 * var(--u));
+    background: #14161a;
+    color: #fff;
+
+    svg {
+        width: 58%;
+        fill: none;
+        stroke: currentColor;
+        stroke-linejoin: round;
+        stroke-width: 1.9;
+    }
+}
+
+.code {
+    display: flex;
+    align-items: center;
+    gap: calc(1.6 * var(--u));
+
+    i {
+        width: calc(3.4 * var(--u));
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    b {
+        width: calc(1.4 * var(--u));
+    }
+}
+
+.box--consent {
+    height: calc(78 * var(--u));
+
+    .thing--card {
+        top: 30%;
+        left: 0;
+        width: 70%;
+        rotate: -5deg;
+    }
+
+    .thing--face {
+        top: 0;
+        right: 0;
+        width: 45%;
+        rotate: 5deg;
+    }
+
+    .badge {
+        bottom: 4%;
+        left: 50%;
+    }
+}
+
+.box--ids {
+    height: calc(70 * var(--u));
+
+    [data-card="passport"] {
+        top: 4%;
+        left: 4%;
+        width: 41%;
+        rotate: -13deg;
+    }
+
+    [data-card="government_id"] {
+        top: 6%;
+        right: 0;
+        width: 65%;
+        rotate: 9deg;
+    }
+
+    [data-card="license"] {
+        bottom: 0;
+        left: 11%;
+        width: 77%;
+        rotate: -3deg;
+    }
+
+    &[data-count="1"] .thing {
+        inset: 0;
+        width: 86%;
+        margin: auto;
+        height: fit-content;
+    }
+
+    &[data-count="1"] [data-card="passport"] {
+        width: 46%;
+    }
+}
+
+.box--done {
+    height: calc(66 * var(--u));
+
+    .thing {
+        top: 10%;
+        overflow: visible;
+    }
+
+    .thing--card {
+        left: 0;
+        width: 68%;
+        rotate: -5deg;
+
+        img {
+            aspect-ratio: 340 / 214;
+        }
+    }
+
+    .thing--face {
+        top: 0;
+        right: 0;
+        width: 45%;
+        rotate: 5deg;
+
+        img {
+            aspect-ratio: 1;
+            border-radius: 50%;
+        }
+    }
+
+    .badge {
+        bottom: 0;
+        left: 46%;
+        width: calc(20 * var(--u));
+    }
+
+    &.is-single .thing {
+        inset: 0;
+        width: 70%;
+        margin: auto;
+        height: fit-content;
+    }
+
+    &.is-single .badge {
+        bottom: 2%;
+        left: 68%;
+    }
+
+    &.is-empty .badge {
+        inset: 0;
+        width: calc(44 * var(--u));
+        margin: auto;
+    }
+}
+
+.alone {
+    position: relative;
+    display: block;
+    width: calc(92 * var(--u));
+    filter: var(--shade);
+}
+
+.mail {
+    width: calc(84 * var(--u));
+}
+
+.handset {
+    width: calc(56 * var(--u));
+}
+
+.card {
+    &.is-passport {
+        width: calc(60 * var(--u));
+    }
+
+    img {
+        max-height: calc(110 * var(--u));
+        object-fit: contain;
+    }
+}
+
+.read {
+    rotate: -3deg;
+
+    .badge {
+        top: calc(-7 * var(--u));
+        right: calc(-6 * var(--u));
+    }
+}
+
+.scan {
+    position: absolute;
+    right: -4%;
+    left: -4%;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--sc-hot);
+    box-shadow: 0 0 22px 4px var(--sc-hot);
+    animation: scan 2.6s ease-in-out infinite;
+}
+
+.blurred {
+    rotate: -5deg;
+
+    v4-art {
+        filter: blur(calc(0.6 * var(--u)));
+    }
+
+    i {
+        position: absolute;
+        inset: 12% 8% 26% 32%;
+        background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0.92) 45%, rgb(255 255 255 / 0));
+    }
+}
+
+.turning {
+    perspective: 1100px;
+
+    > div {
+        position: relative;
+        transform-style: preserve-3d;
+        animation: flip 2.6s 0.4s ease-in-out both;
+    }
+
+    v4-art {
+        backface-visibility: hidden;
+    }
+
+    v4-art + v4-art {
+        position: absolute;
+        inset: 0;
+        transform: rotateY(180deg);
+    }
+}
+
+.looking {
+    width: calc(88 * var(--u));
+    aspect-ratio: 1;
+    filter: none;
+
+    > svg {
+        position: absolute;
+        inset: 0;
+        stroke-linecap: round;
+        stroke-width: 5;
+    }
+
+    > svg path {
+        stroke: var(--sc-on);
+        stroke-opacity: 0.3;
+
+        &.is-on {
+            stroke: var(--sc-hot);
+            stroke-opacity: 1;
+        }
+    }
+
+    v4-art {
+        position: absolute;
+        top: 9%;
+        left: 9%;
+        width: 82%;
+    }
+
+    .badge {
+        right: 6%;
+        bottom: 2%;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .hero {
+        --u: min(0.6cqw, 0.86cqh);
+
+        margin-top: 10px;
+    }
+
+    .box--welcome {
+        height: calc(76 * var(--u));
+
+        .thing--code {
+            display: none;
+        }
+
+        .thing--card {
+            top: 26%;
+        }
+    }
+
+    .looking {
+        width: calc(80 * var(--u));
+    }
+
+    .handset {
+        width: calc(50 * var(--u));
+    }
+
+    .logo {
+        top: 14px;
+        left: 14px;
+    }
+}
+
+@keyframes come {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+@keyframes bob {
+    50% {
+        translate: 0 -8px;
+    }
+}
+
+.bob {
+    animation: bob 6s ease-in-out infinite;
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        scale: 0.4;
+    }
+}
+
+@keyframes turn {
+    to {
+        rotate: 360deg;
+    }
+}
+
+@keyframes scan {
+    0%,
+    100% {
+        top: 4%;
+    }
+
+    50% {
+        top: 94%;
+    }
+}
+
+@keyframes flip {
+    from {
+        transform: rotateY(0);
+    }
+
+    to {
+        transform: rotateY(180deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage * {
+        animation: none !important;
+    }
+
+    .turning > div {
+        transform: rotateY(180deg);
+    }
+
+    .scan {
+        top: 50%;
+    }
+}

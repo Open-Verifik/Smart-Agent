@@ -24,7 +24,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { backdropOf } from 'app/shared/backdrop/backdrop';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { Observable, Subject, of, takeUntil, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -398,7 +398,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             version: [project?.version ?? 3, [Validators.required]],
             branding: this._formBuilder.group({
                 backgroundColor: [project?.branding?.backgroundColor || defaultBranding.backgroundColor, [Validators.required]],
-                backgroundStyle: [backdropOf(project?.branding?.backgroundStyle)],
+                backgroundStyle: [savedBackgroundOf(project?.branding?.backgroundStyle)],
                 buttonColor: [project?.branding?.buttonColor || defaultBranding.buttonColor, [Validators.required]],
                 buttonTextColor: [project?.branding?.buttonTextColor || defaultBranding.buttonTextColor, [Validators.required]],
                 image: [project?.branding?.image || defaultBranding.image],

@@ -14,7 +14,6 @@
     <div
         class="page"
         [class.compact]="deviceType === 'mobile'"
-        [class.has-banner]="hasBanner"
         [class.is-desktop]="deviceType === 'desktop'"
         [ngClass]="'style-' + styleId"
         [attr.data-style]="styleId"
@@ -31,22 +30,23 @@
         [style.--branding-image-bg]="branding?.imageBackgroundColor || '#f9fafb'"
     >
         <div class="shell-layout">
-            <!-- Left Panel: Form & Verification Card -->
-            <div class="shell-main">
-                <section class="card" [class.dimmed]="sheet">
-            <header class="top" *ngIf="activeScreen !== 'submitted'">
-                <button
-                    type="button"
-                    class="back"
-                    (click)="previousScreen()"
-                    [attr.aria-label]="t('smart_enroll.verify.back')"
-                >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" />
-                    </svg>
-                </button>
+            <!-- The background the project picked, with what the step is about on it -->
+            <verify-scene
+                class="shell-stage"
+                [look]="styleId"
+                [background]="background"
+                [hero]="hero"
+                [step]="railAt + 1"
+                [button]="branding?.buttonColor || null"
+                [buttonText]="branding?.buttonTextColor || null"
+                [picture]="branding?.image || ''"
+                [pictureColor]="branding?.imageBackgroundColor || ''"
+                [hasDocument]="showDocumentRow"
+                [hasFace]="showLivenessRow"
+            >
                 <div
                     class="brand"
+                    [class.is-chip]="branding?.logo"
                     [attr.data-logo-shape]="logoMetrics.shape"
                     [style.--logo-h.px]="logoMetrics.heightPx"
                     [style.--logo-max-w.px]="logoMetrics.maxWidthPx"
@@ -62,19 +62,37 @@
                         <span>{{ projectName }}</span>
                     }
                 </div>
+            </verify-scene>
+
+            <div class="shell-main">
+                <section class="card" [class.dimmed]="sheet">
+            <header class="top" *ngIf="activeScreen !== 'submitted'">
+                <button
+                    type="button"
+                    class="back"
+                    (click)="previousScreen()"
+                    [attr.aria-label]="t('smart_enroll.verify.back')"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                </button>
+                <ol class="rail" [attr.aria-label]="t('smart_enroll.verify.eyebrow')">
+                    @for (step of rail; track step; let i = $index) {
+                        <li [class.is-done]="i < railAt" [class.is-now]="i === railAt">
+                            <i aria-hidden="true"></i>
+                            <span>
+                                @if (i < railAt) {
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                                }
+                                {{ t('smart_enroll.verify.rail.' + step) }}
+                            </span>
+                        </li>
+                    }
+                </ol>
             </header>
 
-            <div class="progress" *ngIf="activeScreen !== 'submitted'">
-                @for (segment of segments; track segment; let i = $index) {
-                    <span [class.filled]="i <= progressAt"></span>
-                }
-            </div>
-
             <div class="body" [ngSwitch]="activeScreen">
-                <p class="eyebrow" *ngIf="(styleId === 'c' || styleId === 'd') && activeScreen !== 'submitted'">
-                    {{ t('smart_enroll.verify.eyebrow') }}
-                </p>
-
                 <!-- 0. Optional KYC Pre-Verification Choice Screen -->
                 <div *ngSwitchCase="'kycPrompt'" class="center kyc-prompt-view">
                     <span class="kyc-optional-pill">{{ t('smart_enroll.verify.optionalBadge') }}</span>
@@ -324,7 +342,6 @@
 
                 <!-- 4. Get Ready to Scan Screen -->
                 <div *ngSwitchCase="'ready'" class="center">
-                    <div class="id-icon" aria-hidden="true"><svg viewBox="0 0 120 84" role="img" aria-hidden="true"><rect x="2" y="2" width="116" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="2.5" /><rect x="14" y="20" width="34" height="42" rx="6" fill="none" stroke="currentColor" stroke-width="2.5" /><circle cx="31" cy="35" r="7" fill="none" stroke="currentColor" stroke-width="2.5" /><path d="M19 58c1-8 6-12 12-12s11 4 12 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /><path d="M60 26h46M60 38h34M60 50h22" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" /><rect x="90" y="56" width="18" height="12" rx="3" fill="var(--style-cta, currentColor)" stroke="currentColor" stroke-width="2" /></svg></div>
                     <h1>{{ t(readyTitleKey) }}</h1>
                     <p>{{ t(readyBodyKey) }}</p>
                     <button type="button" class="primary" (click)="nextScreen()">
@@ -341,47 +358,10 @@
                 <!-- 5. Front of ID Capture Screen -->
                 <div *ngSwitchCase="'front'" class="capture">
                     <h1>{{ t('smart_enroll.verify.frontTitle') }}</h1>
-                    <div class="modes">
-                        <button
-                            type="button"
-                            [class.on]="captureMode === 'auto'"
-                            (click)="captureMode = 'auto'"
-                        >
-                            {{ t('smart_enroll.verify.auto') }}
-                        </button>
-                        <button
-                            type="button"
-                            [class.on]="captureMode === 'manual'"
-                            (click)="captureMode = 'manual'"
-                        >
-                            {{ t('smart_enroll.verify.manual') }}
-                        </button>
-                    </div>
-                    <div class="well">
-                        <img
-                            class="well-bg"
-                            src="images/ui/placeholders/blurry-street.jpg"
-                            alt=""
-                        />
-                        <div class="guide" aria-hidden="true"></div>
-                        <div class="pill" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M13.5 10.5h4M13.5 13.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg><span>{{ t('smart_enroll.verify.moveId') }}</span></div>
-                        <img
-                            class="well-id"
-                            src="images/ui/placeholders/drivers-license.png"
-                            alt=""
-                        />
-                    </div>
-                    @if (captureMode === 'auto') {
-                        <p>{{ t('smart_enroll.verify.autoHelp') }}</p>
-                    }
-                    @if (captureMode === 'manual') {
-                        <button
-                            type="button"
-                            class="shutter"
-                            (click)="nextScreen()"
-                            [attr.aria-label]="t('smart_enroll.verify.manual')"
-                        ></button>
-                    }
+                    <p>{{ t('smart_enroll.verify.autoHelp') }}</p>
+                    <button type="button" class="primary" (click)="nextScreen()">
+                        {{ t('smart_enroll.verify.continue') }}
+                    </button>
                     <button type="button" class="link" (click)="openSheet('trouble')">
                         {{ t('smart_enroll.verify.havingTrouble') }}
                     </button>
@@ -407,16 +387,6 @@
                         <span class="ocr-status-pill ok">
                             {{ t('smart_enroll.verify.ocrStatusExtracted') }}
                         </span>
-                    </div>
-
-                    <!-- Document image preview alongside OCR fields -->
-                    <div class="ocr-doc-preview-wrap">
-                        <img
-                            class="preview ocr-doc-preview"
-                            [src]="documentPreviewImage"
-                            alt="Document"
-                        />
-                        <p class="ocr-doc-hint">{{ t('smart_enroll.verify.reviewBody') }}</p>
                     </div>
 
                     <!-- Extracted OCR Fields Card with in-place editing -->
@@ -510,9 +480,6 @@
 
                 <!-- 7. Verify with a Selfie Screen -->
                 <div *ngSwitchCase="'selfie'" class="center">
-                    <div class="selfie-well">
-                        <img src="images/ui/placeholders/face.png" alt="" />
-                    </div>
                     <h1>{{ t('smart_enroll.verify.selfieTitle') }}</h1>
                     <p>{{ t('smart_enroll.verify.selfieBody') }}</p>
                     <button type="button" class="primary" (click)="nextScreen()">
@@ -558,21 +525,6 @@
 
                 <!-- 8. Verification Submitted Screen -->
                 <div *ngSwitchCase="'submitted'" class="submitted-screen center">
-                    <!-- User portrait cluster: selfie face + overlapping miniature ID + green verified checkmark -->
-                    <div class="submitted-media has-face">
-                        <img class="submitted-face" src="images/ui/placeholders/face.png" alt="Selfie" />
-
-                        <img
-                            class="submitted-mini-doc"
-                            src="images/ui/placeholders/drivers-license.png"
-                            alt="ID Document"
-                        />
-
-                        <span class="submitted-badge" aria-hidden="true">
-                            <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                        </span>
-                    </div>
-
                     <!-- Headings -->
                     <div class="submitted-headings">
                         <h1 class="submitted-title">{{ t('smart_enroll.verify.submittedTitle') }}</h1>
@@ -670,16 +622,6 @@
                 </footer>
             </div>
 
-            <!-- Right Panel: Decorative Banner Background -->
-            @if (hasBanner) {
-                <aside class="shell-banner" aria-hidden="true">
-                    <div
-                        class="banner-media"
-                        [style.background-image]="'url(' + branding?.image + ')'"
-                        [style.background-color]="branding?.imageBackgroundColor || '#f9fafb'"
-                    ></div>
-                </aside>
-            }
         </div>
 
         <!-- Bottom Sheets (mirrored 1:1 from VerifyShellComponent) -->
@@ -745,7 +687,7 @@
                                 </button>
                             </li>
                             <li>
-                                <button type="button" (click)="captureMode = 'auto'; closeSheet()">
+                                <button type="button" (click)="closeSheet()">
                                     {{ t('smart_enroll.verify.captureAuto') }}
                                 </button>
                             </li>
