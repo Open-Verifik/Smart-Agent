@@ -29,6 +29,8 @@ import {
     BarcodeValidationPanelComponent,
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
+import { MrzValidationPanelComponent } from '../../projects/mrz-validation-panel.component';
+import type { MrzValidation } from '../../projects/mrz-validation.util';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
 import { samplePicture } from '../document-samples.util';
 import { SmartScanService, type SmartScanOcrEngine } from '../smart-scan.service';
@@ -98,6 +100,7 @@ const COUNTRY_FLAGS: Record<string, string> = {
         ScanToolReviewStepComponent,
         ScanToolSmartCheckResultComponent,
         BarcodeValidationPanelComponent,
+        MrzValidationPanelComponent,
         DocumentLivenessForensicsPanelComponent,
     ],
     templateUrl: './scan-tool.component.html',
@@ -923,10 +926,16 @@ export class ScanToolComponent implements OnInit, OnDestroy {
                 ([k]) =>
                     k !== 'documentClassification' &&
                     k !== 'barcodeValidation' &&
+                    k !== 'mrzValidation' &&
                     k !== 'smartCheck' &&
                     !k.startsWith('_')
             )
             .map(([key, value]) => ({ key, value }));
+    }
+
+    mrzValidation(): MrzValidation | null {
+        const extraction = this.scanResult()?.OCRExtraction as { mrzValidation?: MrzValidation } | undefined;
+        return extraction?.mrzValidation ?? null;
     }
 
     barcodeValidation(): CedulaBarcodeValidation | null {

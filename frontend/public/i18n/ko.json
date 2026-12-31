@@ -4756,6 +4756,34 @@
             "backScan": "뒷면",
             "documentFace": "문서 사진",
             "documentLiveness": "문서 라이브니스",
+            "mrz": {
+                "title": "앞면과 뒷면 비교",
+                "verdict": {
+                    "confirmed": "일치",
+                    "mismatch": "불일치",
+                    "unreadable": "뒷면을 읽지 못함"
+                },
+                "says": {
+                    "confirmed": "뒷면의 기계 판독 영역(MRZ)에 있는 이름과 생년월일이 앞면과 같습니다.",
+                    "mismatch": "뒷면의 기계 판독 영역(MRZ)에 있는 이름이나 생년월일이 다릅니다. 서로 다른 문서이거나 앞면이 변조되었습니다.",
+                    "unreadable": "뒷면의 기계 판독 영역(MRZ)을 완전히 읽지 못해 앞면과 비교할 수 없습니다. 뒷면을 더 선명하게 다시 찍어 보세요."
+                },
+                "front": "앞면",
+                "back": "뒷면",
+                "same": "같음",
+                "different": "다름",
+                "onlyOnBack": "뒷면 판독 영역의 다른 정보",
+                "male": "남성",
+                "female": "여성",
+                "field": {
+                    "fullName": "이름",
+                    "dateOfBirth": "생년월일",
+                    "sex": "성별",
+                    "dateOfExpiry": "만료일",
+                    "documentNumber": "문서 번호",
+                    "nationality": "국적"
+                }
+            },
             "barcode": {
                 "title": "뒷면 바코드",
                 "attempts": "읽기 시도 {{count}}회",
@@ -16747,6 +16775,7 @@
             "face": "얼굴 사진이 바뀐 것으로 보입니다",
             "edited": "편집된 이미지로 보입니다",
             "notReal": "원본이 아닌 것으로 보입니다",
+            "mrzMismatch": "앞면과 뒷면이 일치하지 않습니다",
             "barcodeMismatch": "바코드의 내용이 다릅니다",
             "review": "담당자의 확인이 필요합니다",
             "expired": "만료된 문서입니다",
@@ -16776,15 +16805,18 @@
             "face": "원래 사진 위에 다른 사진을 붙였을 수 있습니다.",
             "edited": "컴퓨터로 글자나 사진을 바꿨을 수 있습니다.",
             "notReal": "실물 문서의 새 사진을 요청하세요.",
+            "mrzMismatch": "뒷면의 이름이나 생년월일이 다릅니다. 서로 다른 문서이거나 앞면이 변조되었습니다.",
             "barcodeMismatch": "앞면과 바코드의 내용은 같아야 합니다. 아래에 표시된 항목을 확인하세요.",
             "review": "확인 결과만으로는 결정할 수 없었습니다.",
             "expired": "유효한 문서를 요청하세요.",
             "notFound": "아래 번호를 사진과 비교하세요. 잘못 읽었을 수 있습니다.",
             "unchecked": "아직 확인하지 않았습니다. 화면 사진, 인쇄 사본, 바뀐 얼굴, 편집된 이미지를 찾아냅니다.",
             "uncheckable": "사진이 저장되어 있지 않아 진짜인지 확인할 수 없습니다.",
+            "almostMrz": "뒷면의 판독 영역을 읽지 못해 앞면과 비교하지 못했습니다.",
             "almostBarcode": "바코드를 읽지 못해 앞면과 비교하지 못했습니다.",
             "almostRegistry": "공식 등록부에서 결과를 받지 못했습니다.",
             "passed": "선택한 문서이며 진짜입니다.",
+            "passedMrz": "진짜 카드이며 뒷면의 내용이 앞면과 같습니다.",
             "passedBarcode": "진짜 카드이며 바코드의 내용이 앞면과 같습니다.",
             "checkUnloaded": "페이지를 새로고침해 다시 시도하세요. 나머지 스캔 정보는 아래에 있습니다."
         },
@@ -16851,6 +16883,7 @@
             "real": "진짜 카드",
             "realPaper": "원본",
             "barcode": "바코드",
+            "mrz": "앞면과 뒷면 일치",
             "registry": "공식 등록부",
             "passed": "통과",
             "open": "확인 필요"
@@ -16864,6 +16897,7 @@
             "nothing": "읽은 내용이 없습니다"
         },
         "photo": {
+            "backNotSaved": "뒷면은 읽었지만 그 사진은 이 스캔에 저장되지 않았습니다.",
             "notSaved": "이 스캔에는 사진이 저장되지 않았습니다.",
             "deleted": "사진이 {{date}}에 삭제되었습니다.",
             "noStorage": "계정 설정에 따라 사진을 저장하지 않습니다.",
@@ -16923,6 +16957,7 @@
             "photos": "사진",
             "twoPhotos": "앞면과 뒷면",
             "onePhoto": "사진 1장",
+            "backNotSaved": "앞면. 뒷면은 읽었지만 사진은 저장되지 않았습니다",
             "backMissing": "앞면만 있고 뒷면이 없음",
             "method": "읽은 방식",
             "template": "항목",

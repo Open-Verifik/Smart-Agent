@@ -4756,6 +4756,34 @@
             "backScan": "背面",
             "documentFace": "证件人像",
             "documentLiveness": "证件活体",
+            "mrz": {
+                "title": "正面与背面对比",
+                "verdict": {
+                    "confirmed": "一致",
+                    "mismatch": "不一致",
+                    "unreadable": "背面未读取"
+                },
+                "says": {
+                    "confirmed": "背面机读区（MRZ）的姓名和出生日期与正面相同。",
+                    "mismatch": "背面机读区（MRZ）的姓名或出生日期与正面不同。这是两份不同的证件，或者正面被篡改过。",
+                    "unreadable": "未能完整读取背面的机读区（MRZ），因此无法与正面对比。请重新拍摄一张更清晰的背面照片。"
+                },
+                "front": "正面",
+                "back": "背面",
+                "same": "相同",
+                "different": "不同",
+                "onlyOnBack": "背面机读区的其他信息",
+                "male": "男",
+                "female": "女",
+                "field": {
+                    "fullName": "姓名",
+                    "dateOfBirth": "出生日期",
+                    "sex": "性别",
+                    "dateOfExpiry": "有效期至",
+                    "documentNumber": "证件号码",
+                    "nationality": "国籍"
+                }
+            },
             "barcode": {
                 "title": "背面条形码",
                 "attempts": "读取尝试 {{count}} 次",
@@ -16747,6 +16775,7 @@
             "face": "证件上的人像疑似被替换",
             "edited": "这张图片疑似被修改",
             "notReal": "这看起来不是证件原件",
+            "mrzMismatch": "正面和背面不一致",
             "barcodeMismatch": "条形码的内容不一致",
             "review": "需要人工查看",
             "expired": "该证件已过期",
@@ -16776,15 +16805,18 @@
             "face": "可能有另一张照片覆盖了原照片。",
             "edited": "文字或照片可能被电脑修改过。",
             "notReal": "请要求重新拍摄证件原件。",
+            "mrzMismatch": "背面的姓名或出生日期不同。这是两份不同的证件，或者正面被篡改过。",
             "barcodeMismatch": "正面与条形码的内容应一致。请查看下方标记的项目。",
             "review": "核验结果不足以作出决定。",
             "expired": "请要求提供有效的证件。",
             "notFound": "请将下方号码与照片对比，可能读取有误。",
             "unchecked": "尚未核验。我们会检查是否为翻拍屏幕、打印复印件、替换人像或修改过的图片。",
             "uncheckable": "由于未保存照片，无法核验是否为原件。",
+            "almostMrz": "无法读取背面的机读区，因此未与正面对比。",
             "almostBarcode": "无法读取条形码，因此未与正面对比。",
             "almostRegistry": "官方登记未返回结果。",
             "passed": "是您选择的证件，且为原件。",
+            "passedMrz": "是证件原件，背面与正面内容一致。",
             "passedBarcode": "是证件原件，条形码与正面内容一致。",
             "checkUnloaded": "请刷新页面重试。扫描的其他信息在下方。"
         },
@@ -16851,6 +16883,7 @@
             "real": "原件",
             "realPaper": "原件",
             "barcode": "条形码",
+            "mrz": "正反面一致",
             "registry": "官方登记",
             "passed": "已通过",
             "open": "需要查看"
@@ -16864,6 +16897,7 @@
             "nothing": "未读取任何内容"
         },
         "photo": {
+            "backNotSaved": "已读取背面，但此扫描未保存背面照片。",
             "notSaved": "此扫描未保存照片。",
             "deleted": "照片已于 {{date}} 删除。",
             "noStorage": "您的账户设置为不保存照片。",
@@ -16923,6 +16957,7 @@
             "photos": "照片",
             "twoPhotos": "正面和背面",
             "onePhoto": "一张照片",
+            "backNotSaved": "正面。已读取背面，但未保存其照片",
             "backMissing": "只有正面，缺少背面",
             "method": "读取方式",
             "template": "字段",

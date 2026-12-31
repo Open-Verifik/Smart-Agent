@@ -1,5 +1,6 @@
 @let T = 'scanResult.';
 @let B = 'smartEnrollProjects.recordDetail.barcode.';
+@let Z = 'smartEnrollProjects.recordDetail.mrz.';
 @let is = outcome();
 @let it = scan();
 
@@ -102,6 +103,9 @@
                         }
                     </div>
                 }
+                @if (hasPhoto() && backNotSaved()) {
+                    <p class="caption" data-testid="scan-back-not-saved">{{ T + 'photo.backNotSaved' | transloco }}</p>
+                }
                 <p class="caption">
                     <b>{{ T + 'side.count' | transloco: { done: sealsInPlace(), total: seals().length } }}</b>
                     {{ caption() }}
@@ -194,6 +198,18 @@
                     </dl>
                 }
                 <p class="barcode__tries">{{ B + 'attempts' | transloco: { count: validation.attempts || 1 } }}</p>
+            </section>
+        }
+
+        @if (mrz(); as validation) {
+            <section class="card part" data-testid="scan-mrz">
+                <h2>
+                    {{ Z + 'title' | transloco }}
+                    <span class="pill" [class.pill--success]="mrzVerdict() === 'confirmed'" [class.pill--failed]="mrzVerdict() === 'mismatch'">
+                        {{ Z + 'verdict.' + mrzVerdict() | transloco }}
+                    </span>
+                </h2>
+                <mrz-validation-panel [validation]="validation" [bare]="true" />
             </section>
         }
 

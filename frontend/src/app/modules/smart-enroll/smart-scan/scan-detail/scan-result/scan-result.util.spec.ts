@@ -5,6 +5,7 @@ import type { DocumentLivenessResult, DocumentValidation } from '../../smart-sca
 import {
     fieldGroupsOf,
     fieldsOf,
+    isBackNotSaved,
     outcomeOf,
     reportSubjectOf,
     sealsOf,
@@ -234,5 +235,35 @@ describe('what a scan keeps showing', () => {
     it('does not say that nobody checked the card when the result could not be loaded', () => {
         expect(outcomeOf(evidence({ checkUnloaded: true }))).toBe('checkUnloaded');
         expect(outcomeOf(evidence())).toBe('unchecked');
+    });
+});
+
+describe('the machine-readable lines of the back', () => {
+    const withMrz = (verdict: string, changes: Partial<DocumentValidation> = {}) =>
+        scan({
+            url: 'https://cdn.example/front.jpg',
+            OCRExtraction: { fullName: 'ANA RUIZ', mrzValidation: { decoded: verdict !== 'unreadable', verdict, mrz: null, compared: [] } },
+            ...changes,
+        });
+
+    it('are a check of their own and not data of the document', () => {
+        expect(fieldsOf(withMrz('confirmed'), 'en').map((field) => field.key)).toEqual(['name']);
+        expect(unreadFieldsOf(withMrz('confirmed'), 'en')).toEqual([]);
+        expect(sealsOf(evidence({ scan: withMrz('confirmed') }))).toContainEqual({ key: 'mrz', ok: true });
+        expect(sealsOf(evidence({ scan: scan() })).some((seal) => seal.key === 'mrz')).toBe(false);
+    });
+
+    it.each<[string, ScanOutcome]>([
+        ['confirmed', 'passed'],
+        ['unreadable', 'almost'],
+        ['mismatch', 'mrzMismatch'],
+    ])('that are %s give %s on a real card', (verdict, outcome) => {
+        expect(outcomeOf(evidence({ scan: withMrz(verdict), liveness: liveness() }))).toBe(outcome);
+    });
+
+    it('tell that the back was read when its photo was not saved', () => {
+        expect(isBackNotSaved(withMrz('confirmed'))).toBe(true);
+        expect(isBackNotSaved(withMrz('confirmed', { backUrl: 'https://cdn.example/back.jpg' }))).toBe(false);
+        expect(isBackNotSaved(scan({ url: 'https://cdn.example/front.jpg' }))).toBe(false);
     });
 });
