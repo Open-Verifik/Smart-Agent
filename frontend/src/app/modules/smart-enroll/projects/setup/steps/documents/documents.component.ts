@@ -345,6 +345,22 @@ export class SetupDocumentsComponent implements OnInit {
         this._cdr.markForCheck();
     }
 
+    /**
+     * The server runs a check when its own box is saved as on, whatever the switch says, so the boxes that
+     * the switch hides are turned off with it. This runs on the person's click only: opening a project saved
+     * earlier with the switch off and a box on leaves it as it is.
+     */
+    onScreeningToggled(enabled: boolean): void {
+        if (enabled) return;
+        ['informationVerification', 'criminalHistoryVerification'].forEach((key) => {
+            const ctrl = this.formGroup?.get(key);
+            if (!ctrl?.value) return;
+            ctrl.setValue(false);
+            ctrl.markAsDirty();
+        });
+        this._cdr.markForCheck();
+    }
+
     isEndpointSelected(endpoint: string): boolean {
         const current = this.criminalEndpointsValue;
         const colombiaCodes = this.colombiaSources.map((source) => source.value);
