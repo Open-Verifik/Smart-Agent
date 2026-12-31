@@ -313,10 +313,10 @@ export class HomeComponent implements OnInit {
     /** Session-driven bring-back win-back offer. */
     bringBackOffer = signal<BringBackOffer | undefined>(undefined);
 
-    showBringBackPromoBanner = computed(() => Boolean(this.bringBackOffer()?.eligible));
+    showBringBackPromoBanner = computed(() => !this.accountEnv.purchasesOnHold() && Boolean(this.bringBackOffer()?.eligible));
 
     showWeekOneUsd50PromoBanner = computed(
-        () => Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
+        () => !this.accountEnv.purchasesOnHold() && Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
     );
 
     /** Combined podium: dashboard.topCodes.overall enriched with `failed` and monthly `top-sales` fallback */
