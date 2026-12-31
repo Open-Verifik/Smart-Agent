@@ -19,7 +19,7 @@ export interface BringBackOffer {
     proposedAt?: string;
 }
 
-/** Signup / task promo credits reserved until a paid purchase or paid plan. */
+/** Welcome and quest credits not yet in the balance. A paid purchase or paid plan releases them all; an approved verification, only the welcome ones. */
 export interface PendingWelcomeCredits {
     amount: number;
     lockedUntilApproval: boolean;

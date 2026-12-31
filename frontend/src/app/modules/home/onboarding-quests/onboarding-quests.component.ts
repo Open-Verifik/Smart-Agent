@@ -11,9 +11,10 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
-import type { Onboarding, OnboardingTask } from 'app/core/services/onboarding.service';
+import type { Onboarding, OnboardingTask, QuestRewards } from 'app/core/services/onboarding.service';
 import type { OnboardingExplanationData } from '../onboarding-explanation-modal/onboarding-explanation-modal.component';
 import { FACE_STORAGE_LINK, getQuest, type Quest } from './quest-catalog';
+import { getRewardState } from './quest-rewards.util';
 
 /** A task with what the page shows about it. */
 interface QuestRow extends OnboardingTask {
@@ -48,6 +49,7 @@ export class OnboardingQuestsComponent {
     readonly onboarding = input<Onboarding | null>(null);
     /** Whether the demos that store faces run on this account. */
     readonly faceStorage = input(true);
+    readonly rewards = input<QuestRewards | undefined>(undefined);
 
     readonly openExplanation = output<OnboardingExplanationData>();
     readonly startKyc = output<void>();
@@ -108,7 +110,7 @@ export class OnboardingQuestsComponent {
 
     readonly totalRewarded = computed(() => this.onboarding()?.totalRewardedAmount ?? 0);
 
-    readonly isActivated = computed(() => this.onboarding()?.isActivated ?? false);
+    readonly rewardState = computed(() => getRewardState(this.rewards(), this.totalRewarded()));
 
     /**
      * Dash offset that draws the ring arc for the current completion percentage.

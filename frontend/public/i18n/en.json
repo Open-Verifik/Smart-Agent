@@ -2589,7 +2589,7 @@
         },
         "onboarding": {
             "title": "Explore and obtain credits",
-            "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $23.00 USD total). Rewards will be credited to your account balance.",
+            "subtitle": "Complete these tasks to verify your integration, test our APIs, and get rewarded. Earn $1.00 USD for each completed task (up to $23.00 USD total). Rewards are added to your account balance when you buy credits or a paid plan.",
             "progressBar": "Checklist Progress: {{completed}} / {{total}} tasks completed",
             "verify": "Verify",
             "verifying": "Checking...",
@@ -2668,14 +2668,14 @@
             "quests": {
                 "nextUp": "Next up",
                 "activeQuest": "Active quest",
-                "questsRemaining": "{{count}} quests left to unlock your rewards",
+                "questsRemaining": "Quests left: {{count}}. Each one earns $1.00 USD.",
                 "moreQuests": "+{{count}} more quests after these",
                 "completedCount": "Completed ({{count}})",
                 "milestoneReached": "{{value}}% milestone",
                 "allDoneTitle": "All quests complete",
-                "allDoneBody": "You finished the whole checklist. Your rewards are on the way.",
+                "rewardLocked": "Goes to your balance when you buy credits or a paid plan",
                 "rewardPending": "Pending approval",
-                "rewardActive": "Active in your balance",
+                "rewardActive": "Added to your balance",
                 "showFewer": "Show fewer quests",
                 "needsStorage": "Needs Face Storage ($10 per GB a month), because this demo works with saved faces.",
                 "turnOnStorage": "Turn it on"
@@ -9251,8 +9251,8 @@
         "subtitle": "Manage your credits and payment methods",
         "availableCredits": "Available credits",
         "pendingWelcome": {
-            "title": "{{amount}} welcome credits locked",
-            "body": "Make your first purchase or verify your identity to unlock these credits."
+            "title": "{{amount}} free credits locked",
+            "body": "Buy credits or a paid plan to unlock all of them. Verifying your identity unlocks only your welcome credits, not your quest rewards."
         },
         "purchaseCredits": "Purchase Credits",
         "addCard": "Add Card",

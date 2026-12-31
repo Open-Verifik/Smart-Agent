@@ -522,6 +522,7 @@
                 <app-onboarding-quests
                     [onboarding]="onboarding() ?? null"
                     [faceStorage]="faceStorage()"
+                    [rewards]="questRewards()"
                     (openExplanation)="openTaskExplanation($event)"
                     (startKyc)="startKycVerification()"
                 ></app-onboarding-quests>

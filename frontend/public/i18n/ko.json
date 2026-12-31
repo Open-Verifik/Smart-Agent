@@ -2286,7 +2286,7 @@
         },
         "onboarding": {
             "title": "살펴보고 크레딧 받기",
-            "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $23.00 USD). 리워드는 계정 잔액으로 지급됩니다.",
+            "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $23.00 USD). 리워드는 크레딧이나 유료 플랜을 구매하면 계정 잔액에 추가됩니다.",
             "progressBar": "체크리스트 진행률: {{completed}} / {{total}} 작업 완료",
             "verify": "인증하기",
             "verifying": "확인 중...",
@@ -2365,12 +2365,12 @@
             "quests": {
                 "nextUp": "다음 퀘스트",
                 "activeQuest": "진행 중인 퀘스트",
-                "questsRemaining": "보상을 받으려면 {{count}}개의 퀘스트가 남았습니다",
+                "questsRemaining": "남은 퀘스트: {{count}}개. 하나를 완료할 때마다 $1.00 USD를 받습니다.",
                 "moreQuests": "이후 {{count}}개의 퀘스트가 더 있습니다",
                 "completedCount": "완료 ({{count}})",
                 "milestoneReached": "{{value}}% 마일스톤",
                 "allDoneTitle": "모든 퀘스트 완료",
-                "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다.",
+                "rewardLocked": "크레딧이나 유료 플랜을 구매하면 잔액에 추가됩니다",
                 "rewardPending": "승인 대기 중",
                 "rewardActive": "잔액에 반영됨",
                 "showFewer": "퀘스트 간단히 보기",
@@ -8920,8 +8920,8 @@
         "subtitle": "크레딧 및 결제 수단 관리",
         "availableCredits": "사용 가능한 크레딧",
         "pendingWelcome": {
-            "title": "{{amount}} 환영 크레딧이 잠겨 있음",
-            "body": "첫 구매 또는 신원 인증을 하면 이 크레딧을 사용할 수 있습니다."
+            "title": "{{amount}} 무료 크레딧이 잠겨 있음",
+            "body": "크레딧이나 유료 플랜을 구매하면 모두 사용할 수 있습니다. 신원 인증으로는 환영 크레딧만 사용할 수 있으며, 퀘스트 보상은 포함되지 않습니다."
         },
         "purchaseCredits": "크레딧 구매",
         "addCard": "카드 추가",

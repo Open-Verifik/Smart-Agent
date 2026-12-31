@@ -13,7 +13,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService } from 'app/core/permissions';
 import { environment } from 'environments/environment';
 import { AppNotificationsService } from 'app/core/notifications/app-notifications.service';
-import { Onboarding, OnboardingService } from 'app/core/services/onboarding.service';
+import { Onboarding, OnboardingService, QuestRewards } from 'app/core/services/onboarding.service';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { AccountEnvironmentService } from '../../core/account/account-environment.service';
@@ -293,6 +293,7 @@ export class HomeComponent implements OnInit {
     onboarding = signal<Onboarding | null | undefined>(undefined);
     /** Whether the demos that store faces run on this account. */
     faceStorage = signal(true);
+    questRewards = signal<QuestRewards | undefined>(undefined);
 
     /** This month's figures: `undefined` while they load, `null` when they can't be loaded. */
     stats = computed<UsageTotals | null | undefined>(() => {
@@ -548,8 +549,9 @@ export class HomeComponent implements OnInit {
                     })
                 )
                 .subscribe({
-                    next: ({ data, faceStorage }) => {
+                    next: ({ data, faceStorage, rewards }) => {
                         this.faceStorage.set(faceStorage ?? true);
+                        this.questRewards.set(rewards);
                         this.onboarding.set(data ?? null);
                     },
                     error: (err) => {

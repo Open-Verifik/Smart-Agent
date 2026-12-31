@@ -2258,7 +2258,7 @@
         },
         "onboarding": {
             "title": "Explorez et obtenez des crédits",
-            "subtitle": "Effectuez ces tâches pour vérifier votre intégration, tester nos API et obtenir des récompenses. Gagnez 1,00 USD pour chaque tâche complétée (jusqu'à 23,00 USD au total). Les récompenses seront créditées sur le solde de votre compte.",
+            "subtitle": "Effectuez ces tâches pour vérifier votre intégration, tester nos API et obtenir des récompenses. Gagnez 1,00 USD pour chaque tâche complétée (jusqu'à 23,00 USD au total). Les récompenses sont ajoutées au solde de votre compte lorsque vous achetez des crédits ou un forfait payant.",
             "progressBar": "Progression : {{completed}} / {{total}} tâches complétées",
             "verify": "Vérifier",
             "verifying": "Vérification...",
@@ -2337,14 +2337,14 @@
             "quests": {
                 "nextUp": "À suivre",
                 "activeQuest": "Quête active",
-                "questsRemaining": "Il reste {{count}} quêtes pour débloquer vos récompenses",
+                "questsRemaining": "Quêtes restantes : {{count}}. Chacune rapporte 1,00 USD.",
                 "moreQuests": "+{{count}} quêtes supplémentaires ensuite",
                 "completedCount": "Terminées ({{count}})",
                 "milestoneReached": "Palier de {{value}} %",
                 "allDoneTitle": "Toutes les quêtes sont terminées",
-                "allDoneBody": "Vous avez terminé toute la liste. Vos récompenses arrivent.",
+                "rewardLocked": "Passera sur votre solde à l'achat de crédits ou d'un forfait payant",
                 "rewardPending": "En attente d'approbation",
-                "rewardActive": "Actif sur votre solde",
+                "rewardActive": "Ajouté à votre solde",
                 "showFewer": "Afficher moins de quêtes",
                 "needsStorage": "Nécessite le stockage de visages (10 $ par Go et par mois), car cette démo utilise des visages enregistrés.",
                 "turnOnStorage": "L'activer"
@@ -8920,8 +8920,8 @@
         "subtitle": "Gérer vos crédits et méthodes de paiement",
         "availableCredits": "Crédits disponibles",
         "pendingWelcome": {
-            "title": "{{amount}} crédits de bienvenue verrouillés",
-            "body": "Effectuez votre premier achat ou vérifiez votre identité pour débloquer ces crédits."
+            "title": "{{amount}} crédits gratuits verrouillés",
+            "body": "Achetez des crédits ou un forfait payant pour tous les débloquer. La vérification d'identité débloque uniquement vos crédits de bienvenue, pas les récompenses de vos quêtes."
         },
         "purchaseCredits": "Acheter des crédits",
         "addCard": "Ajouter une carte",

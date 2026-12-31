@@ -41,12 +41,6 @@
                     <p class="quest-card__done">
                         {{ 'home.onboarding.quests.allDoneTitle' | transloco }}
                     </p>
-                    <!-- "On the way" only holds until the rewards reach the balance. -->
-                    @if (!isActivated()) {
-                        <p class="quest-card__meta">
-                            {{ 'home.onboarding.quests.allDoneBody' | transloco }}
-                        </p>
-                    }
                 } @else {
                     <p class="quest-card__meta">
                         {{
@@ -67,12 +61,20 @@
                     <span class="quest-reward__figure">${{ totalRewarded() | number: '1.2-2' }}</span>
                     <span class="quest-reward__currency">USD</span>
                 </p>
-                <p class="quest-reward__note" [class.quest-reward__note--active]="isActivated()">
-                    <mat-icon aria-hidden="true">{{ isActivated() ? 'check_circle' : 'schedule' }}</mat-icon>
+                <p class="quest-reward__note" [class.quest-reward__note--active]="rewardState() === 'inBalance'">
+                    <mat-icon aria-hidden="true">{{
+                        rewardState() === 'inBalance'
+                            ? 'check_circle'
+                            : rewardState() === 'locked'
+                              ? 'lock'
+                              : 'schedule'
+                    }}</mat-icon>
                     {{
-                        (isActivated()
+                        (rewardState() === 'inBalance'
                             ? 'home.onboarding.quests.rewardActive'
-                            : 'home.onboarding.quests.rewardPending'
+                            : rewardState() === 'locked'
+                              ? 'home.onboarding.quests.rewardLocked'
+                              : 'home.onboarding.quests.rewardPending'
                         ) | transloco
                     }}
                 </p>
