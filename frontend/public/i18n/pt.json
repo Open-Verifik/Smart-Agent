@@ -6334,6 +6334,7 @@
                 "faceMismatch": "Face divergente",
                 "lowLiveness": "Vida baixa",
                 "docIssue": "Alerta documento",
+                "nameMismatch": "Nomes divergentes",
                 "backgroundHit": "Alerta antecedentes",
                 "manualReview": "Revisão manual",
                 "redFlags": "{{count}} alerta(s)"

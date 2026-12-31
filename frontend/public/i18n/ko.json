@@ -6334,6 +6334,7 @@
                 "faceMismatch": "얼굴 불일치",
                 "lowLiveness": "라이브니스 낮음",
                 "docIssue": "신분증 이상",
+                "nameMismatch": "이름 불일치",
                 "backgroundHit": "신원조회 감지",
                 "manualReview": "수동 검토",
                 "redFlags": "플래그 {{count}}건"

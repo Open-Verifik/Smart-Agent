@@ -253,7 +253,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
         const retention = this.project()?.dataRetention;
         const allowReview = this.canApprove();
         return this.rows().map((row) => {
-            const checks = computeVerificationChecks(row);
+            const checks = computeVerificationChecks(row, retention);
             const signals = extractRiskSignals(row, checks);
             const statusUpper = (row.status ?? '').toUpperCase();
             return {
@@ -609,7 +609,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
                         this._showToast(this._transloco.translate('smartEnrollProjects.recordsEmpty'), 'info');
                         return;
                     }
-                    const csv = buildRecordsCsv(list);
+                    const csv = buildRecordsCsv(list, this.project()?.dataRetention);
                     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                     triggerBlobDownload(blob, buildRecordsCsvFilename(this.projectName()));
                     this._showToast(
@@ -626,7 +626,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
     exportSelectedCsv(): void {
         const selected = this.selectedRowsForBulk().map((i) => i.row);
         if (!selected.length) return;
-        const csv = buildRecordsCsv(selected);
+        const csv = buildRecordsCsv(selected, this.project()?.dataRetention);
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         triggerBlobDownload(blob, buildRecordsCsvFilename(this.projectName()));
         this._showToast(

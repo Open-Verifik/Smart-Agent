@@ -6334,6 +6334,7 @@
                 "faceMismatch": "人脸不匹配",
                 "lowLiveness": "活体偏低",
                 "docIssue": "证件异常",
+                "nameMismatch": "姓名不匹配",
                 "backgroundHit": "背景命中",
                 "manualReview": "人工审核",
                 "redFlags": "{{count}} 项标记"
