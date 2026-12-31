@@ -14,7 +14,7 @@ export interface PlanSpan {
     to: number;
 }
 
-export type PriceGroup = 'used' | 'documents' | 'humanId' | 'vehicles' | 'smartAccess';
+export type PriceGroup = 'all' | 'used' | 'documents' | 'humanId' | 'vehicles' | 'smartAccess';
 
 /** Shown until the account has used something. */
 export const COMMON_PRODUCTS = [
@@ -53,6 +53,32 @@ export function cheapestPlan<T extends SubscriptionPlan>(plans: T[], checks: num
             best && monthlyCost(best, checks) <= monthlyCost(plan, checks) + 0.005 ? best : plan,
         null
     );
+}
+
+/** The most checks a month that an amount pays for, and the plan that gives them. */
+export function checksForBudget<T extends SubscriptionPlan>(
+    plans: T[],
+    budget: number,
+    max: number
+): { checks: number; plan: T | null } {
+    const paid = (cost: (checks: number) => number): number => {
+        let [low, high] = [0, max];
+        while (low < high) {
+            const middle = Math.ceil((low + high) / 2);
+            if (cost(middle) <= budget + 0.005) low = middle;
+            else high = middle - 1;
+        }
+        return low;
+    };
+    let best: { checks: number; plan: T | null } = { checks: paid(costWithoutPlan), plan: null };
+    for (const plan of plans) {
+        if (monthlyCost(plan, 0) > budget + 0.005) continue;
+        const checks = paid((count) =>
+            coversVolume(plan, count) ? monthlyCost(plan, count) : Infinity
+        );
+        if (checks > best.checks) best = { checks, plan };
+    }
+    return best;
 }
 
 /** Splits 1…max into the stretch where each plan is the cheapest. A plan that never is gets none. */
@@ -140,6 +166,8 @@ export function featuresOfGroup(
             .filter((feature): feature is AppFeature => Boolean(feature));
 
     switch (group) {
+        case 'all':
+            return features;
         case 'used': {
             const used = inOrder(usedCodes);
             return used.length ? used : inOrder(COMMON_PRODUCTS);
@@ -167,7 +195,14 @@ export function searchFeatures(
 
     return features.filter((feature) => {
         const text = plain(
-            [nameOf(feature), feature.name, feature.nameES, feature.country, feature.code].join(' ')
+            [
+                nameOf(feature),
+                feature.name,
+                feature.nameES,
+                feature.country,
+                feature.code,
+                feature.url,
+            ].join(' ')
         );
         return words.every((word) => text.includes(word));
     });

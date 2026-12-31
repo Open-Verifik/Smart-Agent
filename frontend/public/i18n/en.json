@@ -9513,7 +9513,8 @@
                 "documents": "ID documents",
                 "humanId": "HumanID",
                 "vehicles": "Vehicles",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "All checks"
             },
             "product": "Product",
             "noPlan": "No plan",
@@ -9528,7 +9529,14 @@
             "access": {
                 "body": "{{people}} people sign in free every month, on every plan.",
                 "link": "Prices above that"
-            }
+            },
+            "budget": "Or what you want to spend a month",
+            "budgetPlan": "{{amount}} covers up to {{checks}} checks with {{plan}}.",
+            "budgetNoPlan": "{{amount}} covers {{checks}} checks without a plan.",
+            "useMine": "Use my {{checks}} checks a month",
+            "each": "{{price}} each",
+            "payNow": "What you pay today",
+            "clear": "Clear"
         },
         "badge": "Subscription Plans",
         "title": "Choose your plan",
@@ -9670,6 +9678,24 @@
             "title": "Billing details required",
             "message": "We need your billing information to issue invoices and send payment-related emails. Please complete your billing details before subscribing.",
             "cta": "Go to Billing Details"
+        },
+        "wallet": {
+            "badge": "Your credits",
+            "title": "How your credits work",
+            "balance": "Available balance:",
+            "manage": "Manage auto-recharge and top-ups",
+            "topUp": "Top up or turn on auto-recharge",
+            "planTitle": "Credits of your plan",
+            "planBody": "All you pay for your plan comes back as credits. They are used first and renewed every billing period.",
+            "extraTitle": "Extra credits (12 months)",
+            "extraBody": "Extra credits last 12 months and work in SmartCheck, SmartEnroll, SmartAccess, HumanID and SmartBusiness.",
+            "autoTitle": "Auto-recharge",
+            "autoBody": "Your checks and API calls go on when the balance gets low.",
+            "autoLink": "Set it up in your wallet",
+            "sandboxTitle": "Sandbox mode",
+            "sandboxBody": "Sandbox mode always costs $0.00: try every API, sign-up and biometric check before you spend credits.",
+            "on": "On",
+            "off": "Off"
         }
     },
     "smartenroll": {

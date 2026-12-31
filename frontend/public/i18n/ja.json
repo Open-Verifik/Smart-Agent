@@ -9182,7 +9182,8 @@
                 "documents": "身分証",
                 "humanId": "HumanID",
                 "vehicles": "車両",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "すべての確認"
             },
             "product": "製品",
             "noPlan": "プランなし",
@@ -9197,7 +9198,14 @@
             "access": {
                 "body": "どのプランでも、毎月{{people}}人まで無料でサインインできます。",
                 "link": "それ以上の料金"
-            }
+            },
+            "budget": "または毎月の予算",
+            "budgetPlan": "{{amount}}なら{{plan}}で最大{{checks}}件の確認ができます。",
+            "budgetNoPlan": "{{amount}}ならプランなしで{{checks}}件の確認ができます。",
+            "useMine": "自分の月{{checks}}件を使う",
+            "each": "1件{{price}}",
+            "payNow": "現在のお支払い",
+            "clear": "クリア"
         },
         "badge": "サブスクリプションプラン",
         "title": "プランを選択",
@@ -9339,6 +9347,24 @@
             "title": "請求情報が必要です",
             "message": "請求書の発行と支払い関連メールの送信のために、請求情報が必要です。登録前に請求情報を入力してください。",
             "cta": "請求情報へ移動"
+        },
+        "wallet": {
+            "badge": "クレジット",
+            "title": "クレジットの仕組み",
+            "balance": "利用可能な残高:",
+            "manage": "自動チャージとチャージを管理",
+            "topUp": "チャージまたは自動チャージを有効にする",
+            "planTitle": "プランのクレジット",
+            "planBody": "プランの料金はすべてクレジットとして戻ります。最初に使われ、請求期間ごとに更新されます。",
+            "extraTitle": "追加クレジット（12か月）",
+            "extraBody": "追加クレジットは12か月有効で、SmartCheck、SmartEnroll、SmartAccess、HumanID、SmartBusinessで使えます。",
+            "autoTitle": "自動チャージ",
+            "autoBody": "残高が少なくなっても、確認やAPIの呼び出しは止まりません。",
+            "autoLink": "ウォレットで設定",
+            "sandboxTitle": "サンドボックスモード",
+            "sandboxBody": "サンドボックスモードは常に$0.00です。クレジットを使う前に、すべてのAPI、登録、生体認証を試せます。",
+            "on": "オン",
+            "off": "オフ"
         }
     },
     "smartenroll": {

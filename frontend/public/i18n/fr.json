@@ -9182,7 +9182,8 @@
                 "documents": "Pièces d’identité",
                 "humanId": "HumanID",
                 "vehicles": "Véhicules",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Toutes les vérifications"
             },
             "product": "Produit",
             "noPlan": "Sans forfait",
@@ -9197,7 +9198,14 @@
             "access": {
                 "body": "{{people}} personnes se connectent gratuitement chaque mois, avec tous les forfaits.",
                 "link": "Prix au-delà"
-            }
+            },
+            "budget": "Ou ce que vous voulez dépenser par mois",
+            "budgetPlan": "{{amount}} couvrent jusqu’à {{checks}} vérifications avec {{plan}}.",
+            "budgetNoPlan": "{{amount}} couvrent {{checks}} vérifications sans forfait.",
+            "useMine": "Utiliser mes {{checks}} vérifications par mois",
+            "each": "{{price}} chacune",
+            "payNow": "Ce que vous payez aujourd’hui",
+            "clear": "Effacer"
         },
         "badge": "Plans d'abonnement",
         "title": "Choisissez votre plan",
@@ -9339,6 +9347,24 @@
             "title": "Détails de facturation requis",
             "message": "Nous avons besoin de vos informations de facturation pour émettre des factures et envoyer des e-mails liés aux paiements. Veuillez compléter vos détails de facturation avant de vous abonner.",
             "cta": "Aller aux Détails de Facturation"
+        },
+        "wallet": {
+            "badge": "Vos crédits",
+            "title": "Comment fonctionnent vos crédits",
+            "balance": "Solde disponible :",
+            "manage": "Gérer la recharge automatique et les recharges",
+            "topUp": "Recharger ou activer la recharge automatique",
+            "planTitle": "Crédits de votre forfait",
+            "planBody": "Tout ce que vous payez pour votre forfait revient sous forme de crédits. Ils sont utilisés en premier et renouvelés à chaque période de facturation.",
+            "extraTitle": "Crédits supplémentaires (12 mois)",
+            "extraBody": "Les crédits supplémentaires durent 12 mois et s’utilisent dans SmartCheck, SmartEnroll, SmartAccess, HumanID et SmartBusiness.",
+            "autoTitle": "Recharge automatique",
+            "autoBody": "Vos vérifications et appels d’API continuent quand le solde baisse.",
+            "autoLink": "Configurez-la dans votre portefeuille",
+            "sandboxTitle": "Mode sandbox",
+            "sandboxBody": "Le mode sandbox coûte toujours 0,00 $ : essayez chaque API, inscription et contrôle biométrique avant de dépenser des crédits.",
+            "on": "Activée",
+            "off": "Désactivée"
         }
     },
     "smartenroll": {
