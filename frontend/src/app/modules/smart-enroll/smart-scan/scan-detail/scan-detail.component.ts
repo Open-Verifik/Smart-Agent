@@ -29,6 +29,8 @@ import {
     BarcodeValidationPanelComponent,
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
+import { MrzValidationPanelComponent } from '../../projects/mrz-validation-panel.component';
+import type { MrzValidation } from '../../projects/mrz-validation.util';
 import { DocumentLivenessForensicsPanelComponent } from '../document-liveness/document-liveness-forensics-panel.component';
 import {
     buildDefaultLivenessConfig,
@@ -68,6 +70,7 @@ const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
         MatIconModule,
         MatMenuModule,
         BarcodeValidationPanelComponent,
+        MrzValidationPanelComponent,
         DocumentLivenessForensicsPanelComponent,
         ScanResultComponent,
         ScanToolSmartCheckResultComponent,
@@ -572,6 +575,11 @@ export class ScanDetailComponent implements OnInit {
         return Math.round((cls?.confidence ?? 0) * 100);
     }
 
+    mrzValidation(): MrzValidation | null {
+        const extraction = this.scan?.OCRExtraction as { mrzValidation?: MrzValidation } | undefined;
+        return extraction?.mrzValidation ?? null;
+    }
+
     barcodeValidation(): CedulaBarcodeValidation | null {
         const extraction = this.scan?.OCRExtraction as { barcodeValidation?: CedulaBarcodeValidation } | undefined;
         return extraction?.barcodeValidation || null;
@@ -581,7 +589,13 @@ export class ScanDetailComponent implements OnInit {
         const extraction = this.scan?.OCRExtraction;
         if (!extraction || typeof extraction !== 'object') return [];
         return Object.entries(extraction)
-            .filter(([k]) => k !== 'documentClassification' && k !== 'barcodeValidation' && !k.startsWith('_'))
+            .filter(
+                ([k]) =>
+                    k !== 'documentClassification' &&
+                    k !== 'barcodeValidation' &&
+                    k !== 'mrzValidation' &&
+                    !k.startsWith('_')
+            )
             .map(([key, value]) => ({ key, value }));
     }
 

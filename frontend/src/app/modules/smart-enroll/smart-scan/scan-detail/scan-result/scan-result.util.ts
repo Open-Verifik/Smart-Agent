@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { CedulaBarcodeValidation } from '../../../projects/barcode-validation-panel.component';
+import { mrzVerdictOf, type MrzValidation } from '../../../projects/mrz-validation.util';
 import {
     buildForensicPipelines,
     type ForensicPipelineKey,
@@ -33,6 +34,7 @@ export type ScanOutcome =
     | 'edited'
     | 'notReal'
     | 'barcodeMismatch'
+    | 'mrzMismatch'
     | 'review'
     | 'expired'
     | 'notFound'
@@ -73,7 +75,7 @@ const OUTCOME_OF_CHECK: Readonly<Record<ForensicPipelineKey, ScanOutcome>> = {
 };
 
 export interface ScanSeal {
-    key: 'document' | 'real' | 'barcode' | 'registry';
+    key: 'document' | 'real' | 'barcode' | 'mrz' | 'registry';
     ok: boolean;
 }
 
@@ -93,6 +95,16 @@ export const classificationOf = (scan: DocumentValidation): DocumentClassificati
 
 export const barcodeOf = (scan: DocumentValidation): CedulaBarcodeValidation | null =>
     (scan.OCRExtraction as { barcodeValidation?: CedulaBarcodeValidation } | undefined)?.barcodeValidation ?? null;
+
+/** The front compared with the machine-readable lines of the back, on the IDs that carry them. */
+export const mrzOf = (scan: DocumentValidation): MrzValidation | null => {
+    const validation = (scan.OCRExtraction as { mrzValidation?: MrzValidation } | undefined)?.mrzValidation;
+    return validation && typeof validation === 'object' ? validation : null;
+};
+
+/** Scans made before the server kept every back photo: the back was read, and only the front is saved. */
+export const isBackNotSaved = (scan: DocumentValidation): boolean =>
+    Boolean(scan.url) && !scan.backUrl && !isPurged(scan.retention) && Boolean(mrzOf(scan) || barcodeOf(scan));
 
 /** A classifier that could not run answers "no match" with confidence 0. That says nothing. */
 const isOtherDocument = (scan: DocumentValidation): boolean => {
@@ -129,6 +141,7 @@ export const outcomeOf = ({ scan, liveness, registry, hasPhoto, checkUnloaded }:
     if (liveness && liveness.isLive === false) return fakeOutcome(liveness);
     if (isOtherDocument(scan)) return otherDocumentOutcome(scan);
     if (barcodeOf(scan)?.verdict === 'mismatch') return 'barcodeMismatch';
+    if (mrzOf(scan)?.verdict === 'mismatch') return 'mrzMismatch';
     if (status === 'NEEDS_MANUAL_VERIFICATION') return 'review';
     if (status === 'EXPIRED') return 'expired';
     if (status === 'NOT_FOUND') return 'notFound';
@@ -145,6 +158,8 @@ export const sealsOf = ({ scan, liveness, registry }: ScanEvidence): ScanSeal[] 
     ];
     const barcode = barcodeOf(scan);
     if (barcode?.verdict) seals.push({ key: 'barcode', ok: barcode.verdict === 'confirmed' });
+    const mrz = mrzVerdictOf(mrzOf(scan));
+    if (mrz) seals.push({ key: 'mrz', ok: mrz === 'confirmed' });
     if (registry && registry.status !== 'skipped') seals.push({ key: 'registry', ok: registry.status === 'completed' });
     return seals;
 };
@@ -185,7 +200,14 @@ const KNOWN_FIELDS: ReadonlyArray<readonly [labelKey: string, names: readonly st
 ];
 
 /** Not data of the document: the type is on the page already, the rest is about the reading. */
-const HIDDEN_FIELDS = new Set(['documentclassification', 'barcodevalidation', 'documenttype', 'category', 'description']);
+const HIDDEN_FIELDS = new Set([
+    'documentclassification',
+    'barcodevalidation',
+    'mrzvalidation',
+    'documenttype',
+    'category',
+    'description',
+]);
 
 const BARCODE_FIELDS: Readonly<Record<string, string>> = {
     documentNumber: 'number',
