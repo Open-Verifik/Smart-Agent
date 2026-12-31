@@ -59,6 +59,7 @@ const PURCHASE_ERROR_KEYS = {
     boldUnavailable: 'addCredits.purchaseDialog.errors.boldUnavailable',
     boldWholeAmount: 'addCredits.purchaseDialog.errors.boldWholeAmount',
     boldFxUnavailable: 'addCredits.purchaseDialog.errors.boldFxUnavailable',
+    firstPurchaseOverLimit: 'addCredits.purchaseDialog.errors.firstPurchaseOverLimit',
     firstPurchaseRequiresPse: 'addCredits.purchaseDialog.errors.firstPurchaseRequiresPse',
 } as const;
 
@@ -631,6 +632,9 @@ export class PurchaseCreditsDialogComponent implements OnInit {
         if (slug.includes('duplicate_credit_purchase_same_day')) {
             return this._translatePurchaseError('duplicateCreditPurchaseSameDay');
         }
+        if (slug.includes('first_purchase_over_limit')) {
+            return this._translatePurchaseError('firstPurchaseOverLimit');
+        }
         if (slug.includes('credit_purchase_invalid_amount')) {
             return this._translatePurchaseError('creditPurchaseInvalidAmount');
         }
@@ -710,6 +714,9 @@ export class PurchaseCreditsDialogComponent implements OnInit {
      * True when the API rejected the purchase because the client still needs KYC/approval.
      */
     private _isKycRequiredError(err: { error?: { code?: string; message?: string } }): boolean {
+        // Over the first purchase limit the customer can still pay a smaller amount here.
+        if (err.error?.message?.includes('first_purchase_over_limit')) return false;
+
         return (
             err.error?.code === 'client_cannot_recharge_needs_kyc' ||
             Boolean(err.error?.message?.includes('kyc'))
