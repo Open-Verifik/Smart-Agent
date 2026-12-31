@@ -27,12 +27,21 @@
                 <svg viewBox="0 0 24 24">
                     @switch (tone()) {
                         @case ('good') { <path d="M5 12.5l4.500 4.500L19 7.500" /> }
-                        @case ('bad') { <path d="M7 7l10 10M17 7L7 17" /> }
                         @default { <path d="M12 6v7.500M12 17.500v.1" /> }
                     }
                 </svg>
             </span>
             <h2 [attr.lang]="lang()">{{ word('title.' + is) | transloco: { total: seals().length } }}</h2>
+            <button
+                type="button"
+                class="verdict__close"
+                data-testid="scan-close"
+                [attr.aria-label]="T + 'close' | transloco"
+                [title]="T + 'close' | transloco"
+                (click)="close()"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
             <p class="verdict__text">{{ text() }}</p>
             @if (isExample()) {
                 <p class="verdict__note">{{ T + 'sandbox.after' | transloco }}</p>

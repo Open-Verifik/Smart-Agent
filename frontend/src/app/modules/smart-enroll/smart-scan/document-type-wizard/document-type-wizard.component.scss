@@ -49,6 +49,14 @@
     }
 }
 
+.wizard-header__about {
+    max-width: 46rem;
+    margin: 0.35rem 0 1.1rem;
+    color: #78716c;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
 .wizard-pills {
     display: flex;
     flex-wrap: wrap;
@@ -118,7 +126,8 @@
         background: rgba(15, 23, 42, 0.92);
     }
 
-    .wizard-crumb {
+    .wizard-crumb,
+    .wizard-header__about {
         color: #94a3b8;
     }
 

@@ -12,6 +12,7 @@ import {
 import type {
     AppFeatureOption,
     DocumentLivenessResult,
+    DocumentLivenessRunConfig,
     DocumentType,
     DocumentTypeField,
     DocumentValidation,
@@ -108,6 +109,9 @@ export class SmartScanService {
     promptTemplates = signal<PromptTemplate[]>([]);
     selectedDocumentType = signal<DocumentType | null>(null);
     selectedPromptTemplate = signal<PromptTemplate | null>(null);
+    /** What was chosen for the card check, kept while the person connects a government check. */
+    heldLiveness: { code: string; config: DocumentLivenessRunConfig } | null = null;
+
     scanResult = signal<ScanResult | null>(null);
     scanLoading = signal<boolean>(false);
 

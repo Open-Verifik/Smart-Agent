@@ -1,0 +1,89 @@
+<div class="find">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4" /></svg>
+    <input
+        #search
+        type="search"
+        autocomplete="off"
+        enterkeyhint="search"
+        [value]="text()"
+        [placeholder]="T + 'search' | transloco"
+        [attr.aria-label]="T + 'search' | transloco"
+        (input)="text.set(search.value)"
+    />
+    @if (text()) {
+        <button type="button" [attr.aria-label]="T + 'clear' | transloco" (click)="text.set(''); search.focus()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+        </button>
+    }
+</div>
+<p class="found" role="status">
+    @if (searching()) {
+        {{ T + (found().length === 1 ? 'foundOne' : 'found') | transloco: { count: found().length } }}
+    }
+</p>
+
+@if (!searching()) {
+    <button type="button" class="check check--none" [attr.aria-pressed]="!selectedId()" (click)="picked.emit('')">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="check__text">
+            <b>{{ T + 'none' | transloco }}</b>
+            <span>{{ T + 'noneHelp' | transloco }}</span>
+        </span>
+    </button>
+}
+
+@for (group of groups(); track group.topic) {
+    @let open = isOpen(group);
+    <section class="group" [class.group--best]="group.topic === 'best'">
+        <h4>
+            @if (group.topic === 'best' || searching()) {
+                <span class="group__name">{{ topicName(group.topic) }}</span>
+            } @else {
+                <button type="button" class="group__name" [attr.aria-expanded]="open" (click)="toggle(group)">
+                    <span>{{ topicName(group.topic) }}</span>
+                    <span class="count">{{ group.options.length }}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+            }
+        </h4>
+        @if (open) {
+            <ul>
+                @for (option of group.options; track option.feature._id) {
+                    <li class="check" [class.check--on]="option.feature._id === selectedId()">
+                        <button
+                            type="button"
+                            class="check__pick"
+                            [attr.aria-pressed]="option.feature._id === selectedId()"
+                            (click)="picked.emit(option.feature._id)"
+                        >
+                            <span class="dot" aria-hidden="true"></span>
+                            <span class="check__text">
+                                <b>{{ nameOf(option) }}</b>
+                                @if (option.topic === 'photo') {
+                                    <span>{{ T + 'needsPhoto' | transloco }}</span>
+                                } @else if (option.needs.length) {
+                                    <span>{{ T + 'needs' | transloco: { fields: needsOf(option) } }}</span>
+                                }
+                            </span>
+                            <span class="price">{{ 'smartScan.wizard.endpointCost' | transloco: { cost: cost(option) } }}</span>
+                        </button>
+                        <p class="more">
+                            @if (option.feature.url) {
+                                <code>{{ option.feature.url }}</code>
+                            }
+                            @if (docs(option); as url) {
+                                <a [href]="url" target="_blank" rel="noopener noreferrer">{{ 'smartScan.wizard.openDocs' | transloco }} ↗</a>
+                            }
+                            <a [href]="postman(option)" target="_blank" rel="noopener noreferrer">{{ 'smartScan.wizard.openPostman' | transloco }} ↗</a>
+                        </p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+} @empty {
+    <div class="nothing">
+        <p>{{ T + 'nothing' | transloco: { text: text().trim() } }}</p>
+        <button type="button" (click)="text.set(''); search.focus()">{{ T + 'clear' | transloco }}</button>
+    </div>
+}

@@ -27,13 +27,24 @@ h2 {
 /* What the scan says, in one line, and what to do with it. */
 .verdict {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 0 12px;
     align-content: start;
     padding: 16px;
 
     > :not(.verdict__sign) {
+        grid-column: 2 / -1;
+    }
+
+    > h2 {
+        grid-row: 1;
         grid-column: 2;
+    }
+
+    /* The cross sits in the corner, with room for a finger around it. */
+    > .verdict__close {
+        grid-row: 1;
+        grid-column: 3;
     }
 
     h2 {
@@ -51,6 +62,26 @@ h2 {
         &:lang(ja) {
             word-break: auto-phrase;
         }
+    }
+}
+
+.verdict__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px 0;
+    border-radius: 12px;
+    color: var(--soft);
+
+    &:hover {
+        background: var(--hover);
+        color: var(--ink);
+    }
+
+    svg {
+        width: 20px;
+        height: 20px;
     }
 }
 
