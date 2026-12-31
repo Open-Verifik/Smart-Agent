@@ -349,6 +349,32 @@
         "presetsSectionTitle": "Modelos prontos para usar",
         "presetsSectionDesc": "Fluxos pré-configurados que você pode visualizar e clonar com um clique."
     },
+    "failedSources": {
+        "titleOne": "1 fonte não respondeu",
+        "title": "{{count}} fontes não responderam",
+        "body": "As informações delas faltam no relatório. Nada é consultado de novo automaticamente: tente quando quiser.",
+        "missingTitleOne": "Falta 1 fonte no relatório",
+        "missingTitle": "Faltam {{count}} fontes no relatório",
+        "missingBody": "Consultar de novo com os mesmos dados daria a mesma resposta.",
+        "reason": {
+            "noCredits": "Não consultada: créditos insuficientes",
+            "notAsked": "Não consultada: faltam informações",
+            "noRecord": "Respondeu: nenhum registro encontrado"
+        },
+        "ask": "Tentar de novo",
+        "askOne": "Tentar {{source}} de novo",
+        "askAll": "Tentar as {{count}} de novo",
+        "asking": "Consultando de novo…",
+        "cost": "Você só paga pelas fontes que responderem.",
+        "sandbox": "Modo Sandbox: nada é cobrado.",
+        "last": {
+            "done": "Tentamos de novo às {{time}}. As fontes desta lista continuam sem informação.",
+            "stillRunning": "Está demorando mais que o normal. Continua em segundo plano: volte em alguns minutos.",
+            "error": "Não foi possível consultar de novo às {{time}}. Tente outra vez."
+        },
+        "fixedTitle": "Todas as fontes responderam",
+        "fixedBody": "A informação que faltava já está no relatório."
+    },
     "visitaGuide": {
         "progress": "Passo {{current}} de {{total}}",
         "nowHint": "Uma pergunta de cada vez. Você sempre pode voltar.",
@@ -13194,8 +13220,8 @@
         "retryStep": "Tentar novamente",
         "retrying": "Tentando novamente...",
         "retryAllFailed": "Repetir todas as falhas ({{count}})",
-        "retryAllFailedTooltip": "Limpa os resultados de cada linha com falha, volta a colocá-las como pendentes e executa o lote de novo desde o primeiro passo apenas para essas linhas.",
-        "retryThisFailedRow": "Repetir esta linha desde o primeiro passo",
+        "retryAllFailedTooltip": "Consulta de novo só as fontes que falharam. O que já respondeu é mantido.",
+        "retryThisFailedRow": "Consultar de novo só as fontes que falharam nesta linha",
         "retryFailedBlocked": "Aguarde o fim da execução atual antes de repetir.",
         "retryAllFailedError": "Não foi possível enfileirar as repetições. Tente novamente.",
         "retryRowFailedError": "Não foi possível repetir esta linha. Tente novamente.",

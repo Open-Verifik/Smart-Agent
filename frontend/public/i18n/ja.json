@@ -349,6 +349,32 @@
         "presetsSectionTitle": "すぐ使えるテンプレート",
         "presetsSectionDesc": "ワンクリックでプレビュー・複製できる設定済みフロー。"
     },
+    "failedSources": {
+        "titleOne": "1 件のソースが応答しませんでした",
+        "title": "{{count}} 件のソースが応答しませんでした",
+        "body": "これらの情報がレポートに不足しています。自動では再照会されないため、必要なときに再試行してください。",
+        "missingTitleOne": "レポートに 1 件のソースが不足しています",
+        "missingTitle": "レポートに {{count}} 件のソースが不足しています",
+        "missingBody": "同じデータで再照会しても結果は同じです。",
+        "reason": {
+            "noCredits": "未照会：クレジット不足",
+            "notAsked": "未照会：情報が不足しています",
+            "noRecord": "応答あり：記録なし"
+        },
+        "ask": "再試行",
+        "askOne": "{{source}} を再試行",
+        "askAll": "{{count}} 件すべて再試行",
+        "asking": "再照会中…",
+        "cost": "料金は応答したソースの分だけです。",
+        "sandbox": "サンドボックスモード：料金はかかりません。",
+        "last": {
+            "done": "{{time}} に再試行しました。このリストのソースはまだ情報がありません。",
+            "stillRunning": "通常より時間がかかっています。バックグラウンドで続行しますので、数分後にご確認ください。",
+            "error": "{{time}} に再照会できませんでした。もう一度お試しください。"
+        },
+        "fixedTitle": "すべてのソースが応答しました",
+        "fixedBody": "不足していた情報がレポートに入りました。"
+    },
     "visitaGuide": {
         "progress": "ステップ {{current}} / {{total}}",
         "nowHint": "一度に一つの質問です。いつでも戻れます。",
@@ -13194,8 +13220,8 @@
         "retryStep": "再試行",
         "retrying": "再試行中...",
         "retryAllFailed": "失敗したすべてを再試行 ({{count}})",
-        "retryAllFailedTooltip": "失敗した各行の結果をクリアし、保留に戻してから、それらの行についてバッチを最初のステップから再実行します。",
-        "retryThisFailedRow": "この行を最初のステップから再試行",
+        "retryAllFailedTooltip": "失敗したソースだけを再照会します。すでに応答した結果は保持されます。",
+        "retryThisFailedRow": "この行で失敗したソースだけを再照会",
         "retryFailedBlocked": "再試行する前に、現在の実行が終わるまでお待ちください。",
         "retryAllFailedError": "再試行を開始できませんでした。もう一度お試しください。",
         "retryRowFailedError": "この行を再試行できませんでした。もう一度お試しください。",
