@@ -347,8 +347,8 @@ export class SetupDocumentsComponent implements OnInit {
 
     /**
      * The server runs a check when its own box is saved as on, whatever the switch says, so the boxes that
-     * the switch hides are turned off with it. This runs on the person's click only: opening a project saved
-     * earlier with the switch off and a box on leaves it as it is.
+     * the switch hides are turned off with it. This runs on the person's click only, never when a project
+     * is opened.
      */
     onScreeningToggled(enabled: boolean): void {
         if (enabled) return;
