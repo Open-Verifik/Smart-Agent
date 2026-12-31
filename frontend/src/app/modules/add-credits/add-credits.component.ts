@@ -8,6 +8,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { AccountEnvironmentService } from '../../core/account/account-environment.service';
 import { AuthService } from '../../core/auth/auth.service';
 import type {
     BringBackOffer,
@@ -87,6 +88,7 @@ export class AddCreditsComponent implements OnInit {
     private _userService = inject(UserService);
     private _activatedRoute = inject(ActivatedRoute);
     private _router = inject(Router);
+    private _accountEnv = inject(AccountEnvironmentService);
 
     // Signals from service
     cards = this._creditsService.cards;
@@ -108,10 +110,15 @@ export class AddCreditsComponent implements OnInit {
     /** Signup welcome credits locked until account approval. */
     pendingWelcomeCredits = signal<PendingWelcomeCredits | undefined>(undefined);
 
-    showBringBackPromoBanner = computed(() => Boolean(this.bringBackOffer()?.eligible));
+    showBringBackPromoBanner = computed(
+        () => !this._accountEnv.purchasesOnHold() && Boolean(this.bringBackOffer()?.eligible),
+    );
 
     showWeekOneUsd50PromoBanner = computed(
-        () => Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner(),
+        () =>
+            !this._accountEnv.purchasesOnHold() &&
+            Boolean(this.weekOneUsd50Promotion()?.eligible) &&
+            !this.showBringBackPromoBanner(),
     );
 
     showPendingWelcomeCreditsBanner = computed(() => {

@@ -102,12 +102,20 @@ type StepState = 'done' | 'current' | 'next';
                                 {{ 'accountEnv.access.goLiveCta' | transloco }}
                             </button>
                         } @else {
-                            @if (access.level === 'limited') {
-                                <a routerLink="/add-credits" class="access-strip__secondary">
+                            @if (access.level === 'limited' && !usedUp()) {
+                                <a
+                                    routerLink="/add-credits"
+                                    [class]="needsCredits() ? 'access-strip__primary' : 'access-strip__secondary'"
+                                >
                                     {{ 'accountEnv.verifyStrip.rechargeCta' | transloco }}
                                 </a>
                             }
-                            <button type="button" class="access-strip__primary" (click)="verify()" [disabled]="verifyDisabled()">
+                            <button
+                                type="button"
+                                [class]="needsCredits() ? 'access-strip__secondary' : 'access-strip__primary'"
+                                [disabled]="verifyDisabled()"
+                                (click)="verify()"
+                            >
                                 @if (env.verifyCompanyLoading()) {
                                     <mat-spinner diameter="16"></mat-spinner>
                                 }
@@ -319,6 +327,14 @@ export class AccountAccessStripComponent {
         this.env.access()?.level === 'limited' ? usedUpWindow(this.env.access()) : null
     );
 
+    /** In Production without a balance every paid request is refused, so credits come before anything else. */
+    readonly needsCredits = computed(
+        () =>
+            this.env.access()?.level === 'limited' &&
+            !this.usedUp() &&
+            Number(this.env.accountSnapshot()?.credits ?? 1) <= 0
+    );
+
     /** The text block that explains the current situation. */
     readonly message = computed(() => {
         const access = this.env.access();
@@ -330,7 +346,7 @@ export class AccountAccessStripComponent {
             return this.usedUp() === access?.usage?.day ? 'dayUsed' : 'hourUsed';
         }
 
-        return 'limited';
+        return this.needsCredits() ? 'noCredits' : 'limited';
     });
 
     readonly steps = computed<{ key: string; number: number; state: StepState }[]>(() => {

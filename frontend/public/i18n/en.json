@@ -3578,6 +3578,10 @@
                 "title": "You're in Sandbox mode",
                 "text": "Results are simulated and free. Switch to Production to get real ones."
             },
+            "noCredits": {
+                "title": "Add credits to start",
+                "text": "Production uses real credits and your balance is empty."
+            },
             "limited": {
                 "title": "You're in Production",
                 "text": "Every service is open. Verify your identity to remove the limits."
