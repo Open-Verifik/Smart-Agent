@@ -204,7 +204,7 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
 })
 export class HomeComponent implements OnInit {
     private readonly _destroyRef = inject(DestroyRef);
-    private _homeService = inject(HomeService);
+    protected _homeService = inject(HomeService);
     private _sessionService = inject(SessionService);
     private _matDialog = inject(MatDialog);
     private _transloco = inject(TranslocoService);
@@ -233,8 +233,8 @@ export class HomeComponent implements OnInit {
     userCredits = signal<number | null>(null);
     accountCreatedAt = signal<string | null>(null);
     openTicketsCount = signal(0);
-    private readonly _homeHttp = inject(HttpClient);
-    private readonly _staffPerms = inject(StaffPermissionService);
+    protected readonly _homeHttp = inject(HttpClient);
+    protected readonly _staffPerms = inject(StaffPermissionService);
     userFirstName = signal('');
     loading = this._homeService.loading;
     dashboardData = this._homeService.dashboardData;
