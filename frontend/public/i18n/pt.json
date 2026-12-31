@@ -9182,7 +9182,8 @@
                 "documents": "Documentos de identidade",
                 "humanId": "HumanID",
                 "vehicles": "Veículos",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Todas as consultas"
             },
             "product": "Produto",
             "noPlan": "Sem plano",
@@ -9197,7 +9198,14 @@
             "access": {
                 "body": "{{people}} pessoas entram grátis todo mês, em todos os planos.",
                 "link": "Preços acima disso"
-            }
+            },
+            "budget": "Ou quanto você quer gastar por mês",
+            "budgetPlan": "{{amount}} cobrem até {{checks}} consultas com {{plan}}.",
+            "budgetNoPlan": "{{amount}} cobrem {{checks}} consultas sem plano.",
+            "useMine": "Usar minhas {{checks}} consultas por mês",
+            "each": "{{price}} cada",
+            "payNow": "O que você paga hoje",
+            "clear": "Limpar"
         },
         "badge": "Planos de Assinatura",
         "title": "Escolha seu plano",
@@ -9339,6 +9347,24 @@
             "title": "Detalhes de faturamento obrigatórios",
             "message": "Precisamos das suas informações de faturamento para emitir faturas e enviar e-mails relacionados a pagamentos. Por favor, complete seus detalhes de faturamento antes de assinar.",
             "cta": "Ir para Detalhes de Faturamento"
+        },
+        "wallet": {
+            "badge": "Seus créditos",
+            "title": "Como funcionam seus créditos",
+            "balance": "Saldo disponível:",
+            "manage": "Gerenciar recarga automática e recargas",
+            "topUp": "Recarregar ou ativar a recarga automática",
+            "planTitle": "Créditos do seu plano",
+            "planBody": "Tudo o que você paga pelo plano volta como créditos. Eles são usados primeiro e renovados a cada período de cobrança.",
+            "extraTitle": "Créditos extras (12 meses)",
+            "extraBody": "Os créditos extras duram 12 meses e valem em SmartCheck, SmartEnroll, SmartAccess, HumanID e SmartBusiness.",
+            "autoTitle": "Recarga automática",
+            "autoBody": "Suas consultas e chamadas de API continuam quando o saldo fica baixo.",
+            "autoLink": "Configure na sua carteira",
+            "sandboxTitle": "Modo sandbox",
+            "sandboxBody": "O modo sandbox sempre custa $0.00: teste cada API, cadastro e verificação biométrica antes de gastar créditos.",
+            "on": "Ativa",
+            "off": "Inativa"
         }
     },
     "smartenroll": {

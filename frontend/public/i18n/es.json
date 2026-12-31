@@ -9513,7 +9513,8 @@
                 "documents": "Documentos de identidad",
                 "humanId": "HumanID",
                 "vehicles": "Vehículos",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Todas las consultas"
             },
             "product": "Producto",
             "noPlan": "Sin plan",
@@ -9528,7 +9529,14 @@
             "access": {
                 "body": "{{people}} personas entran gratis cada mes, en todos los planes.",
                 "link": "Precios por encima de eso"
-            }
+            },
+            "budget": "O lo que quieres gastar al mes",
+            "budgetPlan": "{{amount}} alcanzan para {{checks}} consultas con {{plan}}.",
+            "budgetNoPlan": "{{amount}} alcanzan para {{checks}} consultas sin plan.",
+            "useMine": "Usar mis {{checks}} consultas al mes",
+            "each": "{{price}} cada una",
+            "payNow": "Lo que pagas hoy",
+            "clear": "Limpiar"
         },
         "badge": "Planes de Suscripción",
         "title": "Elige tu plan",
@@ -9670,6 +9678,24 @@
             "title": "Detalles de facturación requeridos",
             "message": "Necesitamos su información de facturación para emitir facturas y enviar correos relacionados con pagos. Complete sus datos de facturación antes de suscribirse.",
             "cta": "Ir a Detalles de Facturación"
+        },
+        "wallet": {
+            "badge": "Tus créditos",
+            "title": "Cómo funcionan tus créditos",
+            "balance": "Saldo disponible:",
+            "manage": "Gestionar recarga automática y recargas",
+            "topUp": "Recargar o activar la recarga automática",
+            "planTitle": "Créditos de tu plan",
+            "planBody": "Todo lo que pagas por tu plan vuelve como créditos. Se usan primero y se renuevan en cada periodo de facturación.",
+            "extraTitle": "Créditos extra (12 meses)",
+            "extraBody": "Los créditos extra duran 12 meses y sirven en SmartCheck, SmartEnroll, SmartAccess, HumanID y SmartBusiness.",
+            "autoTitle": "Recarga automática",
+            "autoBody": "Tus consultas y llamadas a la API siguen funcionando cuando baja el saldo.",
+            "autoLink": "Configúrala en tu billetera",
+            "sandboxTitle": "Modo sandbox",
+            "sandboxBody": "El modo sandbox siempre cuesta $0.00: prueba cada API, registro y verificación biométrica antes de gastar créditos.",
+            "on": "Activa",
+            "off": "Inactiva"
         }
     },
     "smartenroll": {

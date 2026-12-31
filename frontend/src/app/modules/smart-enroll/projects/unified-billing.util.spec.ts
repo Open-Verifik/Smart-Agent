@@ -144,9 +144,9 @@ describe('UX-1..UX-8 unified credits, zero-face-storage & onboarding UX', () => 
             expect(html).toContain('getEffectiveCostPerRequest(plan)');
             expect(html).toContain('getBlendedCostWhenOverIncluded(plan)');
             expect(html).toContain('100% converts to Unified Credits');
-            expect(html).toContain('How Your Unified Credits Work');
-            expect(html).toContain('12 months');
-            expect(html).toContain('Sandbox Mode');
+            expect(html).toContain('subscriptionPlans.wallet.title');
+            expect(html).toContain('subscriptionPlans.wallet.extraBody');
+            expect(html).toContain('subscriptionPlans.wallet.sandboxTitle');
             expect(html).toContain('billingNews.title');
         });
 
