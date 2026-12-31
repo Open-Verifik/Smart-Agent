@@ -3550,9 +3550,9 @@
             "reason2_title": "Security Records",
             "reason2_desc": "Keep secure liveness and document records in our system for future reference.",
             "reason3_title": "Production Access",
-            "reason3_desc": "Unlock Production mode to start executing real, live API verification requests.",
+            "reason3_desc": "Remove the limits on live requests: no more hourly or daily cap.",
             "reason4_title": "Credits & Recharge",
-            "reason4_desc": "Your first credit recharge or paid plan unlocks your free credits. This is separate from identity verification.",
+            "reason4_desc": "Your first purchase or identity verification unlocks your welcome credits.",
             "reason5_title": "Fraud Prevention",
             "reason5_desc": "Ensure a safe environment and prevent unauthorized or fraudulent usage.",
             "cta": "Verify identity",
@@ -3572,6 +3572,48 @@
         "errors": {
             "updateFailed": "Could not update environment mode. Try again.",
             "verifyFailed": "Could not open verification. Try again or use Add credits."
+        },
+        "access": {
+            "test": {
+                "title": "You're in Sandbox mode",
+                "text": "Results are simulated and free. Switch to Production to get real ones."
+            },
+            "limited": {
+                "title": "You're in Production",
+                "text": "Every service is open. Verify your identity to remove the limits."
+            },
+            "hourUsed": {
+                "title": "You've used this hour's requests",
+                "text": "More at {{time}}, or verify your identity to continue now."
+            },
+            "dayUsed": {
+                "title": "You've used today's requests",
+                "text": "More at {{time}}, or verify your identity to continue now."
+            },
+            "required": {
+                "title": "Verify your identity to continue",
+                "text": "We need to confirm who owns this account before live requests and payments."
+            },
+            "pending": {
+                "title": "We're reviewing your verification",
+                "text": "We'll email you when it's done. Limits stay the same until then."
+            },
+            "steps": {
+                "test": "Sandbox",
+                "testText": "Simulated results",
+                "live": "Production",
+                "liveText": "{{hourLimit}} requests an hour, {{dayLimit}} a day",
+                "full": "No limits",
+                "fullText": "After identity verification"
+            },
+            "usage": "{{hourUsed}} of {{hourLimit}} this hour · {{dayUsed}} of {{dayLimit}} today",
+            "verifyCta": "Verify identity",
+            "goLiveCta": "Switch to Production",
+            "refused": {
+                "limit": "You've used your live requests for now. Verify your identity to remove the limits.",
+                "verification_required": "Verify your identity to make live requests."
+            },
+            "stepsAria": "Account steps"
         }
     },
     "network": {
@@ -9201,7 +9243,7 @@
         "availableCredits": "Available credits",
         "pendingWelcome": {
             "title": "{{amount}} welcome credits locked",
-            "body": "Buy credits (add a card and purchase) or subscribe to a paid plan to unlock these credits."
+            "body": "Make your first purchase or verify your identity to unlock these credits."
         },
         "purchaseCredits": "Purchase Credits",
         "addCard": "Add Card",
@@ -9315,7 +9357,8 @@
                 "boldUnavailable": "Bold checkout is unavailable right now. Please try again or pay with a saved card.",
                 "boldWholeAmount": "Bold only accepts whole dollar amounts. Remove the cents and try again.",
                 "boldFxUnavailable": "We could not get today's USD to COP rate, so paying in pesos is unavailable. You can still pay in USD with a card.",
-                "firstPurchaseRequiresPse": "Your first purchase has to be paid by PSE bank transfer. Once it is approved, you can pay with a card."
+                "firstPurchaseRequiresPse": "Your first purchase has to be paid by PSE bank transfer. Once it is approved, you can pay with a card.",
+                "firstPurchaseOverLimit": "Your first purchase can be up to $50. Choose a smaller amount, or verify your identity to buy more."
             },
             "savedCard": "Saved card",
             "addCardButton": "Add card",

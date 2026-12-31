@@ -3247,9 +3247,9 @@
             "reason2_title": "安全记录",
             "reason2_desc": "在我们的系统中妥善保存活体检测和证件记录，以备日后参考。",
             "reason3_title": "生产环境访问",
-            "reason3_desc": "解锁生产模式，开始执行真实的实时 API 验证请求。",
+            "reason3_desc": "取消真实请求的每小时和每日限制。",
             "reason4_title": "额度与充值",
-            "reason4_desc": "首次积分充值或付费套餐会解锁免费积分，此流程与身份验证相互独立。",
+            "reason4_desc": "完成首次购买或身份验证即可解锁欢迎积分。",
             "reason5_title": "欺诈预防",
             "reason5_desc": "确保环境安全，防止未经授权或欺诈性的使用行为。",
             "cta": "验证身份",
@@ -3269,6 +3269,48 @@
         "errors": {
             "updateFailed": "无法更新环境模式，请稍后重试。",
             "verifyFailed": "无法打开验证流程，请重试或使用「添加积分」。"
+        },
+        "access": {
+            "test": {
+                "title": "您正在使用沙盒模式",
+                "text": "结果为模拟数据，免费使用。切换到正式环境可获取真实结果。"
+            },
+            "limited": {
+                "title": "您正在使用正式环境",
+                "text": "所有服务均已开放。完成身份验证即可取消限制。"
+            },
+            "hourUsed": {
+                "title": "本小时的请求已用完",
+                "text": "{{time}} 恢复，或完成身份验证立即继续。"
+            },
+            "dayUsed": {
+                "title": "今天的请求已用完",
+                "text": "{{time}} 恢复，或完成身份验证立即继续。"
+            },
+            "required": {
+                "title": "请先验证身份",
+                "text": "在进行真实请求和付款之前，我们需要确认账户所有者。"
+            },
+            "pending": {
+                "title": "我们正在审核您的验证",
+                "text": "完成后会发邮件通知您，在此之前限制保持不变。"
+            },
+            "steps": {
+                "test": "沙盒",
+                "testText": "模拟结果",
+                "live": "正式环境",
+                "liveText": "每小时 {{hourLimit}} 次，每天 {{dayLimit}} 次",
+                "full": "无限制",
+                "fullText": "完成身份验证后"
+            },
+            "usage": "本小时 {{hourUsed}}/{{hourLimit}} · 今天 {{dayUsed}}/{{dayLimit}}",
+            "verifyCta": "验证身份",
+            "goLiveCta": "切换到正式环境",
+            "refused": {
+                "limit": "您目前的真实请求已用完。完成身份验证即可取消限制。",
+                "verification_required": "进行真实请求前请先验证身份。"
+            },
+            "stepsAria": "账户步骤"
         }
     },
     "network": {
@@ -8870,7 +8912,7 @@
         "availableCredits": "可用积分",
         "pendingWelcome": {
             "title": "{{amount}} 欢迎积分已锁定",
-            "body": "购买积分（添加卡片并充值）或订阅付费套餐后即可解锁。"
+            "body": "完成首次购买或身份验证即可解锁这些积分。"
         },
         "purchaseCredits": "购买积分",
         "addCard": "添加卡片",
@@ -9004,7 +9046,8 @@
                 "boldUnavailable": "Bold 支付目前不可用。请重试或使用已保存的卡支付。",
                 "boldWholeAmount": "Bold 仅接受整美元金额。请去掉小数后重试。",
                 "boldFxUnavailable": "无法获取今日美元兑比索汇率，因此暂不支持比索支付。您仍可使用银行卡以美元支付。",
-                "firstPurchaseRequiresPse": "首次购买需通过 PSE 银行转账支付。付款通过后即可使用银行卡支付。"
+                "firstPurchaseRequiresPse": "首次购买需通过 PSE 银行转账支付。付款通过后即可使用银行卡支付。",
+                "firstPurchaseOverLimit": "首次购买最多 50 美元。请选择较小金额，或完成身份验证后购买更多。"
             },
             "kyc": {
                 "title": "需要KYC",

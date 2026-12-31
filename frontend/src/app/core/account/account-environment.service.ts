@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import { of } from 'rxjs';
-import { catchError, finalize, take } from 'rxjs/operators';
+import { catchError, debounceTime, finalize, take, throttleTime } from 'rxjs/operators';
 import {
     ClientKybStatusData,
     ClientKybTier,
@@ -15,6 +15,7 @@ import { HttpWrapperService } from '../services/http-wrapper.service';
 import { SessionService } from '../services/session.service';
 import { UserService } from '../user/user.service';
 import type { User } from '../user/user.types';
+import { AccountAccess, AccountAccessEvents, AccountAccessRefusal } from './account-access';
 
 @Injectable({ providedIn: 'root' })
 export class AccountEnvironmentService {
@@ -25,6 +26,7 @@ export class AccountEnvironmentService {
     private _matDialog = inject(MatDialog);
     private _transloco = inject(TranslocoService);
     private _snackBar = inject(MatSnackBar);
+    private _accessEvents = inject(AccountAccessEvents);
 
     readonly isAuthenticated = signal(false);
     readonly accountSnapshot = signal<User | null>(null);
@@ -33,6 +35,14 @@ export class AccountEnvironmentService {
     readonly kybStatus = signal<ClientKybStatusData | null>(null);
     readonly kybStatusLoading = signal(false);
     readonly tier1StripDismissed = signal(false);
+
+    /** Level, limits and usage from the server. Null while loading and on servers without this feature. */
+    readonly access = signal<AccountAccess | null>(null);
+
+    /** The three steps (test, live with limits, no limits) replace the older KYC strip once the server sends them. */
+    readonly showAccessStrip = computed(
+        () => this.showVerifyStrip() && this.access() !== null && !this.access()?.verified
+    );
 
     private _kybLoadedForClientId: string | null = null;
 
@@ -100,28 +110,29 @@ export class AccountEnvironmentService {
     );
 
     readonly showSandboxStrip = computed(
-        () => this.isAuthenticated() && this._isSandboxModeActive()
+        () =>
+            this.isAuthenticated() && this._isSandboxModeActive() && !this.showAccessStrip()
     );
 
     /** True when API calls should use sandbox fixtures (settings or JWT mode). */
     readonly isSandboxModeActive = computed(() => this._isSandboxModeActive());
 
     /**
-     * true = Production is ACTIVE (sandboxMode === false) and the account can recharge.
-     * Unverified accounts must not appear as Production while KYC is still required.
+     * true = Production is ACTIVE (sandboxMode === false) and the account may use it:
+     * verified, or not verified yet and working inside the limits.
      */
     readonly productionModeOn = computed(
         () =>
             this.isAuthenticated() &&
-            this.accountSnapshot()?.canRecharge === true &&
+            this._mayUseProduction() &&
             !this._isSandboxModeActive()
     );
 
-    /** Toggle is enabled only when canRecharge is explicitly true and settings._id exists. */
+    /** Toggle is enabled only when the account may use Production and settings._id exists. */
     readonly productionToggleDisabled = computed(
         () =>
             this.sandboxToggleLoading() ||
-            this.accountSnapshot()?.canRecharge !== true ||
+            !this._mayUseProduction() ||
             !this.accountSnapshot()?.settings?._id
     );
 
@@ -140,16 +151,26 @@ export class AccountEnvironmentService {
                     if (clientId && this._kybLoadedForClientId !== clientId) {
                         this._kybLoadedForClientId = clientId;
                         this.loadKybStatus();
+                        this.loadAccess();
                     }
                 }
             } else {
                 this.accountSnapshot.set(null);
                 this.sessionHydrated.set(false);
                 this.kybStatus.set(null);
+                this.access.set(null);
                 this._kybLoadedForClientId = null;
             }
             this._refreshAuthState();
         });
+
+        this._accessEvents.used$
+            .pipe(debounceTime(800), takeUntilDestroyed())
+            .subscribe(() => this.loadAccess());
+
+        this._accessEvents.refused$
+            .pipe(throttleTime(4000), takeUntilDestroyed())
+            .subscribe((refusal) => this._explainRefusal(refusal));
 
         this._sessionService.sessionExpired$.pipe(takeUntilDestroyed()).subscribe((expired) => {
             if (!expired) {
@@ -158,6 +179,7 @@ export class AccountEnvironmentService {
             this.accountSnapshot.set(null);
             this.sessionHydrated.set(false);
             this.kybStatus.set(null);
+            this.access.set(null);
             this._kybLoadedForClientId = null;
             this._refreshAuthState();
         });
@@ -183,6 +205,7 @@ export class AccountEnvironmentService {
                 this._refreshAuthState();
             });
         this.loadKybStatus();
+        this.loadAccess();
     }
 
     /** Called after AppComponent session restore so sandbox UI hydrates immediately. */
@@ -194,6 +217,7 @@ export class AccountEnvironmentService {
             if (!clientId || this._kybLoadedForClientId !== clientId) {
                 if (clientId) this._kybLoadedForClientId = clientId;
                 this.loadKybStatus();
+                this.loadAccess();
             }
         }
         this._refreshAuthState();
@@ -222,6 +246,58 @@ export class AccountEnvironmentService {
                     this.kybStatus.set(response.data);
                 }
             });
+    }
+
+    /** Verified accounts have no limits, so there is nothing to ask for. */
+    loadAccess(): void {
+        if (
+            !this._sessionService.hasValidAuthentication() ||
+            this.accountSnapshot()?.canRecharge === true
+        ) {
+            this.access.set(null);
+            return;
+        }
+
+        this._httpWrapper
+            .sendRequest('get', `${environment.apiUrl}/v2/account-access`)
+            .pipe(
+                take(1),
+                catchError(() => of(null))
+            )
+            .subscribe((response) => {
+                if (!response?.data?.level) return;
+
+                this.access.set(response.data as AccountAccess);
+                this._openVerificationFromLink();
+            });
+    }
+
+    /** The API's refusals link to `/home?verify=1`. Opens the KYC step once and cleans the address. */
+    private _openVerificationFromLink(): void {
+        const url = new URL(window.location.href);
+
+        if (url.searchParams.get('verify') !== '1') return;
+
+        url.searchParams.delete('verify');
+        window.history.replaceState(window.history.state, '', url);
+
+        if (!this.access()?.verified) this.startCompanyVerification();
+    }
+
+    private _explainRefusal(refusal: AccountAccessRefusal): void {
+        this.loadAccess();
+        this._snackBar
+            .open(
+                this._transloco.translate(`accountEnv.access.refused.${refusal}`),
+                this._transloco.translate('accountEnv.access.verifyCta'),
+                { duration: 8000 }
+            )
+            .onAction()
+            .subscribe(() => this.startCompanyVerification());
+    }
+
+    private _mayUseProduction(): boolean {
+        return this.accountSnapshot()?.canRecharge === true || this.access()?.canGoLive === true;
     }
 
     dismissTier1Strip(): void {
@@ -275,6 +351,7 @@ export class AccountEnvironmentService {
                         if (fresh) {
                             this.accountSnapshot.set(fresh);
                         }
+                        this.loadAccess();
                     });
             });
     }
