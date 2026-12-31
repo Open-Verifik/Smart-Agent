@@ -15010,6 +15010,117 @@
                 },
                 "yes": "Yes"
             }
+        },
+        "companyPages": {
+            "name": "Company file",
+            "intro": {
+                "title": "How your pages look",
+                "subtitle": "Pick the design, what is behind it and your color. The preview shows the pages as the company sees them."
+            },
+            "design": {
+                "title": "Design",
+                "subtitle": "What the company and its owners see.",
+                "file_detail": "One question at a time. The file fills in and gets a seal for each check.",
+                "new": "New",
+                "looks": "Earlier pages",
+                "looks_detail": "The form in steps, in one of six looks."
+            },
+            "street": "A street",
+            "street_detail": "Its windows light up with each seal",
+            "pictureSubtitle": "JPG or PNG, up to 2MB. We darken it a little so the text can be read.",
+            "color": {
+                "title": "Your color",
+                "subtitle": "The background and the buttons in the emails come from it. The text on it is always readable."
+            },
+            "logoSubtitle": "It goes in the emails. The pages show your project's name. PNG or JPG, up to 512KB.",
+            "screens": {
+                "start": "Start",
+                "company": "Company",
+                "papers": "Papers",
+                "owners": "Owners",
+                "done": "Approved"
+            },
+            "page": {
+                "address": "Address",
+                "country": "Country",
+                "name": "Legal name",
+                "registered": "Registered",
+                "representedBy": "Represented by",
+                "secured": "Secured by Verifik",
+                "step": "Step {{step}} of {{total}}",
+                "taxNumber": "Tax number",
+                "aside": {
+                    "start": "Open your company's file",
+                    "startSub": "It fills in as each check passes.",
+                    "which": "Tell us which company it is",
+                    "whichSub": "The registry fills in the rest.",
+                    "open": "Your file is open",
+                    "openSub": "Every check adds a seal."
+                },
+                "file": {
+                    "label": "The company's file. {{count}} of 4 seals in place.",
+                    "for": "For {{project}}",
+                    "record": "Registry record",
+                    "papers": "Papers",
+                    "owners": "Owners"
+                },
+                "seal": {
+                    "company": "Company",
+                    "papers": "Papers",
+                    "owners": "Owners",
+                    "you": "You"
+                },
+                "start": {
+                    "title": "Let's verify your company",
+                    "sub": "{{project}} asks for this before it opens your account.",
+                    "number": "Its tax number",
+                    "numberSub": "The registry fills in the rest",
+                    "papers": "Its papers",
+                    "papersSub": "A PDF or a photo of each one",
+                    "owners": "Its owners",
+                    "ownersSub": "Their email or phone number",
+                    "you": "Your ID and your face",
+                    "youSub": "A photo and a short look at the camera",
+                    "go": "Start"
+                },
+                "found": {
+                    "title": "Is this your company?",
+                    "sub": "This is what the official registry says.",
+                    "yes": "Yes, that's it",
+                    "wrong": "Something's wrong"
+                },
+                "papers": {
+                    "title": "Add the company's papers",
+                    "sub": "A PDF or photos, whichever you have.",
+                    "sent": "Received",
+                    "next": "Add the next one",
+                    "why": {
+                        "deed": "It shows the company exists and who can sign for it.",
+                        "tax": "It shows the company's tax number.",
+                        "address": "It shows where the company works today.",
+                        "bank": "It shows the account is in the company's name.",
+                        "other": "{{project}} asks for it."
+                    }
+                },
+                "owners": {
+                    "aside": "Almost complete",
+                    "asideSub": "The owners' seal lands when everyone has verified.",
+                    "again": "Send it again",
+                    "me": "Verify myself now",
+                    "sub": "This updates by itself.",
+                    "title": "{{count}} of {{total}} verified",
+                    "done": "Verified",
+                    "invited": "Link sent",
+                    "you": "You"
+                },
+                "approved": {
+                    "aside": "The file is complete",
+                    "asideSub": "{{project}} accepted it.",
+                    "title": "{{company}} is approved",
+                    "sub": "Since {{date}}.",
+                    "leave": "Go to {{project}}"
+                }
+            }
         }
     },
     "verify": {

@@ -14713,6 +14713,117 @@
                 },
                 "yes": "是"
             }
+        },
+        "companyPages": {
+            "name": "企业档案",
+            "intro": {
+                "title": "页面外观",
+                "subtitle": "选择设计、背景和颜色。预览显示企业看到的页面。"
+            },
+            "design": {
+                "title": "设计",
+                "subtitle": "企业及其所有人看到的内容。",
+                "file_detail": "一次一个问题。档案逐步填好，每通过一项核验就盖一枚印章。",
+                "new": "新",
+                "looks": "以前的页面",
+                "looks_detail": "分步表单，有六种风格可选。"
+            },
+            "street": "街景",
+            "street_detail": "每盖一枚印章，窗户就亮起一些",
+            "pictureSubtitle": "JPG 或 PNG，最大 2MB。我们会稍微调暗，让文字清晰可读。",
+            "color": {
+                "title": "您的颜色",
+                "subtitle": "背景和邮件中的按钮都来自它。上面的文字始终清晰可读。"
+            },
+            "logoSubtitle": "用于邮件。页面显示您的项目名称。PNG 或 JPG，最大 512KB。",
+            "screens": {
+                "start": "开始",
+                "company": "企业",
+                "papers": "文件",
+                "owners": "所有人",
+                "done": "已批准"
+            },
+            "page": {
+                "address": "地址",
+                "country": "国家",
+                "name": "法定名称",
+                "registered": "注册日期",
+                "representedBy": "法定代表人",
+                "secured": "由 Verifik 保护",
+                "step": "第 {{step}} 步，共 {{total}} 步",
+                "taxNumber": "税号",
+                "aside": {
+                    "start": "打开您的企业档案",
+                    "startSub": "每通过一项核验，档案就更完整。",
+                    "which": "告诉我们是哪家企业",
+                    "whichSub": "其余信息由登记机构补全。",
+                    "open": "您的档案已打开",
+                    "openSub": "每项核验都会增加一枚印章。"
+                },
+                "file": {
+                    "label": "企业档案。4 枚印章中已盖 {{count}} 枚。",
+                    "for": "致 {{project}}",
+                    "record": "登记信息",
+                    "papers": "文件",
+                    "owners": "所有人"
+                },
+                "seal": {
+                    "company": "企业",
+                    "papers": "文件",
+                    "owners": "所有人",
+                    "you": "您"
+                },
+                "start": {
+                    "title": "来核验您的企业",
+                    "sub": "{{project}} 需要先完成核验，再为您开户。",
+                    "number": "企业税号",
+                    "numberSub": "其余信息由登记机构补全",
+                    "papers": "企业文件",
+                    "papersSub": "每份提供 PDF 或照片",
+                    "owners": "企业所有人",
+                    "ownersSub": "他们的邮箱或电话",
+                    "you": "您的证件和面部",
+                    "youSub": "拍一张照片，再看一下镜头",
+                    "go": "开始"
+                },
+                "found": {
+                    "title": "这是您的企业吗？",
+                    "sub": "这是官方登记机构的信息。",
+                    "yes": "是的，就是它",
+                    "wrong": "信息有误"
+                },
+                "papers": {
+                    "title": "添加公司的文件",
+                    "sub": "PDF 或照片都可以。",
+                    "sent": "已收到",
+                    "next": "添加下一份",
+                    "why": {
+                        "deed": "证明公司存在，以及谁可以代表公司签字。",
+                        "tax": "显示公司的税号。",
+                        "address": "显示公司目前的经营地址。",
+                        "bank": "证明账户以公司名义开立。",
+                        "other": "{{project}} 要求提供。"
+                    }
+                },
+                "owners": {
+                    "aside": "即将完成",
+                    "asideSub": "所有人完成验证后，股东印章就会盖上。",
+                    "again": "重新发送",
+                    "me": "现在验证我自己",
+                    "sub": "此页面会自动更新。",
+                    "title": "{{total}} 人中已有 {{count}} 人完成验证",
+                    "done": "已验证",
+                    "invited": "链接已发送",
+                    "you": "您"
+                },
+                "approved": {
+                    "aside": "档案已完成",
+                    "asideSub": "{{project}} 已接受。",
+                    "title": "{{company}} 已获批准",
+                    "sub": "批准日期：{{date}}。",
+                    "leave": "前往 {{project}}"
+                }
+            }
         }
     },
     "verify": {

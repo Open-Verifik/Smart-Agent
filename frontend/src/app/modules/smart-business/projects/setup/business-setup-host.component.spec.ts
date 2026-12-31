@@ -196,6 +196,32 @@ describe('BusinessSetupHostComponent', () => {
         expect(component.maxVisitedStep).toBe(5);
     });
 
+    it('keeps the company file, its background and its color when it loads and saves', () => {
+        const flow = { ...mockProjectC.projectFlows[0], onboardingSettings: { enrollmentClient: 'v4', verifyStyle: 'c' } };
+        setupServiceMock.requestProject.mockReturnValue(
+            of({ ...mockProjectC, branding: { ...mockProjectC.branding, backgroundStyle: 'silk' }, projectFlows: [flow] })
+        );
+        routeMock.params = of({ projectId: 'proj_paper_123', step: '5' });
+        component.ngOnInit();
+
+        expect(setupServiceMock.applyStylePreset).not.toHaveBeenCalled();
+        component.saveProject();
+
+        const saved = setupServiceMock.saveProject.mock.lastCall[0];
+        expect(saved.projectFlow.onboardingSettings.enrollmentClient).toBe('v4');
+        expect(saved.branding).toMatchObject({ backgroundStyle: 'silk', buttonColor: '#9fe870' });
+    });
+
+    it('leaves a project that never chose on the earlier pages', () => {
+        routeMock.params = of({ projectId: 'proj_paper_123', step: '5' });
+        component.ngOnInit();
+        component.saveProject();
+
+        const saved = setupServiceMock.saveProject.mock.lastCall[0];
+        expect(saved.projectFlow.onboardingSettings.enrollmentClient).toBe('v2');
+        expect(saved.branding.backgroundStyle).toBe('solid');
+    });
+
     it('should fill demo data with fillDevSample', () => {
         component.ngOnInit();
         component.fillDevSample();

@@ -14713,6 +14713,117 @@
                 },
                 "yes": "はい"
             }
+        },
+        "companyPages": {
+            "name": "会社のファイル",
+            "intro": {
+                "title": "ページの見た目",
+                "subtitle": "デザイン、背景、色を選びます。プレビューには、会社が見るとおりのページが表示されます。"
+            },
+            "design": {
+                "title": "デザイン",
+                "subtitle": "会社と所有者に表示されるものです。",
+                "file_detail": "質問は一度に一つ。ファイルが埋まり、確認ごとに印が押されます。",
+                "new": "新しい",
+                "looks": "以前のページ",
+                "looks_detail": "ステップ形式のフォームで、6 つのスタイルから選べます。"
+            },
+            "street": "街並み",
+            "street_detail": "印が増えるたびに窓に明かりがつきます",
+            "pictureSubtitle": "JPG または PNG、最大 2MB。文字が読めるように少し暗くします。",
+            "color": {
+                "title": "あなたの色",
+                "subtitle": "背景とメールのボタンに使われます。その上の文字は常に読めます。"
+            },
+            "logoSubtitle": "メールに入ります。ページにはプロジェクト名が表示されます。PNG または JPG、最大 512KB。",
+            "screens": {
+                "start": "開始",
+                "company": "会社",
+                "papers": "書類",
+                "owners": "所有者",
+                "done": "承認"
+            },
+            "page": {
+                "address": "住所",
+                "country": "国",
+                "name": "正式名称",
+                "registered": "登記日",
+                "representedBy": "代表者",
+                "secured": "Verifik により保護",
+                "step": "ステップ {{step}} / {{total}}",
+                "taxNumber": "納税者番号",
+                "aside": {
+                    "start": "会社のファイルを開きましょう",
+                    "startSub": "確認が済むたびに埋まっていきます。",
+                    "which": "どの会社か教えてください",
+                    "whichSub": "残りは登記情報から入ります。",
+                    "open": "ファイルが開きました",
+                    "openSub": "確認ごとに印が一つ増えます。"
+                },
+                "file": {
+                    "label": "会社のファイル。4 つの印のうち {{count}} つが押されています。",
+                    "for": "{{project}} 宛て",
+                    "record": "登記情報",
+                    "papers": "書類",
+                    "owners": "所有者"
+                },
+                "seal": {
+                    "company": "会社",
+                    "papers": "書類",
+                    "owners": "所有者",
+                    "you": "あなた"
+                },
+                "start": {
+                    "title": "会社を確認しましょう",
+                    "sub": "口座を開く前に {{project}} が必要としています。",
+                    "number": "納税者番号",
+                    "numberSub": "残りは登記情報から入ります",
+                    "papers": "会社の書類",
+                    "papersSub": "それぞれ PDF か写真",
+                    "owners": "所有者",
+                    "ownersSub": "メールアドレスか電話番号",
+                    "you": "あなたの身分証と顔",
+                    "youSub": "写真を撮り、カメラを少し見ます",
+                    "go": "始める"
+                },
+                "found": {
+                    "title": "この会社ですか？",
+                    "sub": "公式の登記情報の内容です。",
+                    "yes": "はい、そうです",
+                    "wrong": "違うところがあります"
+                },
+                "papers": {
+                    "title": "会社の書類を追加してください",
+                    "sub": "PDF でも写真でもかまいません。",
+                    "sent": "受け取りました",
+                    "next": "次の書類を追加",
+                    "why": {
+                        "deed": "会社が存在し、誰が署名できるかを示します。",
+                        "tax": "会社の納税者番号を示します。",
+                        "address": "会社の現在の所在地を示します。",
+                        "bank": "口座が会社名義であることを示します。",
+                        "other": "{{project}} が求めています。"
+                    }
+                },
+                "owners": {
+                    "aside": "もう少しで完成です",
+                    "asideSub": "全員の確認が済むと、所有者の印が押されます。",
+                    "again": "もう一度送る",
+                    "me": "今すぐ自分を確認する",
+                    "sub": "自動で更新されます。",
+                    "title": "{{total}} 人中 {{count}} 人が確認済み",
+                    "done": "確認済み",
+                    "invited": "リンク送信済み",
+                    "you": "あなた"
+                },
+                "approved": {
+                    "aside": "ファイルが完成しました",
+                    "asideSub": "{{project}} が承認しました。",
+                    "title": "{{company}} は承認されました",
+                    "sub": "{{date}} から。",
+                    "leave": "{{project}} へ戻る"
+                }
+            }
         }
     },
     "verify": {
