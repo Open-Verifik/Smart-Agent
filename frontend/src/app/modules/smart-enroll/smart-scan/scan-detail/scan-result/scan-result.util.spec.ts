@@ -204,6 +204,14 @@ describe('the texts', () => {
 });
 
 describe('what a scan keeps showing', () => {
+    it('leaves out the code a demo project saves after the number', () => {
+        const demo = scan({ documentNumber: '1000000001|9CQNUQA4', OCRExtraction: { fullName: 'ANA RUIZ', documentNumber: '1.000.000.001|9CQNUQA4' } });
+        expect(fieldsOf(demo, 'en').map(({ value }) => value)).toEqual(['ANA RUIZ', '1.000.000.001']);
+        expect(reportSubjectOf(demo)?.documentNumber).toBe('1000000001');
+        const unread = scan({ OCRExtraction: { documentNumber: '|9CQNUQA4' } });
+        expect(unreadFieldsOf(unread, 'en').map(({ key }) => key)).toEqual(['number']);
+    });
+
     it('names the fields nobody read, also those only the template asks for', () => {
         const read = scan({
             OCRExtraction: { firstName: 'ANA', lastName: 'RUIZ', gender: null, face: 'data:image/png;base64,AA', documentType: 'CC' },

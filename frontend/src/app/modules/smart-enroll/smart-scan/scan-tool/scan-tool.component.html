@@ -1197,7 +1197,7 @@
                             </div>
 
                             <div class="space-y-3">
-                                <barcode-validation-panel [validation]="barcodeValidation()" />
+                                <barcode-validation-panel [validation]="barcodeValidation()" [flush]="true" />
                                 @for (section of extractionSections(); track section.id) {
                                     @if (section.fields.length) {
                                         <div class="space-y-2">
@@ -1281,7 +1281,7 @@
                             </div>
 
                             <div class="space-y-3">
-                                <barcode-validation-panel [validation]="barcodeValidation()" />
+                                <barcode-validation-panel [validation]="barcodeValidation()" [flush]="true" />
                                 <h4 class="font-semibold text-stone-900 dark:text-white">
                                     {{ 'smartScan.extractedFields' | transloco }}
                                 </h4>

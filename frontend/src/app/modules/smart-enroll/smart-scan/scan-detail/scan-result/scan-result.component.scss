@@ -287,9 +287,28 @@ h3 {
     font-weight: 600;
 }
 
-.barcode {
-    display: block;
-    margin-top: 10px;
+.barcode__says {
+    max-width: 44em;
+    margin-top: 6px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+}
+
+.barcode__says--bad {
+    color: var(--bad);
+    font-weight: 500;
+}
+
+.barcode__differs {
+    margin-top: 6px;
+    padding-left: 20px;
+    list-style: disc;
+}
+
+.barcode__tries {
+    margin-top: 6px;
+    color: var(--soft);
+    font-size: 13px;
 }
 
 .liveness {
@@ -304,13 +323,9 @@ h3 {
     background: var(--card) !important;
 }
 
-/* The registry's result is made for a dark card. */
 .registry {
+    display: block;
     margin-top: 10px;
-    padding: 14px;
-    border-radius: 12px;
-    background: #18181b;
-    color: #f4f4f5;
 }
 
 .data {
