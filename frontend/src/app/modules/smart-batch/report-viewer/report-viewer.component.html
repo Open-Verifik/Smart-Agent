@@ -44,6 +44,13 @@
                 <mat-spinner diameter="48"></mat-spinner>
             </div>
         } @else {
+            <failed-sources-alert
+                class="mb-6"
+                [sources]="failedSources()"
+                [batchId]="batchId()"
+                [rowIndex]="shownRowIndex()"
+                (retry)="retrySources($event)"
+            />
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Template Selection (unified: template list + match status + edit action) -->
                 <div class="lg:col-span-1">
@@ -227,7 +234,7 @@
                                     <button
                                         type="button"
                                         (click)="generateReport()"
-                                        [disabled]="isGenerating()"
+                                        [disabled]="isGenerating() || isRetryingSources()"
                                         class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                                     >
                                         @if (isGenerating()) {

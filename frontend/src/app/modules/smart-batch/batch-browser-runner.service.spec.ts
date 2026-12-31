@@ -109,4 +109,14 @@ describe('a report in this tab', () => {
         expect(asked).toHaveLength(4);
         expect(row().status).toBe('completed');
     });
+
+    it('keeps the source marked as failed until the second try ends', async () => {
+        const { service, batch, answers } = await run(FULL, { colombia_api_runt_owners: owners('111'), colombia_api_simit_complete: { status: 503, error: {} } });
+        answers['colombia_api_simit_complete'] = { data: { ok: true } };
+        const failed: number[] = [];
+
+        await service.retryRowSteps(batch(), FULL, 0, [3], (next) => failed.push(next.rows![0].errors!.length));
+
+        expect(failed).toEqual([1, 0]);
+    });
 });
