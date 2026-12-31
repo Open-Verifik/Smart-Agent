@@ -16,7 +16,6 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { isSafeHttpsUrl } from 'app/core/security/safe-url.util';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { UserService } from 'app/core/user/user.service';
 import type { BringBackOffer } from 'app/core/user/user.types';
@@ -153,7 +152,6 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
         MatTooltipModule,
         PlanChangeDialogComponent,
         PlansOverviewComponent,
-        DesignSwitchComponent,
         BillingRequiredDialogComponent,
         UnifiedPricingMatrixComponent,
         VerifikDocsLinkComponent,
@@ -166,7 +164,8 @@ const PLAN_ZONE_MIN_LABEL_PERCENT = 9;
 export class SubscriptionPlansComponent implements OnInit, OnDestroy {
     private _unsubscribeAll: Subject<any> = new Subject<any>();
 
-    readonly screen = inject(ScreenDesignService);
+    /** The new design is approved. Production keeps the previous one until its release is approved. */
+    readonly newDesign = inject(ScreenDesignService).available;
 
     @ViewChild('plansExploreAnchor') plansExploreAnchor?: ElementRef<HTMLElement>;
 
@@ -1482,7 +1481,7 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
                         this.currentSubscription = response.data;
                         this._formatCurrentSubscription();
                         this.currentView = 'current';
-                        if (this.screen.isNew() && response.data.subscriptionPlan?.interval === 'year') {
+                        if (this.newDesign && response.data.subscriptionPlan?.interval === 'year') {
                             this.selectedInterval = 'year';
                         }
                         this._loadMyListFeatures();

@@ -1,3 +1,4 @@
+const querystring = require("node:querystring");
 const axios = require("axios");
 const { findListedTool } = require("../utils/manifest-routes");
 const { canonicalizePath } = require("../utils/canonical-path");
@@ -179,6 +180,8 @@ const handleRequest = async (ctx) => {
 			method: ctx.method,
 			url: targetUrl,
 			params: ctx.query,
+			// Left to itself, axios renames a repeated key to `key[]`, which the API reads as another field.
+			paramsSerializer: { serialize: (query) => querystring.stringify(query) },
 			data: ctx.request.body,
 			headers,
 			timeout: 60000,
