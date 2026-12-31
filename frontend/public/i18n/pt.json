@@ -3279,6 +3279,11 @@
                 "title": "Adicione créditos para começar",
                 "text": "A produção usa créditos reais e o seu saldo está vazio."
             },
+            "verifyToBuyCta": "Verificar identidade para comprar",
+            "pendingRequired": {
+                "title": "Estamos a rever a sua verificação",
+                "text": "Enviaremos um e-mail quando terminar. Até lá, os pagamentos e as consultas reais continuam suspensos."
+            },
             "limited": {
                 "title": "Está em produção",
                 "text": "Todos os serviços estão abertos. Verifique a sua identidade para remover os limites."
@@ -3293,7 +3298,7 @@
             },
             "required": {
                 "title": "Verifique a sua identidade para continuar",
-                "text": "Precisamos de confirmar quem é o titular da conta antes de consultas reais e pagamentos."
+                "text": "Os pagamentos e as consultas reais estão suspensos. Por segurança, precisamos de confirmar quem é o titular da conta."
             },
             "pending": {
                 "title": "Estamos a rever a sua verificação",

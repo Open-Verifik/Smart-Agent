@@ -339,7 +339,9 @@ export class AccountAccessStripComponent {
     readonly message = computed(() => {
         const access = this.env.access();
 
-        if (this.env.verifyStripPendingReview()) return 'pending';
+        if (this.env.verifyStripPendingReview()) {
+            return this.env.purchasesOnHold() ? 'pendingRequired' : 'pending';
+        }
         if (access?.level === 'verification_required') return 'required';
         if (access?.level === 'test') return 'test';
         if (this.usedUp()) {
