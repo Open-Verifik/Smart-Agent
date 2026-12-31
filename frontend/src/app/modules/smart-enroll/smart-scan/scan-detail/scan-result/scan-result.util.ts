@@ -228,14 +228,22 @@ const readable = (value: unknown, lang: string): string => {
     return text;
 };
 
+/** A demo project saves "123|9CQNUQA4", so that the same ID can sign up again. Only "123" is on the document. */
+export const cleanNumber = (value: unknown): string => String(value ?? '').split('|')[0].trim();
+
+const labelKeyOf = (key: string): string | null => KNOWN_FIELDS.find(([, names]) => names.includes(plain(key)))?.[0] ?? null;
+
+const readField = (key: string, raw: unknown, lang: string): string =>
+    labelKeyOf(key) === 'number' ? cleanNumber(readable(raw, lang)) : readable(raw, lang);
+
 export const fieldsOf = (scan: DocumentValidation, lang: string): ScanField[] => {
     const found = new Map<string, ScanField>();
     for (const [key, raw] of Object.entries(scan.OCRExtraction ?? {})) {
         const name = plain(key);
         if (key.startsWith('_') || HIDDEN_FIELDS.has(name)) continue;
-        const value = readable(raw, lang);
+        const value = readField(key, raw, lang);
         if (!value) continue;
-        const labelKey = KNOWN_FIELDS.find(([, names]) => names.includes(name))?.[0] ?? null;
+        const labelKey = labelKeyOf(key);
         const id = labelKey ?? key;
         if (!found.has(id)) found.set(id, { key: id, labelKey, label: humanName(key), value, barcode: null, source: key });
     }
@@ -276,10 +284,10 @@ export const unreadFieldsOf = (scan: DocumentValidation, lang: string): ScanFiel
     const unread: ScanField[] = [];
     for (const key of new Set([...Object.keys(extraction), ...Object.keys(front ?? {}), ...Object.keys(back ?? {})])) {
         const name = plain(key);
-        if (key.startsWith('_') || HIDDEN_FIELDS.has(name) || readable(extraction[key], lang)) continue;
+        if (key.startsWith('_') || HIDDEN_FIELDS.has(name) || readField(key, extraction[key], lang)) continue;
         // A picture that was read has no text to show, and that isn't a field nobody read.
         if (typeof extraction[key] === 'string' && (extraction[key] as string).startsWith('data:')) continue;
-        const labelKey = KNOWN_FIELDS.find(([, names]) => names.includes(name))?.[0] ?? null;
+        const labelKey = labelKeyOf(key);
         const id = labelKey ?? key;
         if (seen.has(id)) continue;
         seen.add(id);
@@ -319,7 +327,7 @@ export interface ReportSubject {
 /** Whom a report on this document would be about. Papers that aren't of a person or a company give none. */
 export const reportSubjectOf = (scan: DocumentValidation): ReportSubject | null => {
     const fields = fieldsOf(scan, 'en');
-    const number = scan.documentNumber || fields.find((field) => field.labelKey === 'number')?.value;
+    const number = cleanNumber(scan.documentNumber) || fields.find((field) => field.labelKey === 'number')?.value;
     if (!number) return null;
     const documentType = REPORT_TYPES[scan.documentType] ?? scan.documentType;
     const company = (scan.documentCategory ?? '').toLowerCase() === 'tax_document';
@@ -327,7 +335,7 @@ export const reportSubjectOf = (scan: DocumentValidation): ReportSubject | null 
     return {
         kind: company ? 'company' : 'citizen',
         documentType,
-        documentNumber: String(number),
+        documentNumber: number,
         fullName: fields.find((field) => field.labelKey === 'name')?.value ?? '',
     };
 };

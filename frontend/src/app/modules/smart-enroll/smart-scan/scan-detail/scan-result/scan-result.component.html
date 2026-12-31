@@ -1,4 +1,5 @@
 @let T = 'scanResult.';
+@let B = 'smartEnrollProjects.recordDetail.barcode.';
 @let is = outcome();
 @let it = scan();
 
@@ -27,12 +28,21 @@
                 <svg viewBox="0 0 24 24">
                     @switch (tone()) {
                         @case ('good') { <path d="M5 12.5l4.500 4.500L19 7.500" /> }
-                        @case ('bad') { <path d="M7 7l10 10M17 7L7 17" /> }
                         @default { <path d="M12 6v7.500M12 17.500v.1" /> }
                     }
                 </svg>
             </span>
             <h2 [attr.lang]="lang()">{{ word('title.' + is) | transloco: { total: seals().length } }}</h2>
+            <button
+                type="button"
+                class="verdict__close"
+                data-testid="scan-close"
+                [attr.aria-label]="T + 'close' | transloco"
+                [title]="T + 'close' | transloco"
+                (click)="close()"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
             <p class="verdict__text">{{ text() }}</p>
             @if (isExample()) {
                 <p class="verdict__note">{{ T + 'sandbox.after' | transloco }}</p>
@@ -152,10 +162,40 @@
             } @empty {
                 <p class="data__empty">{{ T + 'data.empty' | transloco }}</p>
             }
-            @if (barcode(); as validation) {
-                <barcode-validation-panel class="barcode" [validation]="validation" />
-            }
         </section>
+
+        @if (barcode(); as validation) {
+            @let verdict = validation.verdict || 'unreadable';
+            <section class="card part" data-testid="scan-barcode">
+                <h2>
+                    {{ B + 'title' | transloco }}
+                    <span class="pill" [class.pill--success]="verdict === 'confirmed'" [class.pill--failed]="verdict === 'mismatch'">
+                        {{ B + 'verdict.' + verdict | transloco }}
+                    </span>
+                </h2>
+                @if (verdict === 'unreadable') {
+                    <p class="barcode__says">{{ B + 'unreadableWarning' | transloco }}</p>
+                } @else if (verdict === 'mismatch' && validation.disagreements?.length) {
+                    <p class="barcode__says barcode__says--bad">{{ B + 'mismatchLead' | transloco }}</p>
+                    <ul class="barcode__differs">
+                        @for (field of validation.disagreements; track field) {
+                            <li>{{ B + 'field.' + field | transloco }}</li>
+                        }
+                    </ul>
+                }
+                @if (verdict !== 'unreadable' && barcodeFields().length) {
+                    <dl class="data">
+                        @for (field of barcodeFields(); track field.key) {
+                            <div>
+                                <dt>{{ B + 'field.' + field.key | transloco }}</dt>
+                                <dd>{{ field.value }}</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+                <p class="barcode__tries">{{ B + 'attempts' | transloco: { count: validation.attempts || 1 } }}</p>
+            </section>
+        }
 
         @if (savedCheckFailed()) {
             <section class="card part">
@@ -179,9 +219,12 @@
         @if (registry() && result()) {
             <section class="card part">
                 <h2>{{ T + 'row.registry.title' | transloco }}</h2>
-                <div class="registry">
-                    <scan-tool-smart-check-result [scanResult]="result()!" [documentType]="documentType()" />
-                </div>
+                <scan-tool-smart-check-result
+                    class="registry"
+                    [scanResult]="result()!"
+                    [documentType]="documentType()"
+                    [numbered]="false"
+                />
             </section>
         }
 

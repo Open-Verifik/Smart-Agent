@@ -27,13 +27,24 @@ h2 {
 /* What the scan says, in one line, and what to do with it. */
 .verdict {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 0 12px;
     align-content: start;
     padding: 16px;
 
     > :not(.verdict__sign) {
+        grid-column: 2 / -1;
+    }
+
+    > h2 {
+        grid-row: 1;
         grid-column: 2;
+    }
+
+    /* The cross sits in the corner, with room for a finger around it. */
+    > .verdict__close {
+        grid-row: 1;
+        grid-column: 3;
     }
 
     h2 {
@@ -51,6 +62,26 @@ h2 {
         &:lang(ja) {
             word-break: auto-phrase;
         }
+    }
+}
+
+.verdict__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px 0;
+    border-radius: 12px;
+    color: var(--soft);
+
+    &:hover {
+        background: var(--hover);
+        color: var(--ink);
+    }
+
+    svg {
+        width: 20px;
+        height: 20px;
     }
 }
 
@@ -256,9 +287,28 @@ h3 {
     font-weight: 600;
 }
 
-.barcode {
-    display: block;
-    margin-top: 10px;
+.barcode__says {
+    max-width: 44em;
+    margin-top: 6px;
+    color: var(--ink-2);
+    text-wrap: pretty;
+}
+
+.barcode__says--bad {
+    color: var(--bad);
+    font-weight: 500;
+}
+
+.barcode__differs {
+    margin-top: 6px;
+    padding-left: 20px;
+    list-style: disc;
+}
+
+.barcode__tries {
+    margin-top: 6px;
+    color: var(--soft);
+    font-size: 13px;
 }
 
 .liveness {
@@ -273,13 +323,9 @@ h3 {
     background: var(--card) !important;
 }
 
-/* The registry's result is made for a dark card. */
 .registry {
+    display: block;
     margin-top: 10px;
-    padding: 14px;
-    border-radius: 12px;
-    background: #18181b;
-    color: #f4f4f5;
 }
 
 .data {

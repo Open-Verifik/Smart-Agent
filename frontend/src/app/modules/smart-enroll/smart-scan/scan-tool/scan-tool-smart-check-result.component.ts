@@ -127,6 +127,8 @@ const extractNames = (raw: unknown): { firstName: string; lastName: string; full
 export class ScanToolSmartCheckResultComponent {
     readonly scanResult = input.required<ScanResult>();
     readonly documentType = input<DocumentType | null>(null);
+    /** The "02" that follows the "01" of the scan's own card, where there is one. */
+    readonly numbered = input(true);
 
     readonly ticks = [0, 25, 50, 75, 100];
 

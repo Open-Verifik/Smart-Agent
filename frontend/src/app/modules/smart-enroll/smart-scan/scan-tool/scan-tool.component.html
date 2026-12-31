@@ -27,24 +27,29 @@
                         {{ 'smartScan.privacyNote' | transloco }}
                     </p>
                 </div>
-                <div
-                    class="flex w-full max-w-xs flex-col items-start rounded-xl border border-zinc-200/85 bg-white px-4 py-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:items-end"
-                >
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                        {{ 'smartScan.currentChoice' | transloco }}
-                    </span>
-                    <strong class="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ choiceLabel }}</strong>
-                    <em class="mt-0.5 text-xs not-italic text-zinc-500 dark:text-zinc-400">{{ choiceDetail }}</em>
-                </div>
+                <!-- The review step has the document's own card, right below. So does the upload step on a phone. -->
+                @if (step !== 'preview') {
+                    <div
+                        [class.max-lg:hidden]="step === 'upload'"
+                        class="flex w-full max-w-xs flex-col items-start rounded-xl border border-zinc-200/85 bg-white px-4 py-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:items-end"
+                    >
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                            {{ 'smartScan.currentChoice' | transloco }}
+                        </span>
+                        <strong class="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ choiceLabel }}</strong>
+                        <em class="mt-0.5 text-xs not-italic text-zinc-500 dark:text-zinc-400">{{ choiceDetail }}</em>
+                    </div>
+                }
             </div>
         </header>
 
-        <ol class="mb-7 flex flex-col gap-2 sm:flex-row sm:flex-wrap" [attr.aria-label]="'smartScan.toolTitle' | transloco">
+        <ol class="mb-5 flex gap-2 sm:mb-7" [attr.aria-label]="'smartScan.toolTitle' | transloco">
             @for (s of flowStepDefs; track s.id; let i = $index) {
-                <li class="flex min-w-0 flex-1">
+                <li class="flex min-w-0" [ngClass]="isFlowStepCurrent(s.id) ? 'flex-1' : 'flex-none sm:flex-1'">
                     <button
                         type="button"
-                        class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors enabled:cursor-pointer disabled:cursor-default"
+                        [attr.aria-label]="i + 1 + '. ' + (s.labelKey | transloco)"
+                        class="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left sm:px-3 transition-colors enabled:cursor-pointer disabled:cursor-default"
                         [disabled]="!canOpenFlowStep(s.id)"
                         [attr.aria-current]="isFlowStepCurrent(s.id) ? 'step' : null"
                         (click)="goToFlowStep(s.id)"
@@ -67,7 +72,11 @@
                                       : 'bg-zinc-200/80 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
                             "
                         >{{ i + 1 }}</span>
-                        <span class="truncate text-xs font-medium">{{ s.labelKey | transloco }}</span>
+                        <span
+                            class="truncate text-xs font-medium"
+                            [ngClass]="{ 'max-sm:hidden': !isFlowStepCurrent(s.id) }"
+                            >{{ s.labelKey | transloco }}</span
+                        >
                     </button>
                 </li>
             }
@@ -554,7 +563,7 @@
                         </div>
                         <button
                             mat-stroked-button
-                            (click)="backToPreview()"
+                            (click)="backToSelect()"
                             class="scan-tool-mat-btn-pill shrink-0 !text-xs"
                         >
                             {{ 'smartScan.changeDocument' | transloco }}
@@ -1188,7 +1197,7 @@
                             </div>
 
                             <div class="space-y-3">
-                                <barcode-validation-panel [validation]="barcodeValidation()" />
+                                <barcode-validation-panel [validation]="barcodeValidation()" [flush]="true" />
                                 @for (section of extractionSections(); track section.id) {
                                     @if (section.fields.length) {
                                         <div class="space-y-2">
@@ -1272,7 +1281,7 @@
                             </div>
 
                             <div class="space-y-3">
-                                <barcode-validation-panel [validation]="barcodeValidation()" />
+                                <barcode-validation-panel [validation]="barcodeValidation()" [flush]="true" />
                                 <h4 class="font-semibold text-stone-900 dark:text-white">
                                     {{ 'smartScan.extractedFields' | transloco }}
                                 </h4>

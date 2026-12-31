@@ -44,6 +44,17 @@ export class ScanToolReviewStepComponent {
     readonly requiresBackSide = input(false);
     readonly frontFields = input<DocumentTypeField[]>([]);
     readonly backFields = input<DocumentTypeField[]>([]);
+    /** Each photo the document needs, with its sample. */
+    readonly photos = computed(() => [
+        { side: 'front', label: 'smartScan.frontPhotoTitle', src: this.frontSample() },
+        ...(this.requiresBackSide() ? [{ side: 'back', label: 'smartScan.backPhotoTitle', src: this.backSample() }] : []),
+    ]);
+    readonly fieldGroups = computed(() =>
+        [
+            { label: 'smartScan.frontPhotoTitle', fields: this.frontFields() },
+            { label: 'smartScan.backPhotoTitle', fields: this.requiresBackSide() ? this.backFields() : [] },
+        ].filter((group) => group.fields.length)
+    );
     readonly flag = input('');
     readonly countryLabel = input('');
     readonly categoryLabel = input('');

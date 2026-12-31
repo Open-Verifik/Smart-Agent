@@ -2,7 +2,9 @@
     <section class="sc-result" [attr.data-status]="check.status">
         <div class="sc-heading">
             <div class="sc-heading__left">
-                <span class="sc-heading__index">02</span>
+                @if (numbered()) {
+                    <span class="sc-heading__index">02</span>
+                }
                 <div>
                     <h4>{{ 'smartScan.governmentCheckTitle' | transloco }}</h4>
                     <p>{{ 'smartScan.wizard.smartCheckStep.explainHelp' | transloco }}</p>

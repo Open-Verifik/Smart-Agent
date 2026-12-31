@@ -9,6 +9,7 @@
     "stepSelectHelp": "このアカウントがすでにスキャンしている種類から始めます。別の国や書類が必要なときは、下の一覧から選べます。",
     "stepReviewTitle": "読み取る項目を確認する",
     "stepReviewHelp": "スキャンが求める項目です。表面と裏面は分かれています。両面にある名前は重複ではありません。",
+    "stepReviewHelpOne": "スキャンが求める項目です。",
     "stepUploadTitle": "写真を追加する",
     "stepUploadHelp": "確認した項目がある面の写真を送ります。裏面がある書類のときだけ、2枚目を求めます。",
     "stepResultsTitle": "抽出結果を見る",
@@ -111,6 +112,59 @@
       "editBtn": "編集",
       "testScanBtn": "スキャンテスト",
       "actionsCol": "操作"
+    },
+    "review": {
+      "onePhoto": "写真は1枚：表面",
+      "onePhotoHelp": "裏面の写真は必要ありません。",
+      "twoPhotos": "写真は2枚：表面と裏面",
+      "twoPhotosHelp": "先に表面、次に裏面です。",
+      "noSample": "見本の画像はまだありません",
+      "reads": "スキャンで読み取る内容",
+      "noFields": "項目の一覧はスキャン後に表示されます。",
+      "changeFields": "項目を変更",
+      "extras": "追加の確認",
+      "extrasHelp": "任意です。なくてもスキャンできます。",
+      "checkHelp": "写真を読み取った後、公的な情報源でデータを照会します。",
+      "addCheck": "確認を選ぶ",
+      "changeCheck": "確認を変更"
+    },
+    "checkStep": {
+      "title": "政府照合を追加",
+      "about": "写真を読み取った後、ここで選んだ情報源でデータを照会します。",
+      "copy": "{{code}} はすべてのアカウントで共有されているため、照合は同じ項目を持つあなた専用のコピーに保存されます。",
+      "pickTitle": "{{document}} の確認",
+      "pickHelp": "この書類に合うものが先に表示されます。",
+      "mapTitle": "確認に送る内容",
+      "mapHelp": "それぞれに書類のどの値を送るか選んでください。",
+      "mapMissing": "値を選んでください",
+      "connect": "接続してスキャンに戻る",
+      "without": "確認なしで戻る",
+      "remove": "確認を外す"
+    },
+    "picker": {
+      "search": "名前や分野で検索",
+      "clear": "検索を消去",
+      "found": "{{count}} 件見つかりました",
+      "foundOne": "1 件見つかりました",
+      "none": "確認なし、写真を読むだけ",
+      "noneHelp": "スキャンで書類のデータがわかります。",
+      "needs": "ほかに必要：{{fields}}",
+      "needsPhoto": "写真が必要ですが、スキャンから写真は送られません。",
+      "nothing": "「{{text}}」は見つかりませんでした",
+      "topic": {
+        "best": "{{code}} に最適",
+        "identity": "個人と身分証",
+        "records": "記録、裁判、監視リスト",
+        "work": "仕事、健康、教育",
+        "driving": "運転と車両",
+        "company": "会社と税金",
+        "other": "その他",
+        "photo": "写真が必要な確認"
+      },
+      "lookup": {
+        "driving": "ナンバーで車両を照会",
+        "other": "身分証の照会"
+      }
     }
   }
 }

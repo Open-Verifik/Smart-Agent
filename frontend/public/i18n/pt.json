@@ -3807,8 +3807,8 @@
                 "sectionHelp": "Mapeie cada dependência para uma chave, ou deixe este passo só como leitura.",
                 "explainTitle": "O que acontece numa leitura",
                 "explainHelp": "O SmartCheck roda depois que o texto é extraído.",
-                "noteOptional": "Você pode terminar sem um endpoint. A leitura ainda extrai os campos.",
-                "noteMap": "Cada dependência obrigatória precisa de uma chave dos seus campos.",
+                "noteOptional": "Você pode terminar sem uma verificação. A leitura ainda lê os campos.",
+                "noteMap": "A verificação precisa de dados para buscar. Você escolhe qual campo do documento os fornece.",
                 "noteSkip": "Se um valor obrigatório faltar na leitura, o SmartCheck é ignorado e a leitura ainda conclui."
             },
             "steps": {
@@ -16723,6 +16723,7 @@
         }
     },
     "scanResult": {
+        "close": "Fechar este escaneamento",
         "failed": {
             "title": "Não foi possível abrir este escaneamento",
             "text": "Ele pode ter sido apagado ou ser de outra conta.",
