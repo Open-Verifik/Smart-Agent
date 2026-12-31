@@ -1,4 +1,4 @@
-@if (hasNewDesign && screen.isNew()) {
+@if (hasNewDesign && screen.available) {
     <template-catalog
         [cards]="catalogItems()"
         [loading]="loading()"
@@ -53,9 +53,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 shrink-0">
-                @if (hasNewDesign) {
-                    <design-switch />
-                }
                 <!-- View Mode Toggle -->
                 <div
                     class="inline-flex items-center rounded-xl border border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-1"

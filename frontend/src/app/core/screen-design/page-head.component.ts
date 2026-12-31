@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DesignSwitchComponent } from './design-switch.component';
 
 /** The admin panel's page header: where you are, the title and what the page is for. */
 @Component({
     selector: 'page-head',
     standalone: true,
-    imports: [DesignSwitchComponent, RouterLink],
+    imports: [RouterLink],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'block' },
     styles: `
@@ -63,9 +62,6 @@ import { DesignSwitchComponent } from './design-switch.component';
                         }
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
-                        @if (hasSwitch()) {
-                            <design-switch />
-                        }
                         <ng-content />
                     </div>
                 </div>
@@ -77,7 +73,6 @@ export class PageHeadComponent {
     readonly name = input.required<string>();
     readonly about = input('');
     readonly steps = input<{ name: string; link?: string | unknown[] }[]>([]);
-    readonly hasSwitch = input(true);
 
     private readonly _heading = viewChild<ElementRef<HTMLElement>>('heading');
 

@@ -4589,11 +4589,6 @@
         "totalRequests": "{{count}} solicitudes",
         "noRequests": "Aún no hay solicitudes de biometría"
     },
-    "designSwitch": {
-        "label": "Diseño de esta página",
-        "today": "Actual",
-        "new": "Nuevo diseño"
-    },
     "smartEnrollProjects": {
         "title": "Proyectos",
         "subtitle": "Consulta tus proyectos Smart Enroll y abre los registros de inscripción.",
