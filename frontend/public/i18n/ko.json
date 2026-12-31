@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "백그라운드에서 실행됩니다. 이 탭을 닫아도 배치는 계속됩니다.",
         "runModeSyncHint": "이 탭에서 각 엔드포인트를 호출합니다. 탭을 닫으면 배치가 멈춥니다.",
+        "runModeOnlyThisTab": "이 조회는 번호판으로 소유자의 문서를 찾으므로 이 탭이 열려 있을 때만 작동합니다.",
         "saving": "저장 중...",
         "next": "다음",
         "selectEndpoints": "엔드포인트 선택",
@@ -6265,7 +6266,7 @@
             "approvedHere": "이 가입을 승인했습니다",
             "declinedHere": "이 가입을 거절했습니다",
             "sent": "{{when}} 제출",
-            "sealsCount": "{{total}}개 중 {{done}}개의 확인 도장이 찍혔습니다.",
+            "sealsCount": "검사 {{total}}개 중 {{done}}개 통과",
             "faceMatches": "얼굴이 신분증 사진과 일치합니다({{score}}%).",
             "seeBackground": "각 출처의 응답 보기",
             "onlyOne": "이 부분만 확인하면 됩니다. 나머지는 모두 통과했습니다.",
@@ -16439,6 +16440,8 @@
             "PEP": "특별 체류 허가 (PEP)",
             "PPT": "임시 보호 허가 (PPT)"
         },
+        "issueDate": "발급일(선택)",
+        "issueDateHint": "입력하면 경찰 시정 조치(RNMC)도 확인합니다.",
         "oneSource": "출처 1곳",
         "sources": "출처 {{count}}곳",
         "get": "{{price}}에 보고서 받기",
@@ -16451,6 +16454,21 @@
         "sampleFailed": "예시를 불러오지 못했습니다. 닫고 다시 시도하세요.",
         "close": "닫기",
         "missing": "보고서를 받으려면 빈칸을 채우세요.",
+        "wrong": {
+            "plate": "번호판이 올바르지 않습니다. 자동차는 영문 3자와 숫자 3자리, 오토바이는 영문 3자, 숫자 2자리, 영문 1자입니다.",
+            "number": "문서 번호가 올바르지 않습니다. 확인 후 다시 시도하세요.",
+            "dni": "DNI는 8자리 숫자입니다.",
+            "residentCard": "외국인 거주증은 9자입니다.",
+            "date": "날짜가 올바르지 않습니다. 확인 후 다시 시도하세요."
+        },
+        "stopped": {
+            "vehicle": "해당 정보의 차량을 찾지 못했습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "citizen": "해당 문서의 사람을 찾지 못했습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "company": "해당 사업자 번호의 기업을 찾지 못했습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "owner": "현재 소유자의 문서가 아닙니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인하거나 번호판만 필요한 전체 보고서를 이용하세요.",
+            "source": "공식 등록 기관이 응답하지 않습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 몇 분 후 다시 시도하세요.",
+            "details": "공식 등록 기관이 입력한 정보를 받아들이지 않습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요."
+        },
         "credits": "이 보고서에는 크레딧 {{amount}}이(가) 더 필요합니다.",
         "addCredits": "크레딧 추가",
         "newPrice": "이 보고서의 가격이 {{amount}}(으)로 바뀌었습니다. 동의하면 버튼을 다시 누르세요.",
@@ -16495,7 +16513,7 @@
             "co_citizen_full": "컴플라이언스용: 제재 목록, 공직자, 뉴스 추가",
             "co_vehicle_basic": "RUNT 공식 등록 정보",
             "co_vehicle_standard": "벌금, 사고, 보험 청구, 시세",
-            "co_vehicle_full": "표준의 모든 내용과 이전 소유자",
+            "co_vehicle_full": "번호판만으로 표준의 모든 항목과 이전 소유자",
             "co_company_basic": "DIAN의 세무 번호와 법인명",
             "co_company_standard": "신규 공급업체용: 청구 발행과 국가 채무",
             "co_company_full": "컴플라이언스용: 감독 기관 3곳 추가",
@@ -16513,7 +16531,7 @@
             "judicial_disciplinary": "법원 및 징계 기록",
             "financial_risk": "국가 채무자",
             "labor_social": "건강보험",
-            "compliance_local": "수감 기록, 뉴스, 국가 계약",
+            "compliance_local": "수감 기록, 공직, 뉴스, 정부 계약",
             "pep_screening": "공직자와 뉴스",
             "politically_exposed": "공직",
             "global_sanctions_core": "제재 목록: OFAC, UN, EU, 영국, 인터폴",
@@ -16533,7 +16551,11 @@
             "inspection_capture": "정기 검사와 압류 명령",
             "background": "배경 및 공식 기록",
             "watchlists_media": "감시 목록과 뉴스",
-            "other": "기타 출처"
+            "other": "기타 출처",
+            "corrective_measures": "경찰 시정 조치(RNMC)",
+            "disciplinary": "징계 및 재정 책임 기록",
+            "positions_news_contracts": "공직, 뉴스, 정부 계약",
+            "news": "해당 인물 관련 뉴스"
         }
     },
     "scanResult": {
@@ -16677,7 +16699,7 @@
             "open": "확인 필요"
         },
         "side": {
-            "count": "{{total}}개 중 {{done}}개의 도장이 찍혔습니다",
+            "count": "검사 {{total}}개 중 {{done}}개 통과",
             "chosen": "선택한 문서입니다.",
             "notThere": "데이터는 문서에서 나왔지만 실물은 없었습니다.",
             "doubt": "실물을 보기 전에는 이 데이터를 믿지 마세요.",
@@ -16899,12 +16921,10 @@
         }
     },
     "requestHistory": {
-        "title": "요청 기록",
         "sub30": "지난 30일 동안 팀이 요청한 내용과 각 답변의 비용입니다.",
         "sub": "팀이 요청한 내용과 각 답변의 비용입니다.",
         "figures": {
-            "label": "표시",
-            "all": "모든 요청",
+            "all": "요청",
             "success": "답변 받음",
             "failed": "실패",
             "cost": "비용"
@@ -16923,9 +16943,7 @@
         },
         "from": "시작일",
         "to": "종료일",
-        "filters": "필터",
         "filter": {
-            "status": "결과",
             "service": "서비스",
             "country": "국가",
             "costCenter": "비용 센터",
@@ -16934,8 +16952,6 @@
             "pending": "저장된 답변 없음",
             "clear": "필터 지우기"
         },
-        "download": "다운로드",
-        "downloading": "다운로드 중",
         "day": {
             "today": "오늘",
             "yesterday": "어제"
@@ -16997,8 +17013,6 @@
         "someTime": "한동안",
         "asked": "요청한 내용",
         "cameBack": "받은 내용",
-        "cost": "비용",
-        "credits": "크레딧",
         "gone": "답변이 더 이상 저장되어 있지 않습니다.",
         "detailFailed": "답변을 불러오지 못했습니다.",
         "notCharged": "청구 안 됨",
@@ -17008,15 +17022,9 @@
         "tryAgain": "다시 시도",
         "full": "전체 답변 보기",
         "short": "간단히 보기",
-        "onlyFailed": "이 서비스의 실패만 보기",
-        "api": "API:",
+        "onlyFailed": "실패만 보기",
         "copy": "복사",
         "copied": "복사됨",
-        "service": {
-            "title": "이 서비스 ({{period}})",
-            "requests": "요청",
-            "failed": "실패"
-        },
         "records": {
             "none": "없음",
             "one": "1건",
@@ -17026,12 +17034,6 @@
         "no": "아니요",
         "more": "더 보기",
         "services": "가장 많이 쓴 서비스",
-        "failedCount": "{{count}}건 실패",
-        "x402": {
-            "title": "크레딧으로 결제.",
-            "text": "지갑(x402)으로 결제한 요청은 별도 목록에 있습니다.",
-            "link": "보기"
-        },
         "loading": "요청을 불러오는 중",
         "loadFailed": "요청을 불러오지 못했습니다",
         "loadFailedText": "연결을 확인하고 다시 시도하세요.",
@@ -17060,6 +17062,16 @@
             "city": "도시",
             "status": "상태",
             "photo": "사진"
-        }
+        },
+        "status": {
+            "success": "답변 받음",
+            "failed": "실패",
+            "pending": "답변 없음"
+        },
+        "searched": "검색한 값",
+        "time": "시간",
+        "requests": "요청",
+        "range": "{{total}}건 중 {{shown}}건",
+        "serviceFails": "이 서비스는 이 기간에 {{requests}}번 중 {{failed}}번 실패했습니다."
     }
 }

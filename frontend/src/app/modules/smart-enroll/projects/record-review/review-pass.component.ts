@@ -5,9 +5,8 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DateTime } from 'luxon';
 import type { RecordReview, ReviewOutcome } from './record-review.util';
 import type { ReviewPhotoOpened } from './review-question.component';
-import { SEAL_PATH } from './seal-path';
 
-/** The person's pass: a seal for each check that passed and a dashed circle for the one that waits. */
+/** Who it is, which checks passed and which one waits for the reviewer. */
 @Component({
     selector: 'review-pass',
     standalone: true,
@@ -29,7 +28,6 @@ export class ReviewPassComponent {
 
     readonly openPhoto = output<ReviewPhotoOpened>();
 
-    readonly sealPath = SEAL_PATH;
     readonly sealsInPlace = computed(() => this.review().seals.filter((seal) => seal.ok).length);
     readonly sent = computed(() => {
         const iso = this.createdAt();

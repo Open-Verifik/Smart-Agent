@@ -1710,6 +1710,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Corre en segundo plano. Puedes cerrar esta pestaña; seguimos procesando el lote.",
         "runModeSyncHint": "Esta pestaña llama cada endpoint. Si la cierras, el lote se detiene.",
+        "runModeOnlyThisTab": "Esta consulta saca el documento del dueño a partir de la placa, y eso solo funciona con esta pestaña abierta.",
         "saving": "Guardando...",
         "next": "Siguiente",
         "selectEndpoints": "Qué quieres consultar",
@@ -6575,7 +6576,7 @@
             "approvedHere": "Aprobaste este registro",
             "declinedHere": "Rechazaste este registro",
             "sent": "Enviado {{when}}",
-            "sealsCount": "{{done}} de {{total}} sellos están en su lugar.",
+            "sealsCount": "{{done}} de {{total}} verificaciones aprobadas",
             "faceMatches": "La cara coincide con la foto del documento ({{score}}%).",
             "seeBackground": "Ver qué respondió cada fuente",
             "onlyOne": "Solo esto necesita una revisión. Todo lo demás pasó.",
@@ -16419,6 +16420,8 @@
             "PEP": "Permiso especial de permanencia (PEP)",
             "PPT": "Permiso por protección temporal (PPT)"
         },
+        "issueDate": "Fecha de expedición (opcional)",
+        "issueDateHint": "Con ella el reporte también revisa las medidas correctivas de la policía (RNMC).",
         "oneSource": "1 fuente",
         "sources": "{{count}} fuentes",
         "get": "Obtener el reporte por {{price}}",
@@ -16431,6 +16434,21 @@
         "sampleFailed": "No se pudo cargar el ejemplo. Ciérralo e inténtalo de nuevo.",
         "close": "Cerrar",
         "missing": "Llena la casilla vacía para obtener el reporte.",
+        "wrong": {
+            "plate": "Esa placa no es correcta. Un carro tiene 3 letras y 3 números, y una moto 3 letras, 2 números y una letra.",
+            "number": "Ese número de documento no es correcto. Revísalo e inténtalo de nuevo.",
+            "dni": "El DNI tiene 8 dígitos.",
+            "residentCard": "El carné de extranjería tiene 9 caracteres.",
+            "date": "Esa fecha no es correcta. Revísala e inténtalo de nuevo."
+        },
+        "stopped": {
+            "vehicle": "No encontramos un vehículo con esos datos, así que las demás fuentes no se consultaron ni se cobraron. Revísalos e inténtalo de nuevo.",
+            "citizen": "No encontramos a nadie con ese documento, así que las demás fuentes no se consultaron ni se cobraron. Revísalo e inténtalo de nuevo.",
+            "company": "No encontramos una empresa con ese NIT, así que las demás fuentes no se consultaron ni se cobraron. Revísalo e inténtalo de nuevo.",
+            "owner": "Ese documento no es el del dueño actual, así que las demás fuentes no se consultaron ni se cobraron. Revísalo, o pide el reporte Completo, que solo necesita la placa.",
+            "source": "El registro oficial no está respondiendo, así que las demás fuentes no se consultaron ni se cobraron. Inténtalo de nuevo en unos minutos.",
+            "details": "El registro oficial no acepta esos datos como están escritos, así que las demás fuentes no se consultaron ni se cobraron. Revísalos e inténtalo de nuevo."
+        },
         "credits": "Te faltan {{amount}} en créditos para este reporte.",
         "addCredits": "Agregar créditos",
         "newPrice": "El precio de este reporte ahora es {{amount}}. Pulsa el botón otra vez para aceptarlo.",
@@ -16475,7 +16493,7 @@
             "co_citizen_full": "Para cumplimiento: suma listas de sanciones, cargos públicos y noticias",
             "co_vehicle_basic": "El registro oficial del RUNT",
             "co_vehicle_standard": "Multas, accidentes, siniestros y valor comercial",
-            "co_vehicle_full": "Todo lo del Estándar, más los dueños anteriores",
+            "co_vehicle_full": "Solo con la placa: todo lo del Estándar, más los dueños anteriores",
             "co_company_basic": "NIT y razón social en la DIAN",
             "co_company_standard": "Para proveedores nuevos: facturación y deudas con el Estado",
             "co_company_full": "Para cumplimiento: suma tres superintendencias",
@@ -16493,7 +16511,7 @@
             "judicial_disciplinary": "Procesos judiciales y disciplinarios",
             "financial_risk": "Deudores del Estado",
             "labor_social": "Afiliación en salud",
-            "compliance_local": "Cárcel, noticias y contratos con el Estado",
+            "compliance_local": "Cárcel, cargos públicos, noticias y contratos con el Estado",
             "pep_screening": "Cargos públicos y noticias",
             "politically_exposed": "Cargos públicos",
             "global_sanctions_core": "Listas de sanciones: OFAC, ONU, UE, Reino Unido, Interpol",
@@ -16513,7 +16531,11 @@
             "inspection_capture": "Revisión técnica y órdenes de captura",
             "background": "Antecedentes y registros oficiales",
             "watchlists_media": "Listas de control y noticias",
-            "other": "Otras fuentes"
+            "other": "Otras fuentes",
+            "corrective_measures": "Medidas correctivas de la policía (RNMC)",
+            "disciplinary": "Antecedentes disciplinarios y fiscales",
+            "positions_news_contracts": "Cargos públicos, noticias y contratos con el Estado",
+            "news": "Noticias sobre la persona"
         }
     },
     "scanResult": {
@@ -16657,7 +16679,7 @@
             "open": "Necesita revisión"
         },
         "side": {
-            "count": "{{done}} de {{total}} sellos en su lugar",
+            "count": "{{done}} de {{total}} verificaciones aprobadas",
             "chosen": "Es el documento que elegiste.",
             "notThere": "Los datos vienen de un documento, pero el original no estaba.",
             "doubt": "No confíes en estos datos hasta ver el original.",
@@ -16879,12 +16901,10 @@
         }
     },
     "requestHistory": {
-        "title": "Historial de consultas",
         "sub30": "Lo que consultó tu equipo en los últimos 30 días y cuánto costó cada respuesta.",
         "sub": "Lo que consultó tu equipo y cuánto costó cada respuesta.",
         "figures": {
-            "label": "Mostrar",
-            "all": "Todas",
+            "all": "Consultas",
             "success": "Con respuesta",
             "failed": "Fallidas",
             "cost": "Costo"
@@ -16903,19 +16923,15 @@
         },
         "from": "Desde",
         "to": "Hasta",
-        "filters": "Filtros",
         "filter": {
-            "status": "Resultado",
             "service": "Servicio",
             "country": "País",
             "costCenter": "Centro de costos",
             "team": "Equipo",
-            "any": "Todos",
+            "any": "Todas",
             "pending": "Sin respuesta guardada",
             "clear": "Quitar filtros"
         },
-        "download": "Descargar",
-        "downloading": "Descargando",
         "day": {
             "today": "Hoy",
             "yesterday": "Ayer"
@@ -16977,8 +16993,6 @@
         "someTime": "un tiempo",
         "asked": "Lo que consultaste",
         "cameBack": "Lo que llegó",
-        "cost": "Lo que costó",
-        "credits": "Créditos",
         "gone": "La respuesta ya no está guardada.",
         "detailFailed": "No se pudo cargar la respuesta.",
         "notCharged": "Sin cobro",
@@ -16986,17 +17000,11 @@
         "exampleText": "Un ejemplo del modo Sandbox. No se usaron créditos.",
         "again": "Consultar de nuevo",
         "tryAgain": "Intentar de nuevo",
-        "full": "Ver la respuesta completa",
+        "full": "Respuesta completa",
         "short": "Ver menos",
-        "onlyFailed": "Solo las fallidas de este servicio",
-        "api": "Para la API:",
+        "onlyFailed": "Solo sus fallas",
         "copy": "Copiar",
         "copied": "Copiado",
-        "service": {
-            "title": "Este servicio ({{period}})",
-            "requests": "Consultas",
-            "failed": "Fallidas"
-        },
         "records": {
             "none": "Ninguno",
             "one": "1 registro",
@@ -17006,12 +17014,6 @@
         "no": "No",
         "more": "Ver más",
         "services": "Servicios más usados",
-        "failedCount": "{{count}} fallidas",
-        "x402": {
-            "title": "Pagadas con créditos.",
-            "text": "Las consultas pagadas desde una billetera (x402) están en su propia lista.",
-            "link": "Verlas"
-        },
         "loading": "Buscando las consultas",
         "loadFailed": "No se pudieron cargar las consultas",
         "loadFailedText": "Revisa tu conexión e inténtalo de nuevo.",
@@ -17040,6 +17042,16 @@
             "city": "Ciudad",
             "status": "Estado",
             "photo": "Foto"
-        }
+        },
+        "status": {
+            "success": "Respondida",
+            "failed": "Fallida",
+            "pending": "Sin respuesta"
+        },
+        "searched": "Buscado",
+        "time": "Hora",
+        "requests": "Consultas",
+        "range": "{{shown}} de {{total}}",
+        "serviceFails": "Este servicio falló {{failed}} de {{requests}} veces en este periodo."
     }
 }

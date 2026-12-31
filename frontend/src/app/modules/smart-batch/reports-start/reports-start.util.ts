@@ -1,4 +1,10 @@
-import { autoChainSimpleFlow, buildSimplePackCatalog, curatedPackCodes, type SimpleTierId } from '../visita-guide/simple-endpoint-packs.util';
+import {
+    autoChainSimpleFlow,
+    buildSimplePackCatalog,
+    curatedPackCodes,
+    sumEstimatedUsd,
+    type SimpleTierId,
+} from '../visita-guide/simple-endpoint-packs.util';
 import type { FlowGraph } from '../endpoint-flow-graph.util';
 import { featureGroup, isSmartBatchCatalogFeature } from '../feature-group.util';
 import { filterFeaturesForCountries, isWorldCountry } from '../smart-batch-country.util';
@@ -12,6 +18,7 @@ import {
     type GuideEntity,
     type GuideInputField,
 } from '../visita-guide/visita-guide.catalog';
+import { CORRECTIVE_MEASURES, documentTypesFor, sourcesForDocument, takesIssueDate, type TypedDocument } from './report-rules';
 
 /** The three things a report can be about, in the order of the page. */
 export const REPORT_KINDS: readonly GuideEntity[] = ['citizen', 'vehicle', 'company'];
@@ -27,9 +34,11 @@ export interface ReportLevel {
     /** Key of the short description, when we wrote one for this country. */
     aboutKey: string;
     about: LocalText;
-    items: { id: string; label: LocalText }[];
+    items: { id: string; label: LocalText; codes: string[] }[];
     features: AppFeature[];
     price: number;
+    /** The first source identifies what is checked. Without its answer the others aren't asked. */
+    startsWithRegistry: boolean;
 }
 
 /** What the start page hands to the guide. */
@@ -139,30 +148,102 @@ export const levelsFor = (sources: readonly AppFeature[], iso: string, entity: G
                 if (!block) return [];
                 // In many countries the only local record is the list of people in public positions.
                 const onlyPep = id === 'background' && block.features.every((feature) => /_pep(_|$)/.test(feature.code));
-                return [{ id: onlyPep ? 'politically_exposed' : id, label: block.label }];
+                return [
+                    {
+                        id: onlyPep ? 'politically_exposed' : id,
+                        label: block.label,
+                        codes: block.features.map((feature) => feature.code),
+                    },
+                ];
             }),
             features: tier.features,
             price: tier.estimatedUsd,
+            startsWithRegistry: catalog.mode !== 'dynamic',
         });
     }
     return levels;
 };
 
-export const flowForLevel = (level: ReportLevel): FlowGraph => autoChainSimpleFlow(level.features);
+/** What an item is called when some of its sources can't answer for the document typed. */
+const itemIdFor = (id: string, codes: readonly string[]): string => {
+    if (id === 'judicial_disciplinary') return codes.includes('colombia_api_judicial_processes') ? id : 'disciplinary';
+    if (id !== 'compliance_local' || codes.includes('colombia_inpec_lookup')) return id;
+    return codes.includes('colombia_pep_lookup') ? 'positions_news_contracts' : 'news';
+};
+
+/** The level as it is for the document typed: its sources, what it includes and its price. */
+export const levelForDocument = (
+    level: ReportLevel,
+    sources: readonly AppFeature[],
+    iso: string,
+    entity: GuideEntity,
+    typed: TypedDocument
+): ReportLevel => {
+    const features = sourcesForDocument(level.features, sources, iso, entity, typed);
+    const codes = new Set(features.map((feature) => feature.code));
+    const same = features.length === level.features.length && level.features.every((feature) => codes.has(feature.code));
+    if (same) return level;
+    const items = level.items.flatMap((item, index) => {
+        const left = item.codes.filter((code) => codes.has(code));
+        // The first item is the registry, which another one of the same kind may replace.
+        return left.length || index === 0 ? [{ ...item, id: itemIdFor(item.id, left), codes: left }] : [];
+    });
+    if (codes.has(CORRECTIVE_MEASURES)) {
+        const label = { es: 'Medidas correctivas (RNMC)', en: 'Corrective measures (RNMC)' };
+        const police = items.findIndex((item) => item.id === 'police_records');
+        items.splice(police + 1, 0, { id: 'corrective_measures', label, codes: [CORRECTIVE_MEASURES] });
+    }
+    return { ...level, features, items, price: sumEstimatedUsd(features) };
+};
+
+export const flowForLevel = (level: ReportLevel): FlowGraph => ({
+    ...autoChainSimpleFlow(level.features),
+    ...(level.startsWithRegistry ? { primary: level.features[0]._id } : {}),
+});
+
+const DOCUMENT_TYPE: GuideInputField = {
+    key: 'documentType',
+    labelKey: 'visitaGuide.paramFieldDocumentType',
+    placeholderKey: 'visitaGuide.paramFieldSelectPlaceholder',
+    required: true,
+    inputType: 'select',
+};
+
+const ISSUE_DATE: GuideInputField = {
+    key: 'date',
+    labelKey: 'reportsStart.issueDate',
+    placeholderKey: 'visitaGuide.inputValuePlaceholder',
+    required: false,
+    dateFormat: 'DD/MM/YYYY',
+    inputType: 'text',
+};
 
 /** What the person has to type for this level. The document types are those of the country's registry. */
 export const fieldsFor = (
     level: ReportLevel,
     graph: FlowGraph,
     iso: string,
-    entity: GuideEntity
+    entity: GuideEntity,
+    documentType = documentTypesFor(iso, entity)[0] ?? ''
 ): GuideInputField[] => {
-    const registry = level.features.map(documentTypesOf).find((types) => types.length) ?? [];
-    const types = registry.filter((type) => entity !== 'citizen' || type !== 'NIT');
-    return guideInputFields([entity], iso, level.features, graph)
-        .filter((field) => field.required)
+    const own = documentTypesFor(iso, entity);
+    const registry = own.length ? own : (level.features.map(documentTypesOf).find((types) => types.length) ?? []);
+    const types = registry.filter((type) => own.length || entity !== 'citizen' || type !== 'NIT');
+    const withIssueDate = takesIssueDate(iso, entity, level.features, documentType);
+    const fields = guideInputFields([entity], iso, level.features, graph)
+        .filter((field) => field.required && !(withIssueDate && field.key === 'date'))
         .map((field) => (field.key === 'documentType' && types.length ? { ...field, options: types } : field));
+    const numberAt = fields.findIndex((field) => field.key === 'documentNumber');
+    if (own.length && numberAt >= 0 && !fields.some((field) => field.key === 'documentType')) {
+        fields.splice(numberAt, 0, { ...DOCUMENT_TYPE, options: types });
+    }
+    return withIssueDate ? [...fields, ISSUE_DATE] : fields;
 };
+
+/** Picked in the browser's own calendar, which gives year-month-day. The sources want it the other way. */
+export const isCalendarDate = (field: GuideInputField): boolean => field.dateFormat?.toUpperCase() === 'DD/MM/YYYY';
+
+export const slashDate = (value: string): string => value.trim().replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');
 
 /** Types whose code is not what is written on the document. */
 const DOCUMENT_NAMES: Record<string, string> = {
@@ -367,4 +448,16 @@ export const nameFromResults = (
     if (!results) return '';
     const name = findName(results[1], NAME_FIELDS[entity]).replace(/\s+/g, ' ').slice(0, 80);
     return entity === 'citizen' ? titleCase(name) : name;
+};
+
+const OWNER_MISMATCH = /current_owners_dont_match|owner_document_mismatch|no corresponden con los propietarios/i;
+const NO_RECORD =
+    /not[\s_]*found|plate_not_registered|invalid_plate|no se encontr[oó]|no hay informaci[oó]n registrada|a[uú]n no ha sido registrado|placa no existe/i;
+
+/** Why the first source stopped a report. Key of the text under `reportsStart.stopped`. */
+export const stopReason = (entity: GuideEntity, error: { code?: string; message?: string }): string => {
+    const said = `${error.code ?? ''} ${error.message ?? ''}`;
+    if (OWNER_MISMATCH.test(said)) return 'owner';
+    if (NO_RECORD.test(said)) return entity;
+    return error.code === 'MissingParameter' ? 'details' : 'source';
 };

@@ -1393,6 +1393,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "S'exécute en arrière-plan. Vous pouvez fermer cet onglet ; le lot continue.",
         "runModeSyncHint": "Cet onglet appelle chaque endpoint. Le fermer arrête le lot.",
+        "runModeOnlyThisTab": "Cette recherche obtient le document du propriétaire à partir de la plaque, ce qui ne fonctionne qu’avec cet onglet ouvert.",
         "saving": "Enregistrement...",
         "next": "Suivant",
         "selectEndpoints": "Sélectionner les points de terminaison",
@@ -6265,12 +6266,12 @@
             "approvedHere": "Vous avez approuvé cette inscription",
             "declinedHere": "Vous avez refusé cette inscription",
             "sent": "Envoyé {{when}}",
-            "sealsCount": "{{done}} sceaux sur {{total}} sont en place.",
+            "sealsCount": "{{done}} vérifications réussies sur {{total}}",
             "faceMatches": "Le visage correspond à la photo du document ({{score}} %).",
             "seeBackground": "Voir la réponse de chaque source",
             "onlyOne": "Seul ce point est à vérifier. Tout le reste est validé.",
             "also": "À regarder aussi :",
-            "noReason": "Aucun motivo n’a été enregistré. Parcourez toutes les vérifications avant de décider.",
+            "noReason": "Aucun motif n’a été enregistré. Parcourez toutes les vérifications avant de décider.",
             "field": "Champ",
             "typed": "Saisi dans le formulaire",
             "read": "Lu sur le document",
@@ -8828,9 +8829,9 @@
             "featureCodes": "Codes de fonctionnalité"
         },
         "filterCountry": "Country",
-        "filterCountryAll": "All countries",
+        "filterCountryAll": "Tous les pays",
         "filterCostCenter": "Cost center",
-        "filterCostCenterAll": "All cost centers"
+        "filterCostCenterAll": "Tous les centres de coûts"
     },
     "addCredits": {
         "title": "Ajouter des crédits",
@@ -16439,6 +16440,8 @@
             "PEP": "Permis spécial de séjour (PEP)",
             "PPT": "Permis de protection temporaire (PPT)"
         },
+        "issueDate": "Date de délivrance (facultatif)",
+        "issueDateHint": "Avec elle, le rapport vérifie aussi les mesures correctives de la police (RNMC).",
         "oneSource": "1 source",
         "sources": "{{count}} sources",
         "get": "Obtenir le rapport pour {{price}}",
@@ -16451,6 +16454,21 @@
         "sampleFailed": "L’exemple n’a pas pu être chargé. Fermez-le et réessayez.",
         "close": "Fermer",
         "missing": "Remplissez le champ vide pour obtenir le rapport.",
+        "wrong": {
+            "plate": "Cette plaque n’est pas correcte. Une voiture a 3 lettres et 3 chiffres, une moto 3 lettres, 2 chiffres et une lettre.",
+            "number": "Ce numéro de document n’est pas correct. Vérifiez-le et réessayez.",
+            "dni": "Un DNI a 8 chiffres.",
+            "residentCard": "Une carte de résident étranger a 9 caractères.",
+            "date": "Cette date n’est pas correcte. Vérifiez-la et réessayez."
+        },
+        "stopped": {
+            "vehicle": "Aucun véhicule n’a été trouvé avec ces données : les autres sources n’ont été ni consultées ni facturées. Vérifiez-les et réessayez.",
+            "citizen": "Personne n’a été trouvé avec ce document : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le et réessayez.",
+            "company": "Aucune entreprise n’a été trouvée avec cet identifiant fiscal : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le et réessayez.",
+            "owner": "Ce document n’est pas celui du propriétaire actuel : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le, ou demandez le rapport Complet, qui n’a besoin que de la plaque.",
+            "source": "Le registre officiel ne répond pas : les autres sources n’ont été ni consultées ni facturées. Réessayez dans quelques minutes.",
+            "details": "Le registre officiel n’accepte pas ces données telles qu’elles sont écrites : les autres sources n’ont été ni consultées ni facturées. Vérifiez-les et réessayez."
+        },
         "credits": "Il vous manque {{amount}} de crédits pour ce rapport.",
         "addCredits": "Ajouter des crédits",
         "newPrice": "Le prix de ce rapport est maintenant de {{amount}}. Appuyez de nouveau sur le bouton pour l’accepter.",
@@ -16495,7 +16513,7 @@
             "co_citizen_full": "Pour la conformité : ajoute sanctions, fonctions publiques et presse",
             "co_vehicle_basic": "Le registre officiel RUNT",
             "co_vehicle_standard": "Amendes, accidents, sinistres et valeur",
-            "co_vehicle_full": "Tout le Standard, plus les anciens propriétaires",
+            "co_vehicle_full": "Avec la plaque seule : tout le Standard, plus les anciens propriétaires",
             "co_company_basic": "Numéro fiscal et raison sociale à la DIAN",
             "co_company_standard": "Pour les nouveaux fournisseurs : facturation et dettes publiques",
             "co_company_full": "Pour la conformité : ajoute trois autorités de contrôle",
@@ -16513,7 +16531,7 @@
             "judicial_disciplinary": "Dossiers judiciaires et disciplinaires",
             "financial_risk": "Débiteurs de l’État",
             "labor_social": "Assurance santé",
-            "compliance_local": "Prison, presse et contrats publics",
+            "compliance_local": "Prison, fonctions publiques, actualités et contrats publics",
             "pep_screening": "Fonctions publiques et presse",
             "politically_exposed": "Fonctions publiques",
             "global_sanctions_core": "Sanctions : OFAC, ONU, UE, Royaume-Uni, Interpol",
@@ -16533,7 +16551,11 @@
             "inspection_capture": "Contrôle technique et ordres de saisie",
             "background": "Antécédents et registres officiels",
             "watchlists_media": "Listes de surveillance et presse",
-            "other": "Autres sources"
+            "other": "Autres sources",
+            "corrective_measures": "Mesures correctives de la police (RNMC)",
+            "disciplinary": "Antécédents disciplinaires et fiscaux",
+            "positions_news_contracts": "Fonctions publiques, actualités et contrats publics",
+            "news": "Actualités sur la personne"
         }
     },
     "scanResult": {
@@ -16677,7 +16699,7 @@
             "open": "À vérifier"
         },
         "side": {
-            "count": "{{done}} sceaux sur {{total}} sont en place",
+            "count": "{{done}} vérifications réussies sur {{total}}",
             "chosen": "C’est le document choisi.",
             "notThere": "Les données viennent d’un document, mais l’original n’était pas là.",
             "doubt": "Ne vous fiez pas à ces données avant d’avoir vu l’original.",
@@ -16899,12 +16921,10 @@
         }
     },
     "requestHistory": {
-        "title": "Historique des requêtes",
         "sub30": "Ce que votre équipe a demandé ces 30 derniers jours, et le coût de chaque réponse.",
         "sub": "Ce que votre équipe a demandé, et le coût de chaque réponse.",
         "figures": {
-            "label": "Afficher",
-            "all": "Toutes",
+            "all": "Requêtes",
             "success": "Avec réponse",
             "failed": "Échouées",
             "cost": "Coût"
@@ -16923,19 +16943,15 @@
         },
         "from": "Du",
         "to": "Au",
-        "filters": "Filtres",
         "filter": {
-            "status": "Résultat",
             "service": "Service",
             "country": "Pays",
             "costCenter": "Centre de coûts",
             "team": "Équipe",
-            "any": "Tous",
+            "any": "Toutes",
             "pending": "Sans réponse enregistrée",
             "clear": "Effacer les filtres"
         },
-        "download": "Télécharger",
-        "downloading": "Téléchargement",
         "day": {
             "today": "Aujourd’hui",
             "yesterday": "Hier"
@@ -16997,8 +17013,6 @@
         "someTime": "un moment",
         "asked": "Ce que vous avez demandé",
         "cameBack": "Ce qui est revenu",
-        "cost": "Ce que cela a coûté",
-        "credits": "Crédits",
         "gone": "La réponse n’est plus enregistrée.",
         "detailFailed": "La réponse n’a pas pu être chargée.",
         "notCharged": "Non débité",
@@ -17006,17 +17020,11 @@
         "exampleText": "Un exemple du mode Sandbox. Aucun crédit n’a été utilisé.",
         "again": "Demander à nouveau",
         "tryAgain": "Réessayer",
-        "full": "Voir la réponse complète",
+        "full": "Réponse complète",
         "short": "Voir moins",
-        "onlyFailed": "Seulement les échecs de ce service",
-        "api": "Pour l’API :",
+        "onlyFailed": "Seulement ses échecs",
         "copy": "Copier",
         "copied": "Copié",
-        "service": {
-            "title": "Ce service ({{period}})",
-            "requests": "Requêtes",
-            "failed": "Échouées"
-        },
         "records": {
             "none": "Aucun",
             "one": "1 enregistrement",
@@ -17026,12 +17034,6 @@
         "no": "Non",
         "more": "Voir plus",
         "services": "Services les plus utilisés",
-        "failedCount": "{{count}} en échec",
-        "x402": {
-            "title": "Payées avec des crédits.",
-            "text": "Les requêtes payées depuis un portefeuille (x402) ont leur propre liste.",
-            "link": "Les voir"
-        },
         "loading": "Chargement des requêtes",
         "loadFailed": "Les requêtes n’ont pas pu être chargées",
         "loadFailedText": "Vérifiez votre connexion et réessayez.",
@@ -17060,6 +17062,16 @@
             "city": "Ville",
             "status": "Statut",
             "photo": "Photo"
-        }
+        },
+        "status": {
+            "success": "Répondue",
+            "failed": "Échouée",
+            "pending": "Sans réponse"
+        },
+        "searched": "Recherché",
+        "time": "Heure",
+        "requests": "Requêtes",
+        "range": "{{shown}} sur {{total}}",
+        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période."
     }
 }

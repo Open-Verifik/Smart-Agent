@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { forkJoin, map, of, switchMap, type Observable } from 'rxjs';
 import { SmartScanService } from '../../smart-scan.service';
 import type { DocumentType, PromptTemplate } from '../../smart-scan.types';
@@ -40,13 +40,14 @@ type Problem = '' | 'nameNeeded' | 'fieldNeeded' | 'saveFailed';
 @Component({
     selector: 'template-version',
     standalone: true,
-    imports: [CopyCodeComponent, DesignSwitchComponent, DocumentSampleComponent, TranslocoPipe],
+    imports: [CopyCodeComponent, DocumentSampleComponent, PageHeadComponent, TranslocoPipe],
     templateUrl: './template-version.component.html',
     styleUrls: [
-        '../../../../../core/screen-design/list-and-panel.scss',
+        '../../../../../core/screen-design/admin-look.scss',
         './template-version.component.scss',
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'block w-full min-h-screen bg-stone-50 dark:bg-gray-950' },
 })
 export class TemplateVersionComponent {
     private readonly _scans = inject(SmartScanService);

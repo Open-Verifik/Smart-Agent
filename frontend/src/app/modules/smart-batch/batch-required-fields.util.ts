@@ -202,6 +202,7 @@ export const prepareStepsForRun = (
         const mode = queryModeForBatchStep(step, config);
         const chained: Record<string, string> = {};
         const featureId = featureIdOf(step);
+        const primary = Boolean(featureId) && graph?.primary === featureId;
         if (graph && featureId) {
             const nodeId =
                 graph.nodes.find((node) => node.id === featureId || node.feature?._id === featureId)?.id ??
@@ -222,6 +223,7 @@ export const prepareStepsForRun = (
         return {
             ...step,
             ...(mode ? { queryMode: mode } : {}),
+            ...(primary ? { primary } : {}),
             parameterDefaults: { ...(step.parameterDefaults ?? {}), ...chained },
         };
     });
