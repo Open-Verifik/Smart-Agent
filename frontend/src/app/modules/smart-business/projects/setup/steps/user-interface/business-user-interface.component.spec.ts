@@ -59,6 +59,37 @@ describe('BusinessUserInterfaceComponent', () => {
         expect(applyPresetSpy).toHaveBeenCalledWith('d', component.brandingGroup);
     });
 
+    it('moves a project to the company file and back, without losing a color of its own', () => {
+        const button = () => component.brandingGroup.get('buttonColor')?.value;
+        const client = () => component.onboardingSettingsGroup.get('enrollmentClient')?.value;
+
+        component.ngOnInit();
+        component.selectStyle('d');
+        component.chooseDesign(true);
+        expect([component.isCompanyFile, client(), button()]).toEqual([true, 'v4', '#2642ff']);
+
+        component.chooseDesign(false);
+        expect([component.isCompanyFile, client(), button()]).toEqual([false, 'v2', '#1c6cff']);
+
+        component.brandingGroup.get('buttonColor')?.setValue('#e11d48');
+        component.chooseDesign(true);
+        component.chooseDesign(false);
+        expect(button()).toBe('#e11d48');
+    });
+
+    it('keeps the text on the one color of the company file readable', () => {
+        component.ngOnInit();
+        component.chooseDesign(true);
+
+        const textOn = (color: string) => {
+            component.brandingGroup.get('buttonColor')?.setValue(color);
+            return component.brandingGroup.get('buttonTextColor')?.value;
+        };
+
+        expect(textOn('#ffd23f')).not.toBe('#ffffff');
+        expect(textOn('#0b3d2e')).toBe('#ffffff');
+    });
+
     it('should return localized name and description for a style', () => {
         const style = component.styles[0]; // Bosque / Forest
         expect(component.styleName(style)).toBe('Bosque');

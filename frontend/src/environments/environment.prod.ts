@@ -75,6 +75,10 @@ export const environment = {
     get smartEnrollV4Available(): boolean {
         return isStaging() || isSandbox();
     },
+    /** The new pages where a company verifies. Production doesn't host them yet. */
+    get companyFileAvailable(): boolean {
+        return isStaging() || isSandbox();
+    },
     /** Shows the switch between today's design and a new one. Never where customers are. */
     get designSwitchAvailable(): boolean {
         return isStaging() || isSandbox();

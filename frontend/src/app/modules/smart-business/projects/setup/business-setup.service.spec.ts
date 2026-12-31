@@ -94,7 +94,9 @@ describe('BusinessSetupService', () => {
         expect(flow.target).toBe('business');
         expect(flow.type).toBe('onboarding');
         expect(flow.onboardingSettings?.verifyStyle).toBe('a');
-        expect(flow.onboardingSettings?.enrollmentClient).toBe('v2');
+        // A new project starts with the company file, in its own blue.
+        expect(flow.onboardingSettings?.enrollmentClient).toBe('v4');
+        expect(proj.branding.buttonColor).toBe('#2642ff');
 
         // Corporate Docs defaults
         expect(flow.corporateDocs?.officialRegistryChecks.dian).toBe(true);
@@ -105,6 +107,17 @@ describe('BusinessSetupService', () => {
         expect(flow.representativesPolicy?.uboOwnershipThreshold).toBe(25);
         expect(flow.representativesPolicy?.requireLiveness).toBe(true);
         expect(flow.representativesPolicy?.requireDocumentScan).toBe(true);
+    });
+
+    it('gives the company file its blue only when nobody chose a color', () => {
+        const colorAfter = (buttonColor: string) => {
+            const branding = new FormGroup({ buttonColor: new FormControl(buttonColor), buttonTextColor: new FormControl('#111111') });
+            service.applyCompanyFileColor(branding);
+            return branding.value.buttonColor;
+        };
+
+        expect(['#9fe870', '#0D111B', ''].map(colorAfter)).toEqual(['#2642ff', '#2642ff', '#2642ff']);
+        expect(colorAfter('#e11d48')).toBe('#e11d48');
     });
 
     it('fails when the project settings are not saved, instead of saying that they were', () => {

@@ -1,0 +1,104 @@
+:host {
+    display: block;
+}
+
+.file {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    font-family: 'Inter var', Inter, system-ui, sans-serif;
+    fill: #0c0a08;
+}
+
+.file__tab {
+    font-size: 13.5px;
+    font-weight: 700;
+    fill: #333a50;
+}
+
+.file__tab--small {
+    font-size: 12px;
+}
+
+.file__name {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1.4px;
+}
+
+.file__label {
+    font-size: 13px;
+    font-weight: 500;
+    fill: #5b6480;
+}
+
+.file__value {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.file__sheet {
+    animation: company-sheet 0.5s ease-out both;
+}
+
+.file__seal-shape {
+    fill: #f4f5fb;
+    stroke: #8b93ad;
+    stroke-dasharray: 2.8 2.8;
+    stroke-width: 1.2;
+}
+
+.file__seal-icon {
+    fill: none;
+    stroke: #4f5874;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.9;
+}
+
+.file__seal.is-done {
+    animation: company-stamp 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+
+    .file__seal-shape {
+        fill: #297a3a;
+        stroke: none;
+    }
+
+    .file__seal-icon {
+        stroke: #fff;
+        stroke-width: 2.8;
+    }
+}
+
+.file__seal-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    text-anchor: middle;
+    fill: #4f5874;
+
+    &.is-done {
+        font-weight: 700;
+        fill: #1f6430;
+    }
+}
+
+@keyframes company-stamp {
+    from {
+        opacity: 0;
+        transform: scale(1.9) rotate(-14deg);
+    }
+}
+
+@keyframes company-sheet {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .file__sheet,
+    .file__seal.is-done {
+        animation: none;
+    }
+}
