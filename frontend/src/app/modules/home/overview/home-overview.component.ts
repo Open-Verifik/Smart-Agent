@@ -4,14 +4,12 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    effect,
     ElementRef,
     inject,
     Injector,
     input,
     signal,
     type TemplateRef,
-    untracked,
     viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -22,27 +20,29 @@ import type { UsageTotals } from '../home.service';
 import { HomeOverviewService } from './home-overview.service';
 import { isRecentAccount, lastTouched, waitedFor, type RecentItem } from './home-overview.util';
 
-export type HomeNews = 'smartAccess' | 'humanId' | 'billing';
-
-export interface HomeOffer {
-    titleKey: string;
-    multiplier?: number;
-    expiresAt: string;
-}
-
 /** What the top of the page says. `plain` is only a greeting: nobody waits, or it isn't known. */
 export type HomeMoment = 'loading' | 'waiting' | 'clear' | 'first' | 'plain';
 
-type Panel = 'charts' | 'tools' | 'news';
+type Panel = 'charts' | 'tools';
+
+const CLOSED_KEY = 'verifik_home_closed';
 
 const LOW_CREDITS = 25;
-const FREE_SIGN_INS = 50_000;
 
 const signedInUserId = (): string => {
     try {
         return JSON.parse(localStorage.getItem('verifik_account') ?? '{}')?._id ?? '';
     } catch {
         return '';
+    }
+};
+
+const savedClosed = (): ReadonlySet<Panel> => {
+    try {
+        const saved: unknown = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]');
+        return new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+        return new Set();
     }
 };
 
@@ -67,10 +67,10 @@ export class HomeOverviewComponent {
     readonly stats = input<UsageTotals | null | undefined>(undefined);
     readonly accountCreatedAt = input<string | null>(null);
     readonly openTickets = input(0);
-    readonly offer = input<HomeOffer | null>(null);
-    readonly news = input<HomeNews | null>(null);
 
-    /** Bigger parts of the page. Charts, tools and news open in place when they are asked for. */
+    /** Bigger parts of the page. */
+    readonly focusPanel = input<TemplateRef<unknown> | null>(null);
+    readonly offersPanel = input<TemplateRef<unknown> | null>(null);
     readonly verificationPanel = input<TemplateRef<unknown> | null>(null);
     readonly questsPanel = input<TemplateRef<unknown> | null>(null);
     readonly chartsPanel = input.required<TemplateRef<unknown>>();
@@ -93,8 +93,6 @@ export class HomeOverviewComponent {
     /** `undefined` while a call is on its way. */
     readonly waiting = toSignal(this._overview.waiting());
     readonly recent = toSignal(this._overview.recent(signedInUserId()));
-
-    readonly freeSignIns = FREE_SIGN_INS;
 
     readonly moment = computed<HomeMoment>(() => {
         const waiting = this.waiting();
@@ -131,64 +129,36 @@ export class HomeOverviewComponent {
     );
     readonly lowCredits = computed(() => (this.credits() ?? LOW_CREDITS) < LOW_CREDITS);
 
-    readonly offerEnds = computed(() => {
-        const ends = Date.parse(this.offer()?.expiresAt ?? '');
-        return Number.isNaN(ends)
-            ? ''
-            : new Intl.DateTimeFormat(this.lang(), { dateStyle: 'medium' }).format(ends);
-    });
-
-    private readonly _open = signal<ReadonlySet<Panel>>(new Set());
+    /** The charts and the tools are on the page until someone hides them, and stay as they were left. */
+    private readonly _closed = signal<ReadonlySet<Panel>>(savedClosed());
     private readonly _charts = viewChild<ElementRef<HTMLElement>>('charts');
-    private readonly _chartsLink = viewChild<ElementRef<HTMLElement>>('chartsLink');
-    private readonly _tools = viewChild<ElementRef<HTMLElement>>('tools');
-    private readonly _toolsLink = viewChild<ElementRef<HTMLElement>>('toolsLink');
-
-    constructor() {
-        // Closing a piece of news brings the next one: as a line, not opened up.
-        effect(() => {
-            this.news();
-            untracked(() => this._close('news'));
-        });
-    }
 
     isOpen(panel: Panel): boolean {
-        return this._open().has(panel);
+        return !this._closed().has(panel);
     }
 
     toggle(panel: Panel): void {
-        this._open.update((open) => {
-            const next = new Set(open);
+        this._closed.update((closed) => {
+            const next = new Set(closed);
             if (!next.delete(panel)) next.add(panel);
             return next;
         });
-        // The news opens right below its line. The others open further down, so the page goes there.
-        if (panel !== 'news') this._goTo(panel, this.isOpen(panel));
+        localStorage.setItem(CLOSED_KEY, JSON.stringify([...this._closed()]));
     }
 
-    /** To what was opened, or back to the link that opened it. */
-    private _goTo(panel: 'charts' | 'tools', opened: boolean): void {
+    /** From the figures, further up: the page goes to the charts, or nothing seems to happen. */
+    showCharts(): void {
+        this.toggle('charts');
         afterNextRender(
             () => {
-                const [content, link] =
-                    panel === 'charts'
-                        ? [this._charts(), this._chartsLink()]
-                        : [this._tools(), this._toolsLink()];
-                const target = (opened ? content : link)?.nativeElement;
+                const target = this._charts()?.nativeElement;
                 if (!target) return;
                 target.focus({ preventScroll: true });
                 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-                target.scrollIntoView({
-                    behavior: still ? 'auto' : 'smooth',
-                    block: opened ? 'start' : 'center',
-                });
+                target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
             },
             { injector: this._injector }
         );
-    }
-
-    private _close(panel: Panel): void {
-        this._open.update((open) => new Set([...open].filter((one) => one !== panel)));
     }
 
     touched(item: RecentItem): string {
