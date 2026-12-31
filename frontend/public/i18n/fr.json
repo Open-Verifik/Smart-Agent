@@ -3275,6 +3275,10 @@
                 "title": "Vous êtes en mode Sandbox",
                 "text": "Les résultats sont simulés et gratuits. Passez en production pour obtenir de vrais résultats."
             },
+            "noCredits": {
+                "title": "Ajoutez des crédits pour commencer",
+                "text": "La production utilise de vrais crédits et votre solde est vide."
+            },
             "limited": {
                 "title": "Vous êtes en production",
                 "text": "Tous les services sont ouverts. Vérifiez votre identité pour supprimer les limites."

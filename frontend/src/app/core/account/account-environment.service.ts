@@ -44,6 +44,11 @@ export class AccountEnvironmentService {
         () => this.showVerifyStrip() && this.access() !== null && !this.access()?.verified
     );
 
+    /** The server refuses payments until this account verifies, so purchase offers would lead nowhere. */
+    readonly purchasesOnHold = computed(
+        () => this.access()?.level === 'verification_required'
+    );
+
     private _kybLoadedForClientId: string | null = null;
 
     /**
