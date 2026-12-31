@@ -39,6 +39,9 @@ export class AccountEnvironmentService {
     /** Level, limits and usage from the server. Null while loading and on servers without this feature. */
     readonly access = signal<AccountAccess | null>(null);
 
+    /** True once the server answered, or failed to, so pages can wait for the level before asking for anything. */
+    readonly accessChecked = signal(false);
+
     /** The three steps (test, live with limits, no limits) replace the older KYC strip once the server sends them. */
     readonly showAccessStrip = computed(
         () => this.showVerifyStrip() && this.access() !== null && !this.access()?.verified
@@ -164,6 +167,7 @@ export class AccountEnvironmentService {
                 this.sessionHydrated.set(false);
                 this.kybStatus.set(null);
                 this.access.set(null);
+                this.accessChecked.set(false);
                 this._kybLoadedForClientId = null;
             }
             this._refreshAuthState();
@@ -185,6 +189,7 @@ export class AccountEnvironmentService {
             this.sessionHydrated.set(false);
             this.kybStatus.set(null);
             this.access.set(null);
+            this.accessChecked.set(false);
             this._kybLoadedForClientId = null;
             this._refreshAuthState();
         });
@@ -267,7 +272,8 @@ export class AccountEnvironmentService {
             .sendRequest('get', `${environment.apiUrl}/v2/account-access`)
             .pipe(
                 take(1),
-                catchError(() => of(null))
+                catchError(() => of(null)),
+                finalize(() => this.accessChecked.set(true))
             )
             .subscribe((response) => {
                 if (!response?.data?.level) return;

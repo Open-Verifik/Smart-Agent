@@ -3582,6 +3582,11 @@
                 "title": "Add credits to start",
                 "text": "Production uses real credits and your balance is empty."
             },
+            "verifyToBuyCta": "Verify identity to buy credits",
+            "pendingRequired": {
+                "title": "We're reviewing your verification",
+                "text": "We'll email you when it's done. Payments and live requests stay on hold until then."
+            },
             "limited": {
                 "title": "You're in Production",
                 "text": "Every service is open. Verify your identity to remove the limits."
@@ -3596,7 +3601,7 @@
             },
             "required": {
                 "title": "Verify your identity to continue",
-                "text": "We need to confirm who owns this account before live requests and payments."
+                "text": "Payments and live requests are on hold. As a security check, we need to confirm who owns this account."
             },
             "pending": {
                 "title": "We're reviewing your verification",

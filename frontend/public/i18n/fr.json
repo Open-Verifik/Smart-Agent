@@ -3279,6 +3279,11 @@
                 "title": "Ajoutez des crédits pour commencer",
                 "text": "La production utilise de vrais crédits et votre solde est vide."
             },
+            "verifyToBuyCta": "Vérifier l'identité pour acheter",
+            "pendingRequired": {
+                "title": "Nous examinons votre vérification",
+                "text": "Nous vous écrirons dès qu'elle sera terminée. Les paiements et les requêtes réelles restent en pause d'ici là."
+            },
             "limited": {
                 "title": "Vous êtes en production",
                 "text": "Tous les services sont ouverts. Vérifiez votre identité pour supprimer les limites."
@@ -3293,7 +3298,7 @@
             },
             "required": {
                 "title": "Vérifiez votre identité pour continuer",
-                "text": "Nous devons confirmer qui est titulaire du compte avant les requêtes réelles et les paiements."
+                "text": "Les paiements et les requêtes réelles sont en pause. Par sécurité, nous devons confirmer qui est titulaire du compte."
             },
             "pending": {
                 "title": "Nous examinons votre vérification",
