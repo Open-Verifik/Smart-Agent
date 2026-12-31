@@ -350,8 +350,10 @@
                         </div>
 
                         @if (previewViews().length > 0) {
-                            <aside class="xl:sticky xl:top-6 xl:self-start xl:max-h-[calc(100vh-3rem)]">
+                            <!-- From the xl size on it stands beside the settings and stays in the window, never taller than it -->
+                            <aside followWindow class="xl:sticky xl:top-6 xl:flex xl:max-h-[calc(100vh-3rem)] xl:flex-col xl:self-start">
                                 <smart-enroll-preview
+                                    class="block xl:flex xl:min-h-0 xl:flex-col"
                                     [branding]="brandingValue()"
                                     [form]="form"
                                     [view]="previewViews()"

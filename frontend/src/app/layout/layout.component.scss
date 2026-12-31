@@ -28,4 +28,12 @@ layout {
             overflow: hidden;
         }
     }
+
+    /* A wrapper that hides its overflow is what "sticky" sticks to, and these never scroll: the page does. Clipping looks
+       the same and lets a column marked with "follows-window" stay in the window. Tailwind's classes are !important. */
+    @media (min-width: 1440px) {
+        .overflow-hidden:has(.follows-window) {
+            overflow: clip !important;
+        }
+    }
 }

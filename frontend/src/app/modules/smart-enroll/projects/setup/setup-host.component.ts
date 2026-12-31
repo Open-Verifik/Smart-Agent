@@ -46,6 +46,7 @@ import { DEFAULT_PHONE_COUNTRY_CODE } from 'app/core/constants/phone-country-cod
 import { CountryService } from 'app/core/services/country.service';
 
 import { SetupBreadcrumbsComponent } from './breadcrumbs/breadcrumbs.component';
+import { FollowWindowDirective } from './preview/follow-window.directive';
 import { SmartEnrollPreviewComponent } from './preview/smart-enroll-preview.component';
 import { SetupFormFactory } from './setup-form.factory';
 import { PreviewView, SetupService } from './setup.service';
@@ -132,6 +133,7 @@ const V3_SIGNUP_FORM_KEYS_BUSINESS = [
         SetupLivenessComponent,
         SetupIntegrationsComponent,
         SetupUserInterfaceComponent,
+        FollowWindowDirective,
         SmartEnrollPreviewComponent,
         FlowCostSummaryComponent,
     ],
