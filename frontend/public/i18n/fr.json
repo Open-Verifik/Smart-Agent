@@ -16605,7 +16605,8 @@
             "uncheckable": "Le document a été lu",
             "almost": "C’est l’original, mais une vérification reste ouverte",
             "passed": "Ce document a réussi les {{total}} vérifications",
-            "passedPaper": "Ce document a réussi les {{total}} vérifications"
+            "passedPaper": "Ce document a réussi les {{total}} vérifications",
+            "checkUnloaded": "Le résultat du contrôle n’a pas pu être chargé"
         },
         "text": {
             "notChosen": "Vous avez choisi « {{document}} », et la photo n’en montre pas.",
@@ -16633,7 +16634,8 @@
             "almostBarcode": "Le code-barres n’a pas pu être lu et n’a donc pas été comparé au recto.",
             "almostRegistry": "Le registre officiel n’a donné aucun résultat.",
             "passed": "C’est le document choisi, et c’est l’original.",
-            "passedBarcode": "C’est l’original, et son code-barres dit la même chose que le recto."
+            "passedBarcode": "C’est l’original, et son code-barres dit la même chose que le recto.",
+            "checkUnloaded": "Rechargez la page pour réessayer. Le reste du scan est ci-dessous."
         },
         "action": {
             "again": "Scanner à nouveau",
@@ -16665,27 +16667,17 @@
             "shine": "Sans reflet",
             "shineText": "Inclinez-le jusqu’à tout pouvoir lire"
         },
-        "looked": {
-            "title": "Ce que nous avons cherché",
-            "found": "Trouvé",
-            "clear": "Non trouvé",
-            "skipped": "Non vérifié",
-            "screen": "Un écran",
-            "copy": "Une copie imprimée",
-            "face": "Un visage remplacé",
-            "edited": "Une image modifiée",
-            "screenText": "La photo porte des traces d’écran, comme les pixels ou le bord.",
-            "copyText": "La photo porte des traces de papier ou d’encre, pas d’un original.",
-            "faceText": "La photo de la personne ne s’accorde pas avec le reste du document.",
-            "editedText": "Certaines lettres ou zones ne correspondent pas au reste de l’image."
-        },
         "data": {
             "title": "Ce que dit le document",
             "titlePaper": "Ce que dit le document",
             "copy": "Tout copier",
             "copied": "Copié",
             "barcode": "Le code-barres indique {{value}}",
-            "empty": "Aucune donnée n’est enregistrée avec ce scan."
+            "empty": "Aucune donnée n’est enregistrée avec ce scan.",
+            "unread": "Non lu",
+            "front": "Au recto",
+            "back": "Au verso",
+            "other": "Lu aussi"
         },
         "field": {
             "name": "Nom",
@@ -16731,20 +16723,11 @@
         },
         "row": {
             "close": "Masquer",
-            "data": {
-                "action": "Voir les données"
-            },
             "note": {
                 "title": "Ce que le lecteur a noté"
             },
-            "checks": {
-                "title": "Toutes les vérifications",
-                "text": "scores, seuils et alertes.",
-                "action": "Voir le détail"
-            },
             "registry": {
-                "title": "Registre officiel",
-                "text": "la réponse de la source."
+                "title": "Registre officiel"
             },
             "dev": {
                 "title": "Pour les développeurs",
@@ -16765,7 +16748,36 @@
                 "action": "Supprimer",
                 "photos": "Supprimer seulement les photos",
                 "all": "Supprimer tout le scan"
+            },
+            "signUp": {
+                "title": "Inscription",
+                "text": "cette photo vient d’une inscription SmartEnroll.",
+                "action": "Voir l’inscription"
             }
+        },
+        "about": {
+            "title": "À propos de ce scan",
+            "chosen": "Vous avez choisi",
+            "seen": "La photo montre",
+            "seenAs": "{{document}} (sûr à {{percent}} %)",
+            "unknown": "Un document que nous ne reconnaissons pas",
+            "notCompared": "Non comparé à votre choix",
+            "number": "Numéro du document",
+            "status": "Statut",
+            "registry": "Registre officiel",
+            "registry_completed": "A répondu",
+            "registry_failed": "N’a donné aucun résultat",
+            "registry_skipped": "Ignoré",
+            "registry_none": "Non consulté",
+            "photos": "Photos",
+            "twoPhotos": "Recto et verso",
+            "onePhoto": "Une photo",
+            "backMissing": "Recto seulement, il manque le verso",
+            "method": "Lu avec",
+            "template": "Champs",
+            "yours": "Les vôtres",
+            "verifik": "Ceux de Verifik",
+            "cost": "Coût"
         }
     },
     "templateCatalog": {

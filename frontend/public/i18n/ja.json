@@ -16605,7 +16605,8 @@
             "uncheckable": "書類を読み取りました",
             "almost": "本物ですが、未完了の確認があります",
             "passed": "{{total}}つの確認にすべて合格しました",
-            "passedPaper": "{{total}}つの確認にすべて合格しました"
+            "passedPaper": "{{total}}つの確認にすべて合格しました",
+            "checkUnloaded": "チェックの結果を読み込めませんでした"
         },
         "text": {
             "notChosen": "選んだのは「{{document}}」ですが、写真には写っていません。",
@@ -16633,7 +16634,8 @@
             "almostBarcode": "バーコードを読み取れなかったため、表面と比べていません。",
             "almostRegistry": "公的な登録からは結果が得られませんでした。",
             "passed": "選んだ書類で、本物です。",
-            "passedBarcode": "本物のカードで、バーコードの内容も表面と同じです。"
+            "passedBarcode": "本物のカードで、バーコードの内容も表面と同じです。",
+            "checkUnloaded": "ページを再読み込みしてください。スキャンのその他の情報は下にあります。"
         },
         "action": {
             "again": "もう一度スキャン",
@@ -16665,27 +16667,17 @@
             "shine": "反射なし",
             "shineText": "全部読めるまで傾けてください"
         },
-        "looked": {
-            "title": "調べたこと",
-            "found": "見つかりました",
-            "clear": "見つからず",
-            "skipped": "未確認",
-            "screen": "画面",
-            "copy": "印刷コピー",
-            "face": "顔写真の差し替え",
-            "edited": "加工された画像",
-            "screenText": "画素や縁など、画面の特徴が写っています。",
-            "copyText": "本物ではなく、紙やインクの特徴が写っています。",
-            "faceText": "顔写真が書類の他の部分となじんでいません。",
-            "editedText": "一部の文字や領域が画像の他の部分と合っていません。"
-        },
         "data": {
             "title": "身分証の内容",
             "titlePaper": "書類の内容",
             "copy": "すべてコピー",
             "copied": "コピーしました",
             "barcode": "バーコード：{{value}}",
-            "empty": "このスキャンにはデータが保存されていません。"
+            "empty": "このスキャンにはデータが保存されていません。",
+            "unread": "読み取れませんでした",
+            "front": "表面",
+            "back": "裏面",
+            "other": "その他の読み取り内容"
         },
         "field": {
             "name": "氏名",
@@ -16731,20 +16723,11 @@
         },
         "row": {
             "close": "閉じる",
-            "data": {
-                "action": "データを見る"
-            },
             "note": {
                 "title": "読み取り時のメモ"
             },
-            "checks": {
-                "title": "すべての確認",
-                "text": "スコア、基準値、警告",
-                "action": "詳細を見る"
-            },
             "registry": {
-                "title": "公的登録",
-                "text": "情報源の回答"
+                "title": "公的登録"
             },
             "dev": {
                 "title": "開発者向け",
@@ -16765,7 +16748,36 @@
                 "action": "削除",
                 "photos": "写真だけを削除",
                 "all": "スキャン全体を削除"
+            },
+            "signUp": {
+                "title": "登録",
+                "text": "この写真はSmartEnrollの登録のものです。",
+                "action": "登録を見る"
             }
+        },
+        "about": {
+            "title": "このスキャンについて",
+            "chosen": "選んだ書類",
+            "seen": "写真の書類",
+            "seenAs": "{{document}}（確度{{percent}}%）",
+            "unknown": "認識できない書類",
+            "notCompared": "選んだ書類と比較していません",
+            "number": "書類番号",
+            "status": "ステータス",
+            "registry": "公的登録",
+            "registry_completed": "回答あり",
+            "registry_failed": "結果なし",
+            "registry_skipped": "省略",
+            "registry_none": "未確認",
+            "photos": "写真",
+            "twoPhotos": "表面と裏面",
+            "onePhoto": "1枚",
+            "backMissing": "表面のみ（裏面がありません）",
+            "method": "読み取り方法",
+            "template": "項目",
+            "yours": "お客様の項目",
+            "verifik": "Verifikの項目",
+            "cost": "料金"
         }
     },
     "templateCatalog": {
