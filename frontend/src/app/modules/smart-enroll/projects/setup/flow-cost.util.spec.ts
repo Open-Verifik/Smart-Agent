@@ -55,16 +55,25 @@ describe('estimateFlowCost', () => {
                     informationVerification: true,
                     criminalHistoryVerification: true,
                     criminalHistoryVerificationEndpoints: ['a', 'b'],
-                    screening: true,
                 },
             },
             'payg'
         );
-        // 0.01 + 0.07 + 0.24 + 0.05 + 2 * 0.05 + 0.12 + 0.10 + 0.03
-        expect(estimate.total).toBe(0.72);
+        // 0.01 + 0.07 + 0.24 + 0.05 + 2 * 0.05 + 0.10 + 0.03
+        expect(estimate.total).toBe(0.6);
         expect(estimate.hasCarrierPricedItems).toBe(true);
         expect(estimate.items.find((item) => item.key === 'phoneOtp')?.unitPrice).toBeNull();
         expect(estimate.items.find((item) => item.key === 'backgroundCheck')?.amount).toBe(0.1);
+    });
+
+    it('adds nothing for the Database screening switch itself, only for the checks chosen under it', () => {
+        const documents = { screening: true, informationVerification: false, criminalHistoryVerification: false };
+        const extras = (chosen: Partial<typeof documents>) =>
+            estimateFlowCost({ ...coreKyc, documents: { ...documents, ...chosen } }, 'plus').items.slice(1, -2);
+
+        expect(extras({})).toEqual([]);
+        expect(extras({ informationVerification: true }).map(({ key, amount }) => [key, amount])).toEqual([['identityLookup', 0.05]]);
+        expect(extras({ criminalHistoryVerification: true }).map(({ key }) => key)).toEqual(['backgroundCheck']);
     });
 
     it('follows the background sources that were chosen', () => {
