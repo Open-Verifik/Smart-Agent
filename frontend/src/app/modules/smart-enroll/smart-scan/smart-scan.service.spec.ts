@@ -38,6 +38,16 @@ describe('scan list categories', () => {
         expect(service.scans().map(({ _id }) => _id)).toEqual(['3', '4']);
     });
 
+    it('includes the ID photos of sign-ups, but not in the business list', () => {
+        const { get, service } = setup(rows);
+        service.getScans().subscribe();
+        service.getScanSummary().subscribe();
+        service.getScans(1, 10, undefined, 'business').subscribe();
+
+        const methods = get.mock.calls.map(([, { params }]) => params['in_validationMethod'].includes('OCR'));
+        expect(methods).toEqual([true, true, false]);
+    });
+
     it('counts the same scans as the list shows', () => {
         const { get, service } = setup({});
         service.getScanSummary().subscribe();
