@@ -9182,7 +9182,8 @@
                 "documents": "身分証",
                 "humanId": "HumanID",
                 "vehicles": "車両",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "すべての確認"
             },
             "product": "製品",
             "noPlan": "プランなし",
@@ -9197,7 +9198,14 @@
             "access": {
                 "body": "どのプランでも、毎月{{people}}人まで無料でサインインできます。",
                 "link": "それ以上の料金"
-            }
+            },
+            "budget": "または毎月の予算",
+            "budgetPlan": "{{amount}}なら{{plan}}で最大{{checks}}件の確認ができます。",
+            "budgetNoPlan": "{{amount}}ならプランなしで{{checks}}件の確認ができます。",
+            "useMine": "自分の月{{checks}}件を使う",
+            "each": "1件{{price}}",
+            "payNow": "現在のお支払い",
+            "clear": "クリア"
         },
         "badge": "サブスクリプションプラン",
         "title": "プランを選択",
@@ -9339,6 +9347,24 @@
             "title": "請求情報が必要です",
             "message": "請求書の発行と支払い関連メールの送信のために、請求情報が必要です。登録前に請求情報を入力してください。",
             "cta": "請求情報へ移動"
+        },
+        "wallet": {
+            "badge": "クレジット",
+            "title": "クレジットの仕組み",
+            "balance": "利用可能な残高:",
+            "manage": "自動チャージとチャージを管理",
+            "topUp": "チャージまたは自動チャージを有効にする",
+            "planTitle": "プランのクレジット",
+            "planBody": "プランの料金はすべてクレジットとして戻ります。最初に使われ、請求期間ごとに更新されます。",
+            "extraTitle": "追加クレジット（12か月）",
+            "extraBody": "追加クレジットは12か月有効で、SmartCheck、SmartEnroll、SmartAccess、HumanID、SmartBusinessで使えます。",
+            "autoTitle": "自動チャージ",
+            "autoBody": "残高が少なくなっても、確認やAPIの呼び出しは止まりません。",
+            "autoLink": "ウォレットで設定",
+            "sandboxTitle": "サンドボックスモード",
+            "sandboxBody": "サンドボックスモードは常に$0.00です。クレジットを使う前に、すべてのAPI、登録、生体認証を試せます。",
+            "on": "オン",
+            "off": "オフ"
         }
     },
     "smartenroll": {
@@ -16503,24 +16529,6 @@
             "stopped": "停止",
             "failed": "失敗"
         },
-        "list": {
-            "title": "まとめて確認：",
-            "text": "表計算ファイルをアップロードすると、行ごとにこのレポートを取得できます。",
-            "action": "リストをアップロード"
-        },
-        "saved": {
-            "title": "保存した検索：",
-            "one": "もう一度使える情報源セットが1件。",
-            "text": "もう一度使える情報源セットが{{count}}件。",
-            "action": "見る"
-        },
-        "design": {
-            "title": "レポートのデザイン：",
-            "ready": "既製デザイン{{count}}種類。表示する内容を選べます。",
-            "logo": "ロゴを追加できます。",
-            "logoPrice": "ロゴの追加は1レポートにつき{{price}}です。",
-            "action": "デザインを見る"
-        },
         "about": {
             "co_citizen_basic": "住民登録上の氏名と身分証",
             "co_citizen_standard": "採用や賃貸に：警察、裁判、債務、健康保険",
@@ -16570,6 +16578,42 @@
             "disciplinary": "懲戒・財務責任の記録",
             "positions_news_contracts": "公職、ニュース、国との契約",
             "news": "本人に関するニュース"
+        },
+        "ways": {
+            "title": "ほかの始め方",
+            "own": "自分のレポートをデザイン",
+            "ownText": "1つ以上の国、人と車両をまとめて、独自のPDFデザインで作成できます。",
+            "scratch": "テンプレートを一から作成",
+            "scratchText": "サンプルデータでPDFをデザインします。照会も料金も発生しません。",
+            "sources": "情報源を自分で選ぶ",
+            "sourcesText": "1つ以上の国の、すべての情報源から選べます。",
+            "list": "リストをアップロード",
+            "listText": "スプレッドシートの各行について、このレポートを作成します。",
+            "saved": "保存した照会とバッチ",
+            "savedText": "情報源のセットを再実行し、結果の確認や編集ができます。",
+            "savedOne": "再実行できる情報源のセットが1件あります（結果付き）。",
+            "savedCount": "再実行できる情報源のセットが{{count}}件あります（結果付き）。",
+            "designs": "PDFテンプレート",
+            "designsText": "レポートデザインの確認、変更、作成ができます。",
+            "designsReady": "すぐ使えるものが{{count}}件あります。表示内容を選べます。",
+            "logo": "ロゴを追加できます。",
+            "logoPrice": "ロゴの追加は1レポートにつき{{price}}です。"
+        },
+        "all": "すべて見る",
+        "facts": {
+            "title": "全体の仕組み",
+            "lookup": {
+                "name": "照会は情報源のセットです",
+                "text": "一度選んだ情報源が順番にまとめて実行されます。設定として保存されます。"
+            },
+            "template": {
+                "name": "テンプレートはデザインです",
+                "text": "回答をPDFでどう見せるかを、自社ブランドで決めます。どの照会にも使えます。"
+            },
+            "many": {
+                "name": "1件でも数千件でも",
+                "text": "人、車両、会社を1件ずつ、またはCSVやExcelファイルでまとめて照会できます。"
+            }
         }
     },
     "scanResult": {
@@ -17115,6 +17159,7 @@
         "time": "時刻",
         "requests": "件数",
         "range": "{{total}}件中{{shown}}件",
-        "serviceFails": "このサービスはこの期間に{{requests}}回中{{failed}}回失敗しました。"
+        "serviceFails": "このサービスはこの期間に{{requests}}回中{{failed}}回失敗しました。",
+        "fullAsked": "リクエスト全体"
     }
 }

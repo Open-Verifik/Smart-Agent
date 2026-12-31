@@ -9182,7 +9182,8 @@
                 "documents": "Pièces d’identité",
                 "humanId": "HumanID",
                 "vehicles": "Véhicules",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Toutes les vérifications"
             },
             "product": "Produit",
             "noPlan": "Sans forfait",
@@ -9197,7 +9198,14 @@
             "access": {
                 "body": "{{people}} personnes se connectent gratuitement chaque mois, avec tous les forfaits.",
                 "link": "Prix au-delà"
-            }
+            },
+            "budget": "Ou ce que vous voulez dépenser par mois",
+            "budgetPlan": "{{amount}} couvrent jusqu’à {{checks}} vérifications avec {{plan}}.",
+            "budgetNoPlan": "{{amount}} couvrent {{checks}} vérifications sans forfait.",
+            "useMine": "Utiliser mes {{checks}} vérifications par mois",
+            "each": "{{price}} chacune",
+            "payNow": "Ce que vous payez aujourd’hui",
+            "clear": "Effacer"
         },
         "badge": "Plans d'abonnement",
         "title": "Choisissez votre plan",
@@ -9339,6 +9347,24 @@
             "title": "Détails de facturation requis",
             "message": "Nous avons besoin de vos informations de facturation pour émettre des factures et envoyer des e-mails liés aux paiements. Veuillez compléter vos détails de facturation avant de vous abonner.",
             "cta": "Aller aux Détails de Facturation"
+        },
+        "wallet": {
+            "badge": "Vos crédits",
+            "title": "Comment fonctionnent vos crédits",
+            "balance": "Solde disponible :",
+            "manage": "Gérer la recharge automatique et les recharges",
+            "topUp": "Recharger ou activer la recharge automatique",
+            "planTitle": "Crédits de votre forfait",
+            "planBody": "Tout ce que vous payez pour votre forfait revient sous forme de crédits. Ils sont utilisés en premier et renouvelés à chaque période de facturation.",
+            "extraTitle": "Crédits supplémentaires (12 mois)",
+            "extraBody": "Les crédits supplémentaires durent 12 mois et s’utilisent dans SmartCheck, SmartEnroll, SmartAccess, HumanID et SmartBusiness.",
+            "autoTitle": "Recharge automatique",
+            "autoBody": "Vos vérifications et appels d’API continuent quand le solde baisse.",
+            "autoLink": "Configurez-la dans votre portefeuille",
+            "sandboxTitle": "Mode sandbox",
+            "sandboxBody": "Le mode sandbox coûte toujours 0,00 $ : essayez chaque API, inscription et contrôle biométrique avant de dépenser des crédits.",
+            "on": "Activée",
+            "off": "Désactivée"
         }
     },
     "smartenroll": {
@@ -16503,24 +16529,6 @@
             "stopped": "Arrêté",
             "failed": "Échec"
         },
-        "list": {
-            "title": "Plusieurs à la fois :",
-            "text": "importez un tableur et obtenez ce rapport pour chaque ligne.",
-            "action": "Importer une liste"
-        },
-        "saved": {
-            "title": "Recherches enregistrées :",
-            "one": "1 ensemble de sources à relancer.",
-            "text": "{{count}} ensembles de sources à relancer.",
-            "action": "Les voir"
-        },
-        "design": {
-            "title": "Modèle de rapport :",
-            "ready": "{{count}} modèles prêts. Choisissez ce qu’il montre.",
-            "logo": "Vous pouvez ajouter votre logo.",
-            "logoPrice": "Votre logo coûte {{price}} de plus par rapport.",
-            "action": "Voir les modèles"
-        },
         "about": {
             "co_citizen_basic": "Nom et pièce d’identité à l’état civil",
             "co_citizen_standard": "Pour embaucher ou louer : police, tribunaux, dettes et santé",
@@ -16570,6 +16578,42 @@
             "disciplinary": "Antécédents disciplinaires et fiscaux",
             "positions_news_contracts": "Fonctions publiques, actualités et contrats publics",
             "news": "Actualités sur la personne"
+        },
+        "ways": {
+            "title": "Autres façons de commencer",
+            "own": "Concevoir votre propre rapport",
+            "ownText": "Un ou plusieurs pays, personnes et véhicules ensemble, et votre propre mise en page PDF.",
+            "scratch": "Créer un modèle à partir de zéro",
+            "scratchText": "Concevez le PDF avec des données d’exemple. Aucune recherche, aucun coût.",
+            "sources": "Choisir les sources",
+            "sourcesText": "Toutes nos sources, dans un ou plusieurs pays.",
+            "list": "Importer une liste",
+            "listText": "Une feuille de calcul, et ce rapport pour chacune de ses lignes.",
+            "saved": "Recherches enregistrées et lots",
+            "savedText": "Relancez un groupe de sources, consultez ses résultats et modifiez-le.",
+            "savedOne": "1 groupe de sources à relancer, avec ses résultats.",
+            "savedCount": "{{count}} groupes de sources à relancer, avec leurs résultats.",
+            "designs": "Modèles PDF",
+            "designsText": "Consultez, modifiez et créez des mises en page de rapport.",
+            "designsReady": "{{count}} prêts à l’emploi. Choisissez ce qu’ils affichent.",
+            "logo": "Vous pouvez ajouter votre logo.",
+            "logoPrice": "Votre logo coûte {{price}} de plus par rapport."
+        },
+        "all": "Tout voir",
+        "facts": {
+            "title": "Comment tout fonctionne ensemble",
+            "lookup": {
+                "name": "Une recherche est un groupe de sources",
+                "text": "Vous choisissez les sources une fois et elles sont interrogées ensemble, dans l’ordre. Elle est enregistrée comme configuration."
+            },
+            "template": {
+                "name": "Un modèle est la mise en page",
+                "text": "Il définit l’apparence des réponses dans le PDF, avec votre marque. Il fonctionne avec toute recherche."
+            },
+            "many": {
+                "name": "Un enregistrement ou des milliers",
+                "text": "Lancez une recherche pour une personne, un véhicule ou une entreprise, ou importez un fichier CSV ou Excel."
+            }
         }
     },
     "scanResult": {
@@ -17115,6 +17159,7 @@
         "time": "Heure",
         "requests": "Requêtes",
         "range": "{{shown}} sur {{total}}",
-        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période."
+        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période.",
+        "fullAsked": "Requête complète"
     }
 }

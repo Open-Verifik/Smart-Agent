@@ -9182,7 +9182,8 @@
                 "documents": "Documentos de identidade",
                 "humanId": "HumanID",
                 "vehicles": "Veículos",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Todas as consultas"
             },
             "product": "Produto",
             "noPlan": "Sem plano",
@@ -9197,7 +9198,14 @@
             "access": {
                 "body": "{{people}} pessoas entram grátis todo mês, em todos os planos.",
                 "link": "Preços acima disso"
-            }
+            },
+            "budget": "Ou quanto você quer gastar por mês",
+            "budgetPlan": "{{amount}} cobrem até {{checks}} consultas com {{plan}}.",
+            "budgetNoPlan": "{{amount}} cobrem {{checks}} consultas sem plano.",
+            "useMine": "Usar minhas {{checks}} consultas por mês",
+            "each": "{{price}} cada",
+            "payNow": "O que você paga hoje",
+            "clear": "Limpar"
         },
         "badge": "Planos de Assinatura",
         "title": "Escolha seu plano",
@@ -9339,6 +9347,24 @@
             "title": "Detalhes de faturamento obrigatórios",
             "message": "Precisamos das suas informações de faturamento para emitir faturas e enviar e-mails relacionados a pagamentos. Por favor, complete seus detalhes de faturamento antes de assinar.",
             "cta": "Ir para Detalhes de Faturamento"
+        },
+        "wallet": {
+            "badge": "Seus créditos",
+            "title": "Como funcionam seus créditos",
+            "balance": "Saldo disponível:",
+            "manage": "Gerenciar recarga automática e recargas",
+            "topUp": "Recarregar ou ativar a recarga automática",
+            "planTitle": "Créditos do seu plano",
+            "planBody": "Tudo o que você paga pelo plano volta como créditos. Eles são usados primeiro e renovados a cada período de cobrança.",
+            "extraTitle": "Créditos extras (12 meses)",
+            "extraBody": "Os créditos extras duram 12 meses e valem em SmartCheck, SmartEnroll, SmartAccess, HumanID e SmartBusiness.",
+            "autoTitle": "Recarga automática",
+            "autoBody": "Suas consultas e chamadas de API continuam quando o saldo fica baixo.",
+            "autoLink": "Configure na sua carteira",
+            "sandboxTitle": "Modo sandbox",
+            "sandboxBody": "O modo sandbox sempre custa $0.00: teste cada API, cadastro e verificação biométrica antes de gastar créditos.",
+            "on": "Ativa",
+            "off": "Inativa"
         }
     },
     "smartenroll": {
@@ -16503,24 +16529,6 @@
             "stopped": "Interrompido",
             "failed": "Falhou"
         },
-        "list": {
-            "title": "Muitos de uma vez:",
-            "text": "envie uma planilha e receba este relatório para cada linha.",
-            "action": "Enviar uma lista"
-        },
-        "saved": {
-            "title": "Consultas salvas:",
-            "one": "1 conjunto de fontes que você pode usar de novo.",
-            "text": "{{count}} conjuntos de fontes que você pode usar de novo.",
-            "action": "Ver"
-        },
-        "design": {
-            "title": "Design do relatório:",
-            "ready": "{{count}} prontos para usar. Escolha o que ele mostra.",
-            "logo": "Você pode adicionar seu logo.",
-            "logoPrice": "Seu logo custa {{price}} a mais por relatório.",
-            "action": "Ver os designs"
-        },
         "about": {
             "co_citizen_basic": "Nome e cédula no registro civil",
             "co_citizen_standard": "Para contratar ou alugar: polícia, tribunais, dívidas e saúde",
@@ -16570,6 +16578,42 @@
             "disciplinary": "Antecedentes disciplinares e fiscais",
             "positions_news_contracts": "Cargos públicos, notícias e contratos com o Estado",
             "news": "Notícias sobre a pessoa"
+        },
+        "ways": {
+            "title": "Outras formas de começar",
+            "own": "Crie seu próprio relatório",
+            "ownText": "Um ou mais países, pessoas e veículos juntos, e o seu próprio design de PDF.",
+            "scratch": "Criar um modelo do zero",
+            "scratchText": "Desenhe o PDF com dados de exemplo. Não consulta nada e não custa nada.",
+            "sources": "Escolher as fontes",
+            "sourcesText": "Todas as fontes que temos, em um ou mais países.",
+            "list": "Enviar uma lista",
+            "listText": "Uma planilha, e este relatório para cada uma de suas linhas.",
+            "saved": "Consultas salvas e lotes",
+            "savedText": "Repita um grupo de fontes, veja seus resultados e edite-o.",
+            "savedOne": "1 grupo de fontes para repetir, com seus resultados.",
+            "savedCount": "{{count}} grupos de fontes para repetir, com seus resultados.",
+            "designs": "Modelos PDF",
+            "designsText": "Veja, altere e crie designs de relatório.",
+            "designsReady": "{{count}} prontos para usar. Escolha o que mostram.",
+            "logo": "Você pode adicionar seu logo.",
+            "logoPrice": "Seu logo custa {{price}} a mais por relatório."
+        },
+        "all": "Ver todos",
+        "facts": {
+            "title": "Como tudo funciona junto",
+            "lookup": {
+                "name": "Uma consulta é um grupo de fontes",
+                "text": "Você escolhe as fontes uma vez e elas são consultadas juntas, em ordem. Fica salva como configuração."
+            },
+            "template": {
+                "name": "Um modelo é o design",
+                "text": "Define como as respostas aparecem no PDF, com a sua marca. Serve para qualquer consulta."
+            },
+            "many": {
+                "name": "Um registro ou milhares",
+                "text": "Consulte uma pessoa, um veículo ou uma empresa, ou envie um arquivo CSV ou Excel com muitos."
+            }
         }
     },
     "scanResult": {
@@ -17115,6 +17159,7 @@
         "time": "Hora",
         "requests": "Consultas",
         "range": "{{shown}} de {{total}}",
-        "serviceFails": "Este serviço falhou {{failed}} de {{requests}} vezes neste período."
+        "serviceFails": "Este serviço falhou {{failed}} de {{requests}} vezes neste período.",
+        "fullAsked": "Solicitação completa"
     }
 }

@@ -147,7 +147,8 @@
                                         [value]="option._id"
                                         [selected]="option._id === costCenter()"
                                     >
-                                        {{ option.name }}
+                                        {{ option.name
+                                        }}{{ option.code ? ' · ' + option.code : '' }}
                                     </option>
                                 }
                             </select>
@@ -169,6 +170,9 @@
                                         {{ option.name }}
                                     </option>
                                 }
+                                <option value="none" [selected]="team() === 'none'">
+                                    {{ 'staffRbac.teams.filterUnassigned' | transloco }}
+                                </option>
                             </select>
                             <ng-container [ngTemplateOutlet]="open" />
                         </div>
@@ -306,7 +310,7 @@
                         </h2>
                         <ul>
                             @for (entry of day.entries; track entry.row._id) {
-                                <li>
+                                <li class="line">
                                     <button
                                         class="request"
                                         type="button"
@@ -347,6 +351,23 @@
                                             {{ price(entry.row) }}
                                         </span>
                                     </button>
+                                    @if (entry.row.code) {
+                                        <button
+                                            class="line__again"
+                                            type="button"
+                                            [title]="'requestHistory.again' | transloco"
+                                            [attr.aria-label]="
+                                                ('requestHistory.again' | transloco) +
+                                                ': ' +
+                                                shortName(entry.row)
+                                            "
+                                            (click)="askAgain(entry.row)"
+                                        >
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path [attr.d]="againMark" />
+                                            </svg>
+                                        </button>
+                                    }
                                 </li>
                             }
                         </ul>
@@ -435,20 +456,57 @@
                             }
                         </div>
                     }
-                    @if (asked(row).length) {
+                    @if (dynamicPrice(row); as billing) {
                         <div>
-                            <h3>{{ 'requestHistory.asked' | transloco }}</h3>
+                            <h3>{{ 'history.dynamicQuery.badge' | transloco }}</h3>
+                            <p>{{ 'history.dynamicQuery.detailExplanation' | transloco }}</p>
                             <dl>
-                                @for (fact of asked(row); track fact.key) {
-                                    <div>
-                                        <dt>{{ label(fact) }}</dt>
-                                        <dd>{{ value(fact) }}</dd>
-                                    </div>
-                                }
+                                <div>
+                                    <dt>
+                                        {{ 'history.dynamicQuery.standardCredits' | transloco }}
+                                    </dt>
+                                    <dd>{{ billing.standard }}</dd>
+                                </div>
+                                <div>
+                                    <dt>{{ 'history.dynamicQuery.chargedCredits' | transloco }}</dt>
+                                    <dd>{{ billing.charged }}</dd>
+                                </div>
                             </dl>
                         </div>
                     }
-                    @if (shownStatus() === 'success') {
+                    @if (asked(row).length || sent()) {
+                        <div>
+                            <h3>{{ 'requestHistory.asked' | transloco }}</h3>
+                            @if (wholeAsked()) {
+                                <pre tabindex="0" translate="no">{{ sent() | json }}</pre>
+                            } @else {
+                                <dl>
+                                    @for (fact of asked(row); track fact.key) {
+                                        <div>
+                                            <dt>{{ label(fact) }}</dt>
+                                            <dd>{{ value(fact) }}</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+                            @if (sent()) {
+                                <button
+                                    class="link"
+                                    type="button"
+                                    [attr.aria-expanded]="wholeAsked()"
+                                    (click)="wholeAsked.set(!wholeAsked())"
+                                >
+                                    {{
+                                        (wholeAsked()
+                                            ? 'requestHistory.short'
+                                            : 'requestHistory.fullAsked'
+                                        ) | transloco
+                                    }}
+                                </button>
+                            }
+                        </div>
+                    }
+                    @if (shownStatus() === 'success' || answer().state === 'ready') {
                         <div>
                             <h3>{{ 'requestHistory.cameBack' | transloco }}</h3>
                             @let answered = answer();
@@ -482,7 +540,8 @@
                             <div class="about__do">
                                 @if (answered.state === 'ready') {
                                     <button
-                                        class="button button--main"
+                                        class="button"
+                                        [class.button--main]="shownStatus() === 'success'"
                                         type="button"
                                         (click)="whole.set(!whole())"
                                     >
@@ -494,7 +553,7 @@
                                         }}
                                     </button>
                                 }
-                                @if (row.code) {
+                                @if (row.code && shownStatus() === 'success') {
                                     <button class="button" type="button" (click)="askAgain(row)">
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <path [attr.d]="againMark" />
@@ -507,7 +566,12 @@
                     }
                     @if (row.endpoint) {
                         <div class="api">
-                            <span class="tag" translate="no">{{ row.endpoint }}</span>
+                            <span class="tag" translate="no"
+                                >{{ row.method }} {{ row.endpoint }}
+                                @if (technical(row); as text) {
+                                    <small>{{ text }}</small>
+                                }
+                            </span>
                             <button class="link" type="button" (click)="copy(row.endpoint)">
                                 <span aria-live="polite">{{
                                     (copied() ? 'requestHistory.copied' : 'requestHistory.copy')

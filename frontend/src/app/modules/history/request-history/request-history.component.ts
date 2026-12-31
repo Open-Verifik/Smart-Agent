@@ -30,6 +30,7 @@ import {
     of,
     switchMap,
 } from 'rxjs';
+import { getHistoryBillingTooltipParams } from '../../postman/postman-billing.util';
 import { getAppFeatureCatalogCopy } from '../../postman/postman-endpoint-copy.util';
 import {
     countryNameToIso,
@@ -284,6 +285,14 @@ export class RequestHistoryComponent {
         return { state: 'ready' as const, body, facts: facts.slice(0, FACTS) };
     });
     readonly whole = signal(false);
+    readonly wholeAsked = signal(false);
+    /** Everything that was sent, as it was sent. */
+    readonly sent = computed(() => {
+        const detail = this._detail();
+        const row = (detail?.id === this._shownId() && detail.row) || this.shown();
+        const params = row?.params;
+        return params && typeof params === 'object' && Object.keys(params).length ? params : null;
+    });
     readonly copied = signal(false);
     readonly shownStatus = computed(() => {
         const row = this.shown();
@@ -411,7 +420,11 @@ export class RequestHistoryComponent {
 
     /** The country, or why there is no answer: "The source didn't answer, 6 times in a row". */
     about({ row, status, times }: HistoryEntry, cut = false): string {
-        if (status === 'success') return this.countryText(row);
+        if (status === 'success') {
+            const dynamic =
+                this.dynamicPrice(row) && this._transloco.translate('history.dynamicQuery.badge');
+            return [this.countryText(row), dynamic].filter(Boolean).join(' · ');
+        }
         const reason = this.say(`reason.${status === 'failed' ? reasonOf(row) : 'pending'}`);
         const again = times > 1 && this.say('inARow', { count: cut ? `${times}+` : times });
         return this._capital([reason, again].filter(Boolean).join(', '));
@@ -510,6 +523,25 @@ export class RequestHistoryComponent {
         return isCharged(row) ? priceText(row.cost) : this.say('notCharged');
     }
 
+    /** A longer way to the answer was used and it cost more: both prices. */
+    dynamicPrice(row: ApiRequest): { standard: string; charged: string } | null {
+        const billing = isCharged(row) && !isExample(row) && getHistoryBillingTooltipParams(row);
+        if (!billing) return null;
+        return {
+            standard: priceText(row.billingStandardCost),
+            charged: priceText(row.cost),
+        };
+    }
+
+    /** "Status code: 404 · Code: colombia_api_identity_lookup" */
+    technical(row: ApiRequest): string {
+        const named = (key: string, value: unknown) =>
+            value ? `${this._transloco.translate(`history.table.${key}`)}: ${value}` : '';
+        return [named('statusCode', row.statusCode), named('code', row.code)]
+            .filter(Boolean)
+            .join(' · ');
+    }
+
     asked(row: ApiRequest): HistoryFact[] {
         return askedFacts(row).slice(0, FACTS);
     }
@@ -565,6 +597,7 @@ export class RequestHistoryComponent {
 
     choose(row: ApiRequest): void {
         this.whole.set(false);
+        this.wholeAsked.set(false);
         // Only a narrow page swaps the list for the request, and only there the way back is on the page.
         this._go({ request: row._id }, () => this._back()?.nativeElement);
     }

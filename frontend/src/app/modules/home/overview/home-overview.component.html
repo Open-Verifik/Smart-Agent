@@ -114,6 +114,27 @@
     }
 }
 
+@if (openTickets(); as count) {
+    <div class="card line">
+        <p>
+            <b>{{ 'home.overview.tickets.title' | transloco }}</b>
+            {{ 'home.overview.tickets.open' | transloco: { count } }}
+        </p>
+        <a class="link" routerLink="/support"
+            >{{ 'home.overview.open' | transloco
+            }}<span class="sr-only"> {{ 'home.overview.tickets.title' | transloco }}</span></a
+        >
+    </div>
+}
+
+@if (focusPanel(); as panel) {
+    <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
+}
+
+@if (offersPanel(); as panel) {
+    <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
+}
+
 @if (verificationPanel(); as panel) {
     <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
 }
@@ -189,20 +210,11 @@
                 </div>
             </dl>
             <div class="links">
-                <button
-                    #chartsLink
-                    type="button"
-                    class="link"
-                    [attr.aria-expanded]="isOpen('charts')"
-                    (click)="toggle('charts')"
-                >
-                    {{
-                        (isOpen('charts')
-                            ? 'home.overview.month.hideCharts'
-                            : 'home.overview.month.showCharts'
-                        ) | transloco
-                    }}
-                </button>
+                @if (!isOpen('charts')) {
+                    <button type="button" class="link" (click)="showCharts()">
+                        {{ 'home.overview.month.showCharts' | transloco }}
+                    </button>
+                }
                 <a class="link" routerLink="/settings/usage-report">{{
                     'home.overview.month.report' | transloco
                 }}</a>
@@ -285,8 +297,8 @@
         </section>
     }
 
-    <section class="part-card start" [class.card]="now !== 'first'">
-        @if (now !== 'first') {
+    @if (now !== 'first') {
+        <section class="card part-card">
             <h2>{{ 'home.overview.start.title' | transloco }}</h2>
             <div class="start__buttons">
                 <ng-container [ngTemplateOutlet]="checkPerson" />
@@ -300,87 +312,45 @@
                 <ng-container [ngTemplateOutlet]="scanDocument" />
                 <ng-container [ngTemplateOutlet]="newProject" />
             </div>
-        }
-        <button
-            #toolsLink
-            type="button"
-            class="link start__all"
-            [attr.aria-expanded]="isOpen('tools')"
-            (click)="toggle('tools')"
-        >
-            {{
-                (isOpen('tools') ? 'home.overview.start.hideAll' : 'home.overview.start.all')
-                    | transloco
-            }}
-        </button>
-    </section>
+        </section>
+    }
 </div>
-@if (isOpen('charts')) {
-    <section #charts class="part part--asked" tabindex="-1">
-        <button type="button" class="link" (click)="toggle('charts')">
-            {{ 'home.overview.month.hideCharts' | transloco }}
-        </button>
+
+<section #charts class="part part--big" [class.part--open]="isOpen('charts')" tabindex="-1">
+    <button
+        type="button"
+        class="link"
+        [attr.aria-expanded]="isOpen('charts')"
+        (click)="toggle('charts')"
+    >
+        {{
+            (isOpen('charts') ? 'home.overview.month.hideCharts' : 'home.overview.month.showCharts')
+                | transloco
+        }}
+    </button>
+    @if (isOpen('charts')) {
         <ng-container [ngTemplateOutlet]="chartsPanel()" />
-    </section>
-}
+    }
+</section>
 
-@if (isOpen('tools')) {
-    <section #tools class="part part--asked" tabindex="-1">
-        <button type="button" class="link" (click)="toggle('tools')">
-            {{ 'home.overview.start.hideAll' | transloco }}
-        </button>
+<section class="part">
+    <button
+        type="button"
+        class="link"
+        [attr.aria-expanded]="isOpen('tools')"
+        (click)="toggle('tools')"
+    >
+        {{
+            (isOpen('tools') ? 'home.overview.start.hideAll' : 'home.overview.start.all')
+                | transloco
+        }}
+    </button>
+    @if (isOpen('tools')) {
         <ng-container [ngTemplateOutlet]="toolsPanel()" />
-    </section>
-}
+    }
+</section>
 
-<div class="card lines">
-    @if (offer(); as deal) {
-        <div class="line">
-            <p>
-                <b>{{ deal.titleKey | transloco: { multiplier: deal.multiplier } }}.</b>
-                @if (offerEnds(); as date) {
-                    {{ 'home.overview.offer.until' | transloco: { date } }}
-                }
-            </p>
-            <a class="link" routerLink="/add-credits">{{
-                'home.shortcuts.addCredits' | transloco
-            }}</a>
-        </div>
-    }
-    @if (openTickets(); as count) {
-        <div class="line">
-            <p>
-                <b>{{ 'home.overview.tickets.title' | transloco }}</b>
-                {{ 'home.overview.tickets.open' | transloco: { count } }}
-            </p>
-            <a class="link" routerLink="/support"
-                >{{ 'home.overview.open' | transloco
-                }}<span class="sr-only"> {{ 'home.overview.tickets.title' | transloco }}</span></a
-            >
-        </div>
-    }
-    @if (news(); as piece) {
-        <div class="line">
-            <p>
-                <b>{{ 'home.overview.news.' + piece + 'Title' | transloco }}</b>
-                {{ 'home.overview.news.' + piece | transloco: { people: (freeSignIns | number) } }}
-            </p>
-            <button
-                type="button"
-                class="link"
-                [attr.aria-expanded]="isOpen('news')"
-                (click)="toggle('news')"
-            >
-                {{
-                    (isOpen('news') ? 'home.overview.hide' : 'home.overview.news.more') | transloco
-                }}
-            </button>
-        </div>
-        @if (isOpen('news')) {
-            <div class="part"><ng-container [ngTemplateOutlet]="newsPanel()" /></div>
-        }
-    }
-</div>
+<div class="part"><ng-container [ngTemplateOutlet]="newsPanel()" /></div>
 
 <ng-template #checkPerson>
     <a

@@ -1,0 +1,189 @@
+:host {
+    display: grid;
+    gap: 14px;
+}
+
+.home-promo-card {
+    border-radius: 16px;
+    border: 1px solid rgba(199, 210, 254, 0.9);
+    background: linear-gradient(
+        90deg,
+        rgba(238, 242, 255, 0.9) 0%,
+        rgba(239, 246, 255, 0.75) 52%,
+        #ffffff 100%
+    );
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+    padding: 1.5rem 1.5rem 1.75rem;
+
+    :host-context(.dark) & {
+        background: linear-gradient(
+            90deg,
+            rgba(30, 27, 75, 0.5) 0%,
+            rgba(15, 23, 42, 0.92) 55%,
+            rgba(24, 24, 27, 0.95) 100%
+        );
+        border-color: rgba(49, 46, 129, 0.6);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+}
+
+.home-promo-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+
+    @media (min-width: 768px) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.home-promo-card__copy {
+    min-width: 0;
+    flex: 1 1 0;
+}
+
+.home-promo-card__badge {
+    display: inline-flex;
+    margin: 0 0 0.75rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(199, 210, 254, 0.9);
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #3730a3;
+
+    :host-context(.dark) & {
+        background: rgba(30, 27, 75, 0.7);
+        border-color: rgba(55, 48, 163, 0.7);
+        color: #c7d2fe;
+    }
+}
+
+.home-promo-card__title {
+    margin: 0 0 0.65rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: #18181b;
+
+    :host-context(.dark) & {
+        color: #ffffff;
+    }
+}
+
+.home-promo-card__text,
+.home-promo-card__note {
+    margin: 0 0 0.65rem;
+    max-width: 40rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #52525b;
+
+    :host-context(.dark) & {
+        color: #d4d4d8;
+    }
+}
+
+.home-promo-card__note {
+    font-size: 0.75rem;
+    color: #71717a;
+
+    :host-context(.dark) & {
+        color: #a1a1aa;
+    }
+}
+
+.home-promo-card__deadline {
+    margin: 0 0 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #3730a3;
+
+    :host-context(.dark) & {
+        color: #c7d2fe;
+    }
+}
+
+.home-promo-card__cta {
+    border-radius: 0.75rem !important;
+    background: #18181b !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    height: 2.5rem !important;
+    padding: 0 1.25rem !important;
+
+    &:hover {
+        background: #27272a !important;
+    }
+
+    :host-context(.dark) & {
+        background: #f4f4f5 !important;
+        color: #18181b !important;
+
+        &:hover {
+            background: #ffffff !important;
+        }
+    }
+}
+
+.home-promo-card__art {
+    display: none;
+    flex: 0 0 220px;
+    width: 220px;
+
+    @media (min-width: 768px) {
+        display: block;
+    }
+}
+
+.home-promo-card__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.home-promo-card__slab {
+    fill: rgba(79, 70, 229, 0.14);
+}
+
+.home-promo-card__slab-face {
+    fill: #ffffff;
+    stroke: rgba(212, 212, 216, 0.9);
+}
+
+.home-promo-card__badge-circle {
+    fill: #2642ff;
+}
+
+.home-promo-card__badge-text {
+    fill: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+:host-context(.dark) {
+    .home-promo-card__slab {
+        fill: rgba(96, 165, 250, 0.18);
+    }
+
+    .home-promo-card__slab-face {
+        fill: #18181b;
+        stroke: #3f3f46;
+    }
+
+    .home-promo-card__badge-circle {
+        fill: #60a5fa;
+    }
+
+    .home-promo-card__badge-text {
+        fill: #09090b;
+    }
+}

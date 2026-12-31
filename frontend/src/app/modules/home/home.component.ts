@@ -35,7 +35,8 @@ import {
 import { HomeGetStartedComponent } from './get-started/get-started.component';
 import { HomeNotificationBannersComponent } from './home-notification-banners/home-notification-banners.component';
 import { DashboardData, HomeService, type UsageTotals } from './home.service';
-import { HomeOverviewComponent, type HomeNews, type HomeOffer } from './overview/home-overview.component';
+import { HomeOffersComponent } from './offers/home-offers.component';
+import { HomeOverviewComponent } from './overview/home-overview.component';
 import { OnboardingQuestsComponent } from './onboarding-quests/onboarding-quests.component';
 import {
     type OnboardingExplanationData,
@@ -188,6 +189,7 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
         MatProgressSpinnerModule,
         NgApexchartsModule,
         NgTemplateOutlet,
+        HomeOffersComponent,
         HomeOverviewComponent,
         RouterLink,
         TranslocoModule,
@@ -314,29 +316,6 @@ export class HomeComponent implements OnInit {
     showWeekOneUsd50PromoBanner = computed(
         () => Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
     );
-
-    /** The recharge offer of today's banners, as one line. */
-    overviewOffer = computed<HomeOffer | null>(() => {
-        const bringBack = this.bringBackOffer();
-        if (bringBack && this.showBringBackPromoBanner()) {
-            return {
-                titleKey: 'addCredits.promo.bringBack.title',
-                multiplier: bringBack.multiplier || 2,
-                expiresAt: bringBack.expiresAt,
-            };
-        }
-        const weekOne = this.weekOneUsd50Promotion();
-        return weekOne && this.showWeekOneUsd50PromoBanner()
-            ? { titleKey: 'addCredits.promo.weekOneUsd50.title', expiresAt: weekOne.expiresAt }
-            : null;
-    });
-
-    /** One piece of news at a time: closing it brings the next one. */
-    overviewNews = computed<HomeNews | null>(() => {
-        if (this.showSmartAccessPromo()) return 'smartAccess';
-        if (this.showHumanIdSpotlight()) return 'humanId';
-        return this.showWhatsNewBillingCard() ? 'billing' : null;
-    });
 
     /** Combined podium: dashboard.topCodes.overall enriched with `failed` and monthly `top-sales` fallback */
     podium = computed<PodiumEntry[]>(() => {

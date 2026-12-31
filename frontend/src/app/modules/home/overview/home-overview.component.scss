@@ -338,9 +338,7 @@ h2 {
     color: var(--soft);
 }
 
-/* Opened further down the page. Tall enough to come to the top while its content still loads. */
-.part--asked {
-    min-height: calc(100vh - 24px);
+.part--big {
     scroll-margin-top: 16px;
 
     &:focus {
@@ -350,6 +348,11 @@ h2 {
     > .link {
         margin-bottom: 4px;
     }
+}
+
+/* Tall enough to come to the top while its content still loads. */
+.part--open {
+    min-height: calc(100vh - 24px);
 }
 
 .start__buttons {
@@ -363,34 +366,13 @@ h2 {
     }
 }
 
-.start__all {
-    align-self: flex-start;
-    margin-bottom: -8px;
-}
-
-.lines {
-    margin-top: 14px;
-    overflow: hidden;
-
-    &:empty {
-        display: none;
-    }
-
-    .part {
-        margin: 16px;
-    }
-}
-
 .line {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    margin-top: 12px;
     padding: 2px 16px;
-
-    + .line {
-        border-top: 1px solid var(--line);
-    }
 
     p {
         padding: 8px 0;
@@ -457,10 +439,6 @@ h2 {
     .quests {
         grid-row: 1 / span 3;
         grid-column: 2;
-    }
-
-    .lines {
-        margin-top: 20px;
     }
 }
 
