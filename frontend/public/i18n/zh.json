@@ -15854,6 +15854,8 @@
         }
     },
     "seasonal": {
+        "newYear": "新年快乐！",
+        "celebrate": "庆祝",
         "holidayBadge": "冬季版本 · 节日快乐",
         "snowToggle": "节日雪景",
         "snowOn": "ON",

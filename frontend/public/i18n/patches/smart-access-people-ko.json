@@ -60,6 +60,30 @@
             "directory_busy": "이 목록에 다른 변경이 진행 중입니다. 잠시 후 다시 시도하세요.",
             "directory_name_in_use": "같은 이름의 목록이 이미 있습니다.",
             "other": "저장하지 못했습니다. 다시 시도하세요."
+        },
+        "list": {
+            "selected": "선택한 사용자",
+            "view": "목록 보기 방식",
+            "actions_for": "{{name}} 작업",
+            "copy_id": "ID 복사",
+            "copied": "복사됨",
+            "last_method": "마지막 로그인 방식",
+            "sign_ins": "로그인 횟수",
+            "first_seen": "첫 로그인",
+            "external_id": "외부 ID",
+            "none_match": "조건에 맞는 사용자가 없습니다.",
+            "clear": "필터 지우기",
+            "methods": {
+                "email": "이메일",
+                "phone": "전화번호",
+                "face": "얼굴",
+                "magic_link": "이메일 링크"
+            },
+            "block_title": "{{name}} 님을 차단할까요?",
+            "block_body": "열린 세션이 종료되며 차단을 해제할 때까지 로그인할 수 없습니다.",
+            "erase_title": "{{name}} 님을 삭제할까요?",
+            "erase_body": "계정, 세션, 패스키가 영구적으로 삭제됩니다. 되돌릴 수 없습니다.",
+            "all_projects": "이 목록을 공유하는 프로젝트 {{count}}개 모두에 적용됩니다."
         }
     }
 }
