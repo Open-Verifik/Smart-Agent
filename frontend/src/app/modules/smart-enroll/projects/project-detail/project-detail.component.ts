@@ -41,6 +41,7 @@ import {
     resumeStepIndex,
 } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
+import { isScreeningOn } from '../setup/screening-state.util';
 import {
     isActiveUserHumanId,
     pickPrimaryEnrollFlow,
@@ -327,10 +328,11 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             const docs = docsV3 ?? {};
             attemptLimit = (docs['attemptLimit'] as number) ?? 3;
             verificationMethods = (docs['verificationMethods'] as string[]) ?? [];
-            screening = !!docs['screening'];
+            screening = isScreeningOn(docs);
             informationVerification = !!docs['informationVerification'];
             criminalHistoryVerification = !!docs['criminalHistoryVerification'];
-            criminalEndpoints = (docs['criminalHistoryVerificationEndpoints'] as string[]) ?? [];
+            // The saved list stays when the check is off, so it is shown only while the check runs.
+            criminalEndpoints = criminalHistoryVerification ? ((docs['criminalHistoryVerificationEndpoints'] as string[]) ?? []) : [];
             
             const documentTypes = (docs['documentTypes'] as Record<string, unknown>[]) ?? [];
             countries = documentTypes.map((dt) => {
