@@ -23,6 +23,8 @@ import type {
 } from './smart-scan.types';
 
 const SCAN_METHODS = ['SCAN_AGENT', 'SCAN_STUDIO', 'SCAN_PROMPT'];
+/** Some SmartEnroll sign-ups, like those of the demo project, save the photo of the ID with this one. */
+const SIGN_UP_METHODS = ['OCR'];
 
 const SCAN_LIST_COLUMNS =
     '_id url backUrl documentType documentNumber documentCategory status validationMethod country createdAt OCRExtraction retention documentLiveness smartCheck scoreValidation appRegistration project failedReason manualVerificationReason';
@@ -73,6 +75,11 @@ export const BUSINESS_SCAN_CATEGORIES = [
 ] as const;
 
 export type ScanTargetMode = 'personal' | 'business';
+
+/** What the scan list and its counts ask for. Sign-up photos belong to people, so not to the business list. */
+const scanMethodFilter = (target: ScanTargetMode): Record<string, string[]> => ({
+    in_validationMethod: target === 'business' ? SCAN_METHODS : [...SCAN_METHODS, ...SIGN_UP_METHODS],
+});
 
 /**
  * Personal scans are all that aren't business papers. Many are saved under older category names
@@ -138,7 +145,7 @@ export class SmartScanService {
             page: page.toString(),
             limit: limit.toString(),
             sort: filters?.sort || '-createdAt',
-            in_validationMethod: SCAN_METHODS,
+            ...scanMethodFilter(target),
             ...scanCategoryFilter(target),
             columns: SCAN_LIST_COLUMNS,
             'populates[]': 'documentLiveness',
@@ -211,7 +218,7 @@ export class SmartScanService {
     ) {
         const target = options.target ?? 'personal';
         const params: Record<string, string | string[]> = {
-            in_validationMethod: SCAN_METHODS,
+            ...scanMethodFilter(target),
             ...scanCategoryFilter(target),
         };
         if (options.dateFrom) {
