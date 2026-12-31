@@ -9,6 +9,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { samplePicture } from '../document-samples.util';
 import { SmartScanService } from '../smart-scan.service';
 import type { AppFeatureOption, DocumentType, DocumentTypeField, PromptTemplate } from '../smart-scan.types';
+import { numberFieldFor } from './check-picker.util';
 import { DocumentTypeWizardDetailsComponent } from './document-type-wizard-details.component';
 import { DocumentTypeWizardFieldsComponent } from './document-type-wizard-fields.component';
 import { DocumentTypeWizardSidesComponent } from './document-type-wizard-sides.component';
@@ -236,8 +237,17 @@ export class DocumentTypeWizardComponent implements OnInit {
 
     get finishKey(): string {
         if (!this.selectedFeatureId && this.savedFeatureId) return 'smartScan.checkStep.remove';
+        if (this.valueMissing) return 'smartScan.checkStep.mapMissing';
         if (this.checkOnly) return `smartScan.checkStep.${this.selectedFeatureId ? 'connect' : 'without'}`;
         return this.selectedFeatureId ? 'smartScan.wizard.finish' : 'smartScan.wizard.skip';
+    }
+
+    /** The server skips a check that doesn't get everything it requires, and nobody would notice. */
+    get valueMissing(): boolean {
+        return (
+            this.checkOnly &&
+            this.featureDependencies(this.selectedFeature).some((dependency) => dependency.required && !this.fieldMap[dependency.field])
+        );
     }
 
     /** The name the document gives to a value, next to its key. */
@@ -261,7 +271,7 @@ export class DocumentTypeWizardComponent implements OnInit {
             return !this.requiresBackSide || Boolean(this.backImage);
         }
         if (this.stepIndex === 2) return this.fields.some((field) => field.name.trim() && field.mapKey.trim());
-        return true;
+        return !this.valueMissing;
     }
 
     previousStep() {
@@ -449,6 +459,10 @@ export class DocumentTypeWizardComponent implements OnInit {
     onFeatureChange(featureId: string) {
         this.selectedFeatureId = featureId;
         this.fieldMap = {};
+        const number = this.featureDependencies(this.selectedFeature).find((dependency) => dependency.field === 'documentNumber');
+        const numberKey =
+            number && !this.mapKeys.includes('documentNumber') ? numberFieldFor(number.description, this.fields) : '';
+        if (numberKey) this.fieldMap['documentNumber'] = numberKey;
         for (const dependency of this.featureDependencies(this.selectedFeature)) {
             const fixed = this.dependencyEnums(dependency);
             if (fixed.length === 1) {
@@ -460,8 +474,9 @@ export class DocumentTypeWizardComponent implements OnInit {
                 this.fieldMap[dependency.field] = match;
                 continue;
             }
-            // Of the kinds of document the check takes, the one this document is.
-            if (fixed.includes(this.code.trim())) this.fieldMap[dependency.field] = `literal:${this.code.trim()}`;
+            // Of the kinds of document the check takes, the one this document is, or the one its number is.
+            const kind = [this.code.trim(), numberKey.toUpperCase()].find((value) => value && fixed.includes(value));
+            if (kind) this.fieldMap[dependency.field] = `literal:${kind}`;
         }
     }
 

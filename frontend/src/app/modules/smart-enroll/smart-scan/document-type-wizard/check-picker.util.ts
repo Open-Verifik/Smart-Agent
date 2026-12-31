@@ -31,6 +31,8 @@ const BEST_SHOWN = 3;
 
 /** The number and the kind of document are on every document, whatever name the field has. */
 const ALWAYS_THERE = new Set(['documentNumber', 'documentType']);
+/** "Required if not using fullName" names the field, but a name isn't the document's number. */
+const NEVER_A_NUMBER = /name|nombre|apellido|sex|gender|address|domicilio|state|estado|date|fecha|birth|country|nationality|city/i;
 const PHOTO_FIELD = /image|photo|^front$|^back$/i;
 
 /**
@@ -179,4 +181,23 @@ export const searchChecks = (options: CheckOption[], text: string, topicName: (t
 export const fieldWords = (field: string): string => {
     const words = field.replace(/[_-]+/g, ' ').replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/**
+ * The field that holds the number a check asks for, when the document doesn't call it "documentNumber".
+ * The catalog describes the number in words: "clave de elector" is the INE's "CLAVE DE ELECTOR".
+ */
+export const numberFieldFor = (description: string | null | undefined, fields: { name: string; mapKey: string }[]): string => {
+    const words = (text: string) => ` ${plainText(text).replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    const asked = words(description ?? '');
+    let best = { mapKey: '', length: 0 };
+    for (const { name, mapKey } of fields) {
+        if (!mapKey || NEVER_A_NUMBER.test(mapKey)) continue;
+        // A bilingual name has both: "NOMBRE/NAME".
+        for (const text of [mapKey, ...name.split('/')].map(words)) {
+            const length = text.trim().length;
+            if (length >= 3 && length > best.length && asked.includes(text)) best = { mapKey, length };
+        }
+    }
+    return best.mapKey;
 };
