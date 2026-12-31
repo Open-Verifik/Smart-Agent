@@ -22,9 +22,15 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 import { Attachment } from 'app/core/services/attachment.service';
+import { v4Palette, V4_DEFAULT_FIELD } from 'app/modules/smart-enroll/projects/setup/preview/preview-v4/v4-palette';
+import { chosenBackground } from 'app/modules/smart-enroll/projects/setup/steps/user-interface/verify-background-picker.component';
 import { VerifyStylePickerComponent } from 'app/modules/smart-enroll/projects/verify-style-picker.component';
 import { FileDropZoneComponent } from 'app/shared/file-drop-zone/file-drop-zone.component';
 import { SwatchPickerComponent } from 'app/shared/swatch-picker/swatch-picker.component';
+import { CompanyBackgroundPickerComponent } from '../../../../company-pages/company-background-picker.component';
+import { CompanyDesignPickerComponent } from '../../../../company-pages/company-design-picker.component';
+import { COMPANY_FILE_CLIENT, offersCompanyFile } from '../../../../company-pages/company-pages.util';
+import { CompanyBackground } from '../../../../company-pages/company-scene';
 import type { VerifyStyleId } from '../../../../smart-business.types';
 import { BusinessSetupService } from '../../business-setup.service';
 import { StyleOption } from '../../business-setup.types';
@@ -37,6 +43,8 @@ const TWO_MEGABYTES = 2 * 1024 * 1024;
     standalone: true,
     imports: [
         CommonModule,
+        CompanyBackgroundPickerComponent,
+        CompanyDesignPickerComponent,
         ReactiveFormsModule,
         MatButtonModule,
         MatButtonToggleModule,
@@ -66,6 +74,7 @@ export class BusinessUserInterfaceComponent implements OnInit, OnChanges, OnDest
     private _snack: MatSnackBar | null = null;
     private _destroy$ = new Subject<void>();
 
+    readonly offersCompanyFile = offersCompanyFile();
     readonly styles: StyleOption[];
     readonly logoMaxSize = HALF_MEGABYTE;
     readonly imageMaxSize = TWO_MEGABYTES;
@@ -83,6 +92,8 @@ export class BusinessUserInterfaceComponent implements OnInit, OnChanges, OnDest
         '#2563eb', '#1d4ed8', '#4f46e5', '#6d28d9', '#9333ea', '#db2777',
         '#e11d48', '#dc2626', '#ea580c', '#16a34a', '#0d9488', '#0f172a',
     ];
+    /** The company file has its own blue. */
+    readonly fileColors = [V4_DEFAULT_FIELD, ...this.buttonColors.slice(1)];
     readonly buttonTextColors = [
         '#ffffff', '#f8fafc', '#f1f5f9', '#e0e7ff', '#dbeafe', '#cffafe',
         '#dcfce7', '#fef3c7', '#ffedd5', '#ffe4e6', '#fae8ff', '#f5f5f4',
@@ -140,7 +151,7 @@ export class BusinessUserInterfaceComponent implements OnInit, OnChanges, OnDest
 
     ngOnInit(): void {
         this._loadFonts();
-        if (this.selectedStyleId && this.selectedStyleId !== 'a') {
+        if (!this.isCompanyFile && this.selectedStyleId && this.selectedStyleId !== 'a') {
             const currentBtn = this.brandingGroup?.get('buttonColor')?.value;
             if (!currentBtn || currentBtn === '#9fe870' || currentBtn === '#059669') {
                 this._setup.applyStylePreset(this.selectedStyleId, this.brandingGroup);
@@ -171,6 +182,10 @@ export class BusinessUserInterfaceComponent implements OnInit, OnChanges, OnDest
                 this._cdr.markForCheck();
             }
         });
+        this.brandingGroup
+            ?.get('buttonColor')
+            ?.valueChanges.pipe(takeUntil(this._destroy$))
+            .subscribe((color) => this._keepTextReadable(color));
         this.form.valueChanges.pipe(takeUntil(this._destroy$)).subscribe(() => {
             this._cdr.markForCheck();
         });
@@ -190,6 +205,44 @@ export class BusinessUserInterfaceComponent implements OnInit, OnChanges, OnDest
 
     get selectedStyleId(): VerifyStyleId {
         return (this.onboardingSettingsGroup?.get('verifyStyle')?.value as VerifyStyleId) || 'a';
+    }
+
+    /** The project's companies verify at the company file, and not at the earlier pages. */
+    get isCompanyFile(): boolean {
+        return this.offersCompanyFile && this.onboardingSettingsGroup?.get('enrollmentClient')?.value === COMPANY_FILE_CLIENT;
+    }
+
+    get backgroundControl(): FormControl | null {
+        return (this.brandingGroup?.get('backgroundStyle') as FormControl) || null;
+    }
+
+    get background(): CompanyBackground {
+        return chosenBackground(this.backgroundControl?.value, this.imageValue('image'));
+    }
+
+    get color(): string {
+        return this.brandingGroup?.get('buttonColor')?.value || '';
+    }
+
+    chooseDesign(isCompanyFile: boolean): void {
+        const client = this.onboardingSettingsGroup?.get('enrollmentClient');
+
+        client?.setValue(isCompanyFile ? COMPANY_FILE_CLIENT : 'v2');
+        client?.markAsDirty();
+
+        if (isCompanyFile) this._setup.applyCompanyFileColor(this.brandingGroup);
+        // The company file's blue isn't part of any of the six looks.
+        else if (this.color.toLowerCase() === V4_DEFAULT_FIELD) {
+            this._setup.applyStylePreset(this.selectedStyleId, this.brandingGroup);
+        }
+        this._cdr.markForCheck();
+    }
+
+    /** The company file asks for one color. The buttons in the emails need a text that can be read on it. */
+    private _keepTextReadable(color: unknown): void {
+        if (!this.isCompanyFile || !/^#[0-9a-f]{6}$/i.test(`${color}`)) return;
+
+        this.brandingGroup.get('buttonTextColor')?.setValue(v4Palette(`${color}`)['--on-field']);
     }
 
     selectStyle(styleId: VerifyStyleId): void {

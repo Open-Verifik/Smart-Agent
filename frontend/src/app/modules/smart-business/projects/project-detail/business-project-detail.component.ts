@@ -30,10 +30,13 @@ import {
     calibrateArcFaceCompareThreshold,
     DEFAULT_ARCFACE_COMPARE_MIN_SCORE,
 } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
-import { environment } from 'environments/environment';
 import { DateTime } from 'luxon';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { backgroundNameKey } from '../../company-pages/company-background-picker.component';
+import { CompanyCoverComponent } from '../../company-pages/company-cover.component';
+import { companyLink, usesCompanyFile } from '../../company-pages/company-pages.util';
+import { companyBackgroundOf } from '../../company-pages/company-scene';
 import { SmartBusinessService } from '../../smart-business.service';
 import type { BusinessProject, BusinessProjectFlow } from '../../smart-business.types';
 import {
@@ -53,6 +56,7 @@ interface SwatchEntry {
     selector: 'business-project-detail',
     standalone: true,
     imports: [
+        CompanyCoverComponent,
         CommonModule,
         FormsModule,
         RouterModule,
@@ -168,7 +172,23 @@ export class BusinessProjectDetailComponent implements OnInit, OnDestroy {
         return BUSINESS_VERIFY_STYLES.find((s) => s.id === id) ?? BUSINESS_VERIFY_STYLES[0];
     });
 
+    /** Its companies verify at the company file, where the six looks say nothing. */
+    isCompanyFile = computed(() => usesCompanyFile(this.flow()));
+
+    /** What stands behind the company file, and how the setup calls it. */
+    fileBackground = computed(() => {
+        const branding = this.project()?.branding;
+        const picture = (branding?.image || '').trim();
+        const background = companyBackgroundOf(branding?.backgroundStyle, picture);
+
+        return { background, name: backgroundNameKey(background), picture };
+    });
+
     styleLabel = computed<string>(() => {
+        if (this.isCompanyFile()) {
+            return this._transloco?.translate('smartBusiness.companyPages.name') || 'Company file';
+        }
+
         const id = this.styleId();
         const translated = this._transloco?.translate(`smartBusiness.styles.${id}_name`);
         if (translated && translated !== `smartBusiness.styles.${id}_name`) {
@@ -196,10 +216,7 @@ export class BusinessProjectDetailComponent implements OnInit, OnDestroy {
     });
 
     liveVerificationUrl = computed<string>(() => {
-        const p = this.project();
-        if (!p?._id) return '';
-        const base = (environment.kycBaseUrl || 'https://access.verifik.co').replace(/\/+$/, '');
-        return `${base}/verify-business/${p._id}`;
+        return companyLink(this.project()?._id, this.flow());
     });
 
     brandPreview = computed(() => {
@@ -219,7 +236,7 @@ export class BusinessProjectDetailComponent implements OnInit, OnDestroy {
 
     swatchEntries = computed<SwatchEntry[]>(() => {
         const b = this.brandPreview();
-        return [
+        const all = [
             {
                 key: 'titleColor',
                 labelKey: 'smartBusiness.detail.swatches.titleColor',
@@ -251,6 +268,9 @@ export class BusinessProjectDetailComponent implements OnInit, OnDestroy {
                 value: b.imageBackgroundColor,
             },
         ];
+
+        // The company file works everything out from one color.
+        return this.isCompanyFile() ? all.filter((entry) => entry.key === 'buttonColor') : all;
     });
 
     basicPreview = computed(() => {

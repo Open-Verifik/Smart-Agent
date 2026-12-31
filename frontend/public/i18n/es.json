@@ -14984,6 +14984,117 @@
                 },
                 "yes": "Sí"
             }
+        },
+        "companyPages": {
+            "name": "Expediente de la empresa",
+            "intro": {
+                "title": "Cómo se ven tus páginas",
+                "subtitle": "Elige el diseño, lo que va detrás y tu color. La vista previa muestra las páginas como las ve la empresa."
+            },
+            "design": {
+                "title": "Diseño",
+                "subtitle": "Lo que ven la empresa y sus dueños.",
+                "file_detail": "Una pregunta a la vez. El expediente se completa y recibe un sello por cada verificación.",
+                "new": "Nuevo",
+                "looks": "Páginas anteriores",
+                "looks_detail": "El formulario por pasos, en uno de seis estilos."
+            },
+            "street": "Una calle",
+            "street_detail": "Sus ventanas se encienden con cada sello",
+            "pictureSubtitle": "JPG o PNG, hasta 2MB. La oscurecemos un poco para que el texto se pueda leer.",
+            "color": {
+                "title": "Tu color",
+                "subtitle": "De él salen el fondo y los botones de los correos. El texto encima siempre se puede leer."
+            },
+            "logoSubtitle": "Va en los correos. Las páginas muestran el nombre de tu proyecto. PNG o JPG, hasta 512KB.",
+            "screens": {
+                "start": "Inicio",
+                "company": "Empresa",
+                "papers": "Documentos",
+                "owners": "Dueños",
+                "done": "Aprobada"
+            },
+            "page": {
+                "address": "Dirección",
+                "country": "País",
+                "name": "Razón social",
+                "registered": "Registrada",
+                "representedBy": "Representada por",
+                "secured": "Protegido por Verifik",
+                "step": "Paso {{step}} de {{total}}",
+                "taxNumber": "Número fiscal",
+                "aside": {
+                    "start": "Abre el expediente de tu empresa",
+                    "startSub": "Se completa con cada verificación.",
+                    "which": "Dinos qué empresa es",
+                    "whichSub": "El registro completa lo demás.",
+                    "open": "Tu expediente está abierto",
+                    "openSub": "Cada verificación suma un sello."
+                },
+                "file": {
+                    "label": "El expediente de la empresa. {{count}} de 4 sellos puestos.",
+                    "for": "Para {{project}}",
+                    "record": "Datos del registro",
+                    "papers": "Documentos",
+                    "owners": "Dueños"
+                },
+                "seal": {
+                    "company": "Empresa",
+                    "papers": "Documentos",
+                    "owners": "Dueños",
+                    "you": "Tú"
+                },
+                "start": {
+                    "title": "Verifiquemos tu empresa",
+                    "sub": "{{project}} lo pide antes de abrir tu cuenta.",
+                    "number": "Su número fiscal",
+                    "numberSub": "El registro completa lo demás",
+                    "papers": "Sus documentos",
+                    "papersSub": "Un PDF o una foto de cada uno",
+                    "owners": "Sus dueños",
+                    "ownersSub": "Su correo o su teléfono",
+                    "you": "Tu identificación y tu cara",
+                    "youSub": "Una foto y una mirada breve a la cámara",
+                    "go": "Empezar"
+                },
+                "found": {
+                    "title": "¿Es esta tu empresa?",
+                    "sub": "Esto es lo que dice el registro oficial.",
+                    "yes": "Sí, es esta",
+                    "wrong": "Hay algo mal"
+                },
+                "papers": {
+                    "title": "Agrega los documentos de la empresa",
+                    "sub": "En PDF o en fotos, como los tengas.",
+                    "sent": "Recibido",
+                    "next": "Agregar el siguiente",
+                    "why": {
+                        "deed": "Muestra que la empresa existe y quién puede firmar por ella.",
+                        "tax": "Muestra el número fiscal de la empresa.",
+                        "address": "Muestra dónde trabaja hoy la empresa.",
+                        "bank": "Muestra que la cuenta está a nombre de la empresa.",
+                        "other": "{{project}} lo pide."
+                    }
+                },
+                "owners": {
+                    "aside": "Casi completo",
+                    "asideSub": "El sello de los dueños llega cuando todos se verifican.",
+                    "again": "Enviar de nuevo",
+                    "me": "Verificarme ahora",
+                    "sub": "Se actualiza solo.",
+                    "title": "{{count}} de {{total}} verificados",
+                    "done": "Verificación lista",
+                    "invited": "Enlace enviado",
+                    "you": "Tú"
+                },
+                "approved": {
+                    "aside": "El expediente está completo",
+                    "asideSub": "{{project}} lo aceptó.",
+                    "title": "{{company}} está aprobada",
+                    "sub": "Desde el {{date}}.",
+                    "leave": "Ir a {{project}}"
+                }
+            }
         }
     },
     "verify": {

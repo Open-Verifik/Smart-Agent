@@ -19,6 +19,8 @@ import { SetupFormFactory } from 'app/modules/smart-enroll/projects/setup/setup-
 import { calibrateSliderCompareThreshold } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
 import { Subject, takeUntil } from 'rxjs';
 import type { BusinessProject, VerifyStyleId } from '../../smart-business.types';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
+import { COMPANY_FILE_CLIENT, usesCompanyFile } from '../../company-pages/company-pages.util';
 import { BusinessBreadcrumbsComponent } from './business-breadcrumbs.component';
 import { BusinessSetupService } from './business-setup.service';
 import {
@@ -223,6 +225,7 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
             }),
             branding: this._fb.group({
                 backgroundColor: [defaultBranding.backgroundColor, [Validators.required]],
+                backgroundStyle: [savedBackgroundOf(defaultBranding.backgroundStyle)],
                 buttonColor: [defaultBranding.buttonColor, [Validators.required]],
                 buttonTextColor: [defaultBranding.buttonTextColor, [Validators.required]],
                 image: [defaultBranding.image || ''],
@@ -384,7 +387,10 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                             : null;
                     const rawBrand = (proj.branding || {}) as any;
 
+                    const isCompanyFile = usesCompanyFile(flow);
+
                     const normalizedBranding = {
+                        backgroundStyle: savedBackgroundOf(rawBrand.backgroundStyle),
                         backgroundColor:
                             rawBrand.backgroundColor ||
                             preset?.pageBg ||
@@ -430,7 +436,7 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                             },
                             onboardingSettings: {
                                 ...(flow.onboardingSettings || {}),
-                                enrollmentClient: 'v2',
+                                enrollmentClient: isCompanyFile ? COMPANY_FILE_CLIENT : 'v2',
                                 verifyStyle: activeStyleId,
                             },
                         });
@@ -505,7 +511,7 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
                         }
                     }
 
-                    if (activeStyleId && activeStyleId !== 'a') {
+                    if (!isCompanyFile && activeStyleId && activeStyleId !== 'a') {
                         const isDefaultA =
                             !rawBrand?.buttonColor ||
                             rawBrand.buttonColor === '#9fe870' ||
@@ -698,7 +704,7 @@ export class BusinessSetupHostComponent implements OnInit, OnDestroy {
             },
             onboardingSettings: {
                 ...(rawValue.projectFlow?.onboardingSettings || {}),
-                enrollmentClient: 'v2' as const,
+                enrollmentClient: usesCompanyFile(rawValue.projectFlow) ? COMPANY_FILE_CLIENT : 'v2',
                 verifyStyle: (rawValue.projectFlow?.onboardingSettings?.verifyStyle ||
                     'a') as VerifyStyleId,
             },

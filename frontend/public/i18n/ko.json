@@ -14687,6 +14687,117 @@
                 },
                 "yes": "예"
             }
+        },
+        "companyPages": {
+            "name": "회사 파일",
+            "intro": {
+                "title": "페이지 모양",
+                "subtitle": "디자인, 배경, 색상을 고르세요. 미리보기에는 회사가 보는 그대로의 페이지가 나옵니다."
+            },
+            "design": {
+                "title": "디자인",
+                "subtitle": "회사와 소유자에게 보이는 화면입니다.",
+                "file_detail": "질문은 한 번에 하나씩. 파일이 채워지고 확인할 때마다 도장이 찍힙니다.",
+                "new": "새로움",
+                "looks": "이전 페이지",
+                "looks_detail": "단계별 양식이며, 여섯 가지 스타일 중에서 고릅니다."
+            },
+            "street": "거리",
+            "street_detail": "도장이 찍힐 때마다 창문에 불이 켜집니다",
+            "pictureSubtitle": "JPG 또는 PNG, 최대 2MB. 글자를 읽을 수 있도록 조금 어둡게 합니다.",
+            "color": {
+                "title": "내 색상",
+                "subtitle": "배경과 이메일 버튼에 쓰입니다. 그 위의 글자는 항상 읽을 수 있습니다."
+            },
+            "logoSubtitle": "이메일에 들어갑니다. 페이지에는 프로젝트 이름이 나옵니다. PNG 또는 JPG, 최대 512KB.",
+            "screens": {
+                "start": "시작",
+                "company": "회사",
+                "papers": "서류",
+                "owners": "소유자",
+                "done": "승인됨"
+            },
+            "page": {
+                "address": "주소",
+                "country": "국가",
+                "name": "법인명",
+                "registered": "등록일",
+                "representedBy": "대표자",
+                "secured": "Verifik이 보호합니다",
+                "step": "{{total}}단계 중 {{step}}단계",
+                "taxNumber": "세금 번호",
+                "aside": {
+                    "start": "회사 파일을 열어 보세요",
+                    "startSub": "확인이 끝날 때마다 채워집니다.",
+                    "which": "어떤 회사인지 알려 주세요",
+                    "whichSub": "나머지는 등록 기관 정보로 채워집니다.",
+                    "open": "파일이 열렸습니다",
+                    "openSub": "확인할 때마다 도장이 하나씩 찍힙니다."
+                },
+                "file": {
+                    "label": "회사 파일. 도장 4개 중 {{count}}개 완료.",
+                    "for": "{{project}} 제출용",
+                    "record": "등록 정보",
+                    "papers": "서류",
+                    "owners": "소유자"
+                },
+                "seal": {
+                    "company": "회사",
+                    "papers": "서류",
+                    "owners": "소유자",
+                    "you": "본인"
+                },
+                "start": {
+                    "title": "회사를 확인해 볼까요",
+                    "sub": "{{project}}에서 계정을 열기 전에 요청하는 절차입니다.",
+                    "number": "회사의 세금 번호",
+                    "numberSub": "나머지는 등록 기관 정보로 채워집니다",
+                    "papers": "회사 서류",
+                    "papersSub": "서류마다 PDF 또는 사진",
+                    "owners": "회사 소유자",
+                    "ownersSub": "이메일 또는 전화번호",
+                    "you": "신분증과 얼굴",
+                    "youSub": "사진 한 장과 짧은 카메라 확인",
+                    "go": "시작"
+                },
+                "found": {
+                    "title": "이 회사가 맞나요?",
+                    "sub": "공식 등록 기관의 정보입니다.",
+                    "yes": "네, 맞습니다",
+                    "wrong": "잘못된 정보가 있어요"
+                },
+                "papers": {
+                    "title": "회사 서류를 추가하세요",
+                    "sub": "PDF나 사진 모두 괜찮아요.",
+                    "sent": "받았어요",
+                    "next": "다음 서류 추가",
+                    "why": {
+                        "deed": "회사가 존재한다는 것과 서명 권한자를 보여 줍니다.",
+                        "tax": "회사의 납세자 번호를 보여 줍니다.",
+                        "address": "회사가 현재 일하는 곳을 보여 줍니다.",
+                        "bank": "계좌가 회사 명의임을 보여 줍니다.",
+                        "other": "{{project}}에서 요청한 서류입니다."
+                    }
+                },
+                "owners": {
+                    "aside": "거의 완성됐어요",
+                    "asideSub": "모두 인증하면 소유자 도장이 찍힙니다.",
+                    "again": "다시 보내기",
+                    "me": "지금 본인 인증하기",
+                    "sub": "이 페이지는 자동으로 업데이트됩니다.",
+                    "title": "{{total}}명 중 {{count}}명 인증 완료",
+                    "done": "인증 완료",
+                    "invited": "링크 보냄",
+                    "you": "본인"
+                },
+                "approved": {
+                    "aside": "파일이 완성되었습니다",
+                    "asideSub": "{{project}}에서 승인했습니다.",
+                    "title": "{{company}} 승인됨",
+                    "sub": "승인일: {{date}}.",
+                    "leave": "{{project}}(으)로 이동"
+                }
+            }
         }
     },
     "verify": {
