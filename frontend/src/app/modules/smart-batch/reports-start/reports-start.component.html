@@ -33,7 +33,11 @@
     </svg>
 </ng-template>
 
-<page-head [name]="T + 'title' | transloco" [steps]="[{ name: 'SmartReports' }]" />
+<page-head
+    [name]="T + 'title' | transloco"
+    [steps]="[{ name: 'SmartReports' }]"
+    [hasSwitch]="false"
+/>
 
 <div class="body">
 
