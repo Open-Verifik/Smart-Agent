@@ -13,7 +13,7 @@
     </div>
 
     @if (!userClientId) {
-        <app-settings-business-account-empty-state hintKey="settings.usageReport.signInHint" (userChange)="onBusinessAccountLinked($event)" />
+        <app-settings-business-account-empty-state hintKey="settings.usageReport.signInHint" />
     } @else {
         <section class="usage-filters mb-4">
             <div class="usage-filters__stack">

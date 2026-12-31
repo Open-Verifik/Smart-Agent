@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -39,7 +39,6 @@ import { CostCenterDialogComponent, CostCenterDialogData, CostCenterDialogResult
 })
 export class CostCentersComponent implements OnChanges {
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     private readonly _api = inject(UsageApiService);
     private readonly _snack = inject(MatSnackBar);
@@ -63,10 +62,6 @@ export class CostCentersComponent implements OnChanges {
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['user'] && this.userClientId) this.load();
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
     }
 
     countryLabel(code: string): string {

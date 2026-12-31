@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { AuthService } from 'app/core/auth/auth.service';
+import { takeReturnPath } from 'app/core/auth/sign-in-door';
 import { isStaffSessionRevoked } from 'app/core/auth/session-rejection';
 import { isSafeInternalPath } from 'app/core/security/safe-url.util';
 import { AuthApiService } from 'app/core/services/auth-api.service';
@@ -218,6 +219,8 @@ export class BridgeComponent implements OnInit {
     private _authApiService = inject(AuthApiService);
     private _userService = inject(UserService);
     private _sessionService = inject(SessionService);
+    /** They left from a page of this app, in this tab. */
+    private _isBackFromSignIn = false;
 
     status = signal<'loading' | 'success' | 'error' | 'no_token'>('loading');
     errorTitle = signal<string>('Auth Failed');
@@ -255,9 +258,11 @@ export class BridgeComponent implements OnInit {
 
     private async runBridge() {
         const token = this._route.snapshot.queryParamMap.get('token');
+        const returnPath = takeReturnPath();
         const redirect = this._resolveSafeRedirect(
-            this._route.snapshot.queryParamMap.get('redirect')
+            this._route.snapshot.queryParamMap.get('redirect') ?? returnPath
         );
+        this._isBackFromSignIn = returnPath !== null;
         const projectTypeRaw = this._route.snapshot.queryParamMap.get('type');
         const onboardingProjectId = this._route.snapshot.queryParamMap.get('projectId');
         const accessOrigin = this._route.snapshot.queryParamMap.get('accessOrigin');
@@ -416,6 +421,12 @@ export class BridgeComponent implements OnInit {
     }
 
     private startSuccessCountdownAndRedirect(redirect: string): void {
+        // The door already told them they are in.
+        if (this._isBackFromSignIn) {
+            void this._router.navigateByUrl(redirect, { replaceUrl: true });
+            return;
+        }
+
         this.status.set('success');
         this.startRedirectOnlyCountdown(redirect);
     }
@@ -451,8 +462,7 @@ export class BridgeComponent implements OnInit {
     }
 
     goToLogin() {
-        // Redirect to Verifik login
-        window.location.href = 'https://app.verifik.co/auth/sign-in';
+        this._sessionService.openSignIn();
     }
 
     continueWithoutAuth() {

@@ -3,11 +3,9 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
-    EventEmitter,
     Input,
     OnChanges,
     OnDestroy,
-    Output,
     SimpleChanges,
     ViewEncapsulation,
 } from '@angular/core';
@@ -66,16 +64,9 @@ export class NotificationSettingsComponent implements OnChanges, OnDestroy {
     private _destroy$ = new Subject<void>();
 
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     get userClientId(): string | undefined {
         return getBusinessUserClientId(this.user);
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
-        this.prefsLoaded = false;
-        this._maybeLoadSettings();
     }
 
     /** Categories rendered in order. Each maps to a boolean form control. */

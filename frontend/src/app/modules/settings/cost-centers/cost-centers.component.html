@@ -18,7 +18,7 @@
     </div>
 
     @if (!userClientId) {
-        <app-settings-business-account-empty-state hintKey="settings.costCenters.signInHint" (userChange)="onBusinessAccountLinked($event)" />
+        <app-settings-business-account-empty-state hintKey="settings.costCenters.signInHint" />
     } @else {
         @if (loading()) {
             <div class="flex items-center justify-center py-12"><mat-spinner diameter="32"></mat-spinner></div>

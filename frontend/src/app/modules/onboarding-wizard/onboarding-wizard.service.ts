@@ -523,15 +523,17 @@ export class OnboardingWizardService {
         });
     }
 
-    /**
-     * Opens Smart-Agent's AuthModalComponent cleanly above/instead of the guest wizard
-     * so returning users can sign in without being trapped.
-     */
-    openSignInModal(draftPayload?: OnboardingProfilePayload | null): void {
+    /** Saves the answers so far and goes to sign in. They are synced once the person is back. */
+    openSignIn(draftPayload?: OnboardingProfilePayload | null): void {
         if (draftPayload) {
             this.saveGuestDraft(draftPayload);
         }
 
+        this._sessionService.openSignIn();
+    }
+
+    /** The wallet login, in place of the wizard while it is open. */
+    openWallet(): void {
         if (this._authModalPending || this.authModalOpen()) {
             return;
         }
@@ -548,6 +550,7 @@ export class OnboardingWizardService {
                     width: '400px',
                     maxWidth: '100vw',
                     autoFocus: false,
+                    data: { startWithWallet: true },
                 });
                 dialogRef.afterClosed().subscribe(() => {
                     this.authModalOpen.set(false);

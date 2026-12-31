@@ -459,16 +459,16 @@ export class UserComponent implements OnInit, OnDestroy {
     // @ Public methods
     // -----------------------------------------------------------------------------------------------------
 
-    /**
-     * Open Auth Modal
-     * @param startWithWallet - If true, opens directly to wallet connection flow
-     */
-    openAuthModal(startWithWallet: boolean = false): void {
+    openSignIn(): void {
+        this._sessionService.openSignIn();
+    }
+
+    openWallet(): void {
         this._matDialog.open(AuthModalComponent, {
+            data: { startWithWallet: true },
+            maxWidth: '100vw',
             panelClass: 'auth-modal-dialog',
             width: '400px',
-            maxWidth: '100vw',
-            data: { startWithWallet }, // Pass data to the modal component
         });
     }
 

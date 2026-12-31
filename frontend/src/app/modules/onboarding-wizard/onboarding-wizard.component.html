@@ -158,6 +158,12 @@
                                 </button>
                             }
                         </div>
+
+                        @if (isGuest()) {
+                            <button type="button" class="wallet-link" data-testid="guest-wallet" (click)="openWallet()">
+                                {{ 'userMenu.connectWallet' | transloco }}
+                            </button>
+                        }
                     </div>
                 }
 
