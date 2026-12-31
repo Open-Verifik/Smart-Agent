@@ -17159,6 +17159,7 @@
         "time": "시간",
         "requests": "요청",
         "range": "{{total}}건 중 {{shown}}건",
-        "serviceFails": "이 서비스는 이 기간에 {{requests}}번 중 {{failed}}번 실패했습니다."
+        "serviceFails": "이 서비스는 이 기간에 {{requests}}번 중 {{failed}}번 실패했습니다.",
+        "fullAsked": "전체 요청"
     }
 }

@@ -17159,6 +17159,7 @@
         "time": "時刻",
         "requests": "件数",
         "range": "{{total}}件中{{shown}}件",
-        "serviceFails": "このサービスはこの期間に{{requests}}回中{{failed}}回失敗しました。"
+        "serviceFails": "このサービスはこの期間に{{requests}}回中{{failed}}回失敗しました。",
+        "fullAsked": "リクエスト全体"
     }
 }

@@ -17159,6 +17159,7 @@
         "time": "Heure",
         "requests": "Requêtes",
         "range": "{{shown}} sur {{total}}",
-        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période."
+        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période.",
+        "fullAsked": "Requête complète"
     }
 }
