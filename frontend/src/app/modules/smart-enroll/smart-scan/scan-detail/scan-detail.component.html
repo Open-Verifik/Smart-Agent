@@ -16,6 +16,7 @@
             [cost]="resolvedCost?.total ?? null"
             [checking]="livenessLoading()"
             [checkFailure]="checkFailure()"
+            [checkError]="livenessError()"
             [checkConfig]="livenessConfig()"
             [canErase]="allowManualDelete !== false"
             [erasing]="eraseLoading"

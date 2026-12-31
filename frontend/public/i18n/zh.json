@@ -16605,7 +16605,8 @@
             "uncheckable": "证件已读取",
             "almost": "是原件，但还有核验未完成",
             "passed": "该证件通过了全部 {{total}} 项核验",
-            "passedPaper": "该文件通过了全部 {{total}} 项核验"
+            "passedPaper": "该文件通过了全部 {{total}} 项核验",
+            "checkUnloaded": "无法加载检查结果"
         },
         "text": {
             "notChosen": "您选择了“{{document}}”，但照片中没有。",
@@ -16633,7 +16634,8 @@
             "almostBarcode": "无法读取条形码，因此未与正面对比。",
             "almostRegistry": "官方登记未返回结果。",
             "passed": "是您选择的证件，且为原件。",
-            "passedBarcode": "是证件原件，条形码与正面内容一致。"
+            "passedBarcode": "是证件原件，条形码与正面内容一致。",
+            "checkUnloaded": "请刷新页面重试。扫描的其他信息在下方。"
         },
         "action": {
             "again": "重新扫描",
@@ -16665,27 +16667,17 @@
             "shine": "避免反光",
             "shineText": "倾斜证件直到能看清全部内容"
         },
-        "looked": {
-            "title": "检查内容",
-            "found": "已发现",
-            "clear": "未发现",
-            "skipped": "未检查",
-            "screen": "屏幕",
-            "copy": "打印复印件",
-            "face": "替换的人像",
-            "edited": "修改过的图片",
-            "screenText": "照片带有屏幕的痕迹，例如像素或边框。",
-            "copyText": "照片带有纸张或油墨的痕迹，而非证件原件。",
-            "faceText": "人像与证件其他部分不协调。",
-            "editedText": "部分文字或区域与图片其他部分不一致。"
-        },
         "data": {
             "title": "证件内容",
             "titlePaper": "文件内容",
             "copy": "全部复制",
             "copied": "已复制",
             "barcode": "条形码显示：{{value}}",
-            "empty": "此扫描没有保存数据。"
+            "empty": "此扫描没有保存数据。",
+            "unread": "未读取",
+            "front": "正面",
+            "back": "背面",
+            "other": "其他读取内容"
         },
         "field": {
             "name": "姓名",
@@ -16731,20 +16723,11 @@
         },
         "row": {
             "close": "收起",
-            "data": {
-                "action": "查看数据"
-            },
             "note": {
                 "title": "读取备注"
             },
-            "checks": {
-                "title": "所有核验",
-                "text": "分数、阈值和提示。",
-                "action": "查看详情"
-            },
             "registry": {
-                "title": "官方登记",
-                "text": "来源的答复。"
+                "title": "官方登记"
             },
             "dev": {
                 "title": "开发者",
@@ -16765,7 +16748,36 @@
                 "action": "删除",
                 "photos": "仅删除照片",
                 "all": "删除整个扫描"
+            },
+            "signUp": {
+                "title": "注册",
+                "text": "这张照片来自 SmartEnroll 注册。",
+                "action": "查看注册"
             }
+        },
+        "about": {
+            "title": "关于此次扫描",
+            "chosen": "您选择的证件",
+            "seen": "照片中的证件",
+            "seenAs": "{{document}}（{{percent}}% 确定）",
+            "unknown": "无法识别的证件",
+            "notCompared": "未与您的选择比较",
+            "number": "证件号码",
+            "status": "状态",
+            "registry": "官方登记",
+            "registry_completed": "已答复",
+            "registry_failed": "没有结果",
+            "registry_skipped": "已跳过",
+            "registry_none": "未查询",
+            "photos": "照片",
+            "twoPhotos": "正面和背面",
+            "onePhoto": "一张照片",
+            "backMissing": "只有正面，缺少背面",
+            "method": "读取方式",
+            "template": "字段",
+            "yours": "您自己的",
+            "verifik": "Verifik 的",
+            "cost": "费用"
         }
     },
     "templateCatalog": {

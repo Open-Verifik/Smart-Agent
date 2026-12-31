@@ -16605,7 +16605,8 @@
             "uncheckable": "문서를 읽었습니다",
             "almost": "진짜이지만 남은 확인이 있습니다",
             "passed": "{{total}}가지 확인을 모두 통과했습니다",
-            "passedPaper": "{{total}}가지 확인을 모두 통과했습니다"
+            "passedPaper": "{{total}}가지 확인을 모두 통과했습니다",
+            "checkUnloaded": "검사 결과를 불러오지 못했습니다"
         },
         "text": {
             "notChosen": "“{{document}}”을(를) 선택했지만 사진에 없습니다.",
@@ -16633,7 +16634,8 @@
             "almostBarcode": "바코드를 읽지 못해 앞면과 비교하지 못했습니다.",
             "almostRegistry": "공식 등록부에서 결과를 받지 못했습니다.",
             "passed": "선택한 문서이며 진짜입니다.",
-            "passedBarcode": "진짜 카드이며 바코드의 내용이 앞면과 같습니다."
+            "passedBarcode": "진짜 카드이며 바코드의 내용이 앞면과 같습니다.",
+            "checkUnloaded": "페이지를 새로고침해 다시 시도하세요. 나머지 스캔 정보는 아래에 있습니다."
         },
         "action": {
             "again": "다시 스캔",
@@ -16665,27 +16667,17 @@
             "shine": "빛 반사 없이",
             "shineText": "모두 읽힐 때까지 기울이세요"
         },
-        "looked": {
-            "title": "확인한 내용",
-            "found": "발견됨",
-            "clear": "발견되지 않음",
-            "skipped": "확인하지 않음",
-            "screen": "화면",
-            "copy": "인쇄 사본",
-            "face": "바뀐 얼굴",
-            "edited": "편집된 이미지",
-            "screenText": "픽셀이나 테두리 같은 화면의 흔적이 있습니다.",
-            "copyText": "실물이 아닌 종이나 잉크의 흔적이 있습니다.",
-            "faceText": "얼굴 사진이 문서의 다른 부분과 어울리지 않습니다.",
-            "editedText": "일부 글자나 영역이 이미지의 다른 부분과 맞지 않습니다."
-        },
         "data": {
             "title": "신분증의 내용",
             "titlePaper": "문서의 내용",
             "copy": "모두 복사",
             "copied": "복사됨",
             "barcode": "바코드: {{value}}",
-            "empty": "이 스캔에 저장된 데이터가 없습니다."
+            "empty": "이 스캔에 저장된 데이터가 없습니다.",
+            "unread": "읽지 못함",
+            "front": "앞면",
+            "back": "뒷면",
+            "other": "그 밖에 읽은 내용"
         },
         "field": {
             "name": "이름",
@@ -16731,20 +16723,11 @@
         },
         "row": {
             "close": "숨기기",
-            "data": {
-                "action": "데이터 보기"
-            },
             "note": {
                 "title": "판독 메모"
             },
-            "checks": {
-                "title": "모든 확인",
-                "text": "점수, 기준, 경고",
-                "action": "자세히 보기"
-            },
             "registry": {
-                "title": "공식 등록부",
-                "text": "출처의 응답"
+                "title": "공식 등록부"
             },
             "dev": {
                 "title": "개발자용",
@@ -16765,7 +16748,36 @@
                 "action": "삭제",
                 "photos": "사진만 삭제",
                 "all": "스캔 전체 삭제"
+            },
+            "signUp": {
+                "title": "가입",
+                "text": "이 사진은 SmartEnroll 가입에서 온 것입니다.",
+                "action": "가입 보기"
             }
+        },
+        "about": {
+            "title": "이 스캔 정보",
+            "chosen": "선택한 문서",
+            "seen": "사진 속 문서",
+            "seenAs": "{{document}} (확신도 {{percent}}%)",
+            "unknown": "알 수 없는 문서",
+            "notCompared": "선택한 문서와 비교하지 않음",
+            "number": "문서 번호",
+            "status": "상태",
+            "registry": "공식 등록소",
+            "registry_completed": "응답함",
+            "registry_failed": "결과 없음",
+            "registry_skipped": "건너뜀",
+            "registry_none": "확인하지 않음",
+            "photos": "사진",
+            "twoPhotos": "앞면과 뒷면",
+            "onePhoto": "사진 1장",
+            "backMissing": "앞면만 있고 뒷면이 없음",
+            "method": "읽은 방식",
+            "template": "항목",
+            "yours": "내 항목",
+            "verifik": "Verifik 항목",
+            "cost": "비용"
         }
     },
     "templateCatalog": {

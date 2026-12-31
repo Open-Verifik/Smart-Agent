@@ -16585,7 +16585,8 @@
             "uncheckable": "The document was read",
             "almost": "It’s real, but one check is open",
             "passed": "This ID passed all {{total}} checks",
-            "passedPaper": "This document passed all {{total}} checks"
+            "passedPaper": "This document passed all {{total}} checks",
+            "checkUnloaded": "The check’s result couldn’t be loaded"
         },
         "text": {
             "notChosen": "You chose “{{document}}”, and the photo doesn’t show one.",
@@ -16613,7 +16614,8 @@
             "almostBarcode": "The barcode couldn’t be read, so it wasn’t compared with the front.",
             "almostRegistry": "The official registry gave no result.",
             "passed": "It is the document you chose, and it is the original.",
-            "passedBarcode": "It is the real card, and its barcode says the same as the front."
+            "passedBarcode": "It is the real card, and its barcode says the same as the front.",
+            "checkUnloaded": "Reload the page to try again. Everything else about the scan is below."
         },
         "action": {
             "again": "Scan again",
@@ -16645,27 +16647,17 @@
             "shine": "No shine",
             "shineText": "Tilt it until you can read it all"
         },
-        "looked": {
-            "title": "What we looked for",
-            "found": "Found",
-            "clear": "Not found",
-            "skipped": "Not checked",
-            "screen": "A screen",
-            "copy": "A printed copy",
-            "face": "A swapped face",
-            "edited": "An edited picture",
-            "screenText": "The photo has marks of a display, such as its pixels or its edge.",
-            "copyText": "The photo has marks of paper or ink, not of a real document.",
-            "faceText": "The person’s photo doesn’t blend with the rest of the document.",
-            "editedText": "Some letters or areas don’t match the rest of the picture."
-        },
         "data": {
             "title": "What the ID says",
             "titlePaper": "What the document says",
             "copy": "Copy all",
             "copied": "Copied",
             "barcode": "The barcode says {{value}}",
-            "empty": "No data is stored with this scan."
+            "empty": "No data is stored with this scan.",
+            "unread": "Not read",
+            "front": "On the front",
+            "back": "On the back",
+            "other": "Also read"
         },
         "field": {
             "name": "Name",
@@ -16711,20 +16703,11 @@
         },
         "row": {
             "close": "Hide",
-            "data": {
-                "action": "See the data"
-            },
             "note": {
                 "title": "What the reader noted"
             },
-            "checks": {
-                "title": "Every check",
-                "text": "scores, limits and warnings.",
-                "action": "See the detail"
-            },
             "registry": {
-                "title": "Official registry",
-                "text": "what the source answered."
+                "title": "Official registry"
             },
             "dev": {
                 "title": "For developers",
@@ -16745,7 +16728,36 @@
                 "action": "Delete",
                 "photos": "Delete only the photos",
                 "all": "Delete the whole scan"
+            },
+            "signUp": {
+                "title": "Sign-up",
+                "text": "this photo comes from a SmartEnroll sign-up.",
+                "action": "See the sign-up"
             }
+        },
+        "about": {
+            "title": "About this scan",
+            "chosen": "You chose",
+            "seen": "The photo shows",
+            "seenAs": "{{document}} ({{percent}}% sure)",
+            "unknown": "A document we don’t recognize",
+            "notCompared": "Not compared with your choice",
+            "number": "Document number",
+            "status": "Status",
+            "registry": "Official registry",
+            "registry_completed": "Answered",
+            "registry_failed": "Gave no result",
+            "registry_skipped": "Skipped",
+            "registry_none": "Not checked",
+            "photos": "Photos",
+            "twoPhotos": "Front and back",
+            "onePhoto": "One photo",
+            "backMissing": "Front only, the back is missing",
+            "method": "Read with",
+            "template": "Fields",
+            "yours": "Your own",
+            "verifik": "Verifik’s",
+            "cost": "Cost"
         }
     },
     "templateCatalog": {

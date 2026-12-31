@@ -16585,7 +16585,8 @@
             "uncheckable": "Se leyó el documento",
             "almost": "Es el original, pero falta una verificación",
             "passed": "Este documento pasó las {{total}} verificaciones",
-            "passedPaper": "Este documento pasó las {{total}} verificaciones"
+            "passedPaper": "Este documento pasó las {{total}} verificaciones",
+            "checkUnloaded": "No se pudo cargar el resultado de la revisión"
         },
         "text": {
             "notChosen": "Elegiste “{{document}}” y la foto no muestra una.",
@@ -16613,7 +16614,8 @@
             "almostBarcode": "No se pudo leer el código de barras, así que no se comparó con el frente.",
             "almostRegistry": "El registro oficial no dio un resultado.",
             "passed": "Es el documento que elegiste y es el original.",
-            "passedBarcode": "Es el documento original y su código de barras dice lo mismo que el frente."
+            "passedBarcode": "Es el documento original y su código de barras dice lo mismo que el frente.",
+            "checkUnloaded": "Recarga la página para intentarlo de nuevo. Lo demás del escaneo está abajo."
         },
         "action": {
             "again": "Escanear de nuevo",
@@ -16645,27 +16647,17 @@
             "shine": "Sin brillo",
             "shineText": "Inclínalo hasta que se lea todo"
         },
-        "looked": {
-            "title": "Qué buscamos",
-            "found": "Encontrado",
-            "clear": "No encontrado",
-            "skipped": "No verificado",
-            "screen": "Una pantalla",
-            "copy": "Una copia impresa",
-            "face": "Una cara cambiada",
-            "edited": "Una imagen editada",
-            "screenText": "La foto tiene marcas de una pantalla, como los píxeles o el borde.",
-            "copyText": "La foto tiene marcas de papel o tinta, no de un documento original.",
-            "faceText": "La foto de la persona no encaja con el resto del documento.",
-            "editedText": "Algunas letras o zonas no coinciden con el resto de la imagen."
-        },
         "data": {
             "title": "Qué dice el documento",
             "titlePaper": "Qué dice el documento",
             "copy": "Copiar todo",
             "copied": "Copiado",
             "barcode": "El código de barras dice {{value}}",
-            "empty": "Este escaneo no tiene datos guardados."
+            "empty": "Este escaneo no tiene datos guardados.",
+            "unread": "No se leyó",
+            "front": "En el frente",
+            "back": "En el reverso",
+            "other": "También se leyó"
         },
         "field": {
             "name": "Nombre",
@@ -16711,20 +16703,11 @@
         },
         "row": {
             "close": "Ocultar",
-            "data": {
-                "action": "Ver los datos"
-            },
             "note": {
                 "title": "Qué anotó el lector"
             },
-            "checks": {
-                "title": "Todas las verificaciones",
-                "text": "puntajes, límites y avisos.",
-                "action": "Ver el detalle"
-            },
             "registry": {
-                "title": "Registro oficial",
-                "text": "qué respondió la fuente."
+                "title": "Registro oficial"
             },
             "dev": {
                 "title": "Para desarrolladores",
@@ -16745,7 +16728,36 @@
                 "action": "Borrar",
                 "photos": "Borrar solo las fotos",
                 "all": "Borrar todo el escaneo"
+            },
+            "signUp": {
+                "title": "Registro",
+                "text": "esta foto viene de un registro de SmartEnroll.",
+                "action": "Ver el registro"
             }
+        },
+        "about": {
+            "title": "Sobre este escaneo",
+            "chosen": "Elegiste",
+            "seen": "La foto muestra",
+            "seenAs": "{{document}} ({{percent}} % de seguridad)",
+            "unknown": "Un documento que no reconocemos",
+            "notCompared": "No se comparó con lo que elegiste",
+            "number": "Número de documento",
+            "status": "Estado",
+            "registry": "Registro oficial",
+            "registry_completed": "Respondió",
+            "registry_failed": "No dio resultado",
+            "registry_skipped": "Se omitió",
+            "registry_none": "No se consultó",
+            "photos": "Fotos",
+            "twoPhotos": "Frente y reverso",
+            "onePhoto": "Una foto",
+            "backMissing": "Solo el frente, falta el reverso",
+            "method": "Leído con",
+            "template": "Campos",
+            "yours": "Los tuyos",
+            "verifik": "Los de Verifik",
+            "cost": "Costo"
         }
     },
     "templateCatalog": {
