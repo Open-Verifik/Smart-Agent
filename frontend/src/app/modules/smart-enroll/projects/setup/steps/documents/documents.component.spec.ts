@@ -132,6 +132,40 @@ describe('SetupDocumentsComponent', () => {
         expect(component.showColombianBarcodeValidation).toBe(true);
     });
 
+    it('turns off the checks under Database screening when the person turns the switch off', () => {
+        const html = readFileSync(resolve(__dirname, 'documents.component.html'), 'utf8');
+        expect(html).toContain('formControlName="screening" (change)="onScreeningToggled($event.checked)"');
+
+        const component = buildComponent(['Colombia'], true);
+        const values = () => component.formGroup.getRawValue();
+        component.formGroup.patchValue({
+            criminalHistoryVerification: true,
+            criminalHistoryVerificationEndpoints: ['world_api_ofac'],
+            informationVerification: true,
+            screening: true,
+        });
+
+        component.onScreeningToggled(true);
+        expect(values()).toMatchObject({ criminalHistoryVerification: true, informationVerification: true });
+
+        component.formGroup.get('screening')?.setValue(false);
+        component.onScreeningToggled(false);
+        expect(values()).toMatchObject({
+            colombianBarcodeValidation: true,
+            criminalHistoryVerification: false,
+            criminalHistoryVerificationEndpoints: ['world_api_ofac'],
+            informationVerification: false,
+        });
+    });
+
+    it('leaves a project saved with the switch off and a check on as it is until the switch is used', () => {
+        const component = buildComponent(['Colombia'], false);
+        component.formGroup.patchValue({ informationVerification: true, screening: false });
+        component.formGroup.get('screening')?.enable();
+
+        expect(component.formGroup.getRawValue()).toMatchObject({ informationVerification: true, screening: false });
+    });
+
     it('exposes Document Liveness toggle in Step 2 Stage 3 for personal flows and hides it for business verification', () => {
         const html = readFileSync(resolve(__dirname, 'documents.component.html'), 'utf8');
         expect(html).toContain('data-testid="document-liveness-option"');
