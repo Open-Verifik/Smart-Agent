@@ -328,12 +328,15 @@ dialog.scans-dialog {
     box-shadow: inset 2px 0 0 0 #fafafa;
 }
 
-/* Container-query stacked mobile layout (< 680px) */
-@container (width < 680px) {
+/* A container query can't style its own container, so the page's width decides this one. */
+@media (width < 760px) {
     .scans-table-wrap {
         max-height: none;
     }
+}
 
+/* Container-query stacked mobile layout (< 680px) */
+@container (width < 680px) {
     .scans-table {
         thead {
             position: absolute;
