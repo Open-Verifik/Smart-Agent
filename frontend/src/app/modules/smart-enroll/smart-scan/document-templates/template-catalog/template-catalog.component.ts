@@ -14,7 +14,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { InPlaceService } from 'app/core/screen-design/in-place.service';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { SmartScanService } from '../../smart-scan.service';
 import { CopyCodeComponent } from './copy-code.component';
@@ -51,19 +51,20 @@ interface CountryRow {
     standalone: true,
     imports: [
         CopyCodeComponent,
-        DesignSwitchComponent,
         DocumentDrawingComponent,
         DocumentSampleComponent,
         NgTemplateOutlet,
+        PageHeadComponent,
         RouterLink,
         TranslocoPipe,
     ],
     templateUrl: './template-catalog.component.html',
     styleUrls: [
-        '../../../../../core/screen-design/list-and-panel.scss',
+        '../../../../../core/screen-design/admin-look.scss',
         './template-catalog.component.scss',
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'block w-full min-h-screen bg-stone-50 dark:bg-gray-950' },
 })
 export class TemplateCatalogComponent {
     private readonly _router = inject(Router);
@@ -171,6 +172,19 @@ export class TemplateCatalogComponent {
         return byField
             ? this.words.say('found.field', { count, field: this._foundField() })
             : this.words.say('found.name', { count });
+    });
+
+    /** How many IDs there are to choose from, once they are here. */
+    readonly ready = computed(() => {
+        if (this.loading() || this.failed()) return '';
+        const mine = this.mine().length;
+        const all = this.words.say('ready', {
+            count: this.shared().length,
+            countries: this.countryCount(),
+        });
+        return mine
+            ? `${all} ${this.words.say(mine === 1 ? 'yoursOne' : 'yoursMany', { count: mine })}`
+            : all;
     });
 
     /** Named in the link, so on a phone it has its own view and the browser's back button leaves it. */

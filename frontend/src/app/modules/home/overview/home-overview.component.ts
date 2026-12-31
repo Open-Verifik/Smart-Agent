@@ -1,19 +1,23 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
     effect,
+    ElementRef,
     inject,
+    Injector,
     input,
     signal,
     type TemplateRef,
     untracked,
+    viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { SEAL_PATH } from 'app/modules/smart-enroll/projects/record-review/seal-path';
+import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { catchError, map, of, switchMap } from 'rxjs';
 import type { UsageTotals } from '../home.service';
 import { HomeOverviewService } from './home-overview.service';
@@ -47,15 +51,16 @@ const signedInUserId = (): string => {
 @Component({
     selector: 'home-overview',
     standalone: true,
-    imports: [DecimalPipe, NgTemplateOutlet, RouterLink, TranslocoPipe],
+    imports: [DecimalPipe, DesignSwitchComponent, NgTemplateOutlet, RouterLink, TranslocoPipe],
     templateUrl: './home-overview.component.html',
-    styleUrls: ['./home-overview.component.scss'],
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './home-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeOverviewComponent {
     private readonly _overview = inject(HomeOverviewService);
     private readonly _router = inject(Router);
     private readonly _transloco = inject(TranslocoService);
+    private readonly _injector = inject(Injector);
 
     readonly name = input('');
     readonly credits = input<number | null>(null);
@@ -90,7 +95,6 @@ export class HomeOverviewComponent {
     readonly waiting = toSignal(this._overview.waiting());
     readonly recent = toSignal(this._overview.recent(signedInUserId()));
 
-    readonly sealPath = SEAL_PATH;
     readonly freeSignIns = FREE_SIGN_INS;
 
     readonly moment = computed<HomeMoment>(() => {
@@ -136,6 +140,10 @@ export class HomeOverviewComponent {
     });
 
     private readonly _open = signal<ReadonlySet<Panel>>(new Set());
+    private readonly _charts = viewChild<ElementRef<HTMLElement>>('charts');
+    private readonly _chartsLink = viewChild<ElementRef<HTMLElement>>('chartsLink');
+    private readonly _tools = viewChild<ElementRef<HTMLElement>>('tools');
+    private readonly _toolsLink = viewChild<ElementRef<HTMLElement>>('toolsLink');
 
     constructor() {
         // Closing a piece of news brings the next one: as a line, not opened up.
@@ -155,6 +163,29 @@ export class HomeOverviewComponent {
             if (!next.delete(panel)) next.add(panel);
             return next;
         });
+        // The news opens right below its line. The others open further down, so the page goes there.
+        if (panel !== 'news') this._goTo(panel, this.isOpen(panel));
+    }
+
+    /** To what was opened, or back to the link that opened it. */
+    private _goTo(panel: 'charts' | 'tools', opened: boolean): void {
+        afterNextRender(
+            () => {
+                const [content, link] =
+                    panel === 'charts'
+                        ? [this._charts(), this._chartsLink()]
+                        : [this._tools(), this._toolsLink()];
+                const target = (opened ? content : link)?.nativeElement;
+                if (!target) return;
+                target.focus({ preventScroll: true });
+                const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({
+                    behavior: still ? 'auto' : 'smooth',
+                    block: opened ? 'start' : 'center',
+                });
+            },
+            { injector: this._injector }
+        );
     }
 
     private _close(panel: Panel): void {

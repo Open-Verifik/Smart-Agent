@@ -11,6 +11,7 @@ import {
     flowForLevel,
     formatPrice,
     latestReport,
+    levelForDocument,
     levelsFor,
     matchingLookup,
     nameFromResults,
@@ -19,7 +20,9 @@ import {
     reportLink,
     runName,
     SAVED_WORDS,
+    slashDate,
     sourcesFor,
+    stopReason,
 } from './reports-start.util';
 
 type Dependency = { field: string; required?: boolean; enum?: string[]; dependencyGroup?: string };
@@ -54,10 +57,16 @@ const CATALOG: AppFeature[] = [
     source('colombia_api_identity_lookup', 'Colombia', document('CC', 'CE', 'NIT'), { baseCategory: 'identity' }),
     source('colombia_special_api_police_identity_lookup', 'Colombia', document('CC', 'PA')),
     source('colombia_api_delinquent_debtors', 'Colombia', document('CC', 'NIT')),
+    source('colombia_api_identity_lookup_registraduria', 'Colombia', document('CC'), { baseCategory: 'identity' }),
+    source('colombia_api_identity_lookup_vigencia', 'Colombia', [{ field: 'documentNumber', required: true }], { price: 0.1, smartCheckPrice: 0.1 }),
+    source('colombia_api_police_rnmc', 'Colombia', [...document('CC', 'CE'), { field: 'date', required: true }]),
+    source('colombia_inpec_lookup', 'Colombia', [...document('CC'), { field: 'firstSurname', required: true }]),
+    source('colombia_api_adverse_media', 'Colombia', [{ field: 'fullName', required: true }]),
     source('chile_api_identity_lookup', 'Chile', document('RUN'), { baseCategory: 'identity', name: 'Chile citizen' }),
     source('chile_api_criminal_run', 'Chile', document('RUN', 'RUT'), { name: 'Chile citizen background' }),
     source('chile_api_criminal_passport', 'Chile', document('PASSPORT'), { name: 'Chile citizen passport' }),
     source('chile_api_citizen_license', 'Chile', [{ field: 'licenseCode', required: true }], { name: 'Chile citizen license' }),
+    source('world_api_ofac', 'world', nameOrDocument),
     source('world_api_eu_fsf', 'world', nameOrDocument),
     source('world_api_ofsi', 'world', nameOrDocument),
 ];
@@ -76,15 +85,47 @@ describe('levels of a report', () => {
         const full = levels('co').at(-1)!;
         const fields = fieldsFor(full, flowForLevel(full), 'co', 'citizen');
 
-        expect(full.features.map((feature) => feature.code)).toContain('world_api_eu_fsf');
-        expect(fields.map((field) => field.key)).toEqual(['documentType', 'documentNumber']);
+        expect(full.features.map((feature) => feature.code)).toContain('world_api_ofac');
+        expect(fields.filter((field) => field.required).map((field) => field.key)).toEqual(['documentType', 'documentNumber']);
+        expect(fields.filter((field) => !field.required).map((field) => field.key)).toEqual(['date']);
     });
 
-    it("offers the registry's document types, without the companies' one for a person", () => {
-        const full = levels('co').at(-1)!;
-        const type = fieldsFor(full, flowForLevel(full), 'co', 'citizen')[0];
+    it('offers the document types of reports.verifik.co, and elsewhere those of the registry', () => {
+        const types = (iso: string) => {
+            const full = levels(iso).at(-1)!;
+            return fieldsFor(full, flowForLevel(full), iso, 'citizen').find((field) => field.key === 'documentType')?.options;
+        };
 
-        expect(type.options).toEqual(['CC', 'CE']);
+        expect(types('co')).toEqual(['CC', 'CE', 'PPT', 'PEP', 'NIT']);
+        expect(types('cl')).toEqual(['RUN']);
+    });
+
+    it('has the sources, price and contents that fit the document', () => {
+        const full = levels('co').at(-1)!;
+        const typed = (type: string, issueDate = false) =>
+            levelForDocument(full, sourcesFor(CATALOG, 'co', 'citizen'), 'co', 'citizen', { type, issueDate });
+        const items = (type: string, issueDate = false) => typed(type, issueDate).items.map((item) => item.id);
+
+        expect(typed('CC').features[0].code).toBe('colombia_api_identity_lookup_registraduria');
+        expect(typed('CC').price).toBeCloseTo(0.3 * 6 + 0.1);
+        expect(typed('CC', true).price - typed('CC').price).toBeCloseTo(0.3);
+        expect(items('CC')).toEqual(['identity_core', 'police_records', 'financial_risk', 'compliance_local', 'global_watchlists']);
+        expect(items('CC', true)).toContain('corrective_measures');
+        expect(items('PEP')).toEqual(['identity_core', 'news', 'global_watchlists']);
+    });
+
+    it('stops at the registry only where the report is ours', () => {
+        const [colombia, chile] = ['co', 'cl'].map((iso) => flowForLevel(levels(iso).at(-1)!));
+
+        expect(colombia.primary).toBe('id-colombia_api_identity_lookup');
+        expect(chile.primary).toBeUndefined();
+    });
+
+    it('says why nothing else was asked', () => {
+        expect(stopReason('vehicle', { code: 'NotFound', message: 'Record not found.' })).toBe('vehicle');
+        expect(stopReason('vehicle', { code: 'Conflict', message: 'current_owners_dont_match' })).toBe('owner');
+        expect(stopReason('citizen', { code: 'MissingParameter', message: 'documentNumber maximum length: 10' })).toBe('details');
+        expect(stopReason('citizen', { code: 'RequestFailed', message: 'Http failure: 503' })).toBe('source');
     });
 
     it('drops the sources that need another document or other data than the page asks for', () => {
@@ -108,6 +149,7 @@ describe('what is typed and shown', () => {
         expect(cleanValue('documentNumber', '900.123.456-7', 'co')).toBe('900123456');
         expect(cleanValue('documentNumber', '12.345.678-9', 'cl')).toBe('12.345.678-9');
         expect(cleanValue('fullName', ' Andrea   Ruiz ', 'co')).toBe('Andrea Ruiz');
+        expect(slashDate('2015-02-28')).toBe('28/02/2015');
     });
 
     it('never rounds a price away', () => {

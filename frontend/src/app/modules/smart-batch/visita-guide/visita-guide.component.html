@@ -185,7 +185,7 @@
         }
     </ng-template>
     @if (onNewStart()) {
-        <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
             <reports-start
                 [features]="availableFeatures()"
                 [loading]="isLoadingFeatures()"
@@ -1114,7 +1114,9 @@
                                         [class.text-slate-600]="executor() !== 'queue'"
                                         [class.hover:text-slate-900]="executor() !== 'queue'"
                                         [class.dark:text-slate-300]="executor() !== 'queue'"
-                                        [matTooltip]="t('createBatchConfig.runModeAsyncHint')"
+                                        [class.opacity-50]="onlyThisTab()"
+                                        [attr.aria-disabled]="onlyThisTab()"
+                                        [matTooltip]="t(onlyThisTab() ? 'createBatchConfig.runModeOnlyThisTab' : 'createBatchConfig.runModeAsyncHint')"
                                         (click)="selectGuideExecutor('queue')"
                                     >
                                         {{ t('createBatchConfig.runModeAsync') }}

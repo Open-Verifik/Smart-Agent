@@ -11,12 +11,12 @@ import { HomePreviousComponent } from './previous/home-previous.component';
     imports: [DesignSwitchComponent, HomeComponent, HomePreviousComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        @if (screen.available) {
-            <div class="flex justify-end px-4 pt-4 sm:px-6"><design-switch /></div>
-        }
         @if (screen.isNew()) {
             <app-home />
         } @else {
+            @if (screen.available) {
+                <div class="flex justify-end px-4 pt-4 sm:px-6"><design-switch /></div>
+            }
             <app-home-previous />
         }
     `,

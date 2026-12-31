@@ -42,6 +42,8 @@ export interface FlowGraph {
     fixed: Record<string, Record<string, string>>;
     /** Extra input/output ports the user pinned on a block. */
     ports?: Record<string, FlowNodePorts>;
+    /** Source that identifies what is checked. Without its answer the others aren't asked. */
+    primary?: string;
 }
 
 export const FLOW_START_ID = 'flow-start';
@@ -953,7 +955,14 @@ export const parseFlowGraph = (value: unknown): FlowGraph | null => {
             }
         }
     }
-    return ensureResultSinks({ nodes, edges, fixed, ports });
+    const primary = value['primary'];
+    return ensureResultSinks({
+        nodes,
+        edges,
+        fixed,
+        ports,
+        ...(typeof primary === 'string' && nodes.some((node) => node.id === primary) ? { primary } : {}),
+    });
 };
 
 export const hydrateFlowGraph = (graph: FlowGraph, features: AppFeature[]): FlowGraph => {

@@ -1718,6 +1718,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Runs in the background. You can close this tab; we keep processing the batch.",
         "runModeSyncHint": "This tab calls each endpoint. Closing it stops the batch.",
+        "runModeOnlyThisTab": "This lookup takes the owner’s document from the plate, which only works while this tab is open.",
         "saving": "Saving...",
         "next": "Next",
         "selectEndpoints": "What do you want to look up",
@@ -6583,7 +6584,7 @@
             "approvedHere": "You approved this sign-up",
             "declinedHere": "You declined this sign-up",
             "sent": "Sent {{when}}",
-            "sealsCount": "{{done}} of {{total}} seals are in place.",
+            "sealsCount": "{{done}} of {{total}} checks passed",
             "faceMatches": "The face matches the photo on the ID ({{score}}%).",
             "seeBackground": "See what each source answered",
             "onlyOne": "Only this needs a look. Everything else passed.",
@@ -16433,6 +16434,8 @@
             "PEP": "Special stay permit (PEP)",
             "PPT": "Temporary protection permit (PPT)"
         },
+        "issueDate": "Issue date (optional)",
+        "issueDateHint": "With it the report also checks police corrective measures (RNMC).",
         "oneSource": "1 source",
         "sources": "{{count}} sources",
         "get": "Get the report for {{price}}",
@@ -16445,6 +16448,21 @@
         "sampleFailed": "The sample could not be loaded. Close it and try again.",
         "close": "Close",
         "missing": "Fill in the empty box to get the report.",
+        "wrong": {
+            "plate": "That plate isn’t right. A car has 3 letters and 3 numbers, and a motorcycle 3 letters, 2 numbers and a letter.",
+            "number": "That document number isn’t right. Check it and try again.",
+            "dni": "A DNI has 8 digits.",
+            "residentCard": "A foreign resident card has 9 characters.",
+            "date": "That date isn’t right. Check it and try again."
+        },
+        "stopped": {
+            "vehicle": "No vehicle was found with those details, so the other sources weren’t asked or charged. Check them and try again.",
+            "citizen": "Nobody was found with that document, so the other sources weren’t asked or charged. Check it and try again.",
+            "company": "No company was found with that tax ID, so the other sources weren’t asked or charged. Check it and try again.",
+            "owner": "That document isn’t the current owner’s, so the other sources weren’t asked or charged. Check it, or get the Full report, which only needs the plate.",
+            "source": "The official registry isn’t answering, so the other sources weren’t asked or charged. Try again in a few minutes.",
+            "details": "The official registry doesn’t accept those details as they are written, so the other sources weren’t asked or charged. Check them and try again."
+        },
         "credits": "You need {{amount}} more in credits for this report.",
         "addCredits": "Add credits",
         "newPrice": "The price of this report is now {{amount}}. Press the button again to accept it.",
@@ -16489,7 +16507,7 @@
             "co_citizen_full": "For compliance: adds sanctions lists, public officials and news",
             "co_vehicle_basic": "The official RUNT record",
             "co_vehicle_standard": "Fines, accidents, claims and market value",
-            "co_vehicle_full": "Everything in Standard, plus past owners",
+            "co_vehicle_full": "With the plate alone: everything in Standard, plus past owners",
             "co_company_basic": "Tax ID and legal name with DIAN",
             "co_company_standard": "For new suppliers: invoicing and state debts",
             "co_company_full": "For compliance: adds three supervisory agencies",
@@ -16507,7 +16525,7 @@
             "judicial_disciplinary": "Court and disciplinary records",
             "financial_risk": "State debtors",
             "labor_social": "Health insurance",
-            "compliance_local": "Prison records, news and state contracts",
+            "compliance_local": "Prison records, public positions, news and state contracts",
             "pep_screening": "Public officials and news",
             "politically_exposed": "Public positions",
             "global_sanctions_core": "Sanctions lists: OFAC, UN, EU, UK, Interpol",
@@ -16527,7 +16545,11 @@
             "inspection_capture": "Inspection and capture orders",
             "background": "Background and official records",
             "watchlists_media": "Watchlists and news",
-            "other": "Other sources"
+            "other": "Other sources",
+            "corrective_measures": "Police corrective measures (RNMC)",
+            "disciplinary": "Disciplinary and fiscal records",
+            "positions_news_contracts": "Public positions, news and state contracts",
+            "news": "News about the person"
         }
     },
     "scanResult": {
@@ -16671,7 +16693,7 @@
             "open": "Needs a look"
         },
         "side": {
-            "count": "{{done}} of {{total}} seals are in place",
+            "count": "{{done}} of {{total}} checks passed",
             "chosen": "It is the document you chose.",
             "notThere": "The data comes from a document, but the original wasn’t there.",
             "doubt": "Don’t rely on this data until you see the original.",
@@ -16893,12 +16915,10 @@
         }
     },
     "requestHistory": {
-        "title": "Request history",
         "sub30": "What your team asked for in the last 30 days, and what each answer cost.",
         "sub": "What your team asked for, and what each answer cost.",
         "figures": {
-            "label": "Show",
-            "all": "All requests",
+            "all": "Requests",
             "success": "Answered",
             "failed": "Failed",
             "cost": "Cost"
@@ -16917,9 +16937,7 @@
         },
         "from": "From",
         "to": "To",
-        "filters": "Filters",
         "filter": {
-            "status": "Result",
             "service": "Service",
             "country": "Country",
             "costCenter": "Cost center",
@@ -16928,8 +16946,6 @@
             "pending": "No answer saved",
             "clear": "Clear filters"
         },
-        "download": "Download",
-        "downloading": "Downloading",
         "day": {
             "today": "Today",
             "yesterday": "Yesterday"
@@ -16991,8 +17007,6 @@
         "someTime": "some time",
         "asked": "What you asked",
         "cameBack": "What came back",
-        "cost": "What it cost",
-        "credits": "Credits",
         "gone": "The answer isn’t stored any more.",
         "detailFailed": "The answer couldn’t be loaded.",
         "notCharged": "Not charged",
@@ -17000,17 +17014,11 @@
         "exampleText": "An example from Sandbox mode. No credits were used.",
         "again": "Ask again",
         "tryAgain": "Try again",
-        "full": "See the full answer",
+        "full": "Full answer",
         "short": "See less",
-        "onlyFailed": "Only the failed ones of this service",
-        "api": "For the API:",
+        "onlyFailed": "Only its failures",
         "copy": "Copy",
         "copied": "Copied",
-        "service": {
-            "title": "This service ({{period}})",
-            "requests": "Requests",
-            "failed": "Failed"
-        },
         "records": {
             "none": "None",
             "one": "1 record",
@@ -17020,12 +17028,6 @@
         "no": "No",
         "more": "Show more",
         "services": "Most used services",
-        "failedCount": "{{count}} failed",
-        "x402": {
-            "title": "Paid with credits.",
-            "text": "Requests paid from a wallet (x402) are in their own list.",
-            "link": "See them"
-        },
         "loading": "Getting the requests",
         "loadFailed": "The requests couldn’t be loaded",
         "loadFailedText": "Check your connection and try again.",
@@ -17054,6 +17056,16 @@
             "city": "City",
             "status": "Status",
             "photo": "Photo"
-        }
+        },
+        "status": {
+            "success": "Answered",
+            "failed": "Failed",
+            "pending": "No answer"
+        },
+        "searched": "Searched",
+        "time": "Time",
+        "requests": "Requests",
+        "range": "{{shown}} of {{total}}",
+        "serviceFails": "This service failed {{failed}} of {{requests}} times in this period."
     }
 }

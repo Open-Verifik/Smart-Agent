@@ -38,6 +38,7 @@ import { getStepDisplayFields } from '../../step-result-presenters/registry';
 import { translateResultLabel, translateResultValue } from '../../report-result-i18n.util';
 import { inferBatchCategory, SmartBatchInputModeService } from '../../smart-batch-input-mode.service';
 import { BatchExecutorControlComponent } from '../../batch-executor-control.component';
+import { needsThisTab } from '../../current-owner.util';
 import { endpointsNotInAccountCodes } from '../../account-endpoint-access.util';
 import { BatchBrowserRunnerService } from '../../batch-browser-runner.service';
 
@@ -179,6 +180,8 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
      * Dashboard Run mode is the source of truth. The batch copy can stay
      * frozen as queue after the config was flipped to Sync.
      */
+    readonly needsThisTab = needsThisTab;
+
     liveExecutor = computed((): SmartBatchExecutor => {
         const fromConfig = this.configuration()?.executor;
         const raw = fromConfig || this.batch()?.executor;

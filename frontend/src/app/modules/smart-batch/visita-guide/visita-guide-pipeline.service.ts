@@ -33,6 +33,7 @@ export const serializeVisitaFlow = (graph: FlowGraph): FlowGraph => ({
     edges: graph.edges.map((edge) => ({ ...edge })),
     fixed: graph.fixed ?? {},
     ports: graph.ports ?? {},
+    ...(graph.primary ? { primary: graph.primary } : {}),
 });
 
 export const featureIdsFromConfiguration = (config: BatchConfiguration | null | undefined): string[] =>

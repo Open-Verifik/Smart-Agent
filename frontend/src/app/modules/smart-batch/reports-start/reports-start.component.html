@@ -33,16 +33,12 @@
     </svg>
 </ng-template>
 
-<header class="top">
-    <div class="top__words">
-        <p class="top__hello">SmartReports</p>
-        <h1>{{ T + 'title' | transloco }}</h1>
-    </div>
-    <design-switch class="top__switch" />
-</header>
+<page-head [name]="T + 'title' | transloco" [steps]="[{ name: 'SmartReports' }]" />
+
+<div class="body">
 
 <div class="desk">
-    <form class="form" novalidate (submit)="$event.preventDefault(); getReport()">
+    <form class="card form" novalidate (submit)="$event.preventDefault(); getReport()">
         <fieldset class="kinds">
             <legend class="sr-only">{{ T + 'title' | transloco }}</legend>
             @for (option of kinds; track option) {
@@ -73,7 +69,7 @@
             </div>
         } @else {
             <div class="fields" [class.fields--two]="boxes().length === 1" [class.fields--plate]="kind() === 'vehicle' && boxes().length === 2">
-                <div class="field">
+                <div class="entry">
                     <label for="rs-country">{{ T + 'country' | transloco }}</label>
                     <div class="box">
                         @if (flag(iso()); as src) {
@@ -90,8 +86,8 @@
                 </div>
 
                 @for (box of boxes(); track box.field.key) {
-                    @let wrong = isMissing(box.field);
-                    <div class="field">
+                    @let wrong = isWrong(box.field);
+                    <div class="entry">
                         <label [for]="'rs-' + box.field.key">{{ label(box) }}</label>
                         <div class="box" [class.is-wrong]="wrong">
                             @if (box.type; as type) {
@@ -118,19 +114,24 @@
                                 </select>
                             } @else {
                                 <input
-                                    type="text"
+                                    [type]="isDate(box.field) ? 'date' : 'text'"
+                                    [attr.min]="isDate(box.field) ? '1900-01-01' : null"
+                                    [attr.max]="isDate(box.field) ? today : null"
                                     autocomplete="off"
                                     spellcheck="false"
                                     [id]="'rs-' + box.field.key"
                                     [class.is-plate]="box.field.key === 'plate' || box.field.key === 'vin'"
                                     [attr.placeholder]="box.field.dateFormat ?? null"
                                     [attr.aria-invalid]="wrong"
-                                    [attr.aria-describedby]="wrong ? 'rs-notice' : null"
+                                    [attr.aria-describedby]="wrong ? 'rs-notice' : box.field.required ? null : 'rs-hint-' + box.field.key"
                                     [value]="value(box.field)"
                                     (input)="typeIn(box.field, $event)"
                                 />
                             }
                         </div>
+                        @if (!box.field.required) {
+                            <p class="hint" [id]="'rs-hint-' + box.field.key">{{ T + 'issueDateHint' | transloco }}</p>
+                        }
                     </div>
                 }
             </div>
@@ -165,6 +166,9 @@
                             @case ('missing') {
                                 <p>{{ T + 'missing' | transloco }}</p>
                             }
+                            @case ('wrong') {
+                                <p>{{ T + 'wrong.' + $any(problem).problem | transloco }}</p>
+                            }
                             @case ('credits') {
                                 <p>
                                     {{ T + 'credits' | transloco: { amount: price($any(problem).missing) } }}
@@ -195,9 +199,9 @@
         }
     </form>
 
-    <aside class="side" [attr.aria-label]="T + 'includes' | transloco">
-        <div class="paper">
-            <div class="paper__head">
+    <aside class="card about" [attr.aria-label]="T + 'includes' | transloco">
+        <div>
+            <div class="about__top">
                 <strong>{{ T + 'report.' + kind() | transloco }}</strong>
                 @if (picked) {
                     <span>{{ T + 'level.' + picked.id | transloco }}</span>
@@ -210,8 +214,8 @@
                         <span>{{ countryName() }}</span>
                     </div>
                 } @else {
-                    <div class="card">
-                        <div class="card__photo" [class.is-company]="kind() !== 'citizen'">
+                    <div class="idcard">
+                        <div class="idcard__photo" [class.is-company]="kind() !== 'citizen'">
                             <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: kind() }" />
                         </div>
                         <p>
@@ -222,36 +226,33 @@
                     </div>
                 }
             </div>
-            @if (picked) {
-                <ul>
-                    @for (item of picked.items; track item.id) {
-                        <li>
-                            <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'check' }" />
-                            {{ itemName(item) }}
-                        </li>
-                    }
-                </ul>
-                <div class="paper__foot">
-                    <span>{{ T + (picked.features.length === 1 ? 'oneSource' : 'sources') | transloco: { count: picked.features.length } }}</span>
-                    <span>PDF</span>
-                </div>
-            }
         </div>
         @if (picked) {
-            <button type="button" class="side__sample" (click)="openSample()">{{ T + 'sample' | transloco }}</button>
+            <ul class="found">
+                @for (item of picked.items; track item.id) {
+                    <li>
+                        <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'check' }" />
+                        {{ itemName(item) }}
+                    </li>
+                }
+            </ul>
+            <div class="about__foot">
+                <span>{{ T + (picked.features.length === 1 ? 'oneSource' : 'sources') | transloco: { count: picked.features.length } }}, PDF</span>
+                <button type="button" class="link" (click)="openSample()">{{ T + 'sample' | transloco }}</button>
+            </div>
         }
     </aside>
 </div>
 
 @if (latest().length) {
-    <section aria-labelledby="rs-latest">
+    <section class="card latest" aria-labelledby="rs-latest">
         <div class="latest__head">
             <h2 id="rs-latest">{{ T + 'latest' | transloco }}</h2>
             @if (hasMore()) {
                 <button type="button" class="link" (click)="latestAll.set(true)">{{ T + 'more' | transloco }}</button>
             }
         </div>
-        <ul class="latest">
+        <ul>
             @for (report of latest(); track report.id) {
                 <li class="row">
                     <span class="row__icon">
@@ -262,9 +263,11 @@
                         report.records > 1 ? (T + 'records' | transloco: { count: report.records }) : reportDetail(report)
                     }}</span>
                     <span class="row__day">{{ report.createdAt ? day(report.createdAt) : '' }}</span>
-                    <span class="row__state" [class.is-ready]="report.state === 'ready'">{{
-                        T + 'state.' + report.state | transloco
-                    }}</span>
+                    <span class="row__state">
+                        <span [class]="'pill' + (report.state === 'ready' ? ' pill--success' : '')">{{
+                            T + 'state.' + report.state | transloco
+                        }}</span>
+                    </span>
                     <a class="link row__open" [routerLink]="link(report)" [attr.aria-label]="(T + 'open' | transloco) + ': ' + reportName(report)">{{
                         T + 'open' | transloco
                     }}</a>
@@ -274,7 +277,7 @@
     </section>
 }
 
-<ul class="foot">
+<ul class="card foot">
     @if (picked) {
         <li>
             <p><strong>{{ T + 'list.title' | transloco }}</strong> {{ T + 'list.text' | transloco }}</p>
@@ -303,6 +306,8 @@
         <a class="link" routerLink="/smart-reports/templates">{{ T + 'design.action' | transloco }}</a>
     </li>
 </ul>
+
+</div>
 
 <dialog #sampleDialog class="sample" aria-labelledby="rs-sample" (close)="closeSample()" (click)="$event.target === sampleDialog && closeSample()">
     @if (sampleOpen()) {
