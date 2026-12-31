@@ -27,6 +27,7 @@ import {
     kindOf,
     partsOf,
     searchCatalog,
+    sideOf,
     type CatalogCard,
     type CatalogMatch,
     type CountryGroup,
@@ -139,14 +140,40 @@ export class TemplateCatalogComponent {
         );
     });
 
-    readonly found = computed(() =>
-        searchCatalog(this.cards(), this.query(), {
-            country: (card) => this.words.country(card.country),
-            kind: (card) => this.kind(card),
-            field: (field) => this.words.field(field),
-        })
+    /** The filters are in the link under the same names as before. */
+    readonly category = computed(() => this._params().get('category') ?? '');
+    readonly onlyMine = computed(() => this._params().get('source') === 'custom');
+    readonly categories = computed(() => {
+        const counts = new Map<string, number>();
+        for (const { category } of this.cards())
+            if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+        return [...counts]
+            .map(([key, count]) => ({ key, count, name: this.words.category(key) }))
+            .sort((left, right) => right.count - left.count);
+    });
+    private readonly _filtered = computed(() =>
+        this.cards().filter(
+            (card) =>
+                (!this.category() || card.category === this.category()) &&
+                (!this.onlyMine() || card.owned)
+        )
     );
-    readonly searching = computed(() => !!this.query().trim());
+    readonly found = computed(() =>
+        this.query().trim()
+            ? searchCatalog(this._filtered(), this.query(), {
+                  country: (card) => this.words.country(card.country),
+                  kind: (card) => this.kind(card),
+                  field: (field) => this.words.field(field),
+              })
+            : {
+                  matches: this._filtered().map(
+                      (card): CatalogMatch => ({ card, onDocument: '', label: '' })
+                  ),
+                  byField: false,
+              }
+    );
+    readonly filtering = computed(() => !!this.category() || this.onlyMine());
+    readonly searching = computed(() => !!this.query().trim() || this.filtering());
     readonly results = computed(() => groupByCountry(this.found().matches, this.openCountry()));
     private readonly _opened = signal<ReadonlySet<string>>(new Set());
     /** The first country always, then as many as fit, then the ones opened by hand. */
@@ -167,7 +194,10 @@ export class TemplateCatalogComponent {
     readonly title = computed(() => {
         const { matches, byField } = this.found();
         if (!this.searching()) return this.words.say('title');
-        if (!matches.length) return this.words.say('found.none', { query: this.query().trim() });
+        if (!matches.length)
+            return this.words.say('found.none', {
+                query: this.query().trim() || this.words.category(this.category()),
+            });
         const count = this.words.count('ids', matches.length);
         return byField
             ? this.words.say('found.field', { count, field: this._foundField() })
@@ -211,10 +241,6 @@ export class TemplateCatalogComponent {
 
     /** Thumbnails that didn't load. */
     readonly brokenPictures = signal<ReadonlySet<string>>(new Set());
-    readonly labels = computed(() => [
-        ...new Set((this.shown()?.fields ?? []).map((field) => this.words.field(field))),
-    ]);
-
     /** Its reading template says whether the scan asks for the back. */
     private readonly _shownTemplate = toSignal(
         toObservable(computed(() => this.shown()?.documentType?._id)).pipe(
@@ -230,12 +256,46 @@ export class TemplateCatalogComponent {
         ),
         { initialValue: null }
     );
-    /** The team's version of the ID on show. Scans use it instead of Verifik's. */
-    readonly ownVersion = computed(() => {
+    /** Scans use the fields of the reading template, so those are shown once they are here. */
+    private readonly _read = computed(() => {
         const card = this.shown();
-        if (!card || card.owned || !card.code) return null;
-        return this.mine().find((own) => own.documentType && own.code === card.code) ?? null;
+        const loaded = this._shownTemplate();
+        return card && loaded?.id === card.id ? loaded.template : (card?.promptTemplate ?? null);
     });
+    readonly shownFields = computed(() => {
+        const read = this._read()?.fields;
+        return read?.length ? read : (this.shown()?.fields ?? []);
+    });
+    readonly description = computed(() => {
+        const text = this._read()?.description?.trim();
+        return text && text !== this.shown()?.name ? text : '';
+    });
+    /** A team's version without a picture of a side shows Verifik's, which is the same document. */
+    readonly samples = computed(() => {
+        const card = this.shown();
+        const verifik = card?.owned
+            ? this.shared().find((other) => !!card.code && other.code === card.code)
+            : null;
+        return {
+            front: card?.frontImage || verifik?.frontImage || '',
+            back: card?.backImage || verifik?.backImage || '',
+        };
+    });
+    /** Whether the scan asks for a photo of the back. */
+    readonly asksBack = computed(() => {
+        const card = this.shown();
+        return !!(card?.requiresBackSide ?? this._read()?.requiresBackSide ?? card?.backImage);
+    });
+    /** The back has a place on the page when it is asked for, read, or has a picture. */
+    readonly hasBack = computed(
+        () =>
+            this.asksBack() ||
+            !!this.samples().back ||
+            this.shownFields().some((field) => sideOf(field) === 'back')
+    );
+
+    /** The team's version of the ID on show. Scans use it instead of Verifik's. */
+    readonly ownVersion = computed(() => this._ownOf(this.shown()));
 
     readonly suggestions = computed(() => [
         this.words.say('kind.passport'),
@@ -259,16 +319,16 @@ export class TemplateCatalogComponent {
 
     aboutShown(card: CatalogCard): string {
         const country = this.words.country(card.country);
-        if (card.owned) return this.words.say('panel.yours', { country });
-        const back = this.needsBack(card);
-        return this.words.say(back ? 'panel.bothSides' : 'panel.oneSide', { country });
-    }
-
-    needsBack(card: CatalogCard): boolean {
-        if (card.unlinkedPrompt) return !!card.requiresBackSide;
-        const loaded = this._shownTemplate();
-        if (loaded?.template && loaded.id === card.id) return !!loaded.template.requiresBackSide;
-        return !!card.backImage || card.fields.some((field) => field.page === 1);
+        const sides = this.words.say(this.asksBack() ? 'panel.bothSides' : 'panel.oneSide', {
+            country,
+        });
+        return [
+            sides,
+            this.words.category(card.category),
+            card.owned ? this.words.say('yours') : '',
+        ]
+            .filter(Boolean)
+            .join(' · ');
     }
 
     picture(card: CatalogCard, side: 'front' | 'back' = 'front'): string {
@@ -300,6 +360,28 @@ export class TemplateCatalogComponent {
         this._search()?.nativeElement.focus();
     }
 
+    readonly cardsView = computed(() => this._params().get('view') === 'cards');
+    /** Cards that show the back in the cards view. */
+    readonly turned = signal<ReadonlySet<string>>(new Set());
+
+    showAs(view: 'cards' | null): void {
+        this._go({ view }, () => null);
+    }
+
+    turn(card: CatalogCard): void {
+        this.turned.update((ids) => {
+            const next = new Set(ids);
+            if (!next.delete(card.id)) next.add(card.id);
+            return next;
+        });
+    }
+
+    filter(category: string | null, source: string | null = null): void {
+        this.whole.set(new Set());
+        this._opened.set(new Set());
+        this._go({ category, source, document: null }, () => null);
+    }
+
     openResult(key: string): void {
         this._opened.update((keys) => new Set(keys).add(key));
     }
@@ -329,9 +411,14 @@ export class TemplateCatalogComponent {
     }
 
     chooseFields(card: CatalogCard): void {
-        const own = card.owned ? card : this.ownVersion();
+        const own = card.owned ? card : this._ownOf(card);
         if (own) this._router.navigate([this.basePath(), own.id]);
         else this._router.navigate([this.basePath(), 'new'], { queryParams: { fork: card.id } });
+    }
+
+    private _ownOf(card: CatalogCard | null): CatalogCard | null {
+        if (!card || card.owned || !card.code) return null;
+        return this.mine().find((own) => own.documentType && own.code === card.code) ?? null;
     }
 
     /** "Blood type" for "blood": the label most of the results have. */

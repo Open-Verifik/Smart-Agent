@@ -16882,10 +16882,7 @@
             "textOwn": "Apaga lo que no necesites. Los escaneos y registros de tu equipo con este documento lo usarán.",
             "name": "Nombre de tu versión",
             "team": "Solo tu equipo la ve",
-            "preview": "Vista previa",
             "fields": "Datos que se leen",
-            "backUnused": "El escaneo todavía pide el reverso, y no se lee nada de él.",
-            "onlyFront": "Pedir solo el frente",
             "addField": "Agregar un dato",
             "newField": "¿Cómo se llama en el documento?",
             "newFieldHelp": "Escríbelo como está impreso, para que sea fácil encontrarlo.",
@@ -16903,11 +16900,7 @@
             "change": "Cambiar",
             "close": "Cerrar",
             "pictures": {
-                "title": "Fotos:",
-                "verifik": "la muestra de Verifik.",
-                "yours": "las tuyas.",
-                "none": "no hay muestra.",
-                "askBack": "Pedir también el reverso",
+                "heading": "Fotos",
                 "pick": "Elegir una foto",
                 "help": "Tu equipo ve esta foto como ejemplo. Usa una sin datos de una persona real."
             },
@@ -16919,12 +16912,36 @@
                 "connect": "Conectar",
                 "change": "Guardar y cambiar"
             },
-            "developers": {
-                "title": "Para desarrolladores:",
-                "text": "el código y los nombres en la respuesta.",
-                "open": "Verlos"
+            "sidesTitle": "Qué lados se fotografían",
+            "addFront": "Agregar un campo del frente",
+            "addBack": "Agregar un campo del reverso",
+            "apiName": "Nombre en la API",
+            "codeHelp": "Los escaneos y la API encuentran el documento por su código. Con el mismo código que el de Verifik, los escaneos de tu equipo usan tu versión.",
+            "codeNeeded": "Ponle un código a tu versión.",
+            "codeTaken": "Tu equipo ya tiene un documento con ese código.",
+            "fieldIncomplete": "Este campo necesita los dos nombres.",
+            "type": {
+                "string": "Texto",
+                "number": "Número",
+                "date": "Fecha",
+                "boolean": "Sí o no"
+            },
+            "read": {
+                "go": "Buscar los campos en las fotos",
+                "reading": "Leyendo las fotos",
+                "help": "Los campos nuevos se agregan a los que ya tienes.",
+                "needs": "Primero elige una foto de cada lado.",
+                "found": "{{found}} campos encontrados, {{added}} nuevos.",
+                "none": "No se encontraron campos. Prueba con una foto más nítida.",
+                "failed": "No se pudieron leer las fotos. Inténtalo de nuevo en un momento."
             }
-        }
+        },
+        "view": "Cómo se ven los documentos",
+        "viewList": "Lista",
+        "viewCards": "Tarjetas",
+        "sideEmpty": "No se lee nada de este lado.",
+        "noPicture": "Aún no hay un ejemplo de este lado",
+        "backNotAsked": "Los escaneos de este documento no piden el reverso."
     },
     "requestHistory": {
         "sub30": "Lo que consultó tu equipo en los últimos 30 días y cuánto costó cada respuesta.",

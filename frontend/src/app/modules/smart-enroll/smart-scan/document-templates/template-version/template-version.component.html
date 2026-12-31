@@ -54,19 +54,105 @@
                         (input)="rename(nameInput.value)"
                     />
 
+                    <div class="facts">
+                        <label>
+                            <span class="label">{{ 'smartScan.wizard.code' | transloco }}</span>
+                            <input
+                                #codeInput
+                                class="input"
+                                type="text"
+                                autocomplete="off"
+                                spellcheck="false"
+                                maxlength="40"
+                                translate="no"
+                                [value]="code()"
+                                [attr.aria-invalid]="
+                                    problem() === 'codeNeeded' || problem() === 'codeTaken'
+                                "
+                                (input)="codeInput.value = recode(codeInput.value)"
+                            />
+                        </label>
+                        <label>
+                            <span class="label">{{ 'smartScan.country' | transloco }}</span>
+                            <select
+                                #countryInput
+                                class="input"
+                                (change)="country.set(countryInput.value)"
+                            >
+                                @for (option of countries(); track option.key) {
+                                    <option
+                                        [value]="option.key"
+                                        [selected]="option.key === countryKeyOf(country())"
+                                    >
+                                        {{ option.name }}
+                                    </option>
+                                }
+                            </select>
+                        </label>
+                        <label>
+                            <span class="label">{{ 'smartScan.wizard.category' | transloco }}</span>
+                            <select
+                                #categoryInput
+                                class="input"
+                                (change)="category.set(categoryInput.value)"
+                            >
+                                @for (option of categories(); track option) {
+                                    <option [value]="option" [selected]="option === category()">
+                                        {{ words.category(option) }}
+                                    </option>
+                                }
+                            </select>
+                        </label>
+                        <label>
+                            <span class="label">{{ 'smartScan.wizard.version' | transloco }}</span>
+                            <input
+                                #editionInput
+                                class="input"
+                                type="text"
+                                autocomplete="off"
+                                maxlength="40"
+                                [value]="edition()"
+                                (input)="edition.set(editionInput.value)"
+                            />
+                        </label>
+                    </div>
+                    <p class="help">{{ 'templateCatalog.edit.codeHelp' | transloco }}</p>
+
+                    <p id="which-sides" class="label">
+                        {{ 'templateCatalog.edit.sidesTitle' | transloco }}
+                    </p>
+                    <div class="where" role="radiogroup" aria-labelledby="which-sides">
+                        @for (both of [false, true]; track both) {
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="sides"
+                                    [checked]="bothSides() === both"
+                                    (change)="bothSides.set(both)"
+                                />
+                                {{
+                                    (both
+                                        ? 'smartScan.wizard.bothSides'
+                                        : 'smartScan.wizard.frontOnly'
+                                    ) | transloco
+                                }}
+                            </label>
+                        }
+                    </div>
+
                     @for (group of groups(); track group.side) {
-                        @if (group.rows.length) {
-                            <fieldset>
-                                <legend [class.hidden-legend]="!group.side">
-                                    {{
-                                        (group.side
-                                            ? 'templateCatalog.' + group.side
-                                            : 'templateCatalog.edit.fields'
-                                        ) | transloco
-                                    }}
-                                </legend>
-                                @for (row of group.rows; track row.index) {
-                                    <label class="toggle" [class.toggle--off]="!row.on">
+                        <fieldset>
+                            <legend>
+                                {{
+                                    (bothSides()
+                                        ? 'templateCatalog.' + group.side
+                                        : 'templateCatalog.edit.fields'
+                                    ) | transloco
+                                }}
+                            </legend>
+                            @for (row of group.rows; track row.index) {
+                                <div class="row" [class.row--off]="!row.on">
+                                    <label class="toggle">
                                         <input
                                             type="checkbox"
                                             role="switch"
@@ -74,83 +160,188 @@
                                             (change)="toggle(row.index)"
                                         />
                                         <span class="toggle__switch"></span>
-                                        <b>{{ words.field(row.field) }}</b>
-                                        <span class="toggle__name" translate="no">{{
-                                            onDocument(row.field)
-                                        }}</span>
+                                        <span class="toggle__name">
+                                            <b>{{ words.field(row.field) }}</b>
+                                            @if (onDocument(row.field); as printed) {
+                                                <span translate="no">{{ printed }}</span>
+                                            }
+                                        </span>
+                                        <span class="toggle__api" translate="no">
+                                            {{ row.field.mapKey }}
+                                            <span>{{ row.field.type }}</span>
+                                        </span>
                                     </label>
-                                }
-                            </fieldset>
-                        }
-                    }
-
-                    @if (backUnused()) {
-                        <p class="hint">
-                            {{ 'templateCatalog.edit.backUnused' | transloco }}
-                            <button class="link" type="button" (click)="bothSides.set(false)">
-                                {{ 'templateCatalog.edit.onlyFront' | transloco }}
-                            </button>
-                        </p>
-                    }
-
-                    <div class="add">
-                        @if (adding()) {
-                            <label class="label" for="new-field">{{
-                                'templateCatalog.edit.newField' | transloco
-                            }}</label>
-                            <input
-                                #newInput
-                                id="new-field"
-                                class="input"
-                                type="text"
-                                autocomplete="off"
-                                maxlength="80"
-                                aria-describedby="new-field-help"
-                                [value]="newName()"
-                                (input)="newName.set(newInput.value)"
-                                (keydown.enter)="$event.preventDefault(); addField()"
-                                (keydown.escape)="stopAdding()"
-                            />
-                            <p id="new-field-help" class="help">
-                                {{ 'templateCatalog.edit.newFieldHelp' | transloco }}
-                            </p>
-                            @if (bothSides()) {
-                                <div
-                                    class="where"
-                                    role="radiogroup"
-                                    [attr.aria-label]="'templateCatalog.sides' | transloco"
-                                >
-                                    @for (side of sides; track side) {
-                                        <label>
-                                            <input
-                                                type="radio"
-                                                name="new-side"
-                                                [checked]="newSide() === side"
-                                                (change)="newSide.set(side)"
-                                            />
-                                            {{ 'templateCatalog.' + side | transloco }}
-                                        </label>
+                                    <button
+                                        class="link"
+                                        type="button"
+                                        [attr.aria-expanded]="editing() === row.index"
+                                        [attr.aria-label]="
+                                            (editing() === row.index
+                                                ? 'templateCatalog.edit.close'
+                                                : 'templateCatalog.edit.change'
+                                            ) | transloco
+                                        "
+                                        (click)="edit(row.index)"
+                                    >
+                                        {{
+                                            (editing() === row.index
+                                                ? 'templateCatalog.edit.close'
+                                                : 'templateCatalog.edit.change'
+                                            ) | transloco
+                                        }}
+                                    </button>
+                                    @if (editing() === row.index) {
+                                        <div class="row__open">
+                                            <label>
+                                                <span class="label">{{
+                                                    'templateCatalog.edit.newField' | transloco
+                                                }}</span>
+                                                <input
+                                                    #printedInput
+                                                    class="input"
+                                                    type="text"
+                                                    autocomplete="off"
+                                                    maxlength="200"
+                                                    [value]="row.field.name"
+                                                    (input)="
+                                                        change(row.index, {
+                                                            name: printedInput.value,
+                                                        })
+                                                    "
+                                                />
+                                            </label>
+                                            <label>
+                                                <span class="label">{{
+                                                    'templateCatalog.edit.apiName' | transloco
+                                                }}</span>
+                                                <input
+                                                    #keyInput
+                                                    class="input"
+                                                    type="text"
+                                                    autocomplete="off"
+                                                    spellcheck="false"
+                                                    maxlength="80"
+                                                    translate="no"
+                                                    [value]="row.field.mapKey"
+                                                    (input)="
+                                                        change(row.index, {
+                                                            mapKey: keyInput.value.trim(),
+                                                        })
+                                                    "
+                                                />
+                                            </label>
+                                            <label>
+                                                <span class="label">{{
+                                                    'smartScan.wizard.fieldType' | transloco
+                                                }}</span>
+                                                <select
+                                                    #typeInput
+                                                    class="input"
+                                                    (change)="
+                                                        change(row.index, { type: typeInput.value })
+                                                    "
+                                                >
+                                                    @for (type of types; track type) {
+                                                        <option
+                                                            [value]="type"
+                                                            [selected]="type === row.field.type"
+                                                        >
+                                                            {{
+                                                                'templateCatalog.edit.type.' + type
+                                                                    | transloco
+                                                            }}
+                                                        </option>
+                                                    }
+                                                </select>
+                                            </label>
+                                            <div class="row__go">
+                                                @if (bothSides()) {
+                                                    <button
+                                                        class="link"
+                                                        type="button"
+                                                        (click)="
+                                                            change(row.index, {
+                                                                page: group.side === 'back' ? 0 : 1,
+                                                            })
+                                                        "
+                                                    >
+                                                        {{
+                                                            (group.side === 'back'
+                                                                ? 'smartScan.wizard.moveToFront'
+                                                                : 'smartScan.wizard.moveToBack'
+                                                            ) | transloco
+                                                        }}
+                                                    </button>
+                                                }
+                                                @if (row.added) {
+                                                    <button
+                                                        class="link link--soft"
+                                                        type="button"
+                                                        (click)="remove(row.index)"
+                                                    >
+                                                        {{ 'smartScan.wizard.remove' | transloco }}
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
                                     }
                                 </div>
+                            } @empty {
+                                <p class="hint">{{ 'templateCatalog.sideEmpty' | transloco }}</p>
                             }
-                            <div class="add__go">
-                                <button class="link" type="button" (click)="addField()">
-                                    {{ 'templateCatalog.edit.addThis' | transloco }}
-                                </button>
-                                <button
-                                    class="link link--soft"
-                                    type="button"
-                                    (click)="stopAdding()"
-                                >
-                                    {{ 'templateCatalog.edit.cancel' | transloco }}
-                                </button>
+
+                            <div class="add">
+                                @if (adding() === group.side) {
+                                    <label class="label" for="new-field">{{
+                                        'templateCatalog.edit.newField' | transloco
+                                    }}</label>
+                                    <input
+                                        #newInput
+                                        id="new-field"
+                                        class="input"
+                                        type="text"
+                                        autocomplete="off"
+                                        maxlength="80"
+                                        aria-describedby="new-field-help"
+                                        [value]="newName()"
+                                        (input)="newName.set(newInput.value)"
+                                        (keydown.enter)="$event.preventDefault(); addField()"
+                                        (keydown.escape)="stopAdding()"
+                                    />
+                                    <p id="new-field-help" class="help">
+                                        {{ 'templateCatalog.edit.newFieldHelp' | transloco }}
+                                    </p>
+                                    <div class="add__go">
+                                        <button class="link" type="button" (click)="addField()">
+                                            {{ 'templateCatalog.edit.addThis' | transloco }}
+                                        </button>
+                                        <button
+                                            class="link link--soft"
+                                            type="button"
+                                            (click)="stopAdding()"
+                                        >
+                                            {{ 'templateCatalog.edit.cancel' | transloco }}
+                                        </button>
+                                    </div>
+                                } @else {
+                                    <button
+                                        class="link"
+                                        type="button"
+                                        (click)="startAdding(group.side)"
+                                    >
+                                        {{
+                                            (!bothSides()
+                                                ? 'templateCatalog.edit.addField'
+                                                : group.side === 'back'
+                                                  ? 'templateCatalog.edit.addBack'
+                                                  : 'templateCatalog.edit.addFront'
+                                            ) | transloco
+                                        }}
+                                    </button>
+                                }
                             </div>
-                        } @else {
-                            <button #addButton class="link" type="button" (click)="startAdding()">
-                                {{ 'templateCatalog.edit.addField' | transloco }}
-                            </button>
-                        }
-                    </div>
+                        </fieldset>
+                    }
 
                     @if (problem(); as key) {
                         <p id="version-problem" class="problem" role="alert">
@@ -172,87 +363,78 @@
                     </div>
                 </form>
 
-                <aside
-                    class="card side"
-                    [attr.aria-label]="'templateCatalog.edit.preview' | transloco"
-                >
-                    <div class="side__name">
-                        <b>{{ name() || type.name }}</b>
-                        {{ 'templateCatalog.edit.team' | transloco }}
+                <aside class="card side">
+                    <h2>{{ 'templateCatalog.edit.pictures.heading' | transloco }}</h2>
+                    <div class="shots">
+                        @for (side of sides; track side) {
+                            @if (side === 'front' || bothSides() || pictures().back) {
+                                <label class="shot">
+                                    @if (pictures()[side]; as url) {
+                                        <img [src]="url" alt="" />
+                                    } @else if (side === 'front') {
+                                        <document-drawing [kind]="drawing()" />
+                                    } @else {
+                                        <span class="shot__none"></span>
+                                    }
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        [attr.aria-label]="
+                                            ('templateCatalog.' + side | transloco) +
+                                            ': ' +
+                                            ('templateCatalog.edit.pictures.pick' | transloco)
+                                        "
+                                        (change)="pickPicture($event, side)"
+                                    />
+                                    <span class="shot__say">
+                                        <b>{{ 'templateCatalog.' + side | transloco }}</b>
+                                        <span class="shot__link">{{
+                                            'templateCatalog.edit.pictures.pick' | transloco
+                                        }}</span>
+                                    </span>
+                                    @if (side === 'back' && !bothSides()) {
+                                        <span class="help">{{
+                                            'templateCatalog.backNotAsked' | transloco
+                                        }}</span>
+                                    }
+                                </label>
+                            }
+                        }
                     </div>
-                    <document-sample
-                        [name]="type._id"
-                        [pictures]="pictures()"
-                        [drawing]="drawing()"
-                        [labels]="labels()"
-                        [count]="on().length"
-                    />
+                    <p class="help">{{ 'templateCatalog.edit.pictures.help' | transloco }}</p>
+                    <button
+                        class="button find"
+                        type="button"
+                        [disabled]="!canRead()"
+                        (click)="readPictures()"
+                    >
+                        {{
+                            (reading()
+                                ? 'templateCatalog.edit.read.reading'
+                                : 'templateCatalog.edit.read.go'
+                            ) | transloco
+                        }}
+                    </button>
+                    <p class="help" aria-live="polite">
+                        @if (readFailed()) {
+                            {{ 'templateCatalog.edit.read.failed' | transloco }}
+                        } @else if (readResult()) {
+                            {{
+                                (readResult()?.found
+                                    ? 'templateCatalog.edit.read.found'
+                                    : 'templateCatalog.edit.read.none'
+                                ) | transloco: readResult() ?? undefined
+                            }}
+                        } @else if (!images().front || (bothSides() && !images().back)) {
+                            {{ 'templateCatalog.edit.read.needs' | transloco }}
+                        } @else {
+                            {{ 'templateCatalog.edit.read.help' | transloco }}
+                        }
+                    </p>
                 </aside>
             </div>
 
             <div class="card more">
-                <section>
-                    <div class="more__row">
-                        <p>
-                            <b>{{ 'templateCatalog.edit.pictures.title' | transloco }}</b>
-                            {{ 'templateCatalog.edit.pictures.' + picturesText() | transloco }}
-                        </p>
-                        <button
-                            class="link"
-                            type="button"
-                            [attr.aria-expanded]="open() === 'pictures'"
-                            (click)="toggleOpen('pictures')"
-                        >
-                            {{
-                                (open() === 'pictures'
-                                    ? 'templateCatalog.edit.close'
-                                    : 'templateCatalog.edit.change'
-                                ) | transloco
-                            }}
-                        </button>
-                    </div>
-                    @if (open() === 'pictures') {
-                        <div class="more__open">
-                            <label class="toggle toggle--plain">
-                                <input
-                                    type="checkbox"
-                                    role="switch"
-                                    [checked]="bothSides()"
-                                    (change)="bothSides.set(!bothSides())"
-                                />
-                                <span class="toggle__switch"></span>
-                                <b>{{ 'templateCatalog.edit.pictures.askBack' | transloco }}</b>
-                            </label>
-                            <div class="shots">
-                                @for (side of sides; track side) {
-                                    @if (side === 'front' || bothSides()) {
-                                        <label class="shot">
-                                            @if (pictures()[side]; as url) {
-                                                <img [src]="url" alt="" />
-                                            } @else {
-                                                <span class="shot__none"></span>
-                                            }
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                (change)="pickPicture($event, side)"
-                                            />
-                                            <span class="shot__say">
-                                                <b>{{ 'templateCatalog.' + side | transloco }}</b>
-                                                <span class="shot__link">{{
-                                                    'templateCatalog.edit.pictures.pick' | transloco
-                                                }}</span>
-                                            </span>
-                                        </label>
-                                    }
-                                }
-                            </div>
-                            <p class="help">
-                                {{ 'templateCatalog.edit.pictures.help' | transloco }}
-                            </p>
-                        </div>
-                    }
-                </section>
                 <section class="more__row">
                     <p>
                         <b>{{ 'templateCatalog.edit.registry.title' | transloco }}</b>
@@ -275,40 +457,6 @@
                             ) | transloco
                         }}
                     </button>
-                </section>
-                <section>
-                    <div class="more__row">
-                        <p>
-                            <b>{{ 'templateCatalog.edit.developers.title' | transloco }}</b>
-                            {{ 'templateCatalog.edit.developers.text' | transloco }}
-                        </p>
-                        <button
-                            class="link"
-                            type="button"
-                            [attr.aria-expanded]="open() === 'developers'"
-                            (click)="toggleOpen('developers')"
-                        >
-                            {{
-                                (open() === 'developers'
-                                    ? 'templateCatalog.edit.close'
-                                    : 'templateCatalog.edit.developers.open'
-                                ) | transloco
-                            }}
-                        </button>
-                    </div>
-                    @if (open() === 'developers') {
-                        <div class="more__open">
-                            <copy-code [code]="type.code" />
-                            <dl class="keys">
-                                @for (row of on(); track row.field) {
-                                    <div>
-                                        <dt>{{ words.field(row.field) }}</dt>
-                                        <dd translate="no">{{ row.field.mapKey }}</dd>
-                                    </div>
-                                }
-                            </dl>
-                        </div>
-                    }
                 </section>
             </div>
         }

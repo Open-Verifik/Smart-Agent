@@ -16902,10 +16902,7 @@
             "textOwn": "Désactivez ce dont vous n’avez pas besoin. Les scans et inscriptions de votre équipe avec ce document l’utiliseront.",
             "name": "Nom de votre version",
             "team": "Visible seulement par votre équipe",
-            "preview": "Aperçu",
             "fields": "Ce qui est lu",
-            "backUnused": "Le scan demande encore le verso, et rien n’y est lu.",
-            "onlyFront": "Demander seulement le recto",
             "addField": "Ajouter un champ",
             "newField": "Comment s’appelle-t-il sur le document ?",
             "newFieldHelp": "Écrivez-le comme il est imprimé, pour qu’il soit facile à trouver.",
@@ -16923,11 +16920,7 @@
             "change": "Modifier",
             "close": "Fermer",
             "pictures": {
-                "title": "Photos :",
-                "verifik": "l’exemple de Verifik.",
-                "yours": "les vôtres.",
-                "none": "il n’y a pas d’exemple.",
-                "askBack": "Demander aussi le verso",
+                "heading": "Photos",
                 "pick": "Choisir une photo",
                 "help": "Votre équipe voit cette photo comme exemple. Utilisez-en une sans données d’une vraie personne."
             },
@@ -16939,12 +16932,36 @@
                 "connect": "Connecter",
                 "change": "Enregistrer et modifier"
             },
-            "developers": {
-                "title": "Pour les développeurs :",
-                "text": "le code et les noms dans la réponse.",
-                "open": "Les voir"
+            "sidesTitle": "Quels côtés sont photographiés",
+            "addFront": "Ajouter un champ au recto",
+            "addBack": "Ajouter un champ au verso",
+            "apiName": "Nom dans l’API",
+            "codeHelp": "Les scans et l’API trouvent le document par son code. Avec le même code que Verifik, les scans de votre équipe utilisent votre version.",
+            "codeNeeded": "Donnez un code à votre version.",
+            "codeTaken": "Votre équipe a déjà un document avec ce code.",
+            "fieldIncomplete": "Ce champ a besoin des deux noms.",
+            "type": {
+                "string": "Texte",
+                "number": "Nombre",
+                "date": "Date",
+                "boolean": "Oui ou non"
+            },
+            "read": {
+                "go": "Trouver les champs sur les photos",
+                "reading": "Lecture des photos",
+                "help": "Les nouveaux champs s’ajoutent aux vôtres.",
+                "needs": "Choisissez d’abord une photo de chaque côté.",
+                "found": "{{found}} champs trouvés, {{added}} nouveaux.",
+                "none": "Aucun champ trouvé. Essayez une photo plus nette.",
+                "failed": "Les photos n’ont pas pu être lues. Réessayez dans un instant."
             }
-        }
+        },
+        "view": "Affichage des documents",
+        "viewList": "Liste",
+        "viewCards": "Cartes",
+        "sideEmpty": "Rien n’est lu de ce côté.",
+        "noPicture": "Pas encore d’exemple de ce côté",
+        "backNotAsked": "Les scans de ce document ne demandent pas le verso."
     },
     "requestHistory": {
         "sub30": "Ce que votre équipe a demandé ces 30 derniers jours, et le coût de chaque réponse.",

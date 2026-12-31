@@ -94,6 +94,10 @@ export const nameOnDocument = (field: DocumentTypeField): string => {
     return name === field.mapKey ? '' : name;
 };
 
+/** The page 1 of a field is the back. Without a page it is on the front. */
+export const sideOf = (field: DocumentTypeField): 'front' | 'back' =>
+    Number(field.page) === 1 ? 'back' : 'front';
+
 export const plainText = (text: string | null | undefined): string =>
     (text ?? '')
         .normalize('NFD')
