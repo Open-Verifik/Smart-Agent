@@ -68,6 +68,72 @@
     scrollbar-color: var(--fleet-scrollbar-thumb) var(--fleet-scrollbar-track);
 }
 
+/* The app gives every icon a 24px minimum, which cancels the smaller sizes set in SmartFleet. */
+:is(
+        .fleet-shell,
+        .fleet-group-dialog-panel,
+        .fleet-report-pdf-dialog-panel,
+        .fleet-report-progress-dialog-panel,
+        .fleet-template-preview-panel
+    )
+    .mat-icon:not([class*='icon-size-']) {
+    flex-shrink: 0;
+    min-width: 0;
+    min-height: 0;
+    line-height: 1;
+
+    /* Tailwind has no 4.5 step here, so !h-4.5 and !w-4.5 generate nothing. */
+    &[class*='!h-4.5'] {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}
+
+/* Fades the side of a sideways-scrolling strip that still has more to show. */
+@property --fleet-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --fleet-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes fleet-scroll-fade {
+    0% {
+        --fleet-fade-start: 0px;
+        --fleet-fade-end: 2rem;
+    }
+
+    10%,
+    90% {
+        --fleet-fade-start: 2rem;
+        --fleet-fade-end: 2rem;
+    }
+
+    100% {
+        --fleet-fade-start: 2rem;
+        --fleet-fade-end: 0px;
+    }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+    .fleet-scroll-fade {
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 var(--fleet-fade-start),
+            #000 calc(100% - var(--fleet-fade-end)),
+            transparent
+        );
+        animation: fleet-scroll-fade linear both;
+        animation-timeline: scroll(self inline);
+    }
+}
+
 .fleet-size-aware {
     container-type: inline-size;
 }
@@ -635,9 +701,10 @@ dialog.fleet-drawer[open] {
             line-height: 1.25;
         }
 
+        /* Tailwind utilities are !important in this project, so these need it too. */
         .fleet-page-head {
-            flex-direction: column;
-            align-items: stretch;
+            flex-flow: column nowrap !important;
+            align-items: stretch !important;
             gap: 0.75rem;
         }
 
@@ -645,11 +712,52 @@ dialog.fleet-drawer[open] {
             width: 100%;
         }
 
-        .fleet-actions {
+        /* Buttons share each row evenly; one left alone takes the whole row. */
+        .fleet-actions,
+        .fleet-phone-actions {
             display: flex;
-            flex-direction: column;
+            flex-flow: row wrap;
             width: 100%;
             gap: 0.5rem;
+        }
+
+        .fleet-actions > :is(a, button),
+        .fleet-phone-actions > :is(a, button) {
+            flex: 1 1 calc(50% - 0.25rem);
+            justify-content: center;
+            min-height: 2.75rem !important;
+            padding-inline: 0.5rem !important;
+        }
+
+        .fleet-demo-banner {
+            gap: 0.5rem !important;
+            padding: 0.5rem 0.625rem !important;
+        }
+
+        .fleet-shell__header .fleet-demo-banner {
+            margin-block-end: 0.75rem;
+        }
+
+        /* The demo buttons keep their own widths, so both fit on one line */
+        .fleet-demo-banner .fleet-phone-actions > button {
+            flex: 1 1 auto;
+            min-height: 2.5rem !important;
+        }
+
+        .fleet-phone-filters {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .fleet-phone-filters > :first-child {
+            grid-column: 1 / -1;
+        }
+
+        .fleet-phone-filters > button,
+        .fleet-phone-filters select {
+            width: 100%;
+            min-height: 2.5rem !important;
+            justify-content: center;
         }
 
         .fleet-actions .mat-mdc-button-base,
