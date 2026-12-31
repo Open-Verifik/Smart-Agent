@@ -17,7 +17,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { catchError, map, of, switchMap } from 'rxjs';
 import type { UsageTotals } from '../home.service';
 import { HomeOverviewService } from './home-overview.service';
@@ -51,7 +50,7 @@ const signedInUserId = (): string => {
 @Component({
     selector: 'home-overview',
     standalone: true,
-    imports: [DecimalPipe, DesignSwitchComponent, NgTemplateOutlet, RouterLink, TranslocoPipe],
+    imports: [DecimalPipe, NgTemplateOutlet, RouterLink, TranslocoPipe],
     templateUrl: './home-overview.component.html',
     styleUrls: ['../../../core/screen-design/admin-look.scss', './home-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
