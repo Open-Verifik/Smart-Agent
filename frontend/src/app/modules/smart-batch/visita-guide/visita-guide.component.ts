@@ -249,7 +249,6 @@ import {
 } from './visita-guide-flow-draft';
 import { needsThisTab } from '../current-owner.util';
 import { guideStepPath, isGuideStep, parseGuideUrl, serializeGuideUrl } from './visita-guide-url';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { ReportsStartComponent } from '../reports-start/reports-start.component';
 import { ReportsStartState } from '../reports-start/reports-start.state';
@@ -525,7 +524,6 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
         IdCheckPanelComponent,
-        DesignSwitchComponent,
         ReportsStartComponent,
     ],
     templateUrl: './visita-guide.component.html',
@@ -673,8 +671,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     addingConsult = this._state.addingConsult;
     /** Endpoint chain opened from the report designer; continuing returns there. */
     editingEndpointsFromLayout = signal(false);
-    /** The new start page takes the place of this guide's first step. */
-    readonly onNewStart = computed(() => this.step() === 'intent' && this._screen.isNew());
+    /**
+     * The new start page is approved and takes the place of this guide's first step. Production keeps
+     * the previous one until its release is approved.
+     */
+    readonly onNewStart = computed(() => this.step() === 'intent' && this._screen.available);
     /** The report asked for on the start page, while it runs. */
     private _order: ReportOrder | null = null;
     /** Screens the user actually left, so Back follows that path. */
