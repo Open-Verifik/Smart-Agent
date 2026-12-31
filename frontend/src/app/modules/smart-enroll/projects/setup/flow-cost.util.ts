@@ -2,8 +2,8 @@
  * Per-enrollment cost estimate for a SmartEnroll project flow.
  *
  * Unit rates mirror the backend source of truth
- * (`verifik-backend/Repositories/Credit/helpers/unified-pricing.helper.js`, `GLOBAL_TIER_FEATURE_PRICES`)
- * and the Global AML row of `unified-pricing-matrix.data.ts`. Keep the three in sync.
+ * (`verifik-backend/Repositories/Credit/helpers/unified-pricing.helper.js`, `GLOBAL_TIER_FEATURE_PRICES`).
+ * Keep the two in sync.
  */
 
 import { ENROLL_LOOKUP_PRICE } from '../legacy-quota/smart-enroll-usage.util';
@@ -18,7 +18,6 @@ export type FlowCostItemKey =
     | 'faceMatch'
     | 'identityLookup'
     | 'backgroundCheck'
-    | 'amlScreening'
     | 'humanId'
     | 'humanIdSession'
     | 'humanIdActiveUser';
@@ -101,7 +100,6 @@ export const FLOW_COST_RATES: Record<Exclude<FlowCostItemKey, 'phoneOtp'>, TierR
     // Inside a sign-up these two cost the same on every plan.
     identityLookup: flatRate(ENROLL_LOOKUP_PRICE),
     backgroundCheck: flatRate(ENROLL_LOOKUP_PRICE),
-    amlScreening: rates(0.12, 0.1, 0.08, 0.06, 0.04),
     humanId: rates(0.08, 0.07, 0.07, 0.07, 0.07),
     humanIdSession: rates(0.1, 0.095, 0.085, 0.075, 0.07),
     humanIdActiveUser: rates(0.2, 0.19, 0.17, 0.15, 0.14),
@@ -116,7 +114,6 @@ const ITEM_META: Record<FlowCostItemKey, { label: string; icon: string }> = {
     faceMatch: { label: 'Face match (selfie vs. ID)', icon: 'compare' },
     identityLookup: { label: 'Official identity lookup', icon: 'verified_user' },
     backgroundCheck: { label: 'Background check', icon: 'gavel' },
-    amlScreening: { label: 'AML / sanctions screening', icon: 'policy' },
     humanId: { label: 'HumanID issued', icon: 'fingerprint' },
     humanIdSession: { label: 'HumanID session (selfie included)', icon: 'fingerprint' },
     humanIdActiveUser: { label: 'HumanID active user (monthly)', icon: 'fingerprint' },
@@ -136,7 +133,6 @@ export interface FlowCostInput {
         informationVerification?: boolean | null;
         criminalHistoryVerification?: boolean | null;
         criminalHistoryVerificationEndpoints?: string[] | null;
-        screening?: boolean | null;
     } | null;
     humanAuthn?: { enabled?: boolean | null; mode?: string | null; livenessAtCreation?: boolean | null } | null;
 }
@@ -195,7 +191,6 @@ export const estimateFlowCost = (
             const { quantity, amount } = backgroundSourcesCost(documents.criminalHistoryVerificationEndpoints);
             if (quantity) add('backgroundCheck', documentOptional, quantity, amount);
         }
-        if (documents?.screening) add('amlScreening', documentOptional);
     }
 
     const humanAuthn = flow?.humanAuthn;
