@@ -88,7 +88,7 @@ export class AddCreditsComponent implements OnInit {
     private _userService = inject(UserService);
     private _activatedRoute = inject(ActivatedRoute);
     private _router = inject(Router);
-    private _accountEnv = inject(AccountEnvironmentService);
+    readonly accountEnv = inject(AccountEnvironmentService);
 
     // Signals from service
     cards = this._creditsService.cards;
@@ -111,12 +111,12 @@ export class AddCreditsComponent implements OnInit {
     pendingWelcomeCredits = signal<PendingWelcomeCredits | undefined>(undefined);
 
     showBringBackPromoBanner = computed(
-        () => !this._accountEnv.purchasesOnHold() && Boolean(this.bringBackOffer()?.eligible),
+        () => !this.accountEnv.purchasesOnHold() && Boolean(this.bringBackOffer()?.eligible),
     );
 
     showWeekOneUsd50PromoBanner = computed(
         () =>
-            !this._accountEnv.purchasesOnHold() &&
+            !this.accountEnv.purchasesOnHold() &&
             Boolean(this.weekOneUsd50Promotion()?.eligible) &&
             !this.showBringBackPromoBanner(),
     );
@@ -150,14 +150,25 @@ export class AddCreditsComponent implements OnInit {
     /** Invoice billing details sufficient for taxable purchases per subscription-plans rules. */
     hasBillingSetup = signal(false);
 
-    showBillingRequiredModal = false;
+    showBillingRequiredModal = signal(false);
+
+    /** Billing details come after KYC: an account on hold cannot pay, so asking for them first leads nowhere. */
+    billingModalOpen = computed(
+        () =>
+            this.showBillingRequiredModal() &&
+            !this.accountEnv.purchasesOnHold() &&
+            (this.accountEnv.accessChecked() || !this.accountEnv.showVerifyStrip()),
+    );
 
     /** A plate report left this page to buy the credits it still needs. */
     plateReportPending = signal(hasPlateReportDraft());
 
-    /** Enables purchase/add-card when billing questionnaire is satisfied. */
+    /** Enables purchase/add-card when billing questionnaire is satisfied. On hold the same buttons start KYC. */
     billingActionsAllowed = computed(
-        () => this.billingCheckResolved() && this.hasBillingSetup(),
+        () =>
+            this.accountEnv.purchasesOnHold()
+                ? !this.accountEnv.verifyStripPendingReview()
+                : this.billingCheckResolved() && this.hasBillingSetup(),
     );
 
     // Computed values
@@ -353,20 +364,20 @@ export class AddCreditsComponent implements OnInit {
                 this.billingCheckResolved.set(true);
 
                 if (!ok) {
-                    this.showBillingRequiredModal = true;
+                    this.showBillingRequiredModal.set(true);
                 }
             },
             error: (err) => {
                 console.error('Error loading billing config:', err);
                 this.hasBillingSetup.set(false);
                 this.billingCheckResolved.set(true);
-                this.showBillingRequiredModal = true;
+                this.showBillingRequiredModal.set(true);
             },
         });
     }
 
     goToBillingDetails(): void {
-        this.showBillingRequiredModal = false;
+        this.showBillingRequiredModal.set(false);
         void this._router.navigate(['/settings', 'billing-details'], {
             queryParams: { returnUrl: '/add-credits' },
         });
@@ -384,7 +395,7 @@ export class AddCreditsComponent implements OnInit {
             return false;
         }
 
-        this.showBillingRequiredModal = true;
+        this.showBillingRequiredModal.set(true);
 
         return true;
     }
@@ -661,6 +672,11 @@ export class AddCreditsComponent implements OnInit {
     }
 
     openAddCardDialog(): void {
+        if (this.accountEnv.purchasesOnHold()) {
+            this.accountEnv.startCompanyVerification();
+            return;
+        }
+
         if (this._billingGateBlocksPurchaseOrCardSetup()) {
             return;
         }
@@ -683,6 +699,11 @@ export class AddCreditsComponent implements OnInit {
      * Actual charging, 3DS (`confirmCardPayment`), and `POST /v2/credits/purchase/confirm` are handled in {@link PurchaseCreditsDialogComponent}.
      */
     openPurchaseCreditsDialog(): void {
+        if (this.accountEnv.purchasesOnHold()) {
+            this.accountEnv.startCompanyVerification();
+            return;
+        }
+
         if (this._billingGateBlocksPurchaseOrCardSetup()) {
             return;
         }
