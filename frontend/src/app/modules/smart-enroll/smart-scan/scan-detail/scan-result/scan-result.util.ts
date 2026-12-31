@@ -37,6 +37,7 @@ export type ScanOutcome =
     | 'expired'
     | 'notFound'
     // The document was read
+    | 'checkUnloaded'
     | 'unchecked'
     | 'uncheckable'
     | 'almost'
@@ -82,6 +83,8 @@ export interface ScanEvidence {
     registry: SmartCheckResult | null;
     /** The photo is stored and it opened. */
     hasPhoto: boolean;
+    /** The scan has a check, but its result couldn't be loaded. */
+    checkUnloaded?: boolean;
 }
 
 export const classificationOf = (scan: DocumentValidation): DocumentClassification | null =>
@@ -109,7 +112,7 @@ const fakeOutcome = (liveness: DocumentLivenessResult): ScanOutcome => {
 
 const reasonOf = (scan: DocumentValidation): string => (scan.failedReason ?? '').trim().replace(/^\d{3}:/, '');
 
-export const outcomeOf = ({ scan, liveness, registry, hasPhoto }: ScanEvidence): ScanOutcome => {
+export const outcomeOf = ({ scan, liveness, registry, hasPhoto, checkUnloaded }: ScanEvidence): ScanOutcome => {
     const status = (scan.status ?? '').toUpperCase();
     const reason = reasonOf(scan);
 
@@ -129,6 +132,7 @@ export const outcomeOf = ({ scan, liveness, registry, hasPhoto }: ScanEvidence):
     if (status === 'NEEDS_MANUAL_VERIFICATION') return 'review';
     if (status === 'EXPIRED') return 'expired';
     if (status === 'NOT_FOUND') return 'notFound';
+    if (!liveness && checkUnloaded) return 'checkUnloaded';
     if (!liveness) return hasPhoto ? 'unchecked' : 'uncheckable';
     return sealsOf({ scan, liveness, registry, hasPhoto }).every((seal) => seal.ok) ? 'passed' : 'almost';
 };
@@ -158,6 +162,8 @@ export interface ScanField {
     value: string;
     /** What the barcode says, when it isn't the same. */
     barcode: string | null;
+    /** The name the template gives it. */
+    source: string;
 }
 
 /** Field names come from each template, in English or in Spanish: "Full Name", "fullName", "nombres". */
@@ -231,7 +237,7 @@ export const fieldsOf = (scan: DocumentValidation, lang: string): ScanField[] =>
         if (!value) continue;
         const labelKey = KNOWN_FIELDS.find(([, names]) => names.includes(name))?.[0] ?? null;
         const id = labelKey ?? key;
-        if (!found.has(id)) found.set(id, { key: id, labelKey, label: humanName(key), value, barcode: null });
+        if (!found.has(id)) found.set(id, { key: id, labelKey, label: humanName(key), value, barcode: null, source: key });
     }
 
     const first = found.get('firstName');
@@ -257,6 +263,45 @@ export const fieldsOf = (scan: DocumentValidation, lang: string): ScanField[] =>
         return index < 0 ? KNOWN_FIELDS.length : index;
     };
     return [...found.values()].sort((left, right) => place(left) - place(right));
+};
+
+/** Fields the document should have that came back empty, or that the template asks for and nobody read. */
+export const unreadFieldsOf = (scan: DocumentValidation, lang: string): ScanField[] => {
+    const read = fieldsOf(scan, lang);
+    const seen = new Set(read.flatMap(({ key, source }) => [key, source]));
+    if (seen.has('name')) ['firstName', 'lastName'].forEach((part) => seen.add(part));
+
+    const extraction = (scan.OCRExtraction ?? {}) as Record<string, unknown>;
+    const { front, back } = scan.fieldMapping ?? {};
+    const unread: ScanField[] = [];
+    for (const key of new Set([...Object.keys(extraction), ...Object.keys(front ?? {}), ...Object.keys(back ?? {})])) {
+        const name = plain(key);
+        if (key.startsWith('_') || HIDDEN_FIELDS.has(name) || readable(extraction[key], lang)) continue;
+        // A picture that was read has no text to show, and that isn't a field nobody read.
+        if (typeof extraction[key] === 'string' && (extraction[key] as string).startsWith('data:')) continue;
+        const labelKey = KNOWN_FIELDS.find(([, names]) => names.includes(name))?.[0] ?? null;
+        const id = labelKey ?? key;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        unread.push({ key: id, labelKey, label: humanName(key), value: '', barcode: null, source: key });
+    }
+    return unread;
+};
+
+export interface FieldGroup {
+    side: 'front' | 'back' | 'other' | null;
+    fields: ScanField[];
+}
+
+/** The data under the side it comes from, when the template tells the sides apart. */
+export const fieldGroupsOf = (scan: DocumentValidation, fields: ScanField[]): FieldGroup[] => {
+    const front = scan.fieldMapping?.front ?? {};
+    const back = scan.fieldMapping?.back ?? {};
+    if (!Object.keys(front).length || !Object.keys(back).length) return fields.length ? [{ side: null, fields }] : [];
+    const sideOf = ({ source }: ScanField) => (source in front ? 'front' : source in back ? 'back' : 'other');
+    return (['front', 'back', 'other'] as const)
+        .map((side) => ({ side, fields: fields.filter((field) => sideOf(field) === side) }))
+        .filter((group) => group.fields.length);
 };
 
 /** Document types of the reports, for the ones a scan names in another way. A license has the ID's number. */

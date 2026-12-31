@@ -1,5 +1,5 @@
 <div class="scan-detail-root flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
-    @if (screen.isNew()) {
+    @if (screen.available) {
         <scan-result
             [scan]="scan"
             [documentType]="documentType"
@@ -16,6 +16,7 @@
             [cost]="resolvedCost?.total ?? null"
             [checking]="livenessLoading()"
             [checkFailure]="checkFailure()"
+            [checkError]="livenessError()"
             [checkConfig]="livenessConfig()"
             [canErase]="allowManualDelete !== false"
             [erasing]="eraseLoading"
@@ -123,7 +124,6 @@
 
                 @if (scan && !loading) {
                     <div class="flex w-full flex-wrap items-center gap-2 md:w-auto md:shrink-0">
-                        <design-switch class="w-full md:w-auto" />
                         @if (enrollmentRecordLink(); as recordLink) {
                             <a
                                 [routerLink]="recordLink"

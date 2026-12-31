@@ -108,8 +108,11 @@ export class ReportsStartComponent implements OnInit {
     readonly run = output<ReportOrder>();
     readonly chooseSources = output<ReportOrder>();
     readonly retry = output<void>();
+    /** The two goals of the guide this page has no form for: a report with an own design, and a design alone. */
+    readonly goal = output<'report' | 'blank'>();
 
     readonly kinds = REPORT_KINDS;
+    readonly facts = ['lookup', 'template', 'many'];
     readonly price = formatPrice;
     readonly link = reportLink;
     readonly flag = (iso: string) => countryFlagImageUrl(countryNameForIso(iso));
@@ -359,6 +362,19 @@ export class ReportsStartComponent implements OnInit {
     iconOf(report: LatestReport): GuideEntity | 'paper' {
         return report.kind ?? 'paper';
     }
+
+    /** "9 ready-made. Choose what it shows. You can add your logo." */
+    readonly designsText = computed(() => {
+        const t = (key: string, params?: Record<string, unknown>) =>
+            this._transloco.translate(`reportsStart.ways.${key}`, params, this.lang());
+        const logo = this.brand();
+        return [
+            this.designs() ? t('designsReady', { count: this.designs() }) : t('designsText'),
+            logo ? t(logo.included || !logo.addonUsd ? 'logo' : 'logoPrice', { price: this.whole(logo.addonUsd) }) : '',
+        ]
+            .filter(Boolean)
+            .join(' ');
+    });
 
     whole(usd: number): string {
         return Number.isInteger(usd) ? `$${usd}` : formatPrice(usd);

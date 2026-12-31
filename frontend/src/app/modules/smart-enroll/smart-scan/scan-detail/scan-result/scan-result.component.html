@@ -14,10 +14,10 @@
         <i class="spinner"></i>
         <p>{{ T + 'loading' | transloco }}</p>
     </div>
-} @else if (!it || !is || savedCheckFailed()) {
+} @else if (!it || !is) {
     <div class="card say">
         <h2>{{ T + 'failed.title' | transloco }}</h2>
-        <p>{{ T + (it ? 'failed.check' : 'failed.text') | transloco }}</p>
+        <p>{{ T + 'failed.text' | transloco }}</p>
         <a class="button button--main" [routerLink]="basePath() + '/list'">{{ T + 'failed.list' | transloco }}</a>
     </div>
 } @else {
@@ -119,74 +119,121 @@
             }
         </section>
 
-        @if (body(); as part) {
-            <section class="card part">
-                @switch (part) {
-                    @case ('tips') {
-                        <h2>{{ T + 'tips.title' | transloco }}</h2>
-                        <ul class="tips">
-                            <li>
-                                <svg viewBox="0 0 180 112" aria-hidden="true">
-                                    <ng-container [ngTemplateOutlet]="miniCard" [ngTemplateOutletContext]="{ x: 48, y: 26, size: 1.235 }" />
-                                    <path
-                                        class="tips__hand"
-                                        d="M150 108c-4-14-10-22-19-26l-11-5c-4-2-6 3-3 6l8 7M30 108c4-14 10-22 19-26l11-5c4-2 6 3 3 6l-8 7"
-                                    />
-                                </svg>
-                                <b>{{ T + 'tips.real' | transloco }}</b>
-                                <span>{{ T + 'tips.realText' | transloco }}</span>
-                            </li>
-                            <li>
-                                <svg viewBox="0 0 180 112" aria-hidden="true">
-                                    <ng-container [ngTemplateOutlet]="miniCard" [ngTemplateOutletContext]="{ x: 52, y: 32, size: 1.118 }" />
-                                    <path
-                                        d="M36 34V22a4 4 0 0 1 4-4h12M128 18h12a4 4 0 0 1 4 4v12M144 78v12a4 4 0 0 1-4 4h-12M52 94H40a4 4 0 0 1-4-4V78"
-                                    />
-                                </svg>
-                                <b>{{ T + 'tips.corners' | transloco }}</b>
-                                <span>{{ T + 'tips.cornersText' | transloco }}</span>
-                            </li>
-                            <li>
-                                <svg viewBox="0 0 180 112" aria-hidden="true">
-                                    <ng-container [ngTemplateOutlet]="miniCard" [ngTemplateOutletContext]="{ x: 36, y: 38, size: 1.265 }" />
-                                    <circle class="tips__paper" cx="142" cy="27" r="9" />
-                                    <path
-                                        d="M142 8v4M142 42v4M123 27h4M157 27h4M128.600 13.600l2.800 2.800M152.600 37.600l2.800 2.800M155.400 13.600l-2.800 2.800"
-                                    />
-                                </svg>
-                                <b>{{ T + 'tips.shine' | transloco }}</b>
-                                <span>{{ T + 'tips.shineText' | transloco }}</span>
-                            </li>
-                        </ul>
-                    }
-                    @case ('looked') {
-                        <h2>{{ T + 'looked.title' | transloco }}</h2>
-                        <ul class="looked">
-                            @for (row of looked(); track row.key) {
-                                <li>
-                                    <b>{{ T + 'looked.' + row.key | transloco }}</b>
-                                    <span class="pill" [class.pill--failed]="row.state === 'found'">{{
-                                        T + 'looked.' + row.state | transloco
-                                    }}</span>
-                                    @if (row.state === 'found') {
-                                        <p>{{ T + 'looked.' + row.key + 'Text' | transloco }}</p>
-                                    }
-                                </li>
-                            }
-                        </ul>
-                    }
-                    @case ('data') {
-                        <h2>
-                            {{ word('data.title') | transloco }}
-                            @if (fields().length) {
-                                <button type="button" class="link" (click)="copy('data')">
-                                    {{ T + (copied() === 'data' ? 'data.copied' : 'data.copy') | transloco }}
-                                </button>
-                            }
-                        </h2>
-                        <ng-container [ngTemplateOutlet]="data" />
-                    }
+        <section class="card part" data-testid="scan-data">
+            <h2>
+                {{ word('data.title') | transloco }}
+                @if (fields().length) {
+                    <button type="button" class="link" (click)="copy('data')">
+                        {{ T + (copied() === 'data' ? 'data.copied' : 'data.copy') | transloco }}
+                    </button>
                 }
+            </h2>
+            @for (group of fieldGroups(); track group.side) {
+                @if (group.side) {
+                    <h3>{{ T + 'data.' + group.side | transloco }}</h3>
+                }
+                <dl class="data">
+                    @for (field of group.fields; track field.key) {
+                        <div [class.data__long]="field.value.length > 60">
+                            <dt>{{ field.labelKey ? (T + 'field.' + field.labelKey | transloco) : field.label }}</dt>
+                            @if (field.value) {
+                                <dd>{{ field.value }}</dd>
+                            } @else {
+                                <dd class="data__unread">{{ T + 'data.unread' | transloco }}</dd>
+                            }
+                            @if (field.barcode; as value) {
+                                <dd class="data__barcode">
+                                    <mark>{{ T + 'data.barcode' | transloco: { value } }}</mark>
+                                </dd>
+                            }
+                        </div>
+                    }
+                </dl>
+            } @empty {
+                <p class="data__empty">{{ T + 'data.empty' | transloco }}</p>
+            }
+            @if (barcode(); as validation) {
+                <barcode-validation-panel class="barcode" [validation]="validation" />
+            }
+        </section>
+
+        @if (savedCheckFailed()) {
+            <section class="card part">
+                <h2>{{ 'smartScan.liveness.title' | transloco }}</h2>
+                <p class="data__empty">{{ T + 'failed.check' | transloco }}</p>
+            </section>
+        } @else {
+            <document-liveness-forensics-panel
+                class="liveness"
+                [liveness]="liveness()"
+                [loading]="checking()"
+                [error]="checkError()"
+                [canRun]="true"
+                [hasImage]="hasPhoto()"
+                [config]="checkConfig()"
+                (configChange)="checkConfigChange.emit($event)"
+                (runRequested)="runCheck($event)"
+            />
+        }
+
+        @if (registry() && result()) {
+            <section class="card part">
+                <h2>{{ T + 'row.registry.title' | transloco }}</h2>
+                <div class="registry">
+                    <scan-tool-smart-check-result [scanResult]="result()!" [documentType]="documentType()" />
+                </div>
+            </section>
+        }
+
+        <section class="card part" data-testid="scan-about">
+            <h2>{{ T + 'about.title' | transloco }}</h2>
+            <dl class="data">
+                @for (line of about(); track line.key) {
+                    <div>
+                        <dt>{{ T + 'about.' + line.key | transloco }}</dt>
+                        <dd>{{ line.value }}</dd>
+                    </div>
+                }
+            </dl>
+        </section>
+
+        @if (showsTips()) {
+            <section class="card part">
+                <h2>{{ T + 'tips.title' | transloco }}</h2>
+                <ul class="tips">
+                    <li>
+                        <svg viewBox="0 0 180 112" aria-hidden="true">
+                            <ng-container [ngTemplateOutlet]="miniCard" [ngTemplateOutletContext]="{ x: 48, y: 26, size: 1.235 }" />
+                            <path
+                                class="tips__hand"
+                                d="M150 108c-4-14-10-22-19-26l-11-5c-4-2-6 3-3 6l8 7M30 108c4-14 10-22 19-26l11-5c4-2 6 3 3 6l-8 7"
+                            />
+                        </svg>
+                        <b>{{ T + 'tips.real' | transloco }}</b>
+                        <span>{{ T + 'tips.realText' | transloco }}</span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 180 112" aria-hidden="true">
+                            <ng-container [ngTemplateOutlet]="miniCard" [ngTemplateOutletContext]="{ x: 52, y: 32, size: 1.118 }" />
+                            <path
+                                d="M36 34V22a4 4 0 0 1 4-4h12M128 18h12a4 4 0 0 1 4 4v12M144 78v12a4 4 0 0 1-4 4h-12M52 94H40a4 4 0 0 1-4-4V78"
+                            />
+                        </svg>
+                        <b>{{ T + 'tips.corners' | transloco }}</b>
+                        <span>{{ T + 'tips.cornersText' | transloco }}</span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 180 112" aria-hidden="true">
+                            <ng-container [ngTemplateOutlet]="miniCard" [ngTemplateOutletContext]="{ x: 36, y: 38, size: 1.265 }" />
+                            <circle class="tips__paper" cx="142" cy="27" r="9" />
+                            <path
+                                d="M142 8v4M142 42v4M123 27h4M157 27h4M128.600 13.600l2.800 2.800M152.600 37.600l2.800 2.800M155.400 13.600l-2.800 2.800"
+                            />
+                        </svg>
+                        <b>{{ T + 'tips.shine' | transloco }}</b>
+                        <span>{{ T + 'tips.shineText' | transloco }}</span>
+                    </li>
+                </ul>
             </section>
         }
     </div>
@@ -199,55 +246,13 @@
                 </p>
             </div>
         }
-        @if (body() !== 'data' && fields().length) {
+        @if (offersSignUp()) {
             <div class="row">
                 <p>
-                    <b>{{ word('data.title') | transloco }}:</b>&ngsp;<span>{{ fields()[0].value }}@if (fields()[1]; as second) {, {{ second.value }}}</span>
+                    <b>{{ T + 'row.signUp.title' | transloco }}:</b>&ngsp;<span>{{ T + 'row.signUp.text' | transloco }}</span>
                 </p>
-                <ng-container [ngTemplateOutlet]="toggler" [ngTemplateOutletContext]="{ row: 'data' }" />
+                <button type="button" class="link" (click)="act('signUp')">{{ T + 'row.signUp.action' | transloco }}</button>
             </div>
-            @if (open() === 'data') {
-                <div class="panel">
-                    <ng-container [ngTemplateOutlet]="data" />
-                    <button type="button" class="link" (click)="copy('data')">
-                        {{ T + (copied() === 'data' ? 'data.copied' : 'data.copy') | transloco }}
-                    </button>
-                </div>
-            }
-        }
-        @if (showsChecks()) {
-            <div class="row">
-                <p>
-                    <b>{{ T + 'row.checks.title' | transloco }}:</b>&ngsp;<span>{{ T + 'row.checks.text' | transloco }}</span>
-                </p>
-                <ng-container [ngTemplateOutlet]="toggler" [ngTemplateOutletContext]="{ row: 'checks' }" />
-            </div>
-            @if (open() === 'checks') {
-                <div class="panel">
-                    <document-liveness-forensics-panel
-                        [liveness]="liveness()"
-                        [loading]="checking()"
-                        [canRun]="true"
-                        [hasImage]="hasPhoto()"
-                        [config]="checkConfig()"
-                        (configChange)="checkConfigChange.emit($event)"
-                        (runRequested)="runCheck($event)"
-                    />
-                </div>
-            }
-        }
-        @if (registry()) {
-            <div class="row">
-                <p>
-                    <b>{{ T + 'row.registry.title' | transloco }}:</b>&ngsp;<span>{{ T + 'row.registry.text' | transloco }}</span>
-                </p>
-                <ng-container [ngTemplateOutlet]="toggler" [ngTemplateOutletContext]="{ row: 'registry' }" />
-            </div>
-            @if (open() === 'registry' && result()) {
-                <div class="panel panel--dark">
-                    <scan-tool-smart-check-result [scanResult]="result()!" [documentType]="documentType()" />
-                </div>
-            }
         }
         @if (offersAnother()) {
             <div class="row">
@@ -314,28 +319,8 @@
 
 <ng-template #toggler let-row="row" let-label="label">
     <button type="button" class="link" [attr.aria-expanded]="open() === row" (click)="toggle(row)">
-        {{ (open() === row ? T + 'row.close' : (label ?? T + 'row.' + (row === 'registry' ? 'checks' : row) + '.action')) | transloco }}
+        {{ (open() === row ? T + 'row.close' : (label ?? T + 'row.' + row + '.action')) | transloco }}
     </button>
-</ng-template>
-
-<ng-template #data>
-    @if (fields().length) {
-        <dl class="data">
-            @for (field of fields(); track field.key) {
-                <div [class.data__long]="field.value.length > 60">
-                    <dt>{{ field.labelKey ? (T + 'field.' + field.labelKey | transloco) : field.label }}</dt>
-                    <dd>{{ field.value }}</dd>
-                    @if (field.barcode; as value) {
-                        <dd class="data__barcode">
-                            <mark>{{ T + 'data.barcode' | transloco: { value } }}</mark>
-                        </dd>
-                    }
-                </div>
-            }
-        </dl>
-    } @else {
-        <p class="data__empty">{{ T + 'data.empty' | transloco }}</p>
-    }
 </ng-template>
 
 <ng-template #emptyCard>

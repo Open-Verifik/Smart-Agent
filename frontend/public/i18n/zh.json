@@ -4279,11 +4279,6 @@
         "totalRequests": "{{count}} 个请求",
         "noRequests": "暂无生物识别 API 请求"
     },
-    "designSwitch": {
-        "label": "此页面的设计",
-        "today": "当前",
-        "new": "新设计"
-    },
     "smartEnrollProjects": {
         "title": "项目",
         "subtitle": "查看 Smart Enroll 项目并打开注册记录。",
@@ -9182,7 +9177,8 @@
                 "documents": "身份证件",
                 "humanId": "HumanID",
                 "vehicles": "车辆",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "所有查询"
             },
             "product": "产品",
             "noPlan": "无套餐",
@@ -9197,7 +9193,14 @@
             "access": {
                 "body": "所有套餐每月都有 {{people}} 人免费登录。",
                 "link": "超出部分的价格"
-            }
+            },
+            "budget": "或您每月想花费的金额",
+            "budgetPlan": "{{amount}} 使用 {{plan}} 最多可查询 {{checks}} 次。",
+            "budgetNoPlan": "{{amount}} 不用套餐可查询 {{checks}} 次。",
+            "useMine": "使用我每月的 {{checks}} 次",
+            "each": "每次 {{price}}",
+            "payNow": "您现在支付的费用",
+            "clear": "清除"
         },
         "badge": "订阅计划",
         "title": "选择您的计划",
@@ -9339,6 +9342,24 @@
             "title": "需要账单详情",
             "message": "我们需要您的账单信息以开具发票和发送与付款相关的电子邮件。请先完成您的账单详情再订阅。",
             "cta": "前往账单详情"
+        },
+        "wallet": {
+            "badge": "您的额度",
+            "title": "额度如何使用",
+            "balance": "可用余额：",
+            "manage": "管理自动充值和充值",
+            "topUp": "充值或开启自动充值",
+            "planTitle": "套餐额度",
+            "planBody": "您为套餐支付的全部金额都会以额度返还。优先使用，并在每个计费周期更新。",
+            "extraTitle": "额外额度（12 个月）",
+            "extraBody": "额外额度有效期为 12 个月，可用于 SmartCheck、SmartEnroll、SmartAccess、HumanID 和 SmartBusiness。",
+            "autoTitle": "自动充值",
+            "autoBody": "余额不足时，您的查询和 API 调用不会中断。",
+            "autoLink": "在钱包中设置",
+            "sandboxTitle": "沙盒模式",
+            "sandboxBody": "沙盒模式始终为 $0.00：在使用额度之前，可试用所有 API、注册和生物识别检查。",
+            "on": "已开启",
+            "off": "已关闭"
         }
     },
     "smartenroll": {
@@ -16614,24 +16635,6 @@
             "stopped": "已停止",
             "failed": "失败"
         },
-        "list": {
-            "title": "批量查询：",
-            "text": "上传电子表格，为每一行获取此报告。",
-            "action": "上传名单"
-        },
-        "saved": {
-            "title": "已保存的查询：",
-            "one": "1 组可再次使用的来源。",
-            "text": "{{count}} 组可再次使用的来源。",
-            "action": "查看"
-        },
-        "design": {
-            "title": "报告样式：",
-            "ready": "{{count}} 种现成样式，可选择显示内容。",
-            "logo": "可添加您的徽标。",
-            "logoPrice": "添加徽标每份报告另收 {{price}}。",
-            "action": "查看样式"
-        },
         "about": {
             "co_citizen_basic": "民事登记处的姓名和证件",
             "co_citizen_standard": "用于招聘或租赁：警方、法院、债务和医保",
@@ -16681,6 +16684,42 @@
             "disciplinary": "纪律和财务责任记录",
             "positions_news_contracts": "公职、新闻和政府合同",
             "news": "关于此人的新闻"
+        },
+        "ways": {
+            "title": "其他开始方式",
+            "own": "设计您自己的报告",
+            "ownText": "一个或多个国家，人员和车辆一起，并使用您自己的 PDF 设计。",
+            "scratch": "从头创建模板",
+            "scratchText": "用示例数据设计 PDF。不会查询，也不收费。",
+            "sources": "自行选择数据源",
+            "sourcesText": "一个或多个国家的全部数据源。",
+            "list": "上传列表",
+            "listText": "上传电子表格，为每一行生成此报告。",
+            "saved": "已保存的查询和批次",
+            "savedText": "再次运行一组数据源，查看结果并编辑。",
+            "savedOne": "1 组可再次运行的数据源及其结果。",
+            "savedCount": "{{count}} 组可再次运行的数据源及其结果。",
+            "designs": "PDF 模板",
+            "designsText": "查看、修改和创建报告设计。",
+            "designsReady": "{{count}} 个可直接使用。选择要显示的内容。",
+            "logo": "可添加您的徽标。",
+            "logoPrice": "添加徽标每份报告另收 {{price}}。"
+        },
+        "all": "查看全部",
+        "facts": {
+            "title": "整体如何配合",
+            "lookup": {
+                "name": "查询是一组数据源",
+                "text": "只需选择一次数据源，它们就会按顺序一起运行，并保存为配置。"
+            },
+            "template": {
+                "name": "模板就是设计",
+                "text": "决定结果在 PDF 中的样式，可加入您的品牌，适用于任何查询。"
+            },
+            "many": {
+                "name": "一条或数千条记录",
+                "text": "可查询一个人、一辆车或一家公司，也可上传包含多条记录的 CSV 或 Excel 文件。"
+            }
         }
     },
     "scanResult": {
@@ -16716,7 +16755,8 @@
             "uncheckable": "证件已读取",
             "almost": "是原件，但还有核验未完成",
             "passed": "该证件通过了全部 {{total}} 项核验",
-            "passedPaper": "该文件通过了全部 {{total}} 项核验"
+            "passedPaper": "该文件通过了全部 {{total}} 项核验",
+            "checkUnloaded": "无法加载检查结果"
         },
         "text": {
             "notChosen": "您选择了“{{document}}”，但照片中没有。",
@@ -16744,7 +16784,8 @@
             "almostBarcode": "无法读取条形码，因此未与正面对比。",
             "almostRegistry": "官方登记未返回结果。",
             "passed": "是您选择的证件，且为原件。",
-            "passedBarcode": "是证件原件，条形码与正面内容一致。"
+            "passedBarcode": "是证件原件，条形码与正面内容一致。",
+            "checkUnloaded": "请刷新页面重试。扫描的其他信息在下方。"
         },
         "action": {
             "again": "重新扫描",
@@ -16776,27 +16817,17 @@
             "shine": "避免反光",
             "shineText": "倾斜证件直到能看清全部内容"
         },
-        "looked": {
-            "title": "检查内容",
-            "found": "已发现",
-            "clear": "未发现",
-            "skipped": "未检查",
-            "screen": "屏幕",
-            "copy": "打印复印件",
-            "face": "替换的人像",
-            "edited": "修改过的图片",
-            "screenText": "照片带有屏幕的痕迹，例如像素或边框。",
-            "copyText": "照片带有纸张或油墨的痕迹，而非证件原件。",
-            "faceText": "人像与证件其他部分不协调。",
-            "editedText": "部分文字或区域与图片其他部分不一致。"
-        },
         "data": {
             "title": "证件内容",
             "titlePaper": "文件内容",
             "copy": "全部复制",
             "copied": "已复制",
             "barcode": "条形码显示：{{value}}",
-            "empty": "此扫描没有保存数据。"
+            "empty": "此扫描没有保存数据。",
+            "unread": "未读取",
+            "front": "正面",
+            "back": "背面",
+            "other": "其他读取内容"
         },
         "field": {
             "name": "姓名",
@@ -16842,20 +16873,11 @@
         },
         "row": {
             "close": "收起",
-            "data": {
-                "action": "查看数据"
-            },
             "note": {
                 "title": "读取备注"
             },
-            "checks": {
-                "title": "所有核验",
-                "text": "分数、阈值和提示。",
-                "action": "查看详情"
-            },
             "registry": {
-                "title": "官方登记",
-                "text": "来源的答复。"
+                "title": "官方登记"
             },
             "dev": {
                 "title": "开发者",
@@ -16876,7 +16898,36 @@
                 "action": "删除",
                 "photos": "仅删除照片",
                 "all": "删除整个扫描"
+            },
+            "signUp": {
+                "title": "注册",
+                "text": "这张照片来自 SmartEnroll 注册。",
+                "action": "查看注册"
             }
+        },
+        "about": {
+            "title": "关于此次扫描",
+            "chosen": "您选择的证件",
+            "seen": "照片中的证件",
+            "seenAs": "{{document}}（{{percent}}% 确定）",
+            "unknown": "无法识别的证件",
+            "notCompared": "未与您的选择比较",
+            "number": "证件号码",
+            "status": "状态",
+            "registry": "官方登记",
+            "registry_completed": "已答复",
+            "registry_failed": "没有结果",
+            "registry_skipped": "已跳过",
+            "registry_none": "未查询",
+            "photos": "照片",
+            "twoPhotos": "正面和背面",
+            "onePhoto": "一张照片",
+            "backMissing": "只有正面，缺少背面",
+            "method": "读取方式",
+            "template": "字段",
+            "yours": "您自己的",
+            "verifik": "Verifik 的",
+            "cost": "费用"
         }
     },
     "templateCatalog": {
@@ -17001,10 +17052,7 @@
             "textOwn": "关闭不需要的内容。您团队使用此证件的扫描和注册都会使用它。",
             "name": "您的版本名称",
             "team": "仅您的团队可见",
-            "preview": "预览",
             "fields": "读取的内容",
-            "backUnused": "扫描仍要求背面，但不会读取其中任何内容。",
-            "onlyFront": "仅要求正面",
             "addField": "添加字段",
             "newField": "证件上的名称是什么？",
             "newFieldHelp": "请按印刷内容填写，以便准确找到。",
@@ -17022,11 +17070,7 @@
             "change": "更改",
             "close": "关闭",
             "pictures": {
-                "title": "图片：",
-                "verifik": "Verifik 的样本。",
-                "yours": "您自己的图片。",
-                "none": "没有样本。",
-                "askBack": "同时要求背面",
+                "heading": "照片",
                 "pick": "选择照片",
                 "help": "您的团队会看到此图片作为示例。请使用不含真实个人信息的图片。"
             },
@@ -17038,12 +17082,36 @@
                 "connect": "连接",
                 "change": "保存并更改"
             },
-            "developers": {
-                "title": "开发人员：",
-                "text": "代码和返回结果中的名称。",
-                "open": "查看"
+            "sidesTitle": "需要拍摄的面",
+            "addFront": "添加正面字段",
+            "addBack": "添加背面字段",
+            "apiName": "API 中的名称",
+            "codeHelp": "扫描和 API 通过代码查找文件。使用与 Verifik 相同的代码时，您团队的扫描会使用您的版本。",
+            "codeNeeded": "请填写代码。",
+            "codeTaken": "您的团队已有使用该代码的文件。",
+            "fieldIncomplete": "此字段需要填写两个名称。",
+            "type": {
+                "string": "文本",
+                "number": "数字",
+                "date": "日期",
+                "boolean": "是或否"
+            },
+            "read": {
+                "go": "从照片中查找字段",
+                "reading": "正在读取照片",
+                "help": "新字段会添加到现有字段中。",
+                "needs": "请先为每一面选择照片。",
+                "found": "找到 {{found}} 个字段，其中 {{added}} 个为新字段。",
+                "none": "未找到字段。请尝试更清晰的照片。",
+                "failed": "无法读取照片。请稍后重试。"
             }
-        }
+        },
+        "view": "文件的显示方式",
+        "viewList": "列表",
+        "viewCards": "卡片",
+        "sideEmpty": "此面不读取任何内容。",
+        "noPicture": "此面暂无样本",
+        "backNotAsked": "扫描此文件时不要求背面。"
     },
     "requestHistory": {
         "sub30": "您的团队过去 30 天的请求内容，以及每次答复的费用。",
@@ -17197,6 +17265,7 @@
         "time": "时间",
         "requests": "请求",
         "range": "{{shown}} / {{total}}",
-        "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。"
+        "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。",
+        "fullAsked": "完整请求"
     }
 }

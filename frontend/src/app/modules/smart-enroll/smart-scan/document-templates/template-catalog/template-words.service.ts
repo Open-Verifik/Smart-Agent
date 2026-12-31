@@ -40,6 +40,12 @@ export class TemplateWordsService {
         return key ? this.say(`field.${key}`) : readableFieldName(field);
     }
 
+    category(category: string | undefined): string {
+        const key = `smartScan.categories.${category}`;
+        const text = category ? this._transloco.translate(key, {}, this.lang()) : '';
+        return text && text !== key ? text : this.say('kind.other');
+    }
+
     /** "1 ID", "8 IDs". */
     count(what: 'ids' | 'fields', count: number): string {
         return this.say(`${what}.${count === 1 ? 'one' : 'many'}`, { count });

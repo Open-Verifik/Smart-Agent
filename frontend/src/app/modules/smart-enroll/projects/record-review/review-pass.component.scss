@@ -144,6 +144,33 @@
     color: var(--good);
 }
 
+.pill--error {
+    background: var(--bad-tint);
+    color: var(--bad);
+}
+
+.checks--more {
+    margin-top: 0;
+    border-top: 1px solid var(--line);
+}
+
+/* A check opens the part of the record with its details. */
+.check {
+    min-width: 0;
+    text-align: left;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+}
+
 .also {
     margin-top: 6px;
 }

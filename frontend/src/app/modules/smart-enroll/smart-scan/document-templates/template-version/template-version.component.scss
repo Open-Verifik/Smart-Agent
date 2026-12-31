@@ -49,6 +49,27 @@
     }
 }
 
+.facts {
+    display: grid;
+    gap: 0 14px;
+
+    .input {
+        max-width: none;
+    }
+}
+
+select.input {
+    cursor: pointer;
+
+    option {
+        background: var(--card);
+    }
+}
+
+:host-context(.dark) select.input {
+    color-scheme: dark;
+}
+
 fieldset {
     min-width: 0;
     margin-top: 18px;
@@ -61,12 +82,34 @@ legend {
     font-weight: 600;
 }
 
-.hidden-legend {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 14px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+}
+
+.row__open {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 0 14px;
+    padding: 0 0 12px 48px;
+
+    .label {
+        margin-top: 8px;
+    }
+
+    .input {
+        max-width: none;
+    }
+}
+
+.row__go {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: 0 20px;
 }
 
 .toggle {
@@ -75,9 +118,8 @@ legend {
     grid-template-columns: 36px minmax(0, 1fr);
     gap: 0 12px;
     align-items: center;
-    min-height: 44px;
+    min-height: 48px;
     padding: 6px 0;
-    border-bottom: 1px solid var(--line);
     cursor: pointer;
 
     input {
@@ -131,20 +173,33 @@ input:focus-visible + .toggle__switch {
     outline-offset: 2px;
 }
 
-.toggle--off b {
+.row--off b {
     color: var(--soft);
     font-weight: 400;
 }
 
-.toggle--plain {
-    border-bottom: 0;
+.toggle__name,
+.toggle__api {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    > span {
+        display: block;
+        color: var(--soft);
+        font-size: 13px;
+    }
 }
 
-.toggle__name {
+.toggle__api {
     grid-column: 2;
-    color: var(--soft);
+    color: var(--ink-2);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: 13px;
-    overflow-wrap: anywhere;
+
+    > span {
+        display: inline;
+        margin-left: 6px;
+    }
 }
 
 .hint {
@@ -211,23 +266,21 @@ input:focus-visible + .toggle__switch {
     margin-top: 12px;
 }
 
+/* On a narrow page the pictures come first: they say which fields there are. */
 .side {
+    order: -1;
     padding: 16px;
 }
 
-.side__name {
-    margin-bottom: 12px;
-    color: var(--soft);
-    font-size: 13px;
-    overflow-wrap: anywhere;
+.side h2 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
 
-    b {
-        display: block;
-        color: var(--ink);
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.35;
-    }
+.find {
+    width: 100%;
+    margin-top: 12px;
 }
 
 .more {
@@ -259,13 +312,9 @@ input:focus-visible + .toggle__switch {
     }
 }
 
-.more__open {
-    padding: 0 16px 16px;
-}
-
 .shots {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 240px));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 14px;
     margin-top: 6px;
 }
@@ -276,6 +325,7 @@ input:focus-visible + .toggle__switch {
     cursor: pointer;
 
     img,
+    document-drawing,
     .shot__none {
         display: block;
         width: 100%;
@@ -284,6 +334,11 @@ input:focus-visible + .toggle__switch {
         border-radius: 12px;
         background: var(--field);
         object-fit: contain;
+    }
+
+    document-drawing {
+        display: grid;
+        padding: 12% 22%;
     }
 
     .shot__none {
@@ -324,33 +379,6 @@ input:focus-visible + .toggle__switch {
     font-weight: 500;
 }
 
-.keys {
-    display: grid;
-    gap: 0 32px;
-    margin-top: 4px;
-
-    > div {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        min-width: 0;
-        padding: 7px 0;
-        border-top: 1px solid var(--line);
-    }
-
-    dt {
-        color: var(--soft);
-    }
-
-    dd {
-        min-width: 0;
-        font-family: ui-monospace, Menlo, Consolas, monospace;
-        font-size: 13px;
-        text-align: right;
-        overflow-wrap: anywhere;
-    }
-}
-
 @container (min-width: 480px) {
     .go .button {
         flex: none;
@@ -362,18 +390,24 @@ input:focus-visible + .toggle__switch {
         padding: 18px;
     }
 
-    .toggle:not(.toggle--plain) {
-        grid-template-columns: 36px minmax(0, 1fr) auto;
-    }
-
-    .toggle__name {
-        grid-column: 3;
-        max-width: 280px;
-        text-align: right;
-    }
-
-    .keys {
+    .facts,
+    .row__open {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .toggle {
+        grid-template-columns: 36px minmax(0, 1fr) minmax(0, auto);
+    }
+
+    .toggle__api {
+        grid-column: 3;
+        max-width: 240px;
+        text-align: right;
+
+        > span {
+            display: block;
+            margin-left: 0;
+        }
     }
 }
 
@@ -384,7 +418,14 @@ input:focus-visible + .toggle__switch {
     }
 
     .side {
+        order: 0;
         position: sticky;
         top: 80px;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+    }
+
+    .shots {
+        grid-template-columns: 1fr;
     }
 }

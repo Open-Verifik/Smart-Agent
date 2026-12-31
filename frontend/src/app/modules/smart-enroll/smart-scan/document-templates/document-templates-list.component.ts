@@ -21,7 +21,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { forkJoin } from 'rxjs';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
@@ -107,7 +106,6 @@ const COUNTRY_FLAGS: Record<string, string> = {
         MatSnackBarModule,
         MatTooltipModule,
         TranslocoModule,
-        DesignSwitchComponent,
         TemplateCatalogComponent,
     ],
     templateUrl: './document-templates-list.component.html',

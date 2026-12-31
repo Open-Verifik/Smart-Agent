@@ -6,6 +6,7 @@
         { name: 'nav.document_templates' | transloco },
     ]"
 >
+    <a class="button" [routerLink]="[scanPath(), 'new']">{{ 'smartScan.newScan' | transloco }}</a>
     <a
         class="button button--main"
         [routerLink]="[basePath(), 'new']"
@@ -67,6 +68,59 @@
                                 </button>
                             }
                         </div>
+                    </div>
+                    <div class="kinds">
+                        <button
+                            class="kind"
+                            type="button"
+                            [attr.aria-pressed]="!filtering()"
+                            (click)="filter(null)"
+                        >
+                            {{ 'smartScan.allCategories' | transloco }}
+                            <span>{{ cards().length }}</span>
+                        </button>
+                        @for (kind of categories(); track kind.key) {
+                            <button
+                                class="kind"
+                                type="button"
+                                [attr.aria-pressed]="category() === kind.key"
+                                (click)="filter(category() === kind.key ? null : kind.key)"
+                            >
+                                {{ kind.name }}
+                                <span>{{ kind.count }}</span>
+                            </button>
+                        }
+                        @if (mine().length) {
+                            <button
+                                class="kind"
+                                type="button"
+                                [attr.aria-pressed]="onlyMine()"
+                                (click)="filter(null, onlyMine() ? null : 'custom')"
+                            >
+                                {{ 'templateCatalog.yours' | transloco }}
+                                <span>{{ mine().length }}</span>
+                            </button>
+                        }
+                    </div>
+                    <div
+                        class="views"
+                        role="group"
+                        [attr.aria-label]="'templateCatalog.view' | transloco"
+                    >
+                        <button
+                            type="button"
+                            [attr.aria-pressed]="!cardsView()"
+                            (click)="showAs(null)"
+                        >
+                            {{ 'templateCatalog.viewList' | transloco }}
+                        </button>
+                        <button
+                            type="button"
+                            [attr.aria-pressed]="cardsView()"
+                            (click)="showAs('cards')"
+                        >
+                            {{ 'templateCatalog.viewCards' | transloco }}
+                        </button>
                     </div>
                     @if (searching()) {
                         <p class="found" aria-live="polite">{{ title() }}</p>
@@ -204,14 +258,9 @@
                             <b>{{ card.name }}</b>
                             {{ aboutShown(card) }}
                         </div>
-                        <document-sample
-                            [name]="card.id"
-                            [pictures]="{ front: picture(card), back: picture(card, 'back') }"
-                            [drawing]="drawing(card)"
-                            [labels]="labels()"
-                            [count]="card.fields.length"
-                            [found]="foundLabel()"
-                        />
+                        @if (description(); as text) {
+                            <p class="side__say">{{ text }}</p>
+                        }
                         <div class="act">
                             @if (ownVersion(); as own) {
                                 <p class="act__own">
@@ -253,6 +302,15 @@
                         @if (card.code) {
                             <copy-code [code]="card.code" />
                         }
+                        <document-sample
+                            [name]="card.id"
+                            [pictures]="samples()"
+                            [drawing]="drawing(card)"
+                            [fields]="shownFields()"
+                            [both]="hasBack()"
+                            [asked]="asksBack()"
+                            [found]="foundLabel()"
+                        />
                     </section>
                 }
             </div>
@@ -273,9 +331,17 @@
 </ng-template>
 
 <ng-template #rows let-key="key" let-matches="matches">
-    <ul class="docs">
+    <ul class="docs" [class.docs--cards]="cardsView()">
         @for (row of rowsOf(key, matches); track row.card.id) {
             <li>
+                @if (cardsView() && row.card.backImage) {
+                    <button class="turn" type="button" (click)="turn(row.card)">
+                        {{
+                            'templateCatalog.' + (turned().has(row.card.id) ? 'front' : 'back')
+                                | transloco
+                        }}
+                    </button>
+                }
                 <button
                     class="doc"
                     type="button"
@@ -284,7 +350,11 @@
                     [attr.aria-current]="shown() === row.card ? 'true' : null"
                     (click)="choose(row.card)"
                 >
-                    @let url = picture(row.card);
+                    @let url =
+                        picture(
+                            row.card,
+                            cardsView() && turned().has(row.card.id) ? 'back' : 'front'
+                        );
                     @if (url && !brokenPictures().has(url)) {
                         <img
                             class="doc__picture"
@@ -299,6 +369,9 @@
                     <span class="doc__name">
                         <b>{{ row.card.name }}</b>
                         {{ about(row) }}
+                        @if (row.card.code) {
+                            <code translate="no">{{ row.card.code }}</code>
+                        }
                     </span>
                     @if (row.onDocument) {
                         <span class="doc__found">
@@ -306,10 +379,30 @@
                             <mark>{{ row.onDocument }}</mark>
                         </span>
                     }
-                    <svg class="go" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M9 5l7 7-7 7" />
-                    </svg>
                 </button>
+                <div class="quick">
+                    @if (row.card.unlinkedPrompt) {
+                        <button class="link" type="button" (click)="chooseSides.emit(row.card)">
+                            {{ 'templateCatalog.sides' | transloco }}
+                        </button>
+                    } @else {
+                        <button
+                            class="link quick__fields"
+                            type="button"
+                            (click)="chooseFields(row.card)"
+                        >
+                            {{
+                                (row.card.owned
+                                    ? 'smartScan.templatesCatalog.editBtn'
+                                    : 'smartScan.useMyFields'
+                                ) | transloco
+                            }}
+                        </button>
+                        <button class="link" type="button" (click)="scan(row.card)">
+                            {{ 'smartScan.templatesCatalog.testScanBtn' | transloco }}
+                        </button>
+                    }
+                </div>
             </li>
         }
     </ul>

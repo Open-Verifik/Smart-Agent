@@ -4279,11 +4279,6 @@
         "totalRequests": "{{count}} requêtes",
         "noRequests": "Aucune requête biométrique pour le moment"
     },
-    "designSwitch": {
-        "label": "Design de cette page",
-        "today": "Actuel",
-        "new": "Nouveau design"
-    },
     "smartEnrollProjects": {
         "title": "Projets",
         "subtitle": "Consultez vos projets Smart Enroll et ouvrez les dossiers d'inscription.",
@@ -9182,7 +9177,8 @@
                 "documents": "Pièces d’identité",
                 "humanId": "HumanID",
                 "vehicles": "Véhicules",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Toutes les vérifications"
             },
             "product": "Produit",
             "noPlan": "Sans forfait",
@@ -9197,7 +9193,14 @@
             "access": {
                 "body": "{{people}} personnes se connectent gratuitement chaque mois, avec tous les forfaits.",
                 "link": "Prix au-delà"
-            }
+            },
+            "budget": "Ou ce que vous voulez dépenser par mois",
+            "budgetPlan": "{{amount}} couvrent jusqu’à {{checks}} vérifications avec {{plan}}.",
+            "budgetNoPlan": "{{amount}} couvrent {{checks}} vérifications sans forfait.",
+            "useMine": "Utiliser mes {{checks}} vérifications par mois",
+            "each": "{{price}} chacune",
+            "payNow": "Ce que vous payez aujourd’hui",
+            "clear": "Effacer"
         },
         "badge": "Plans d'abonnement",
         "title": "Choisissez votre plan",
@@ -9339,6 +9342,24 @@
             "title": "Détails de facturation requis",
             "message": "Nous avons besoin de vos informations de facturation pour émettre des factures et envoyer des e-mails liés aux paiements. Veuillez compléter vos détails de facturation avant de vous abonner.",
             "cta": "Aller aux Détails de Facturation"
+        },
+        "wallet": {
+            "badge": "Vos crédits",
+            "title": "Comment fonctionnent vos crédits",
+            "balance": "Solde disponible :",
+            "manage": "Gérer la recharge automatique et les recharges",
+            "topUp": "Recharger ou activer la recharge automatique",
+            "planTitle": "Crédits de votre forfait",
+            "planBody": "Tout ce que vous payez pour votre forfait revient sous forme de crédits. Ils sont utilisés en premier et renouvelés à chaque période de facturation.",
+            "extraTitle": "Crédits supplémentaires (12 mois)",
+            "extraBody": "Les crédits supplémentaires durent 12 mois et s’utilisent dans SmartCheck, SmartEnroll, SmartAccess, HumanID et SmartBusiness.",
+            "autoTitle": "Recharge automatique",
+            "autoBody": "Vos vérifications et appels d’API continuent quand le solde baisse.",
+            "autoLink": "Configurez-la dans votre portefeuille",
+            "sandboxTitle": "Mode sandbox",
+            "sandboxBody": "Le mode sandbox coûte toujours 0,00 $ : essayez chaque API, inscription et contrôle biométrique avant de dépenser des crédits.",
+            "on": "Activée",
+            "off": "Désactivée"
         }
     },
     "smartenroll": {
@@ -16614,24 +16635,6 @@
             "stopped": "Arrêté",
             "failed": "Échec"
         },
-        "list": {
-            "title": "Plusieurs à la fois :",
-            "text": "importez un tableur et obtenez ce rapport pour chaque ligne.",
-            "action": "Importer une liste"
-        },
-        "saved": {
-            "title": "Recherches enregistrées :",
-            "one": "1 ensemble de sources à relancer.",
-            "text": "{{count}} ensembles de sources à relancer.",
-            "action": "Les voir"
-        },
-        "design": {
-            "title": "Modèle de rapport :",
-            "ready": "{{count}} modèles prêts. Choisissez ce qu’il montre.",
-            "logo": "Vous pouvez ajouter votre logo.",
-            "logoPrice": "Votre logo coûte {{price}} de plus par rapport.",
-            "action": "Voir les modèles"
-        },
         "about": {
             "co_citizen_basic": "Nom et pièce d’identité à l’état civil",
             "co_citizen_standard": "Pour embaucher ou louer : police, tribunaux, dettes et santé",
@@ -16681,6 +16684,42 @@
             "disciplinary": "Antécédents disciplinaires et fiscaux",
             "positions_news_contracts": "Fonctions publiques, actualités et contrats publics",
             "news": "Actualités sur la personne"
+        },
+        "ways": {
+            "title": "Autres façons de commencer",
+            "own": "Concevoir votre propre rapport",
+            "ownText": "Un ou plusieurs pays, personnes et véhicules ensemble, et votre propre mise en page PDF.",
+            "scratch": "Créer un modèle à partir de zéro",
+            "scratchText": "Concevez le PDF avec des données d’exemple. Aucune recherche, aucun coût.",
+            "sources": "Choisir les sources",
+            "sourcesText": "Toutes nos sources, dans un ou plusieurs pays.",
+            "list": "Importer une liste",
+            "listText": "Une feuille de calcul, et ce rapport pour chacune de ses lignes.",
+            "saved": "Recherches enregistrées et lots",
+            "savedText": "Relancez un groupe de sources, consultez ses résultats et modifiez-le.",
+            "savedOne": "1 groupe de sources à relancer, avec ses résultats.",
+            "savedCount": "{{count}} groupes de sources à relancer, avec leurs résultats.",
+            "designs": "Modèles PDF",
+            "designsText": "Consultez, modifiez et créez des mises en page de rapport.",
+            "designsReady": "{{count}} prêts à l’emploi. Choisissez ce qu’ils affichent.",
+            "logo": "Vous pouvez ajouter votre logo.",
+            "logoPrice": "Votre logo coûte {{price}} de plus par rapport."
+        },
+        "all": "Tout voir",
+        "facts": {
+            "title": "Comment tout fonctionne ensemble",
+            "lookup": {
+                "name": "Une recherche est un groupe de sources",
+                "text": "Vous choisissez les sources une fois et elles sont interrogées ensemble, dans l’ordre. Elle est enregistrée comme configuration."
+            },
+            "template": {
+                "name": "Un modèle est la mise en page",
+                "text": "Il définit l’apparence des réponses dans le PDF, avec votre marque. Il fonctionne avec toute recherche."
+            },
+            "many": {
+                "name": "Un enregistrement ou des milliers",
+                "text": "Lancez une recherche pour une personne, un véhicule ou une entreprise, ou importez un fichier CSV ou Excel."
+            }
         }
     },
     "scanResult": {
@@ -16716,7 +16755,8 @@
             "uncheckable": "Le document a été lu",
             "almost": "C’est l’original, mais une vérification reste ouverte",
             "passed": "Ce document a réussi les {{total}} vérifications",
-            "passedPaper": "Ce document a réussi les {{total}} vérifications"
+            "passedPaper": "Ce document a réussi les {{total}} vérifications",
+            "checkUnloaded": "Le résultat du contrôle n’a pas pu être chargé"
         },
         "text": {
             "notChosen": "Vous avez choisi « {{document}} », et la photo n’en montre pas.",
@@ -16744,7 +16784,8 @@
             "almostBarcode": "Le code-barres n’a pas pu être lu et n’a donc pas été comparé au recto.",
             "almostRegistry": "Le registre officiel n’a donné aucun résultat.",
             "passed": "C’est le document choisi, et c’est l’original.",
-            "passedBarcode": "C’est l’original, et son code-barres dit la même chose que le recto."
+            "passedBarcode": "C’est l’original, et son code-barres dit la même chose que le recto.",
+            "checkUnloaded": "Rechargez la page pour réessayer. Le reste du scan est ci-dessous."
         },
         "action": {
             "again": "Scanner à nouveau",
@@ -16776,27 +16817,17 @@
             "shine": "Sans reflet",
             "shineText": "Inclinez-le jusqu’à tout pouvoir lire"
         },
-        "looked": {
-            "title": "Ce que nous avons cherché",
-            "found": "Trouvé",
-            "clear": "Non trouvé",
-            "skipped": "Non vérifié",
-            "screen": "Un écran",
-            "copy": "Une copie imprimée",
-            "face": "Un visage remplacé",
-            "edited": "Une image modifiée",
-            "screenText": "La photo porte des traces d’écran, comme les pixels ou le bord.",
-            "copyText": "La photo porte des traces de papier ou d’encre, pas d’un original.",
-            "faceText": "La photo de la personne ne s’accorde pas avec le reste du document.",
-            "editedText": "Certaines lettres ou zones ne correspondent pas au reste de l’image."
-        },
         "data": {
             "title": "Ce que dit le document",
             "titlePaper": "Ce que dit le document",
             "copy": "Tout copier",
             "copied": "Copié",
             "barcode": "Le code-barres indique {{value}}",
-            "empty": "Aucune donnée n’est enregistrée avec ce scan."
+            "empty": "Aucune donnée n’est enregistrée avec ce scan.",
+            "unread": "Non lu",
+            "front": "Au recto",
+            "back": "Au verso",
+            "other": "Lu aussi"
         },
         "field": {
             "name": "Nom",
@@ -16842,20 +16873,11 @@
         },
         "row": {
             "close": "Masquer",
-            "data": {
-                "action": "Voir les données"
-            },
             "note": {
                 "title": "Ce que le lecteur a noté"
             },
-            "checks": {
-                "title": "Toutes les vérifications",
-                "text": "scores, seuils et alertes.",
-                "action": "Voir le détail"
-            },
             "registry": {
-                "title": "Registre officiel",
-                "text": "la réponse de la source."
+                "title": "Registre officiel"
             },
             "dev": {
                 "title": "Pour les développeurs",
@@ -16876,7 +16898,36 @@
                 "action": "Supprimer",
                 "photos": "Supprimer seulement les photos",
                 "all": "Supprimer tout le scan"
+            },
+            "signUp": {
+                "title": "Inscription",
+                "text": "cette photo vient d’une inscription SmartEnroll.",
+                "action": "Voir l’inscription"
             }
+        },
+        "about": {
+            "title": "À propos de ce scan",
+            "chosen": "Vous avez choisi",
+            "seen": "La photo montre",
+            "seenAs": "{{document}} (sûr à {{percent}} %)",
+            "unknown": "Un document que nous ne reconnaissons pas",
+            "notCompared": "Non comparé à votre choix",
+            "number": "Numéro du document",
+            "status": "Statut",
+            "registry": "Registre officiel",
+            "registry_completed": "A répondu",
+            "registry_failed": "N’a donné aucun résultat",
+            "registry_skipped": "Ignoré",
+            "registry_none": "Non consulté",
+            "photos": "Photos",
+            "twoPhotos": "Recto et verso",
+            "onePhoto": "Une photo",
+            "backMissing": "Recto seulement, il manque le verso",
+            "method": "Lu avec",
+            "template": "Champs",
+            "yours": "Les vôtres",
+            "verifik": "Ceux de Verifik",
+            "cost": "Coût"
         }
     },
     "templateCatalog": {
@@ -17001,10 +17052,7 @@
             "textOwn": "Désactivez ce dont vous n’avez pas besoin. Les scans et inscriptions de votre équipe avec ce document l’utiliseront.",
             "name": "Nom de votre version",
             "team": "Visible seulement par votre équipe",
-            "preview": "Aperçu",
             "fields": "Ce qui est lu",
-            "backUnused": "Le scan demande encore le verso, et rien n’y est lu.",
-            "onlyFront": "Demander seulement le recto",
             "addField": "Ajouter un champ",
             "newField": "Comment s’appelle-t-il sur le document ?",
             "newFieldHelp": "Écrivez-le comme il est imprimé, pour qu’il soit facile à trouver.",
@@ -17022,11 +17070,7 @@
             "change": "Modifier",
             "close": "Fermer",
             "pictures": {
-                "title": "Photos :",
-                "verifik": "l’exemple de Verifik.",
-                "yours": "les vôtres.",
-                "none": "il n’y a pas d’exemple.",
-                "askBack": "Demander aussi le verso",
+                "heading": "Photos",
                 "pick": "Choisir une photo",
                 "help": "Votre équipe voit cette photo comme exemple. Utilisez-en une sans données d’une vraie personne."
             },
@@ -17038,12 +17082,36 @@
                 "connect": "Connecter",
                 "change": "Enregistrer et modifier"
             },
-            "developers": {
-                "title": "Pour les développeurs :",
-                "text": "le code et les noms dans la réponse.",
-                "open": "Les voir"
+            "sidesTitle": "Quels côtés sont photographiés",
+            "addFront": "Ajouter un champ au recto",
+            "addBack": "Ajouter un champ au verso",
+            "apiName": "Nom dans l’API",
+            "codeHelp": "Les scans et l’API trouvent le document par son code. Avec le même code que Verifik, les scans de votre équipe utilisent votre version.",
+            "codeNeeded": "Donnez un code à votre version.",
+            "codeTaken": "Votre équipe a déjà un document avec ce code.",
+            "fieldIncomplete": "Ce champ a besoin des deux noms.",
+            "type": {
+                "string": "Texte",
+                "number": "Nombre",
+                "date": "Date",
+                "boolean": "Oui ou non"
+            },
+            "read": {
+                "go": "Trouver les champs sur les photos",
+                "reading": "Lecture des photos",
+                "help": "Les nouveaux champs s’ajoutent aux vôtres.",
+                "needs": "Choisissez d’abord une photo de chaque côté.",
+                "found": "{{found}} champs trouvés, {{added}} nouveaux.",
+                "none": "Aucun champ trouvé. Essayez une photo plus nette.",
+                "failed": "Les photos n’ont pas pu être lues. Réessayez dans un instant."
             }
-        }
+        },
+        "view": "Affichage des documents",
+        "viewList": "Liste",
+        "viewCards": "Cartes",
+        "sideEmpty": "Rien n’est lu de ce côté.",
+        "noPicture": "Pas encore d’exemple de ce côté",
+        "backNotAsked": "Les scans de ce document ne demandent pas le verso."
     },
     "requestHistory": {
         "sub30": "Ce que votre équipe a demandé ces 30 derniers jours, et le coût de chaque réponse.",
@@ -17197,6 +17265,7 @@
         "time": "Heure",
         "requests": "Requêtes",
         "range": "{{shown}} sur {{total}}",
-        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période."
+        "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période.",
+        "fullAsked": "Requête complète"
     }
 }

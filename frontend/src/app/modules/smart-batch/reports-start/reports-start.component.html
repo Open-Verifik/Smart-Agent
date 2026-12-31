@@ -23,6 +23,24 @@
             @case ('down') {
                 <path d="M6 9l6 6 6-6" />
             }
+            @case ('own') {
+                <path d="M4 20l1-4.500L15.500 5l3.500 3.500L8.500 19zM13.500 7l3.500 3.500" />
+            }
+            @case ('scratch') {
+                <path d="M14 3.500H7a.5.5 0 0 0-.5.5v16a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V7.500zM12 11v6M9 14h6" />
+            }
+            @case ('sources') {
+                <path d="M4 6.500h9M17 6.500h3M4 12h3M11 12h9M4 17.500h9M17 17.500h3M15 4.500v4M9 10v4M15 15.500v4" />
+            }
+            @case ('list') {
+                <path d="M12 15V4.500M8 8.500l4-4 4 4M4.500 15v4a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4" />
+            }
+            @case ('saved') {
+                <path d="M4.500 5.500h15v5h-15zM4.500 13.500h15v5h-15zM8 8h.01M8 16h.01" />
+            }
+            @case ('designs') {
+                <path d="M4.500 4.500h15v15h-15zM4.500 9.500h15M10 9.500v10" />
+            }
             @case ('check') {
                 <path d="M5 12.500l4.500 4.500L19 7.500" />
             }
@@ -36,8 +54,10 @@
 <page-head
     [name]="T + 'title' | transloco"
     [steps]="[{ name: 'SmartReports' }]"
-    [hasSwitch]="false"
-/>
+>
+    <a class="button" routerLink="/smart-reports/templates">{{ 'nav.pdf_templates' | transloco }}</a>
+    <a class="button" routerLink="/smart-reports/batch">{{ 'nav.smart_batch' | transloco }}</a>
+</page-head>
 
 <div class="body">
 
@@ -248,12 +268,68 @@
     </aside>
 </div>
 
+<ng-template #way let-name let-text="text">
+    <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: name }" />
+    <span>
+        <strong>{{ T + 'ways.' + name | transloco }}</strong>
+        <span>{{ text ?? (T + 'ways.' + name + 'Text' | transloco) }}</span>
+    </span>
+</ng-template>
+
+<section class="more" aria-labelledby="rs-more">
+    <h2 id="rs-more">{{ T + 'ways.title' | transloco }}</h2>
+    <ul class="ways">
+        <li>
+            <button type="button" class="card way" (click)="goal.emit('report')">
+                <ng-container [ngTemplateOutlet]="way" [ngTemplateOutletContext]="{ $implicit: 'own' }" />
+            </button>
+        </li>
+        <li>
+            <button type="button" class="card way" (click)="goal.emit('blank')">
+                <ng-container [ngTemplateOutlet]="way" [ngTemplateOutletContext]="{ $implicit: 'scratch' }" />
+            </button>
+        </li>
+        <li>
+            <button type="button" class="card way" (click)="openSources()">
+                <ng-container [ngTemplateOutlet]="way" [ngTemplateOutletContext]="{ $implicit: 'sources' }" />
+            </button>
+        </li>
+        @if (picked) {
+            <li>
+                <button type="button" class="card way" (click)="uploadList()">
+                    <ng-container [ngTemplateOutlet]="way" [ngTemplateOutletContext]="{ $implicit: 'list' }" />
+                </button>
+            </li>
+        }
+        <li>
+            <a class="card way" routerLink="/smart-reports/batch">
+                <ng-container
+                    [ngTemplateOutlet]="way"
+                    [ngTemplateOutletContext]="{
+                        $implicit: 'saved',
+                        text: lookups()
+                            ? (T + (lookups() === 1 ? 'ways.savedOne' : 'ways.savedCount') | transloco: { count: lookups() })
+                            : null,
+                    }"
+                />
+            </a>
+        </li>
+        <li>
+            <a class="card way" routerLink="/smart-reports/templates">
+                <ng-container [ngTemplateOutlet]="way" [ngTemplateOutletContext]="{ $implicit: 'designs', text: designsText() }" />
+            </a>
+        </li>
+    </ul>
+</section>
+
 @if (latest().length) {
     <section class="card latest" aria-labelledby="rs-latest">
         <div class="latest__head">
             <h2 id="rs-latest">{{ T + 'latest' | transloco }}</h2>
             @if (hasMore()) {
                 <button type="button" class="link" (click)="latestAll.set(true)">{{ T + 'more' | transloco }}</button>
+            } @else {
+                <a class="link" routerLink="/smart-reports/batch">{{ T + 'all' | transloco }}</a>
             }
         </div>
         <ul>
@@ -281,35 +357,17 @@
     </section>
 }
 
-<ul class="card foot">
-    @if (picked) {
-        <li>
-            <p><strong>{{ T + 'list.title' | transloco }}</strong> {{ T + 'list.text' | transloco }}</p>
-            <button type="button" class="link" (click)="uploadList()">{{ T + 'list.action' | transloco }}</button>
-        </li>
-    }
-    @if (lookups()) {
-        <li>
-            <p>
-                <strong>{{ T + 'saved.title' | transloco }}</strong>
-                {{ T + (lookups() === 1 ? 'saved.one' : 'saved.text') | transloco: { count: lookups() } }}
-            </p>
-            <a class="link" routerLink="/smart-reports/batch">{{ T + 'saved.action' | transloco }}</a>
-        </li>
-    }
-    <li>
-        <p>
-            <strong>{{ T + 'design.title' | transloco }}</strong>
-            @if (designs()) {
-                {{ T + 'design.ready' | transloco: { count: designs() } }}
-            }
-            @if (brand(); as logo) {
-                {{ T + (logo.included || !logo.addonUsd ? 'design.logo' : 'design.logoPrice') | transloco: { price: whole(logo.addonUsd) } }}
-            }
-        </p>
-        <a class="link" routerLink="/smart-reports/templates">{{ T + 'design.action' | transloco }}</a>
-    </li>
-</ul>
+<section class="card facts" aria-labelledby="rs-facts">
+    <h2 id="rs-facts">{{ T + 'facts.title' | transloco }}</h2>
+    <dl>
+        @for (fact of facts; track fact) {
+            <div>
+                <dt>{{ T + 'facts.' + fact + '.name' | transloco }}</dt>
+                <dd>{{ T + 'facts.' + fact + '.text' | transloco }}</dd>
+            </div>
+        }
+    </dl>
+</section>
 
 </div>
 

@@ -1804,6 +1804,12 @@ export class SubscriptionPlansComponent implements OnInit, OnDestroy {
 
     private _scrollPlansExploreIntoView(): void {
         setTimeout(() => {
+            if (this.newDesign) {
+                document
+                    .getElementById('compare-title')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
             this.plansExploreAnchor?.nativeElement?.scrollIntoView({
                 behavior: 'smooth',
                 block: 'start',

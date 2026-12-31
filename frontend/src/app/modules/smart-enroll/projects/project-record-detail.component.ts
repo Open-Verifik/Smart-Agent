@@ -19,7 +19,6 @@ import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
@@ -263,7 +262,6 @@ const RESUME_DOCUMENT_OCR_EXCLUDE = new Set<string>([
         MatTooltipModule,
         NgxPrintDirective,
         BarcodeValidationPanelComponent,
-        DesignSwitchComponent,
         ReviewDecisionActionsComponent,
         ReviewPassComponent,
         ReviewQuestionComponent,
@@ -294,6 +292,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     @ViewChild('eventsPanel') private _eventsPanel?: WebhookEventsComponent;
     @ViewChild('lightboxDialog') private _lightboxDialogRef?: ElementRef<HTMLDialogElement>;
+
+    @ViewChild('tablist') private _tablist?: ElementRef<HTMLElement>;
 
     readonly detailTabs: Array<{ id: RecordDetailTabId; labelKey: string }> = [
         { id: 'overview', labelKey: 'smartEnrollProjects.recordDetail.tabs.overview' },
@@ -372,7 +372,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     readonly partOfBusiness = signal(false);
     /** The question and the pass take the place of the evidence and verdict cards. */
     readonly newDesign = computed(
-        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.isNew()
+        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.available
     );
     readonly showsBar = computed(() => this.newDesign() && this.awaitsDecision());
     readonly review = computed(() => {
@@ -2212,6 +2212,18 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     selectTab(tab: RecordDetailTabId): void {
         this.activeTab.set(tab);
+        this._showTabs();
+    }
+
+    /** A check or a score outside the tabs can open one that is further down the page. */
+    private _showTabs(): void {
+        const tabs = this._tablist?.nativeElement;
+        if (!tabs) return;
+        const top = tabs.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.6) {
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            tabs.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        }
     }
 
     shortRecordId(id?: string): string {

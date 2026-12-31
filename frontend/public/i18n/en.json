@@ -4589,11 +4589,6 @@
         "totalRequests": "{{count}} requests",
         "noRequests": "No biometrics API requests yet"
     },
-    "designSwitch": {
-        "label": "Design of this page",
-        "today": "Today",
-        "new": "New design"
-    },
     "smartEnrollProjects": {
         "title": "Projects",
         "subtitle": "View your Smart Enroll projects and open enrollment records.",
@@ -9513,7 +9508,8 @@
                 "documents": "ID documents",
                 "humanId": "HumanID",
                 "vehicles": "Vehicles",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "All checks"
             },
             "product": "Product",
             "noPlan": "No plan",
@@ -9528,7 +9524,14 @@
             "access": {
                 "body": "{{people}} people sign in free every month, on every plan.",
                 "link": "Prices above that"
-            }
+            },
+            "budget": "Or what you want to spend a month",
+            "budgetPlan": "{{amount}} covers up to {{checks}} checks with {{plan}}.",
+            "budgetNoPlan": "{{amount}} covers {{checks}} checks without a plan.",
+            "useMine": "Use my {{checks}} checks a month",
+            "each": "{{price}} each",
+            "payNow": "What you pay today",
+            "clear": "Clear"
         },
         "badge": "Subscription Plans",
         "title": "Choose your plan",
@@ -9670,6 +9673,24 @@
             "title": "Billing details required",
             "message": "We need your billing information to issue invoices and send payment-related emails. Please complete your billing details before subscribing.",
             "cta": "Go to Billing Details"
+        },
+        "wallet": {
+            "badge": "Your credits",
+            "title": "How your credits work",
+            "balance": "Available balance:",
+            "manage": "Manage auto-recharge and top-ups",
+            "topUp": "Top up or turn on auto-recharge",
+            "planTitle": "Credits of your plan",
+            "planBody": "All you pay for your plan comes back as credits. They are used first and renewed every billing period.",
+            "extraTitle": "Extra credits (12 months)",
+            "extraBody": "Extra credits last 12 months and work in SmartCheck, SmartEnroll, SmartAccess, HumanID and SmartBusiness.",
+            "autoTitle": "Auto-recharge",
+            "autoBody": "Your checks and API calls go on when the balance gets low.",
+            "autoLink": "Set it up in your wallet",
+            "sandboxTitle": "Sandbox mode",
+            "sandboxBody": "Sandbox mode always costs $0.00: try every API, sign-up and biometric check before you spend credits.",
+            "on": "On",
+            "off": "Off"
         }
     },
     "smartenroll": {
@@ -16594,24 +16615,6 @@
             "stopped": "Stopped",
             "failed": "Failed"
         },
-        "list": {
-            "title": "Many at once:",
-            "text": "upload a spreadsheet and get this report for each row.",
-            "action": "Upload a list"
-        },
-        "saved": {
-            "title": "Saved lookups:",
-            "one": "1 set of sources you can run again.",
-            "text": "{{count}} sets of sources you can run again.",
-            "action": "See them"
-        },
-        "design": {
-            "title": "Report design:",
-            "ready": "{{count}} ready-made. Choose what it shows.",
-            "logo": "You can add your logo.",
-            "logoPrice": "Your logo costs {{price}} more a report.",
-            "action": "See the designs"
-        },
         "about": {
             "co_citizen_basic": "Name and ID in the Civil Registry",
             "co_citizen_standard": "To hire or rent: police, courts, debts and health insurance",
@@ -16661,6 +16664,42 @@
             "disciplinary": "Disciplinary and fiscal records",
             "positions_news_contracts": "Public positions, news and state contracts",
             "news": "News about the person"
+        },
+        "ways": {
+            "title": "More ways to start",
+            "own": "Design your own report",
+            "ownText": "One or more countries, people and vehicles together, and your own PDF design.",
+            "scratch": "Create a template from scratch",
+            "scratchText": "Design the PDF with sample data. It runs nothing and costs nothing.",
+            "sources": "Choose the sources yourself",
+            "sourcesText": "Every source we have, in one or more countries.",
+            "list": "Upload a list",
+            "listText": "A spreadsheet, and this report for each of its rows.",
+            "saved": "Saved lookups and batches",
+            "savedText": "Run a set of sources again, see its results and edit it.",
+            "savedOne": "1 set of sources to run again, with its results.",
+            "savedCount": "{{count}} sets of sources to run again, with their results.",
+            "designs": "PDF templates",
+            "designsText": "See, change and create report designs.",
+            "designsReady": "{{count}} ready-made. Choose what they show.",
+            "logo": "You can add your logo.",
+            "logoPrice": "Your logo costs {{price}} more a report."
+        },
+        "all": "See all",
+        "facts": {
+            "title": "How it fits together",
+            "lookup": {
+                "name": "A lookup is a set of sources",
+                "text": "You pick the sources once and they run together, in order. It is saved as a configuration."
+            },
+            "template": {
+                "name": "A template is the design",
+                "text": "It decides how the answers look in the PDF, with your brand. You can use it with any lookup."
+            },
+            "many": {
+                "name": "One record or thousands",
+                "text": "Run a lookup for one person, vehicle or company, or upload a CSV or Excel file with many."
+            }
         }
     },
     "scanResult": {
@@ -16696,7 +16735,8 @@
             "uncheckable": "The document was read",
             "almost": "It’s real, but one check is open",
             "passed": "This ID passed all {{total}} checks",
-            "passedPaper": "This document passed all {{total}} checks"
+            "passedPaper": "This document passed all {{total}} checks",
+            "checkUnloaded": "The check’s result couldn’t be loaded"
         },
         "text": {
             "notChosen": "You chose “{{document}}”, and the photo doesn’t show one.",
@@ -16724,7 +16764,8 @@
             "almostBarcode": "The barcode couldn’t be read, so it wasn’t compared with the front.",
             "almostRegistry": "The official registry gave no result.",
             "passed": "It is the document you chose, and it is the original.",
-            "passedBarcode": "It is the real card, and its barcode says the same as the front."
+            "passedBarcode": "It is the real card, and its barcode says the same as the front.",
+            "checkUnloaded": "Reload the page to try again. Everything else about the scan is below."
         },
         "action": {
             "again": "Scan again",
@@ -16756,27 +16797,17 @@
             "shine": "No shine",
             "shineText": "Tilt it until you can read it all"
         },
-        "looked": {
-            "title": "What we looked for",
-            "found": "Found",
-            "clear": "Not found",
-            "skipped": "Not checked",
-            "screen": "A screen",
-            "copy": "A printed copy",
-            "face": "A swapped face",
-            "edited": "An edited picture",
-            "screenText": "The photo has marks of a display, such as its pixels or its edge.",
-            "copyText": "The photo has marks of paper or ink, not of a real document.",
-            "faceText": "The person’s photo doesn’t blend with the rest of the document.",
-            "editedText": "Some letters or areas don’t match the rest of the picture."
-        },
         "data": {
             "title": "What the ID says",
             "titlePaper": "What the document says",
             "copy": "Copy all",
             "copied": "Copied",
             "barcode": "The barcode says {{value}}",
-            "empty": "No data is stored with this scan."
+            "empty": "No data is stored with this scan.",
+            "unread": "Not read",
+            "front": "On the front",
+            "back": "On the back",
+            "other": "Also read"
         },
         "field": {
             "name": "Name",
@@ -16822,20 +16853,11 @@
         },
         "row": {
             "close": "Hide",
-            "data": {
-                "action": "See the data"
-            },
             "note": {
                 "title": "What the reader noted"
             },
-            "checks": {
-                "title": "Every check",
-                "text": "scores, limits and warnings.",
-                "action": "See the detail"
-            },
             "registry": {
-                "title": "Official registry",
-                "text": "what the source answered."
+                "title": "Official registry"
             },
             "dev": {
                 "title": "For developers",
@@ -16856,7 +16878,36 @@
                 "action": "Delete",
                 "photos": "Delete only the photos",
                 "all": "Delete the whole scan"
+            },
+            "signUp": {
+                "title": "Sign-up",
+                "text": "this photo comes from a SmartEnroll sign-up.",
+                "action": "See the sign-up"
             }
+        },
+        "about": {
+            "title": "About this scan",
+            "chosen": "You chose",
+            "seen": "The photo shows",
+            "seenAs": "{{document}} ({{percent}}% sure)",
+            "unknown": "A document we don’t recognize",
+            "notCompared": "Not compared with your choice",
+            "number": "Document number",
+            "status": "Status",
+            "registry": "Official registry",
+            "registry_completed": "Answered",
+            "registry_failed": "Gave no result",
+            "registry_skipped": "Skipped",
+            "registry_none": "Not checked",
+            "photos": "Photos",
+            "twoPhotos": "Front and back",
+            "onePhoto": "One photo",
+            "backMissing": "Front only, the back is missing",
+            "method": "Read with",
+            "template": "Fields",
+            "yours": "Your own",
+            "verifik": "Verifik’s",
+            "cost": "Cost"
         }
     },
     "templateCatalog": {
@@ -16981,10 +17032,7 @@
             "textOwn": "Turn off what you don’t need. Your team’s scans and sign-ups with this ID will use it.",
             "name": "Name of your version",
             "team": "Only your team sees it",
-            "preview": "Preview",
             "fields": "What is read",
-            "backUnused": "The scan still asks for the back, and nothing on it is read.",
-            "onlyFront": "Ask only for the front",
             "addField": "Add a field",
             "newField": "What does the ID call it?",
             "newFieldHelp": "Write it as it is printed, so it is easy to find.",
@@ -17002,11 +17050,7 @@
             "change": "Change",
             "close": "Close",
             "pictures": {
-                "title": "Pictures:",
-                "verifik": "Verifik’s sample.",
-                "yours": "your own.",
-                "none": "there is no sample.",
-                "askBack": "Ask for the back too",
+                "heading": "Pictures",
                 "pick": "Choose a photo",
                 "help": "Your team sees this picture as the example. Use one without a real person’s data."
             },
@@ -17018,12 +17062,36 @@
                 "connect": "Connect",
                 "change": "Save and change"
             },
-            "developers": {
-                "title": "For developers:",
-                "text": "the code and the names in the answer.",
-                "open": "See them"
+            "sidesTitle": "Which sides are photographed",
+            "addFront": "Add a field on the front",
+            "addBack": "Add a field on the back",
+            "apiName": "Name in the API",
+            "codeHelp": "Scans and the API find the document by its code. With the same code as Verifik’s, your team’s scans use your version.",
+            "codeNeeded": "Give your version a code.",
+            "codeTaken": "Your team already has a document with that code.",
+            "fieldIncomplete": "This field needs both names.",
+            "type": {
+                "string": "Text",
+                "number": "Number",
+                "date": "Date",
+                "boolean": "Yes or no"
+            },
+            "read": {
+                "go": "Find the fields in the pictures",
+                "reading": "Reading the pictures",
+                "help": "New fields are added to the ones you have.",
+                "needs": "Choose a photo of each side first.",
+                "found": "{{found}} fields found, {{added}} new.",
+                "none": "No fields were found. Try a sharper photo.",
+                "failed": "The pictures couldn’t be read. Try again in a moment."
             }
-        }
+        },
+        "view": "How the documents are shown",
+        "viewList": "List",
+        "viewCards": "Cards",
+        "sideEmpty": "Nothing is read on this side.",
+        "noPicture": "No sample of this side yet",
+        "backNotAsked": "Scans of this document don’t ask for the back."
     },
     "requestHistory": {
         "sub30": "What your team asked for in the last 30 days, and what each answer cost.",
@@ -17177,6 +17245,7 @@
         "time": "Time",
         "requests": "Requests",
         "range": "{{shown}} of {{total}}",
-        "serviceFails": "This service failed {{failed}} of {{requests}} times in this period."
+        "serviceFails": "This service failed {{failed}} of {{requests}} times in this period.",
+        "fullAsked": "Full request"
     }
 }

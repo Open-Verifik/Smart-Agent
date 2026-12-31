@@ -15,13 +15,15 @@
             [stats]="stats()"
             [accountCreatedAt]="accountCreatedAt()"
             [openTickets]="openTicketsCount()"
-            [offer]="overviewOffer()"
-            [news]="overviewNews()"
             [verificationPanel]="showCompanyVerificationCard() ? verification : null"
+            [offersPanel]="
+                showBringBackPromoBanner() || showWeekOneUsd50PromoBanner() ? offers : null
+            "
+            [focusPanel]="personalizedGoalAction() ? focus : null"
             [questsPanel]="onboarding() === null ? null : quests"
             [chartsPanel]="charts"
-            [toolsPanel]="allTools"
-            [newsPanel]="newsCard"
+            [toolsPanel]="tools"
+            [newsPanel]="news"
         />
     </div>
 } @else {
@@ -72,7 +74,7 @@
     @if (personalizedGoalAction(); as goalAction) {
         <section
             data-testid="home-onboarding-quick-launch"
-            class="mb-6 flex flex-col gap-3 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-4 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 sm:flex-row sm:items-center sm:justify-between"
+            class="flex flex-col gap-3 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-4 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="min-w-0 space-y-2">
                 <div class="flex flex-wrap items-center gap-2">
@@ -815,27 +817,27 @@
     </section>
 </ng-template>
 
-<!-- What Home opens with one press -->
+<!-- Bigger parts of Home -->
 <ng-template #charts>
     <ng-container [ngTemplateOutlet]="globe" />
     <div class="mt-6"><ng-container [ngTemplateOutlet]="expenses" /></div>
     <ng-container [ngTemplateOutlet]="activity" />
 </ng-template>
-<ng-template #allTools>
-    <ng-container [ngTemplateOutlet]="focus" />
-    <app-home-get-started class="block"></app-home-get-started>
-    <ng-container [ngTemplateOutlet]="tools" />
+<ng-template #offers>
+    <home-offers
+        [bringBack]="showBringBackPromoBanner() ? bringBackOffer()! : null"
+        [weekOne]="showWeekOneUsd50PromoBanner() ? weekOneUsd50Promotion()! : null"
+    />
 </ng-template>
-<ng-template #newsCard>
-    @switch (overviewNews()) {
-        @case ('smartAccess') {
-            <ng-container [ngTemplateOutlet]="accessNews" />
-        }
-        @case ('humanId') {
-            <ng-container [ngTemplateOutlet]="humanIdNews" />
-        }
-        @case ('billing') {
-            <ng-container [ngTemplateOutlet]="billingNews" />
-        }
+<ng-template #news>
+    @if (showSmartAccessPromo()) {
+        <ng-container [ngTemplateOutlet]="accessNews" />
     }
+    @if (showHumanIdSpotlight()) {
+        <ng-container [ngTemplateOutlet]="humanIdNews" />
+    }
+    @if (showWhatsNewBillingCard()) {
+        <ng-container [ngTemplateOutlet]="billingNews" />
+    }
+    <app-home-get-started class="block"></app-home-get-started>
 </ng-template>
