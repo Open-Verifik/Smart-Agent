@@ -10099,6 +10099,7 @@
             "apiRequestParams": "クエリパラメータ",
             "apiRequestParamsFromAsset": "（各車両から）",
             "apiRequestShared": "{{checks}} と同じAPI - 1回のリクエストで両方をカバーします。",
+            "requiresApproval": "このチェックには有料プランとVerifikの承認が必要です。ルールは保存できますが、アカウントに利用権限が付与されるまで結果は表示されません。",
             "conditionTitle": "監視対象",
             "conditionWatches": "監視項目",
             "conditionOkStatus": "正常ステータス",

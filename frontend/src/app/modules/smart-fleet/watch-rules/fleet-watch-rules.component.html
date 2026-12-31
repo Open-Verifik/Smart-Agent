@@ -413,6 +413,8 @@
                                     </span>
                                 </span>
                             </div>
+
+                            <fleet-access-notice [checks]="availableChecks()" [rules]="bp.rules" />
                         </div>
 
                         <div class="flex items-center justify-between gap-2 border-t border-zinc-200/70 pt-3 dark:border-zinc-800">
@@ -634,6 +636,8 @@
                                     }}
                                 </p>
                             </div>
+
+                            <fleet-access-notice [checks]="availableChecks()" [rules]="[draft()]" />
                         </div>
 
                         <!-- Frequency & Threshold -->
