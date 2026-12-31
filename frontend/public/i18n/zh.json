@@ -17159,6 +17159,7 @@
         "time": "时间",
         "requests": "请求",
         "range": "{{shown}} / {{total}}",
-        "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。"
+        "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。",
+        "fullAsked": "完整请求"
     }
 }

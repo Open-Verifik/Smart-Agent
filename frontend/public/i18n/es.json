@@ -17139,6 +17139,7 @@
         "time": "Hora",
         "requests": "Consultas",
         "range": "{{shown}} de {{total}}",
-        "serviceFails": "Este servicio falló {{failed}} de {{requests}} veces en este periodo."
+        "serviceFails": "Este servicio falló {{failed}} de {{requests}} veces en este periodo.",
+        "fullAsked": "Solicitud completa"
     }
 }

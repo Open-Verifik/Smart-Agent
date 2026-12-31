@@ -259,8 +259,13 @@
 }
 
 .names--requests,
-.request__searched {
+.request__searched,
+.line__again {
     display: none;
+}
+
+.line {
+    position: relative;
 }
 
 /* On a phone the reason in red says it. The word stays for screen readers. */
@@ -334,6 +339,13 @@ pre {
         min-width: 0;
         color: var(--ink-2);
         overflow-wrap: anywhere;
+    }
+
+    small {
+        display: block;
+        margin-top: 2px;
+        color: var(--soft);
+        font-size: 12px;
     }
 }
 
@@ -486,7 +498,30 @@ li + li .service {
         grid-template-columns: 104px minmax(0, 1fr) 138px 76px 84px;
         gap: 0 12px;
         align-items: center;
-        padding: 0 16px;
+        padding: 0 54px 0 16px;
+    }
+
+    .line__again {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        margin-top: -18px;
+        border-radius: 9px;
+        color: var(--soft);
+
+        &:hover {
+            background: var(--line);
+            color: var(--ink);
+        }
+
+        svg {
+            width: 17px;
+            height: 17px;
+        }
     }
 
     .names--requests > :nth-child(n + 4) {

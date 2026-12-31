@@ -17139,6 +17139,7 @@
         "time": "Time",
         "requests": "Requests",
         "range": "{{shown}} of {{total}}",
-        "serviceFails": "This service failed {{failed}} of {{requests}} times in this period."
+        "serviceFails": "This service failed {{failed}} of {{requests}} times in this period.",
+        "fullAsked": "Full request"
     }
 }
