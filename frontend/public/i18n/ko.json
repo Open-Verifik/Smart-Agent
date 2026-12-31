@@ -3247,9 +3247,9 @@
             "reason2_title": "보안 기록 보관",
             "reason2_desc": "향후 감사 및 참조를 위해 생체 인식(Liveness) 및 신분증 기록을 안전하게 시스템에 저장합니다.",
             "reason3_title": "운영 환경 액세스",
-            "reason3_desc": "운영 모드를 잠금 해제하여 실제 라이브 API 인증 요청을 시작합니다.",
+            "reason3_desc": "실제 요청의 시간당 및 일일 제한이 없어집니다.",
             "reason4_title": "크레딧 충전 및 결제",
-            "reason4_desc": "첫 크레딧 충전 또는 유료 플랜 구독 시 무료 크레딧이 잠금 해제됩니다. 신원 인증과는 별개입니다.",
+            "reason4_desc": "첫 구매 또는 신원 인증으로 환영 크레딧을 사용할 수 있습니다.",
             "reason5_title": "부정 사용 방지",
             "reason5_desc": "안전한 플랫폼 환경을 보장하고 무단 사용 및 사기 행위를 방지합니다.",
             "cta": "신원 인증하기",
@@ -3269,6 +3269,48 @@
         "errors": {
             "updateFailed": "환경 모드를 업데이트할 수 없습니다. 다시 시도하세요.",
             "verifyFailed": "인증을 열 수 없습니다. 다시 시도하거나 크레딧 추가를 이용하세요."
+        },
+        "access": {
+            "test": {
+                "title": "샌드박스 모드입니다",
+                "text": "결과는 시뮬레이션이며 무료입니다. 프로덕션으로 전환하면 실제 결과를 받습니다."
+            },
+            "limited": {
+                "title": "프로덕션을 사용 중입니다",
+                "text": "모든 서비스를 사용할 수 있습니다. 신원 인증을 하면 제한이 없어집니다."
+            },
+            "hourUsed": {
+                "title": "이번 시간의 요청을 모두 사용했습니다",
+                "text": "{{time}}에 다시 사용할 수 있습니다. 신원 인증을 하면 바로 계속할 수 있습니다."
+            },
+            "dayUsed": {
+                "title": "오늘의 요청을 모두 사용했습니다",
+                "text": "{{time}}에 다시 사용할 수 있습니다. 신원 인증을 하면 바로 계속할 수 있습니다."
+            },
+            "required": {
+                "title": "계속하려면 신원 인증이 필요합니다",
+                "text": "실제 요청과 결제 전에 계정 소유자를 확인해야 합니다."
+            },
+            "pending": {
+                "title": "신원 인증을 검토하고 있습니다",
+                "text": "완료되면 이메일로 알려드립니다. 그때까지 제한은 그대로입니다."
+            },
+            "steps": {
+                "test": "샌드박스",
+                "testText": "시뮬레이션 결과",
+                "live": "프로덕션",
+                "liveText": "시간당 {{hourLimit}}건, 하루 {{dayLimit}}건",
+                "full": "제한 없음",
+                "fullText": "신원 인증 후"
+            },
+            "usage": "이번 시간 {{hourUsed}}/{{hourLimit}} · 오늘 {{dayUsed}}/{{dayLimit}}",
+            "verifyCta": "신원 인증",
+            "goLiveCta": "프로덕션 전환",
+            "refused": {
+                "limit": "지금 사용할 수 있는 실제 요청을 모두 사용했습니다. 신원 인증을 하면 제한이 없어집니다.",
+                "verification_required": "실제 요청을 하려면 신원 인증이 필요합니다."
+            },
+            "stepsAria": "계정 단계"
         }
     },
     "network": {
@@ -8870,7 +8912,7 @@
         "availableCredits": "사용 가능한 크레딧",
         "pendingWelcome": {
             "title": "{{amount}} 환영 크레딧이 잠겨 있음",
-            "body": "크레딧을 구매하거나(카드 추가 후 충전) 유료 플랜을 구독하면 잠금이 해제됩니다."
+            "body": "첫 구매 또는 신원 인증을 하면 이 크레딧을 사용할 수 있습니다."
         },
         "purchaseCredits": "크레딧 구매",
         "addCard": "카드 추가",
@@ -9004,7 +9046,8 @@
                 "boldUnavailable": "지금은 Bold 결제를 사용할 수 없습니다. 다시 시도하거나 저장된 카드로 결제하세요.",
                 "boldWholeAmount": "Bold는 달러 단위 금액만 허용합니다. 센트를 제거하고 다시 시도하세요.",
                 "boldFxUnavailable": "오늘의 USD/COP 환율을 가져올 수 없어 페소 결제를 사용할 수 없습니다. 카드로 달러 결제는 계속 가능합니다.",
-                "firstPurchaseRequiresPse": "첫 결제는 PSE 계좌 이체로만 진행됩니다. 승인이 완료되면 카드로 결제할 수 있습니다."
+                "firstPurchaseRequiresPse": "첫 결제는 PSE 계좌 이체로만 진행됩니다. 승인이 완료되면 카드로 결제할 수 있습니다.",
+                "firstPurchaseOverLimit": "첫 구매는 최대 $50입니다. 더 적은 금액을 선택하거나 신원 인증을 하세요."
             },
             "kyc": {
                 "title": "KYC 필수",

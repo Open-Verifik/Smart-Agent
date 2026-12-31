@@ -3247,9 +3247,9 @@
             "reason2_title": "Registros de segurança",
             "reason2_desc": "Manter registros seguros de liveness e de documentos em nosso sistema para referência futura.",
             "reason3_title": "Acesso à produção",
-            "reason3_desc": "Desbloqueie o modo Produção para começar a fazer solicitações de verificação de API reais e ao vivo.",
+            "reason3_desc": "Remova os limites das consultas reais: sem teto por hora nem por dia.",
             "reason4_title": "Créditos e recarga",
-            "reason4_desc": "A primeira recarga ou um plano pago desbloqueia os créditos grátis, independentemente da verificação de identidade.",
+            "reason4_desc": "A primeira compra ou a verificação de identidade desbloqueia os seus créditos de boas-vindas.",
             "reason5_title": "Prevenção de fraude",
             "reason5_desc": "Garantir um ambiente seguro e evitar o uso não autorizado ou fraudulento.",
             "cta": "Verificar identidade",
@@ -3269,6 +3269,48 @@
         "errors": {
             "updateFailed": "Não foi possível atualizar o modo de ambiente. Tente novamente.",
             "verifyFailed": "Não foi possível abrir a verificação. Tente novamente ou use Adicionar créditos."
+        },
+        "access": {
+            "test": {
+                "title": "Está em modo Sandbox",
+                "text": "Os resultados são simulados e gratuitos. Passe para produção para obter resultados reais."
+            },
+            "limited": {
+                "title": "Está em produção",
+                "text": "Todos os serviços estão abertos. Verifique a sua identidade para remover os limites."
+            },
+            "hourUsed": {
+                "title": "Usou as consultas desta hora",
+                "text": "Terá mais às {{time}}, ou verifique a sua identidade para continuar agora."
+            },
+            "dayUsed": {
+                "title": "Usou as consultas de hoje",
+                "text": "Terá mais às {{time}}, ou verifique a sua identidade para continuar agora."
+            },
+            "required": {
+                "title": "Verifique a sua identidade para continuar",
+                "text": "Precisamos de confirmar quem é o titular da conta antes de consultas reais e pagamentos."
+            },
+            "pending": {
+                "title": "Estamos a rever a sua verificação",
+                "text": "Enviaremos um e-mail quando terminar. Até lá, os limites mantêm-se."
+            },
+            "steps": {
+                "test": "Sandbox",
+                "testText": "Resultados simulados",
+                "live": "Produção",
+                "liveText": "{{hourLimit}} consultas por hora, {{dayLimit}} por dia",
+                "full": "Sem limites",
+                "fullText": "Após verificar a identidade"
+            },
+            "usage": "{{hourUsed}} de {{hourLimit}} nesta hora · {{dayUsed}} de {{dayLimit}} hoje",
+            "verifyCta": "Verificar identidade",
+            "goLiveCta": "Passar para produção",
+            "refused": {
+                "limit": "Já usou as suas consultas reais por agora. Verifique a sua identidade para remover os limites.",
+                "verification_required": "Verifique a sua identidade para fazer consultas reais."
+            },
+            "stepsAria": "Passos da conta"
         }
     },
     "network": {
@@ -8870,7 +8912,7 @@
         "availableCredits": "Créditos disponíveis",
         "pendingWelcome": {
             "title": "{{amount}} créditos de boas-vindas bloqueados",
-            "body": "Compre créditos (adicione um cartão e recarregue) ou assine um plano pago para desbloqueá-los."
+            "body": "Faça a primeira compra ou verifique a sua identidade para desbloquear estes créditos."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Adicionar Cartão",
@@ -9004,7 +9046,8 @@
                 "boldUnavailable": "O checkout da Bold está indisponível agora. Tente novamente ou pague com um cartão salvo.",
                 "boldWholeAmount": "A Bold aceita apenas valores em dólares inteiros. Remova os centavos e tente novamente.",
                 "boldFxUnavailable": "Não conseguimos obter a taxa USD/COP de hoje, então o pagamento em pesos está indisponível. Você ainda pode pagar em dólares com cartão.",
-                "firstPurchaseRequiresPse": "Sua primeira compra precisa ser paga por transferência PSE. Depois de aprovada, você poderá pagar com cartão."
+                "firstPurchaseRequiresPse": "Sua primeira compra precisa ser paga por transferência PSE. Depois de aprovada, você poderá pagar com cartão.",
+                "firstPurchaseOverLimit": "A primeira compra pode ser de até $50. Escolha um valor menor ou verifique a sua identidade para comprar mais."
             },
             "kyc": {
                 "title": "KYC Necessário",

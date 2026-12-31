@@ -263,6 +263,8 @@ export class HomeComponent implements OnInit {
     showCompanyVerificationCard = computed(
         () =>
             this.isAuthenticated() &&
+            // The strip on top already shows the same steps.
+            !this.accountEnv.showAccessStrip() &&
             this.canRecharge() === false &&
             this.approvalRequestStatus() !== 'approved'
     );

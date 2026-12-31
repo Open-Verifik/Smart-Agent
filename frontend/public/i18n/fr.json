@@ -3247,9 +3247,9 @@
             "reason2_title": "Registres de sécurité",
             "reason2_desc": "Conserver des enregistrements sécurisés de liveness et de documents dans notre système pour référence future.",
             "reason3_title": "Accès à la production",
-            "reason3_desc": "Déverrouillez le mode Production pour commencer à exécuter de réelles demandes de vérification d'API en direct.",
+            "reason3_desc": "Supprimez les limites des requêtes réelles : plus de plafond horaire ni quotidien.",
             "reason4_title": "Crédits et recharge",
-            "reason4_desc": "Votre première recharge ou un forfait payant débloque vos crédits gratuits, indépendamment de la vérification d'identité.",
+            "reason4_desc": "Votre premier achat ou la vérification d'identité débloque vos crédits de bienvenue.",
             "reason5_title": "Prévention de la fraude",
             "reason5_desc": "Assurer un environnement sûr et prévenir toute utilisation non autorisée ou frauduleuse.",
             "cta": "Vérifier l'identité",
@@ -3269,6 +3269,48 @@
         "errors": {
             "updateFailed": "Impossible de mettre à jour le mode d'environnement. Réessayez.",
             "verifyFailed": "Impossible d'ouvrir la vérification. Réessayez ou utilisez Ajouter des crédits."
+        },
+        "access": {
+            "test": {
+                "title": "Vous êtes en mode Sandbox",
+                "text": "Les résultats sont simulés et gratuits. Passez en production pour obtenir de vrais résultats."
+            },
+            "limited": {
+                "title": "Vous êtes en production",
+                "text": "Tous les services sont ouverts. Vérifiez votre identité pour supprimer les limites."
+            },
+            "hourUsed": {
+                "title": "Vous avez utilisé les requêtes de cette heure",
+                "text": "De nouvelles à {{time}}, ou vérifiez votre identité pour continuer maintenant."
+            },
+            "dayUsed": {
+                "title": "Vous avez utilisé les requêtes du jour",
+                "text": "De nouvelles à {{time}}, ou vérifiez votre identité pour continuer maintenant."
+            },
+            "required": {
+                "title": "Vérifiez votre identité pour continuer",
+                "text": "Nous devons confirmer qui est titulaire du compte avant les requêtes réelles et les paiements."
+            },
+            "pending": {
+                "title": "Nous examinons votre vérification",
+                "text": "Nous vous écrirons dès qu'elle sera terminée. Les limites restent les mêmes d'ici là."
+            },
+            "steps": {
+                "test": "Sandbox",
+                "testText": "Résultats simulés",
+                "live": "Production",
+                "liveText": "{{hourLimit}} requêtes par heure, {{dayLimit}} par jour",
+                "full": "Sans limites",
+                "fullText": "Après vérification d'identité"
+            },
+            "usage": "{{hourUsed}} sur {{hourLimit}} cette heure · {{dayUsed}} sur {{dayLimit}} aujourd'hui",
+            "verifyCta": "Vérifier l'identité",
+            "goLiveCta": "Passer en production",
+            "refused": {
+                "limit": "Vous avez utilisé vos requêtes réelles pour le moment. Vérifiez votre identité pour supprimer les limites.",
+                "verification_required": "Vérifiez votre identité pour effectuer des requêtes réelles."
+            },
+            "stepsAria": "Étapes du compte"
         }
     },
     "network": {
@@ -8870,7 +8912,7 @@
         "availableCredits": "Crédits disponibles",
         "pendingWelcome": {
             "title": "{{amount}} crédits de bienvenue verrouillés",
-            "body": "Achetez des crédits (ajoutez une carte et rechargez) ou souscrivez un forfait payant pour les débloquer."
+            "body": "Effectuez votre premier achat ou vérifiez votre identité pour débloquer ces crédits."
         },
         "purchaseCredits": "Acheter des crédits",
         "addCard": "Ajouter une carte",
@@ -9004,7 +9046,8 @@
                 "boldUnavailable": "Le paiement Bold est indisponible pour le moment. Réessayez ou payez avec une carte enregistrée.",
                 "boldWholeAmount": "Bold n'accepte que des montants en dollars entiers. Retirez les centimes et réessayez.",
                 "boldFxUnavailable": "Nous n'avons pas pu obtenir le taux USD/COP du jour, le paiement en pesos est donc indisponible. Vous pouvez toujours payer en dollars par carte.",
-                "firstPurchaseRequiresPse": "Votre premier achat doit être payé par virement PSE. Une fois approuvé, vous pourrez payer par carte."
+                "firstPurchaseRequiresPse": "Votre premier achat doit être payé par virement PSE. Une fois approuvé, vous pourrez payer par carte.",
+                "firstPurchaseOverLimit": "Votre premier achat est limité à 50 $. Choisissez un montant inférieur ou vérifiez votre identité pour acheter davantage."
             },
             "kyc": {
                 "title": "KYC requis",
