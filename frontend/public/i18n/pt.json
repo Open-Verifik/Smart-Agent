@@ -16902,10 +16902,7 @@
             "textOwn": "Desligue o que você não precisa. Os escaneamentos e cadastros da sua equipe com este documento vão usá-lo.",
             "name": "Nome da sua versão",
             "team": "Só sua equipe vê",
-            "preview": "Prévia",
             "fields": "O que é lido",
-            "backUnused": "O escaneamento ainda pede o verso, e nada dele é lido.",
-            "onlyFront": "Pedir só a frente",
             "addField": "Adicionar um campo",
             "newField": "Como aparece no documento?",
             "newFieldHelp": "Escreva como está impresso, para ser fácil de encontrar.",
@@ -16923,11 +16920,7 @@
             "change": "Mudar",
             "close": "Fechar",
             "pictures": {
-                "title": "Fotos:",
-                "verifik": "a amostra da Verifik.",
-                "yours": "as suas.",
-                "none": "não há amostra.",
-                "askBack": "Pedir também o verso",
+                "heading": "Fotos",
                 "pick": "Escolher uma foto",
                 "help": "Sua equipe vê esta foto como exemplo. Use uma sem dados de uma pessoa real."
             },
@@ -16939,12 +16932,36 @@
                 "connect": "Conectar",
                 "change": "Salvar e mudar"
             },
-            "developers": {
-                "title": "Para desenvolvedores:",
-                "text": "o código e os nomes na resposta.",
-                "open": "Ver"
+            "sidesTitle": "Quais lados são fotografados",
+            "addFront": "Adicionar um campo da frente",
+            "addBack": "Adicionar um campo do verso",
+            "apiName": "Nome na API",
+            "codeHelp": "Os escaneamentos e a API encontram o documento pelo código. Com o mesmo código da Verifik, os escaneamentos da sua equipe usam a sua versão.",
+            "codeNeeded": "Dê um código à sua versão.",
+            "codeTaken": "Sua equipe já tem um documento com esse código.",
+            "fieldIncomplete": "Este campo precisa dos dois nomes.",
+            "type": {
+                "string": "Texto",
+                "number": "Número",
+                "date": "Data",
+                "boolean": "Sim ou não"
+            },
+            "read": {
+                "go": "Encontrar os campos nas fotos",
+                "reading": "Lendo as fotos",
+                "help": "Os campos novos são somados aos que você já tem.",
+                "needs": "Escolha primeiro uma foto de cada lado.",
+                "found": "{{found}} campos encontrados, {{added}} novos.",
+                "none": "Nenhum campo encontrado. Tente uma foto mais nítida.",
+                "failed": "Não foi possível ler as fotos. Tente de novo em instantes."
             }
-        }
+        },
+        "view": "Como os documentos aparecem",
+        "viewList": "Lista",
+        "viewCards": "Cartões",
+        "sideEmpty": "Nada é lido neste lado.",
+        "noPicture": "Ainda não há exemplo deste lado",
+        "backNotAsked": "Os escaneamentos deste documento não pedem o verso."
     },
     "requestHistory": {
         "sub30": "O que sua equipe consultou nos últimos 30 dias e quanto custou cada resposta.",

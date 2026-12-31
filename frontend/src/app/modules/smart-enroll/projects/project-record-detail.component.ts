@@ -295,6 +295,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     @ViewChild('eventsPanel') private _eventsPanel?: WebhookEventsComponent;
     @ViewChild('lightboxDialog') private _lightboxDialogRef?: ElementRef<HTMLDialogElement>;
 
+    @ViewChild('tablist') private _tablist?: ElementRef<HTMLElement>;
+
     readonly detailTabs: Array<{ id: RecordDetailTabId; labelKey: string }> = [
         { id: 'overview', labelKey: 'smartEnrollProjects.recordDetail.tabs.overview' },
         { id: 'document', labelKey: 'smartEnrollProjects.recordDetail.tabs.document' },
@@ -2212,6 +2214,18 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     selectTab(tab: RecordDetailTabId): void {
         this.activeTab.set(tab);
+        this._showTabs();
+    }
+
+    /** A check or a score outside the tabs can open one that is further down the page. */
+    private _showTabs(): void {
+        const tabs = this._tablist?.nativeElement;
+        if (!tabs) return;
+        const top = tabs.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.6) {
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            tabs.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        }
     }
 
     shortRecordId(id?: string): string {
