@@ -4138,8 +4138,8 @@
                 "sectionHelp": "Map each dependency to a field map key, or leave this step as scan only.",
                 "explainTitle": "What happens on a scan",
                 "explainHelp": "SmartCheck runs after the text is extracted.",
-                "noteOptional": "You can finish without an endpoint. The scan still extracts the fields.",
-                "noteMap": "Each required dependency needs a map key from your fields.",
+                "noteOptional": "You can finish without a check. The scan still reads the fields.",
+                "noteMap": "A check needs some data to search with. You choose which field of the document gives it.",
                 "noteSkip": "If a required value is missing at scan time, SmartCheck is skipped and the scan still succeeds."
             },
             "steps": {
@@ -16703,6 +16703,7 @@
         }
     },
     "scanResult": {
+        "close": "Close this scan",
         "failed": {
             "title": "This scan couldn’t be opened",
             "text": "It may have been deleted, or it may belong to another account.",

@@ -273,6 +273,7 @@ export interface AppFeatureOption {
     _id: string;
     code: string;
     name: string;
+    nameES?: string;
     url?: string;
     method?: string;
     description?: string;

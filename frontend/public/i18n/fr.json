@@ -3807,8 +3807,8 @@
                 "sectionHelp": "Associez chaque dépendance à une clé, ou laissez cette étape en scan seul.",
                 "explainTitle": "Ce qui se passe lors d'un scan",
                 "explainHelp": "SmartCheck s'exécute après l'extraction du texte.",
-                "noteOptional": "Vous pouvez terminer sans endpoint. Le scan extrait quand même les champs.",
-                "noteMap": "Chaque dépendance obligatoire a besoin d'une clé de vos champs.",
+                "noteOptional": "Vous pouvez terminer sans vérification. Le scan lit quand même les champs.",
+                "noteMap": "Une vérification a besoin de données pour chercher. Vous choisissez quel champ du document les donne.",
                 "noteSkip": "Si une valeur obligatoire manque au moment du scan, SmartCheck est ignoré et le scan réussit quand même."
             },
             "steps": {
@@ -16723,6 +16723,7 @@
         }
     },
     "scanResult": {
+        "close": "Fermer ce scan",
         "failed": {
             "title": "Ce scan n’a pas pu être ouvert",
             "text": "Il a peut-être été supprimé, ou il appartient à un autre compte.",

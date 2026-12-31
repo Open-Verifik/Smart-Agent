@@ -4138,8 +4138,8 @@
                 "sectionHelp": "Mapea cada dependencia a una clave de campo, o deja este paso solo como escaneo.",
                 "explainTitle": "Qué pasa en un escaneo",
                 "explainHelp": "SmartCheck corre después de extraer el texto.",
-                "noteOptional": "Puedes terminar sin un endpoint. El escaneo igual extrae los campos.",
-                "noteMap": "Cada dependencia obligatoria necesita una clave de tus campos.",
+                "noteOptional": "Puedes terminar sin una verificación. El escaneo igual lee los campos.",
+                "noteMap": "La verificación necesita datos para buscar. Tú eliges qué campo del documento los da.",
                 "noteSkip": "Si falta un valor obligatorio al escanear, SmartCheck se omite y el escaneo igual termina bien."
             },
             "steps": {
@@ -16703,6 +16703,7 @@
         }
     },
     "scanResult": {
+        "close": "Cerrar este escaneo",
         "failed": {
             "title": "No se pudo abrir este escaneo",
             "text": "Puede que se haya borrado o que sea de otra cuenta.",

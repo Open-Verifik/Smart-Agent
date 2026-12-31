@@ -9,6 +9,7 @@
     "stepSelectHelp": "Commencez par un type que ce compte scanne déjà. Le catalogue complet est en dessous si vous avez besoin d’un autre pays ou document.",
     "stepReviewTitle": "Vérifier ce qui sera lu",
     "stepReviewHelp": "Ce sont les champs que le scan va demander. Le recto et le verso restent séparés, donc un nom présent des deux côtés n’a pas l’air d’un doublon.",
+    "stepReviewHelpOne": "Ce sont les champs que le scan va demander.",
     "stepUploadTitle": "Ajouter la photo",
     "stepUploadHelp": "Envoyez le côté qui contient les champs que vous venez de vérifier. Une seconde photo n’est demandée que si le document a un verso.",
     "stepResultsTitle": "Lire l’extraction",
@@ -111,6 +112,59 @@
       "editBtn": "Modifier",
       "testScanBtn": "Tester",
       "actionsCol": "Actions"
+    },
+    "review": {
+      "onePhoto": "Une photo : le recto",
+      "onePhotoHelp": "Pas besoin de photo du verso.",
+      "twoPhotos": "Deux photos : recto et verso",
+      "twoPhotosHelp": "D’abord le recto, puis le verso.",
+      "noSample": "Pas encore d’image d’exemple",
+      "reads": "Ce que lit le scan",
+      "noFields": "La liste des champs apparaît après le scan.",
+      "changeFields": "Modifier ces champs",
+      "extras": "Vérifications en plus",
+      "extrasHelp": "Facultatif. Vous pouvez scanner sans elles.",
+      "checkHelp": "Après la lecture de la photo, consulter les données dans une source officielle.",
+      "addCheck": "Choisir une vérification",
+      "changeCheck": "Changer la vérification"
+    },
+    "checkStep": {
+      "title": "Ajouter une vérification officielle",
+      "about": "Une fois la photo lue, le scan consulte les données dans la source choisie ici.",
+      "copy": "{{code}} est partagé par tous les comptes : votre vérification est donc enregistrée sur votre propre copie, avec les mêmes champs.",
+      "pickTitle": "Vérifications pour {{document}}",
+      "pickHelp": "Celles qui conviennent à ce document viennent en premier.",
+      "mapTitle": "Ce que reçoit la vérification",
+      "mapHelp": "Choisissez quelle donnée du document va dans chaque case.",
+      "mapMissing": "Choisissez une donnée",
+      "connect": "Connecter et revenir au scan",
+      "without": "Revenir sans vérification",
+      "remove": "Retirer la vérification"
+    },
+    "picker": {
+      "search": "Chercher par nom ou thème",
+      "clear": "Effacer la recherche",
+      "found": "{{count}} vérifications trouvées",
+      "foundOne": "1 vérification trouvée",
+      "none": "Aucune vérification, seulement lire la photo",
+      "noneHelp": "Le scan vous donne les données du document.",
+      "needs": "Demande aussi : {{fields}}",
+      "needsPhoto": "Demande une photo, que le scan n’envoie pas à une vérification.",
+      "nothing": "Aucun résultat pour « {{text}} »",
+      "topic": {
+        "best": "Les plus adaptées à {{code}}",
+        "identity": "Personnes et identité",
+        "records": "Casier, justice et listes",
+        "work": "Travail, santé et études",
+        "driving": "Conduite et véhicules",
+        "company": "Entreprises et impôts",
+        "other": "Autres",
+        "photo": "Vérifications qui demandent une photo"
+      },
+      "lookup": {
+        "driving": "Véhicule par plaque",
+        "other": "Recherche d’identité"
+      }
     }
   }
 }

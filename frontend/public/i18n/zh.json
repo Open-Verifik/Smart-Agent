@@ -3807,8 +3807,8 @@
                 "sectionHelp": "把每个依赖映射到字段键，或者把这一步留成仅扫描。",
                 "explainTitle": "扫描时会发生什么",
                 "explainHelp": "SmartCheck 在提取文字之后运行。",
-                "noteOptional": "可以不选接口就完成。扫描仍会提取字段。",
-                "noteMap": "每个必填依赖都需要你字段里的一个映射键。",
+                "noteOptional": "可以不选核验就完成。扫描仍会读取字段。",
+                "noteMap": "核验需要用于查询的数据。由你选择证件上的哪个字段提供。",
                 "noteSkip": "扫描时如果缺少必填值，SmartCheck 会被跳过，扫描仍然成功。"
             },
             "steps": {
@@ -16723,6 +16723,7 @@
         }
     },
     "scanResult": {
+        "close": "关闭此扫描",
         "failed": {
             "title": "无法打开此扫描",
             "text": "它可能已被删除，或属于其他账户。",
