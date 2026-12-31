@@ -10099,6 +10099,7 @@
             "apiRequestParams": "Parâmetros",
             "apiRequestParamsFromAsset": "(de cada veículo)",
             "apiRequestShared": "Mesma API que {{checks}} - uma solicitação cobre ambos.",
+            "requiresApproval": "Esta consulta precisa de um plano pago e da aprovação da Verifik. Você pode salvar a regra, mas ela não dará resultados até que sua conta tenha acesso.",
             "conditionTitle": "O que monitoramos",
             "conditionWatches": "Observa",
             "conditionOkStatus": "Status OK",

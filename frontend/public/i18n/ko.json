@@ -10099,6 +10099,7 @@
             "apiRequestParams": "쿼리 파라미터",
             "apiRequestParamsFromAsset": "(각 차량에서)",
             "apiRequestShared": "{{checks}}와 동일한 API - 한 번의 요청으로 모두 처리됩니다.",
+            "requiresApproval": "이 확인을 사용하려면 유료 요금제와 Verifik의 승인이 필요합니다. 규칙은 저장할 수 있지만 계정에 권한이 부여될 때까지 결과가 나오지 않습니다.",
             "conditionTitle": "모니터링 대상",
             "conditionWatches": "감시",
             "conditionOkStatus": "정상 상태",

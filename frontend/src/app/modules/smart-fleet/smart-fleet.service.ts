@@ -534,6 +534,8 @@ export interface FleetAvailableCheck {
         byVin?: FleetCheckEndpointPath | null;
     };
     condition?: FleetCheckCondition;
+    /** The account can't use this check until Verifik approves it. */
+    requiresApproval?: boolean;
 }
 
 export interface FleetRuleEstimate {
