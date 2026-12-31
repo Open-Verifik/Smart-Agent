@@ -4279,11 +4279,6 @@
         "totalRequests": "{{count}} pedidos",
         "noRequests": "Ainda não há pedidos de biometria"
     },
-    "designSwitch": {
-        "label": "Design desta página",
-        "today": "Atual",
-        "new": "Novo design"
-    },
     "smartEnrollProjects": {
         "title": "Projetos",
         "subtitle": "Veja os seus projetos Smart Enroll e abra os registos de inscrição.",

@@ -4279,11 +4279,6 @@
         "totalRequests": "{{count}} requêtes",
         "noRequests": "Aucune requête biométrique pour le moment"
     },
-    "designSwitch": {
-        "label": "Design de cette page",
-        "today": "Actuel",
-        "new": "Nouveau design"
-    },
     "smartEnrollProjects": {
         "title": "Projets",
         "subtitle": "Consultez vos projets Smart Enroll et ouvrez les dossiers d'inscription.",

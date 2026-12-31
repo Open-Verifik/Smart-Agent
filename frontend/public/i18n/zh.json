@@ -4279,11 +4279,6 @@
         "totalRequests": "{{count}} 个请求",
         "noRequests": "暂无生物识别 API 请求"
     },
-    "designSwitch": {
-        "label": "此页面的设计",
-        "today": "当前",
-        "new": "新设计"
-    },
     "smartEnrollProjects": {
         "title": "项目",
         "subtitle": "查看 Smart Enroll 项目并打开注册记录。",

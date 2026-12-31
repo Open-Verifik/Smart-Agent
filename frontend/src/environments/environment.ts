@@ -20,8 +20,8 @@ const localDefaults = {
     smartEnrollV4Available: true,
     /** The new pages where a company verifies. */
     companyFileAvailable: true,
-    /** Shows the switch between today's design and a new one. */
-    designSwitchAvailable: true,
+    /** The redesigned screens. */
+    newScreensAvailable: true,
     rpcUrl: 'https://api.avax.network/ext/bc/C/rpc',
     allowLoopbackConnectOrigins: true,
     vkaContractAddress: '0x8fc4b00689812f449723CB473E0A7C060b10eD3f',

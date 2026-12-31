@@ -19,7 +19,6 @@ import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
@@ -263,7 +262,6 @@ const RESUME_DOCUMENT_OCR_EXCLUDE = new Set<string>([
         MatTooltipModule,
         NgxPrintDirective,
         BarcodeValidationPanelComponent,
-        DesignSwitchComponent,
         ReviewDecisionActionsComponent,
         ReviewPassComponent,
         ReviewQuestionComponent,
@@ -374,7 +372,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     readonly partOfBusiness = signal(false);
     /** The question and the pass take the place of the evidence and verdict cards. */
     readonly newDesign = computed(
-        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.isNew()
+        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.available
     );
     readonly showsBar = computed(() => this.newDesign() && this.awaitsDecision());
     readonly review = computed(() => {
