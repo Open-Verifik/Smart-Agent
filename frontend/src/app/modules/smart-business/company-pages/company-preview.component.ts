@@ -65,11 +65,11 @@ const SAMPLE = {
     founded: new Date(2019, 2, 14),
     name: 'Tostadora Luna Clara',
     owners: [
-        { initials: 'VM', name: 'Valeria Montes Ruiz', share: 47, state: 'done' },
+        { initials: 'MM', name: 'Maria Montes Ruiz', share: 47, state: 'done' },
         { initials: 'IC', name: 'Inés Cerro Alto', share: 28, state: 'invited' },
         { initials: 'DS', name: 'Diego Salas Prieto', share: 25, state: 'invited' },
     ] as { initials: string; name: string; share: number; state: PersonState }[],
-    representative: 'Valeria Montes Ruiz',
+    representative: 'Maria Montes Ruiz',
     taxNumber: '900000000-0',
 };
 

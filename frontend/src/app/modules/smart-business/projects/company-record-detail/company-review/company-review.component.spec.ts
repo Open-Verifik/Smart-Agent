@@ -4,7 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { describe, expect, it } from 'vitest';
 import { CompanyReviewComponent } from './company-review.component';
 
-const signer: any = { _id: 'p1', fullName: 'Valeria Montes', isPrimary: true, kycStatus: 'INVITED', role: 'legal_representative' };
+const signer: any = { _id: 'p1', fullName: 'Maria Montes', isPrimary: true, kycStatus: 'INVITED', role: 'legal_representative' };
 
 const review = (isDemo: boolean): CompanyReviewComponent => {
     const injector = Injector.create({

@@ -5,8 +5,8 @@ import { checksPassed, compareRows, findingsOf, historyKind, papersInOrder, peop
 const person = (more = {}): any => ({
     _id: 'p1',
     documentNumber: '1',
-    firstName: 'Valeria',
-    fullName: 'Valeria Montes Ruiz',
+    firstName: 'Maria',
+    fullName: 'Maria Montes Ruiz',
     isPrimary: true,
     isUBO: true,
     kycStatus: 'COMPLETED',
@@ -25,11 +25,11 @@ const file = ({ review = {}, ...more }: any = {}): any => ({
     status: 'NEEDS_MANUAL_REVIEW',
     ...more,
     review: {
-        checks: [{ answer: 'clear', at: '2026-12-28T10:00:00Z', code: 'world_api_ofac', kind: 'person', name: 'Valeria Montes Ruiz' }],
+        checks: [{ answer: 'clear', at: '2026-12-28T10:00:00Z', code: 'world_api_ofac', kind: 'person', name: 'Maria Montes Ruiz' }],
         isSent: true,
         log: [],
         missingPapers: [],
-        registry: { address: 'CALLE 85 12 10', foundedOn: '', name: 'TOSTADORA LUNA CLARA S A S', representatives: ['MONTES RUIZ VALERIA', 'VALERIA MONTES RUIZ'] },
+        registry: { address: 'CALLE 85 12 10', foundedOn: '', name: 'TOSTADORA LUNA CLARA S A S', representatives: ['MONTES RUIZ MARIA', 'MARIA MONTES RUIZ'] },
         registryAt: null,
         registryReason: '',
         requestedPapers: [],
@@ -86,7 +86,7 @@ describe('company review', () => {
 
         expect(ids(file({ representatives: [member] }))).toEqual(['idAnother']);
         expect(marks(file({ representatives: [member] }))).toEqual([
-            ['[Valeria] [Montes] [Ruiz]', '[JUAN] [RIVAS]'],
+            ['[Maria] [Montes] [Ruiz]', '[JUAN] [RIVAS]'],
             ['[1]', '[99]'],
         ]);
     });
@@ -112,7 +112,7 @@ describe('company review', () => {
         const withSigner = (value: string) =>
             file({ documents: [{ ...good, ocrData: { fields: [{ mapKey: 'legalRepresentativeName', value }] } }] });
 
-        expect(ids(withSigner('VALERIA MONTES RUIZ'))).toEqual([]);
+        expect(ids(withSigner('MARIA MONTES RUIZ'))).toEqual([]);
         expect(ids(withSigner('DIEGO SALAS'))).toEqual(['signer']);
     });
 
@@ -123,7 +123,7 @@ describe('company review', () => {
     it('never shows a source that did not answer as clear or as not found', () => {
         const silent = file({
             officialRegistryChecks: { dianStatus: 'NOT_CHECKED', sanctionsScreening: { status: 'NOT_CHECKED' } },
-            review: { checks: [{ answer: 'noAnswer', at: null, code: 'world_api_ofac', kind: 'person', name: 'Valeria Montes Ruiz' }], registry: null, registryReason: 'registry_did_not_answer' },
+            review: { checks: [{ answer: 'noAnswer', at: null, code: 'world_api_ofac', kind: 'person', name: 'Maria Montes Ruiz' }], registry: null, registryReason: 'registry_did_not_answer' },
             unansweredChecks: 2,
         });
 
@@ -150,7 +150,7 @@ describe('company review', () => {
             documents: [],
             officialRegistryChecks: { dianStatus: 'MISMATCH', sanctionsScreening: { status: 'FLAGGED' } },
             representatives: [person({ ownAnswer: { answer: 'different_share', statedShare: 40 } }), person({ _id: 'p2', fullName: 'Diego Salas', isPrimary: false, kycStatus: 'INVITED', role: 'beneficial_owner' })],
-            review: { checks: [{ answer: 'hit', at: null, code: 'world_api_ofac', kind: 'person', name: 'Valeria Montes Ruiz' }], registryReason: 'company_not_active' },
+            review: { checks: [{ answer: 'hit', at: null, code: 'world_api_ofac', kind: 'person', name: 'Maria Montes Ruiz' }], registryReason: 'company_not_active' },
         });
 
         expect(ids(risky)).toEqual(['listHit', 'saysShare', 'registryInactive', 'peoplePending', 'noPapers']);
@@ -218,7 +218,7 @@ describe('company review', () => {
         const hit = file({
             officialRegistryChecks: { dianStatus: 'ACTIVE', sanctionsScreening: { status: 'FLAGGED' } },
             representatives: [member],
-            review: { checks: [{ answer: 'hit', at: null, code: 'world_api_ofac', kind: 'person', name: 'VALERIA MONTES RUIZ' }] },
+            review: { checks: [{ answer: 'hit', at: null, code: 'world_api_ofac', kind: 'person', name: 'MARIA MONTES RUIZ' }] },
         });
         const proof = proofOf(hit, findingsOf(hit)[0]);
 
@@ -227,9 +227,9 @@ describe('company review', () => {
     });
 
     it('does not mark a difference that the server took as the same', () => {
-        const documentValidation = { documentNumber: '1', OCRExtraction: { documentNumber: '1', fullName: 'VALERIA MONTES' } };
+        const documentValidation = { documentNumber: '1', OCRExtraction: { documentNumber: '1', fullName: 'MARIA MONTES' } };
         const member = person({ documentValidation, idMatch: { isMismatch: false, name: 'match', number: 'match' }, kycStatus: 'NEEDS_MANUAL_VERIFICATION' });
 
-        expect(marks(file({ representatives: [member] }))).toEqual([['Valeria Montes Ruiz', 'VALERIA MONTES'], ['1', '1']]);
+        expect(marks(file({ representatives: [member] }))).toEqual([['Maria Montes Ruiz', 'MARIA MONTES'], ['1', '1']]);
     });
 });
