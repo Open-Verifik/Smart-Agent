@@ -24,7 +24,7 @@ import { countryIso2 } from 'app/modules/smart-batch/smart-batch-country.util';
 import { SmartBatchService } from 'app/modules/smart-batch/smart-batch.service';
 import { DateTime } from 'luxon';
 import { catchError, of } from 'rxjs';
-import { BarcodeValidationPanelComponent } from '../../../projects/barcode-validation-panel.component';
+import { barcodeFieldsOf } from '../../../projects/barcode-validation-panel.component';
 import { DocumentLivenessForensicsPanelComponent } from '../../document-liveness/document-liveness-forensics-panel.component';
 import { buildDefaultLivenessConfig } from '../../document-liveness/document-liveness-forensics.util';
 import { resolveScanStatusTone } from '../../scan-list/scan-list.util';
@@ -40,6 +40,7 @@ import type {
 } from '../../smart-scan.types';
 import {
     barcodeOf,
+    cleanNumber,
     classificationOf,
     fieldGroupsOf,
     fieldsOf,
@@ -99,7 +100,6 @@ export interface ScanPhotoOpened {
     selector: 'scan-result',
     standalone: true,
     imports: [
-        BarcodeValidationPanelComponent,
         DocumentLivenessForensicsPanelComponent,
         NgTemplateOutlet,
         PageHeadComponent,
@@ -207,6 +207,7 @@ export class ScanResultComponent {
         const scan = this.scan();
         return scan ? barcodeOf(scan) : null;
     });
+    readonly barcodeFields = computed(() => barcodeFieldsOf(this.barcode()));
     /** Help for the next photo. */
     readonly showsTips = computed(() => {
         const outcome = this.outcome();
@@ -288,7 +289,7 @@ export class ScanResultComponent {
                 key: 'seen',
                 value: percent > 0 ? this._translate(`${T}seenAs`, { document: seen, percent }) : this._translate(`${T}notCompared`),
             },
-            { key: 'number', value: scan.documentNumber || this._translate('scanResult.data.unread') },
+            { key: 'number', value: cleanNumber(scan.documentNumber) || this._translate('scanResult.data.unread') },
             { key: 'status', value: this._translate(resolveScanStatusTone(scan.status).labelKey) },
             { key: 'registry', value: this._translate(T + (registry ? `registry_${registry.status}` : 'registry_none')) },
             { key: 'photos', value: this._photosTaken(scan) },

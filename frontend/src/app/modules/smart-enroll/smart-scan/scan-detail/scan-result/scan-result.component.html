@@ -1,4 +1,5 @@
 @let T = 'scanResult.';
+@let B = 'smartEnrollProjects.recordDetail.barcode.';
 @let is = outcome();
 @let it = scan();
 
@@ -161,10 +162,40 @@
             } @empty {
                 <p class="data__empty">{{ T + 'data.empty' | transloco }}</p>
             }
-            @if (barcode(); as validation) {
-                <barcode-validation-panel class="barcode" [validation]="validation" />
-            }
         </section>
+
+        @if (barcode(); as validation) {
+            @let verdict = validation.verdict || 'unreadable';
+            <section class="card part" data-testid="scan-barcode">
+                <h2>
+                    {{ B + 'title' | transloco }}
+                    <span class="pill" [class.pill--success]="verdict === 'confirmed'" [class.pill--failed]="verdict === 'mismatch'">
+                        {{ B + 'verdict.' + verdict | transloco }}
+                    </span>
+                </h2>
+                @if (verdict === 'unreadable') {
+                    <p class="barcode__says">{{ B + 'unreadableWarning' | transloco }}</p>
+                } @else if (verdict === 'mismatch' && validation.disagreements?.length) {
+                    <p class="barcode__says barcode__says--bad">{{ B + 'mismatchLead' | transloco }}</p>
+                    <ul class="barcode__differs">
+                        @for (field of validation.disagreements; track field) {
+                            <li>{{ B + 'field.' + field | transloco }}</li>
+                        }
+                    </ul>
+                }
+                @if (verdict !== 'unreadable' && barcodeFields().length) {
+                    <dl class="data">
+                        @for (field of barcodeFields(); track field.key) {
+                            <div>
+                                <dt>{{ B + 'field.' + field.key | transloco }}</dt>
+                                <dd>{{ field.value }}</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+                <p class="barcode__tries">{{ B + 'attempts' | transloco: { count: validation.attempts || 1 } }}</p>
+            </section>
+        }
 
         @if (savedCheckFailed()) {
             <section class="card part">
@@ -188,9 +219,12 @@
         @if (registry() && result()) {
             <section class="card part">
                 <h2>{{ T + 'row.registry.title' | transloco }}</h2>
-                <div class="registry">
-                    <scan-tool-smart-check-result [scanResult]="result()!" [documentType]="documentType()" />
-                </div>
+                <scan-tool-smart-check-result
+                    class="registry"
+                    [scanResult]="result()!"
+                    [documentType]="documentType()"
+                    [numbered]="false"
+                />
             </section>
         }
 
