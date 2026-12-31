@@ -85,7 +85,7 @@ describe('revoked staff session', () => {
     beforeEach(() => {
         TestBed.resetTestingModule();
         localStorage.clear();
-        vi.spyOn(SessionService.prototype, 'openAuthModal').mockImplementation(() => undefined);
+        vi.spyOn(SessionService.prototype, 'openSignIn').mockImplementation(() => undefined);
         authApi = { getSession: vi.fn() };
         router = { events: new Subject(), navigate: vi.fn().mockResolvedValue(true) };
 
@@ -143,7 +143,7 @@ describe('revoked staff session', () => {
         expect(account.isAuthenticated()).toBe(false);
         expect(seen.at(-1)).toBeNull();
         expect(router.navigate).toHaveBeenCalledWith(['/']);
-        expect(SessionService.prototype.openAuthModal).toHaveBeenCalled();
+        expect(SessionService.prototype.openSignIn).toHaveBeenCalled();
     });
 
     it('keeps a valid staff session when boot succeeds', () => {
@@ -224,7 +224,7 @@ describe('later staff_session_revoked responses', () => {
     beforeEach(() => {
         TestBed.resetTestingModule();
         localStorage.clear();
-        vi.spyOn(SessionService.prototype, 'openAuthModal').mockImplementation(() => undefined);
+        vi.spyOn(SessionService.prototype, 'openSignIn').mockImplementation(() => undefined);
         router = { navigate: vi.fn().mockResolvedValue(true), events: new Subject() };
         TestBed.configureTestingModule({
             providers: [
@@ -298,7 +298,7 @@ describe('refresh after staff_session_revoked', () => {
     beforeEach(() => {
         TestBed.resetTestingModule();
         localStorage.clear();
-        vi.spyOn(SessionService.prototype, 'openAuthModal').mockImplementation(() => undefined);
+        vi.spyOn(SessionService.prototype, 'openSignIn').mockImplementation(() => undefined);
         http = { sendRequest: vi.fn() };
         router = { navigate: vi.fn().mockResolvedValue(true) };
         TestBed.configureTestingModule({

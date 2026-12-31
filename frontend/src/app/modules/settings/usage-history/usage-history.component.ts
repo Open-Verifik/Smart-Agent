@@ -3,12 +3,10 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
-    EventEmitter,
     Input,
     OnChanges,
     OnDestroy,
     OnInit,
-    Output,
     SimpleChanges,
     ViewChild,
     ViewEncapsulation,
@@ -103,7 +101,6 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
     @ViewChild(MatSort) sort?: MatSort;
 
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     private readonly _service = inject(UsageHistoryService);
     private readonly _transloco = inject(TranslocoService);
@@ -208,11 +205,6 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
 
     get userClientId(): string | undefined {
         return getBusinessUserClientId(this.user);
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
-        this._fetch();
     }
 
     ngOnDestroy(): void {

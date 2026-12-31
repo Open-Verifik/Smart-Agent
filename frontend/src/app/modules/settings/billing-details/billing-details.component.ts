@@ -3,12 +3,10 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
-    EventEmitter,
     Input,
     OnChanges,
     OnDestroy,
     OnInit,
-    Output,
     SimpleChanges,
     ViewEncapsulation,
 } from '@angular/core';
@@ -88,7 +86,6 @@ const nitFormatValidator = (control: AbstractControl): ValidationErrors | null =
 })
 export class BillingDetailsComponent implements OnInit, OnChanges, OnDestroy {
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     private _unsubscribeAll = new Subject<void>();
     payerForm: FormGroup;
@@ -132,12 +129,6 @@ export class BillingDetailsComponent implements OnInit, OnChanges, OnDestroy {
 
     get userClientId(): string | undefined {
         return getBusinessUserClientId(this.user);
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
-        this.billingLoaded = false;
-        this.loadBillingData();
     }
 
     ngOnInit(): void {

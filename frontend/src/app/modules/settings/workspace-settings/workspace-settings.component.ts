@@ -160,13 +160,6 @@ export class WorkspaceSettingsComponent implements OnInit, OnChanges, OnDestroy 
         return getBusinessUserClientId(this.user);
     }
 
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
-        this.workspaceLoaded = false;
-        this.loadWorkspaceData();
-        this._loadSupportTimezone();
-    }
-
     saveSupportTimezone(): void {
         const clientId = this.userClientId;
 

@@ -19,7 +19,6 @@ import { AttachmentService, type Attachment } from 'app/core/services/attachment
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { SessionService } from 'app/core/services/session.service';
 import { FuseScrollbarDirective } from '@fuse/directives/scrollbar';
-import { AuthModalComponent } from 'app/layout/common/auth-modal/auth-modal.component';
 import { FileDropZoneComponent } from 'app/shared/file-drop-zone/file-drop-zone.component';
 import { Subject, takeUntil } from 'rxjs';
 import { SafeHtmlDirective } from '../safe-html.directive';
@@ -118,10 +117,7 @@ export class SupportTicketChatPanelComponent implements OnDestroy {
     }
 
     openSignIn(): void {
-        this._dialog.open(AuthModalComponent, {
-            panelClass: 'auth-modal-dialog',
-            width: '400px',
-        });
+        this._session.openSignIn();
     }
 
     openNewTicket(): void {
