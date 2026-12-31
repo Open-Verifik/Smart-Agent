@@ -10104,7 +10104,8 @@
             "save": "Guardar",
             "delete": "Eliminar grupo",
             "deleteTitle": "Eliminar grupo",
-            "deleteConfirmation": "¿Eliminar el grupo {{name}}? Los vehículos quedan sin grupo. Las reglas de ese grupo se conservan.",
+            "deleteConfirmation": "¿Eliminar el grupo {{name}}? Sus vehículos y conductores se conservan, sin grupo. Las reglas de este grupo se detienen y pasan a tus reglas sin asignar.",
+            "deleteRulesCount": "Reglas que se detendrán ahora: {{count}}.",
             "fleetRules": "Regla para toda la flota",
             "moveFailed": "No se pudo mover el vehículo",
             "duplicate": "Ya existe un grupo con ese nombre"
@@ -10625,6 +10626,7 @@
             "blueprintsApply": "Aplicar plantilla",
             "blueprintsApplied": "Política aplicada",
             "blueprintsActive": "Activa",
+            "blueprintsCustom": "Las verificaciones que ya monitoreas conservan tu frecuencia y tus días de aviso.",
             "blueprintsRideHailingTitle": "Flota de Transporte de Pasajeros",
             "blueprintsRideHailingBody": "Seguimiento semanal de SOAT, RTM y vencimiento de licencia de conducción (alerta a 30 días).",
             "blueprintsLastMileTitle": "Última Milla y Entregas Urbanas",
