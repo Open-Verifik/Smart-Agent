@@ -10535,6 +10535,7 @@
             "apiRequestParams": "Query params",
             "apiRequestParamsFromAsset": "(from each vehicle)",
             "apiRequestShared": "Same API as {{checks}} - one request covers both.",
+            "requiresApproval": "This check needs a paid plan and approval from Verifik. You can save the rule, but it won't give results until your account has access.",
             "conditionTitle": "What we monitor",
             "conditionWatches": "Watches",
             "conditionOkStatus": "OK status",

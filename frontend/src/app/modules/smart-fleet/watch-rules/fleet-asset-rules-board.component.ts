@@ -32,6 +32,7 @@ import {
     fleetAssetSupportsCheck,
     parseFleetPhones,
 } from '../smart-fleet.service';
+import { FleetAccessNoticeComponent } from './fleet-access-notice.component';
 import { FleetChannelIconComponent, fleetChannelTone } from './fleet-channel-icon.component';
 
 interface MonitorCard {
@@ -69,6 +70,7 @@ interface RuleTestView {
         MatTooltipModule,
         MatProgressSpinnerModule,
         MatSnackBarModule,
+        FleetAccessNoticeComponent,
         FleetChannelIconComponent,
         VerifikDocsLinkComponent,
     ],

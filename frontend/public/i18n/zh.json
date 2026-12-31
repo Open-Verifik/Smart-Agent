@@ -10099,6 +10099,7 @@
             "apiRequestParams": "查询参数",
             "apiRequestParamsFromAsset": "（来自每辆车）",
             "apiRequestShared": "与 {{checks}} 使用同一 API - 一次请求即可覆盖。",
+            "requiresApproval": "此检查需要付费套餐并经 Verifik 批准。您可以保存规则，但在您的账户获得权限之前不会有结果。",
             "conditionTitle": "监控内容",
             "conditionWatches": "监视",
             "conditionOkStatus": "正常状态",

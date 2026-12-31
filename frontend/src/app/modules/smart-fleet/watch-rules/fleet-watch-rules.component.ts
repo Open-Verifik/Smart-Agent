@@ -27,6 +27,7 @@ import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.se
 import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { FleetNavComponent } from '../fleet-nav.component';
 import { FleetDialogBackdropTracker, syncModalDialog } from '../fleet-modal-dialog.util';
+import { FleetAccessNoticeComponent } from './fleet-access-notice.component';
 import { FleetAssetRulesBoardComponent } from './fleet-asset-rules-board.component';
 import { FleetVehicleIconComponent } from '../assets/fleet-vehicle-icon.component';
 import { FleetChannelIconComponent, fleetChannelTone } from './fleet-channel-icon.component';
@@ -163,6 +164,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
         MatProgressSpinnerModule,
         MatSnackBarModule,
         FleetNavComponent,
+        FleetAccessNoticeComponent,
         FleetAssetRulesBoardComponent,
         FleetChannelIconComponent,
         FleetVehicleIconComponent,
