@@ -16529,24 +16529,6 @@
             "stopped": "Arrêté",
             "failed": "Échec"
         },
-        "list": {
-            "title": "Plusieurs à la fois :",
-            "text": "importez un tableur et obtenez ce rapport pour chaque ligne.",
-            "action": "Importer une liste"
-        },
-        "saved": {
-            "title": "Recherches enregistrées :",
-            "one": "1 ensemble de sources à relancer.",
-            "text": "{{count}} ensembles de sources à relancer.",
-            "action": "Les voir"
-        },
-        "design": {
-            "title": "Modèle de rapport :",
-            "ready": "{{count}} modèles prêts. Choisissez ce qu’il montre.",
-            "logo": "Vous pouvez ajouter votre logo.",
-            "logoPrice": "Votre logo coûte {{price}} de plus par rapport.",
-            "action": "Voir les modèles"
-        },
         "about": {
             "co_citizen_basic": "Nom et pièce d’identité à l’état civil",
             "co_citizen_standard": "Pour embaucher ou louer : police, tribunaux, dettes et santé",
@@ -16596,6 +16578,42 @@
             "disciplinary": "Antécédents disciplinaires et fiscaux",
             "positions_news_contracts": "Fonctions publiques, actualités et contrats publics",
             "news": "Actualités sur la personne"
+        },
+        "ways": {
+            "title": "Autres façons de commencer",
+            "own": "Concevoir votre propre rapport",
+            "ownText": "Un ou plusieurs pays, personnes et véhicules ensemble, et votre propre mise en page PDF.",
+            "scratch": "Créer un modèle à partir de zéro",
+            "scratchText": "Concevez le PDF avec des données d’exemple. Aucune recherche, aucun coût.",
+            "sources": "Choisir les sources",
+            "sourcesText": "Toutes nos sources, dans un ou plusieurs pays.",
+            "list": "Importer une liste",
+            "listText": "Une feuille de calcul, et ce rapport pour chacune de ses lignes.",
+            "saved": "Recherches enregistrées et lots",
+            "savedText": "Relancez un groupe de sources, consultez ses résultats et modifiez-le.",
+            "savedOne": "1 groupe de sources à relancer, avec ses résultats.",
+            "savedCount": "{{count}} groupes de sources à relancer, avec leurs résultats.",
+            "designs": "Modèles PDF",
+            "designsText": "Consultez, modifiez et créez des mises en page de rapport.",
+            "designsReady": "{{count}} prêts à l’emploi. Choisissez ce qu’ils affichent.",
+            "logo": "Vous pouvez ajouter votre logo.",
+            "logoPrice": "Votre logo coûte {{price}} de plus par rapport."
+        },
+        "all": "Tout voir",
+        "facts": {
+            "title": "Comment tout fonctionne ensemble",
+            "lookup": {
+                "name": "Une recherche est un groupe de sources",
+                "text": "Vous choisissez les sources une fois et elles sont interrogées ensemble, dans l’ordre. Elle est enregistrée comme configuration."
+            },
+            "template": {
+                "name": "Un modèle est la mise en page",
+                "text": "Il définit l’apparence des réponses dans le PDF, avec votre marque. Il fonctionne avec toute recherche."
+            },
+            "many": {
+                "name": "Un enregistrement ou des milliers",
+                "text": "Lancez une recherche pour une personne, un véhicule ou une entreprise, ou importez un fichier CSV ou Excel."
+            }
         }
     },
     "scanResult": {

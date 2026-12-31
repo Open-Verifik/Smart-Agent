@@ -16509,24 +16509,6 @@
             "stopped": "Detenido",
             "failed": "Falló"
         },
-        "list": {
-            "title": "Muchos a la vez:",
-            "text": "sube una hoja de cálculo y obtén este reporte para cada fila.",
-            "action": "Subir una lista"
-        },
-        "saved": {
-            "title": "Consultas guardadas:",
-            "one": "1 grupo de fuentes que puedes usar otra vez.",
-            "text": "{{count}} grupos de fuentes que puedes usar otra vez.",
-            "action": "Verlas"
-        },
-        "design": {
-            "title": "Diseño del reporte:",
-            "ready": "{{count}} listos para usar. Elige qué muestra.",
-            "logo": "Puedes agregar tu logo.",
-            "logoPrice": "Tu logo cuesta {{price}} más por reporte.",
-            "action": "Ver los diseños"
-        },
         "about": {
             "co_citizen_basic": "Nombre y cédula en la Registraduría",
             "co_citizen_standard": "Para contratar o arrendar: policía, juzgados, deudas y salud",
@@ -16576,6 +16558,42 @@
             "disciplinary": "Antecedentes disciplinarios y fiscales",
             "positions_news_contracts": "Cargos públicos, noticias y contratos con el Estado",
             "news": "Noticias sobre la persona"
+        },
+        "ways": {
+            "title": "Más formas de empezar",
+            "own": "Diseña tu propio reporte",
+            "ownText": "Uno o más países, personas y vehículos juntos, y tu propio diseño de PDF.",
+            "scratch": "Crear una plantilla desde cero",
+            "scratchText": "Diseña el PDF con datos de ejemplo. No consulta nada y no cuesta nada.",
+            "sources": "Elegir las fuentes",
+            "sourcesText": "Todas las fuentes que tenemos, en uno o más países.",
+            "list": "Subir una lista",
+            "listText": "Una hoja de cálculo, y este reporte para cada una de sus filas.",
+            "saved": "Consultas guardadas y lotes",
+            "savedText": "Repite un grupo de fuentes, mira sus resultados y edítalo.",
+            "savedOne": "1 grupo de fuentes para repetir, con sus resultados.",
+            "savedCount": "{{count}} grupos de fuentes para repetir, con sus resultados.",
+            "designs": "Plantillas PDF",
+            "designsText": "Mira, cambia y crea diseños de reporte.",
+            "designsReady": "{{count}} listas para usar. Elige qué muestran.",
+            "logo": "Puedes agregar tu logo.",
+            "logoPrice": "Tu logo cuesta {{price}} más por reporte."
+        },
+        "all": "Ver todos",
+        "facts": {
+            "title": "Cómo funciona todo junto",
+            "lookup": {
+                "name": "Una consulta es un grupo de fuentes",
+                "text": "Eliges las fuentes una vez y se consultan juntas, en orden. Se guarda como configuración."
+            },
+            "template": {
+                "name": "Una plantilla es el diseño",
+                "text": "Define cómo se ven las respuestas en el PDF, con tu marca. Sirve para cualquier consulta."
+            },
+            "many": {
+                "name": "Un registro o miles",
+                "text": "Consulta una persona, un vehículo o una empresa, o sube un archivo CSV o Excel con muchos."
+            }
         }
     },
     "scanResult": {

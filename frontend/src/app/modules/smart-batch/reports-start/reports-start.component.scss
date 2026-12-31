@@ -452,10 +452,89 @@
     }
 }
 
-.latest,
-.foot {
+.latest {
     margin-top: 14px;
     overflow: hidden;
+}
+
+.more {
+    margin-top: 20px;
+
+    h2 {
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+}
+
+.ways {
+    display: grid;
+    gap: 8px;
+}
+
+.way {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    padding: 13px 14px;
+    text-align: left;
+
+    &:hover {
+        background: var(--hover);
+    }
+
+    svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        color: var(--blue);
+    }
+
+    > span {
+        min-width: 0;
+    }
+
+    strong,
+    span span {
+        display: block;
+    }
+
+    strong {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    span span {
+        margin-top: 2px;
+        color: var(--soft);
+        font-size: 13px;
+    }
+}
+
+.facts {
+    margin-top: 14px;
+    padding: 14px;
+
+    h2 {
+        font-weight: 600;
+    }
+
+    dl {
+        display: grid;
+        gap: 12px 24px;
+        margin-top: 10px;
+    }
+
+    dt {
+        font-weight: 500;
+    }
+
+    dd {
+        margin-top: 2px;
+        color: var(--soft);
+        font-size: 13px;
+    }
 }
 
 .latest__head {
@@ -529,24 +608,6 @@
     justify-self: end;
 }
 
-.foot {
-    li {
-        padding: 10px 14px 2px;
-
-        + li {
-            border-top: 1px solid var(--line);
-        }
-    }
-
-    p {
-        color: var(--soft);
-    }
-
-    strong {
-        color: var(--ink);
-        font-weight: 500;
-    }
-}
 
 .sample {
     width: min(960px, calc(100vw - 24px));
@@ -601,12 +662,9 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .foot li {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 3px 18px;
+    .ways {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 }
 
@@ -677,8 +735,20 @@
     }
 
     .latest,
-    .foot {
+    .facts {
         margin-top: 20px;
+    }
+
+    .ways {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .facts {
+        padding: 16px 18px;
+
+        dl {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
     }
 }
 
