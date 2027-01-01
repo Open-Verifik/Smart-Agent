@@ -15,4 +15,13 @@ describe('New Year greeting on Home', () => {
             /<verifik-new-year-greeting \/>\s*\} @else if \(seasonalTheme\.isHolidaySeason\(\)\) \{\s*<div class="home-holiday-chip/
         );
     });
+
+    it('ends the snow and its button', () => {
+        const home = read('previous/home-previous.component.html');
+
+        expect(home).toMatch(/@if \(!seasonalTheme\.isNewYear\(\)\) \{\s*<verifik-snowfall/);
+        expect(home).toMatch(
+            /@if \(seasonalTheme\.isHolidaySeason\(\) && !seasonalTheme\.isNewYear\(\)\) \{\s*<button\s+type="button"\s+class="home-snow-toggle"/
+        );
+    });
 });
