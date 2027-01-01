@@ -351,6 +351,11 @@ const RISK_RANK: Record<DispatchStatus, number> = {
             }
 
             @container (width < 680px) {
+                /* Block, not table: a table grows to fit its widest badge and runs off the card. */
+                .fleet-registry-table {
+                    display: block;
+                }
+
                 .fleet-registry-table thead {
                     display: none;
                 }
@@ -380,12 +385,17 @@ const RISK_RANK: Record<DispatchStatus, number> = {
 
                 .fleet-registry-table tbody td {
                     display: flex;
+                    flex-wrap: wrap;
                     align-items: center;
                     justify-content: space-between;
                     gap: 0.75rem;
                     padding: 0.45rem 0;
                     border-bottom: 1px dashed rgb(244 244 245);
                     text-align: right;
+                }
+
+                .fleet-registry-table tbody td > * {
+                    margin-inline-start: auto;
                 }
 
                 .fleet-registry-table tbody td:last-child {
