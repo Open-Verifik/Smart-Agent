@@ -349,6 +349,32 @@
         "presetsSectionTitle": "바로 사용 가능한 템플릿",
         "presetsSectionDesc": "한 번의 클릭으로 미리 보고 복제할 수 있는 사전 구성 흐름."
     },
+    "failedSources": {
+        "titleOne": "출처 1개가 응답하지 않았습니다",
+        "title": "출처 {{count}}개가 응답하지 않았습니다",
+        "body": "해당 정보가 보고서에 빠져 있습니다. 자동으로 다시 조회되지 않으니 원할 때 다시 시도하세요.",
+        "missingTitleOne": "보고서에 출처 1개가 빠져 있습니다",
+        "missingTitle": "보고서에 출처 {{count}}개가 빠져 있습니다",
+        "missingBody": "같은 데이터로 다시 조회해도 결과는 같습니다.",
+        "reason": {
+            "noCredits": "조회 안 함: 크레딧 부족",
+            "notAsked": "조회 안 함: 정보 부족",
+            "noRecord": "응답함: 기록 없음"
+        },
+        "ask": "다시 시도",
+        "askOne": "{{source}} 다시 시도",
+        "askAll": "{{count}}개 모두 다시 시도",
+        "asking": "다시 조회 중…",
+        "cost": "응답한 출처만 요금이 청구됩니다.",
+        "sandbox": "샌드박스 모드: 요금이 청구되지 않습니다.",
+        "last": {
+            "done": "{{time}}에 다시 시도했습니다. 이 목록의 출처에는 아직 정보가 없습니다.",
+            "stillRunning": "평소보다 오래 걸리고 있습니다. 백그라운드에서 계속되니 몇 분 후에 다시 확인하세요.",
+            "error": "{{time}}에 다시 조회하지 못했습니다. 다시 시도해 주세요."
+        },
+        "fixedTitle": "모든 출처가 응답했습니다",
+        "fixedBody": "빠졌던 정보가 이제 보고서에 있습니다."
+    },
     "visitaGuide": {
         "progress": "{{current}} / {{total}}단계",
         "nowHint": "한 번에 한 질문입니다. 언제든 뒤로 갈 수 있습니다.",
@@ -13200,8 +13226,8 @@
         "retryStep": "재시도",
         "retrying": "재시도 중...",
         "retryAllFailed": "실패 전체 재시도 ({{count}})",
-        "retryAllFailedTooltip": "실패한 각 행의 결과를 지우고 대기로 되돌린 뒤, 해당 행에 대해 배치를 첫 단계부터 다시 실행합니다.",
-        "retryThisFailedRow": "이 행을 첫 단계부터 다시 시도",
+        "retryAllFailedTooltip": "실패한 출처만 다시 조회합니다. 이미 응답한 결과는 유지됩니다.",
+        "retryThisFailedRow": "이 행에서 실패한 출처만 다시 조회",
         "retryFailedBlocked": "재시도하기 전에 현재 실행이 끝날 때까지 기다리세요.",
         "retryAllFailedError": "재시도를 시작할 수 없습니다. 다시 시도하세요.",
         "retryRowFailedError": "이 행을 재시도할 수 없습니다. 다시 시도하세요.",

@@ -666,6 +666,32 @@
         "loadFailed": "No se pudo cargar el ícono.",
         "tooLarge": "El archivo supera 512 KB."
     },
+    "failedSources": {
+        "titleOne": "1 fuente no respondió",
+        "title": "{{count}} fuentes no respondieron",
+        "body": "Su información falta en el reporte. No se consultan de nuevo automáticamente: reintenta cuando quieras.",
+        "missingTitleOne": "Al reporte le falta 1 fuente",
+        "missingTitle": "Al reporte le faltan {{count}} fuentes",
+        "missingBody": "Consultar otra vez con los mismos datos daría la misma respuesta.",
+        "reason": {
+            "noCredits": "No se consultó: créditos insuficientes",
+            "notAsked": "No se consultó: falta información",
+            "noRecord": "Respondió: no hay registros"
+        },
+        "ask": "Reintentar",
+        "askOne": "Reintentar {{source}}",
+        "askAll": "Reintentar las {{count}}",
+        "asking": "Consultando otra vez…",
+        "cost": "Solo pagas las fuentes que respondan.",
+        "sandbox": "Modo Sandbox: no se cobra nada.",
+        "last": {
+            "done": "Reintentamos a las {{time}}. Las fuentes de esta lista siguen sin información.",
+            "stillRunning": "Está tardando más de lo normal. Sigue en segundo plano: vuelve en unos minutos.",
+            "error": "No pudimos volver a consultar a las {{time}}. Inténtalo de nuevo."
+        },
+        "fixedTitle": "Todas las fuentes respondieron",
+        "fixedBody": "La información que faltaba ya está en el reporte."
+    },
     "visitaGuide": {
         "progress": "Paso {{current}} de {{total}}",
         "nowHint": "Una pregunta a la vez. Siempre puedes volver atrás.",
@@ -13531,8 +13557,8 @@
         "retryStep": "Reintentar",
         "retrying": "Reintentando...",
         "retryAllFailed": "Reintentar todos los fallidos ({{count}})",
-        "retryAllFailedTooltip": "Borra los resultados de cada fila fallida, las vuelve a poner en pendiente y ejecuta el lote otra vez desde el primer paso solo para esas filas.",
-        "retryThisFailedRow": "Reintentar esta fila desde el primer paso",
+        "retryAllFailedTooltip": "Vuelve a consultar solo las fuentes que fallaron. Lo que ya respondió se conserva.",
+        "retryThisFailedRow": "Volver a consultar solo las fuentes que fallaron en esta fila",
         "retryFailedBlocked": "Espere a que termine la ejecución actual antes de reintentar.",
         "retryAllFailedError": "No se pudieron programar los reintentos. Inténtelo de nuevo.",
         "retryRowFailedError": "No se pudo reintentar esta fila. Inténtelo de nuevo.",

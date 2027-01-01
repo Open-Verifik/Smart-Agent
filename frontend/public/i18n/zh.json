@@ -349,6 +349,32 @@
         "presetsSectionTitle": "即用模板",
         "presetsSectionDesc": "一键预览并克隆的预配置流程。"
     },
+    "failedSources": {
+        "titleOne": "1 个数据源没有响应",
+        "title": "{{count}} 个数据源没有响应",
+        "body": "报告缺少这些信息。系统不会自动重新查询，您可以随时重试。",
+        "missingTitleOne": "报告缺少 1 个数据源",
+        "missingTitle": "报告缺少 {{count}} 个数据源",
+        "missingBody": "用相同数据再次查询会得到相同结果。",
+        "reason": {
+            "noCredits": "未查询：积分不足",
+            "notAsked": "未查询：缺少信息",
+            "noRecord": "已响应：没有记录"
+        },
+        "ask": "重试",
+        "askOne": "重试 {{source}}",
+        "askAll": "重试全部 {{count}} 个",
+        "asking": "正在重新查询…",
+        "cost": "只对有响应的数据源收费。",
+        "sandbox": "沙盒模式：不收费。",
+        "last": {
+            "done": "已于 {{time}} 重试。此列表中的数据源仍没有信息。",
+            "stillRunning": "所需时间比平时长。查询会在后台继续，请几分钟后再来查看。",
+            "error": "{{time}} 未能重新查询，请再试一次。"
+        },
+        "fixedTitle": "所有数据源均已响应",
+        "fixedBody": "缺少的信息现已加入报告。"
+    },
     "visitaGuide": {
         "progress": "第 {{current}} 步，共 {{total}} 步",
         "nowHint": "每次只问一个问题，随时可以返回。",
@@ -13200,8 +13226,8 @@
         "retryStep": "重试",
         "retrying": "正在重试...",
         "retryAllFailed": "重试全部失败 ({{count}})",
-        "retryAllFailedTooltip": "清除每个失败行的结果、将其恢复为待处理，并仅对这些行从第一步重新运行批次。",
-        "retryThisFailedRow": "从第一步重试此行",
+        "retryAllFailedTooltip": "只重新查询失败的数据源，已有结果会保留。",
+        "retryThisFailedRow": "只重新查询此行中失败的数据源",
         "retryFailedBlocked": "请等待当前运行结束后再重试。",
         "retryAllFailedError": "无法开始重试。请再试一次。",
         "retryRowFailedError": "无法重试此行。请再试一次。",

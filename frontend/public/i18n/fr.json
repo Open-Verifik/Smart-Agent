@@ -349,6 +349,32 @@
         "presetsSectionTitle": "Modèles prêts à l’emploi",
         "presetsSectionDesc": "Flux préconfigurés que vous pouvez prévisualiser et cloner en un clic."
     },
+    "failedSources": {
+        "titleOne": "1 source n’a pas répondu",
+        "title": "{{count}} sources n’ont pas répondu",
+        "body": "Leurs informations manquent au rapport. Rien n’est relancé automatiquement : réessayez quand vous le souhaitez.",
+        "missingTitleOne": "Il manque 1 source au rapport",
+        "missingTitle": "Il manque {{count}} sources au rapport",
+        "missingBody": "Une nouvelle consultation avec les mêmes données donnerait la même réponse.",
+        "reason": {
+            "noCredits": "Non consultée : crédits insuffisants",
+            "notAsked": "Non consultée : informations manquantes",
+            "noRecord": "A répondu : aucun enregistrement"
+        },
+        "ask": "Réessayer",
+        "askOne": "Réessayer {{source}}",
+        "askAll": "Réessayer les {{count}}",
+        "asking": "Nouvelle consultation…",
+        "cost": "Vous ne payez que les sources qui répondent.",
+        "sandbox": "Mode Sandbox : rien n’est facturé.",
+        "last": {
+            "done": "Nouvel essai à {{time}}. Les sources de cette liste n’ont toujours pas d’informations.",
+            "stillRunning": "Cela prend plus de temps que d’habitude. La consultation continue en arrière-plan : revenez dans quelques minutes.",
+            "error": "Impossible de relancer la consultation à {{time}}. Réessayez."
+        },
+        "fixedTitle": "Toutes les sources ont répondu",
+        "fixedBody": "Les informations manquantes sont maintenant dans le rapport."
+    },
     "visitaGuide": {
         "progress": "Étape {{current}} sur {{total}}",
         "nowHint": "Une question à la fois. Vous pouvez toujours revenir en arrière.",
@@ -13545,8 +13571,8 @@
         "retryStep": "Réessayer",
         "retrying": "Nouvelle tentative...",
         "retryAllFailed": "Réessayer tous les échecs ({{count}})",
-        "retryAllFailedTooltip": "Efface les résultats de chaque ligne en échec, les remet en attente et relance le lot depuis la première étape pour ces lignes uniquement.",
-        "retryThisFailedRow": "Réessayer cette ligne depuis la première étape",
+        "retryAllFailedTooltip": "Relance uniquement les sources en échec. Les réponses déjà reçues sont conservées.",
+        "retryThisFailedRow": "Relancer uniquement les sources en échec de cette ligne",
         "retryFailedBlocked": "Attendez la fin de l'exécution en cours avant de réessayer.",
         "retryAllFailedError": "Impossible de lancer les nouvelles tentatives. Réessayez.",
         "retryRowFailedError": "Impossible de réessayer cette ligne. Réessayez.",
