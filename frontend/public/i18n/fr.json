@@ -14687,6 +14687,14 @@
                     "title": "L'entreprise n'a envoyé aucun document",
                     "text": "Il n'y a rien à comparer avec ce qu'elle a écrit."
                 },
+                "otherPaper": {
+                    "title": "{{paper}} semble être un autre type de document",
+                    "text": "Ouvrez-le et vérifiez s'il s'agit du document demandé."
+                },
+                "oldPaper": {
+                    "title": "{{paper}} semble ancien : {{date}}",
+                    "text": "Nous y avons lu cette date, qui remonte à plus de 90 jours. Vérifiez-la sur le document."
+                },
                 "paperAnother": {
                     "title": "{{paper}} : concerne une autre entreprise"
                 },
