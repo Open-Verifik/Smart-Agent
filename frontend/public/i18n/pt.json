@@ -5118,6 +5118,7 @@
             "printTitle": "Registro de inscrição",
             "resendDialogTitle": "Reenviar link de inscrição",
             "resendDialogDescription": "Envie o link de inscrição ao usuário por e-mail, ou copie para compartilhar manualmente.",
+            "resendDialogReopens": "Esta pessoa pulou o KYC. Um novo link reabre o cadastro para que ela o conclua, e desta vez não será possível pular. Ela não poderá entrar até concluir.",
             "resendDialogIntegratorNote": "Isso gera uma URL hospedada nova. Não reutilize um token de criação expirado nem faça POST /app-registrations de novo com o mesmo e-mail.",
             "resumeHelp": {
                 "title": "Retomar um enrollment incompleto",

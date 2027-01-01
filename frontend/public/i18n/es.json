@@ -5446,6 +5446,7 @@
             "printTitle": "Registro de inscripción",
             "resendDialogTitle": "Reenviar enlace de inscripción",
             "resendDialogDescription": "Envíe el enlace de inscripción al usuario por correo, o cópielo para compartirlo manualmente.",
+            "resendDialogReopens": "Esta persona omitió el KYC. Un enlace nuevo vuelve a abrir su registro para que lo termine, y esta vez no podrá omitirlo. No podrá iniciar sesión hasta que termine.",
             "resendDialogIntegratorNote": "Esto genera una URL hospedada nueva. No reutilices un token de creación caducado ni hagas POST /app-registrations otra vez con el mismo email.",
             "resumeHelp": {
                 "title": "Reanudar un enrollment incompleto",

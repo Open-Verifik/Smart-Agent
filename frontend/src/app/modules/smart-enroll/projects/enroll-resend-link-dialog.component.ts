@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { EnrollResumeHelpDialogComponent } from './enroll-resume-help-dialog.component';
+import { canReopenSkippedKyc } from './project-record-detail.util';
 import { SmartEnrollProjectsService } from './smart-enroll-projects.service';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 
@@ -43,6 +44,8 @@ export class EnrollResendLinkDialogComponent {
     private _clipboard = inject(Clipboard);
     private _transloco = inject(TranslocoService);
     private _dialog = inject(MatDialog);
+
+    readonly reopensSkippedKyc = canReopenSkippedKyc(this.data.record);
 
     loading = signal(false);
     generatedLink = signal<string>('');
