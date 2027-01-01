@@ -2353,7 +2353,7 @@
                 },
                 "test_liveness_demo": {
                     "description": "执行身份证明活体检测或自拍人脸活体检测，以验证是否为真人在线操作。",
-                    "requirement": "前往 Smart Enroll 演示，运行活体检测演示，上传一张自拍照片，并检查活体置信度得分。"
+                    "requirement": "前往 Smart Enroll 演示，运行活体检测演示，上传一张自拍照片，并查看是否通过。"
                 },
                 "test_humanauthn_creation": {
                     "description": "将身份数据和人脸生物识别绑定到加密的去中心化 HumanID 凭证中。",
@@ -4893,8 +4893,7 @@
             "livenessPassed": "通过",
             "livenessFailed": "未通过",
             "ocr": "识别字段",
-            "livenessScore": "活体分数",
-            "livenessMinimum": "活体最低分",
+            "livenessScore": "活体检测",
             "livenessSelfie": "注册自拍",
             "compareScore": "相似度",
             "compareMinimum": "最低要求",
@@ -4954,10 +4953,6 @@
                 "reverify_document_mismatch": "用于重新验证的证件与已存档的证件不一致。",
                 "document_type_mismatch": "照片显示的是其他证件，而不是所选的证件。"
             },
-            "livenessBand": {
-                "nearMiss": "略低于阈值：更像是真人但采集条件稍差，值得重拍一次。",
-                "farMiss": "远低于阈值：这是拍摄打印照片或屏幕时得到的分数。"
-            },
             "livenessAttemptsUsed": "已用 {{used}} 次，共 {{limit}} 次",
             "livenessAttemptsRemaining": "该记录最后一次处理时还剩 {{remaining}} 次。",
             "livenessAttemptsExhausted": "配置的尝试次数已全部用完。",
@@ -4971,12 +4966,12 @@
             "biometricFailedHint": "本次生物识别未通过。",
             "captureRequirements": {
                 "title": "采集失败的原因",
-                "subtitle": "活体检测引擎会在评分之前，直接拒绝违反下列任一规则的画面。因此采集可能在没有产生分数的情况下就失败。",
+                "subtitle": "活体检测引擎会在判断之前，直接拒绝违反下列任一规则的画面。因此采集可能在未判断是否为真人的情况下就失败。",
                 "tooltip": "为什么失败？",
                 "explainLink": "为什么失败？",
                 "diagnosisTitle": "本次尝试报告的结果",
-                "scoreLine": "得分 {{score}}%，而要求的最低分为 {{threshold}}%。画面本身可用，因此这是真实的拒绝，而非采集问题。",
-                "qualityNote": "画面在评分之前就被拒绝，因此未生成活体分数。用户可以通过重新采集来解决。",
+                "livenessFailedNote": "画面本身可用，但活体检测未通过。这是真实的拒绝，而非采集问题。",
+                "qualityNote": "画面在检测之前就被拒绝，因此未判断是否为真人。用户可以通过重新采集来解决。",
                 "requirementsTitle": "采集要求",
                 "requirement": {
                     "singleFace": "画面中恰好只有一张人脸，且完整可见。背景中的小面积人脸会被忽略。",
@@ -5070,7 +5065,7 @@
                 "face_too_close": "人脸距离摄像头过近",
                 "face_too_far": "人脸距离摄像头过远",
                 "liveness_error": "活体检测无法完成",
-                "liveness_failed": "活体检测分数低于所需最低值",
+                "liveness_failed": "活体检测未通过",
                 "multiple_faces_detected": "画面中检测到多张人脸",
                 "no_face_detected": "采集图像中未检测到人脸",
                 "poor_lighting": "光线条件较差"
@@ -5155,7 +5150,7 @@
                 "faceCompareFailed": "人脸比对低于阈值（{{score}}%，要求 {{threshold}}%）。",
                 "compareNoDocumentFace": "人脸比对从未运行：无法从证件扫描件中读取人像。",
                 "compareNotRun": "尽管证件和自拍都已在档，人脸比对仍从未运行。",
-                "livenessFailed": "活体低于阈值（{{score}}%，要求 {{threshold}}%）。",
+                "livenessFailed": "活体检测未通过。",
                 "namesMismatch": "姓名匹配度偏低（{{score}}%）。",
                 "documentUnverified": "证件状态：{{status}}。",
                 "documentCategoryUnknown": "无法确定证件类别。",
@@ -5327,7 +5322,8 @@
                 "names": "姓名",
                 "namesMismatch": "不一致",
                 "faceMatchScore": "人脸匹配 {{score}}%",
-                "livenessScore": "活体检测 {{score}}%",
+                "livenessPassed": "活体检测通过",
+                "livenessFailed": "活体检测未通过",
                 "humanIdFaceMismatch": "已签发，人脸不匹配",
                 "background": "背景核查",
                 "humanIdNotIssued": "未签发"
@@ -6395,7 +6391,7 @@
             "reviewDeclinedToast": "已拒绝并记入审计日志",
             "signal": {
                 "faceMismatch": "人脸不匹配",
-                "lowLiveness": "活体偏低",
+                "lowLiveness": "活体检测未通过",
                 "docIssue": "证件异常",
                 "nameMismatch": "姓名不匹配",
                 "backgroundHit": "背景命中",
@@ -6484,7 +6480,7 @@
             "reason": {
                 "listHit": "国际名单上可能有同名者",
                 "backgroundRecordsFound": "背景核查发现记录",
-                "livenessFailed": "真人检测 {{score}}%，需要 {{threshold}}%",
+                "livenessFailed": "真人检测未通过",
                 "faceCompareFailed": "人脸匹配 {{score}}%，需要 {{threshold}}%",
                 "typedNameMismatch": "表单姓名属于他人",
                 "nameDiffers": "表单姓名与证件不完全一致",
@@ -12087,9 +12083,8 @@
             "msgBelowSkip": "人脸相似度低于 compare_min_score，因此未执行活体。",
             "msgBelowMatch": "人脸相似度低于比对阈值。",
             "msgLivenessSkipped": "已跳过活体步骤。",
-            "msgLivenessLow": "探针活体分数低于配置的最低值。",
+            "msgLivenessLow": "探针图像未通过活体检测。",
             "similarityMin": "相似度（最低 {{score}}）",
-            "livenessMin": "活体（最低 {{score}}）",
             "pass": "通过",
             "fail": "未通过",
             "skipped": "已跳过",
@@ -12207,7 +12202,6 @@
             "errorResultTitle": "活体检测失败",
             "defaultPass": "主体已通过 Verifik 活体验证。",
             "defaultFail": "图像未通过防伪检查。",
-            "confidence": "置信度",
             "verdict": "结论",
             "cost": "费用",
             "pass": "通过",
@@ -12936,7 +12930,6 @@
             "status": "状态",
             "passed": "通过",
             "failed": "未通过",
-            "livenessScore": "活体分数",
             "minScore": "最低分",
             "searchMode": "检索模式",
             "os": "操作系统",
@@ -12981,7 +12974,6 @@
             "os": "操作系统",
             "created": "创建时间",
             "updated": "更新时间",
-            "score": "分数",
             "passedField": "通过"
         },
         "demoStage": {
@@ -15883,7 +15875,7 @@
             "confirmationCodeLabel": "确认码",
             "jwtProofTitle": "已签名证明令牌 (JWT)",
             "pendingIdentity": "用户完成验证后将显示身份证明。",
-            "livenessScoreLabel": "活体检测评分",
+            "livenessScoreLabel": "活体检测",
             "documentStatusLabel": "证件状态",
             "noVerificationYet": "暂无关联的生物识别或证件验证记录。",
             "noDispatches": "该链接尚未通过邮件、短信或 WhatsApp 发送。",
@@ -16016,7 +16008,7 @@
                 "expiresAt": "过期时间",
                 "outcomeType": "结果类型",
                 "confirmationCode": "确认码",
-                "livenessScore": "活体评分",
+                "livenessScore": "活体检测",
                 "compareScore": "比对评分",
                 "code": "原因",
                 "changedFields": "更新字段",
@@ -16347,7 +16339,7 @@
             "faceCompareFailed": "人脸匹配 {{score}}%，需要 {{threshold}}%",
             "compareNoDocumentFace": "证件上没有头像",
             "compareNotRun": "未执行人脸比对",
-            "livenessFailed": "活体检测 {{score}}%，需要 {{threshold}}%",
+            "livenessFailed": "活体检测未通过",
             "namesMismatch": "姓名匹配仅 {{score}}%",
             "documentUnverified": "证件需要核查",
             "documentCategoryUnknown": "未知的证件类型",

@@ -216,6 +216,16 @@ describe('smart-link-session.util', () => {
         expect(routed[0].valueKey).toBe('smartLinks.timeline.metaValues.personal');
         expect(routed[2].valueKey).toBe('smartLinks.timeline.metaValues.false');
 
+        const face = formatTimelineMetaEntries({
+            type: 'ROUTED',
+            at: '2026-11-20T23:21:24.000Z',
+            actor: 'system',
+            summary: 'Face checked',
+            meta: { livenessScore: 0, compareScore: 0.89 },
+        });
+        expect(face[0].valueKey).toBe('smartEnrollProjects.recordDetail.livenessFailed');
+        expect(face[1].rawValue).toBe('89%');
+
         const summary = resolveTimelineSummaryDescriptor({
             type: 'ROUTED',
             at: '2026-11-20T23:21:24.000Z',

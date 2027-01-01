@@ -2325,7 +2325,7 @@
                 },
                 "test_liveness_demo": {
                     "description": "Effectuez un test de détection de présence (liveness) pour vérifier la présence d'un humain réel.",
-                    "requirement": "Allez dans les démos Smart Enroll, lancez la démo Liveness, téléversez un selfie et vérifiez le score."
+                    "requirement": "Allez dans les démos Smart Enroll, lancez la démo Liveness, téléversez un selfie et voyez s’il réussit."
                 },
                 "test_humanauthn_creation": {
                     "description": "Associez des données d'identité et la biométrie faciale à une preuve HumanID chiffrée et décentralisée.",
@@ -4893,8 +4893,7 @@
             "livenessPassed": "Réussi",
             "livenessFailed": "Échoué",
             "ocr": "Données extraites",
-            "livenessScore": "Score de vivacité",
-            "livenessMinimum": "Seuil de vivacité",
+            "livenessScore": "Vivacité",
             "livenessSelfie": "Selfie d’inscription",
             "compareScore": "Score de similarité",
             "compareMinimum": "Seuil minimum",
@@ -4954,10 +4953,6 @@
                 "reverify_document_mismatch": "Le document envoyé pour la revérification ne correspond pas à celui du dossier.",
                 "document_type_mismatch": "La photo montre un autre document que celui choisi."
             },
-            "livenessBand": {
-                "nearMiss": "Juste sous le seuil : une personne réelle dont la capture était légèrement mauvaise, un nouvel essai vaut la peine.",
-                "farMiss": "Très loin sous le seuil : c'est le score d'une photo imprimée ou d'un écran."
-            },
             "livenessAttemptsUsed": "{{used}} tentatives sur {{limit}} utilisées",
             "livenessAttemptsRemaining": "Il en restait {{remaining}} au dernier passage sur ce dossier.",
             "livenessAttemptsExhausted": "Toutes les tentatives configurées ont été utilisées.",
@@ -4971,12 +4966,12 @@
             "biometricFailedHint": "Cette capture biométrique n'a pas réussi.",
             "captureRequirements": {
                 "title": "Pourquoi une capture échoue",
-                "subtitle": "Le moteur de détection du vivant rejette une image qui enfreint l'une des règles ci-dessous avant même de la noter. C'est pourquoi une capture peut échouer sans produire de score.",
+                "subtitle": "Le moteur de détection du vivant rejette une image qui enfreint l'une des règles ci-dessous avant même de l'évaluer. C'est pourquoi une capture peut échouer sans que la présence d'une vraie personne soit évaluée.",
                 "tooltip": "Pourquoi cet échec ?",
                 "explainLink": "Pourquoi cet échec ?",
                 "diagnosisTitle": "Cette tentative a signalé",
-                "scoreLine": "Score de {{score}}% pour un minimum requis de {{threshold}}%. L'image était exploitable : il s'agit donc d'un véritable rejet et non d'un problème de capture.",
-                "qualityNote": "L'image a été rejetée avant la notation, aucun score de détection du vivant n'a donc été produit. L'utilisateur peut corriger cela en recommençant la capture.",
+                "livenessFailedNote": "L'image était exploitable et la preuve de vie n'est pas réussie. Il s'agit d'un véritable rejet et non d'un problème de capture.",
+                "qualityNote": "L'image a été rejetée avant le test, la présence d'une vraie personne n'a donc pas été évaluée. L'utilisateur peut corriger cela en recommençant la capture.",
                 "requirementsTitle": "Exigences de capture",
                 "requirement": {
                     "singleFace": "Exactement un visage, entièrement visible dans le cadre. Les petits visages en arrière-plan sont ignorés.",
@@ -5070,7 +5065,7 @@
                 "face_too_close": "Visage trop près de la caméra",
                 "face_too_far": "Visage trop loin de la caméra",
                 "liveness_error": "La vérification de vivacité n'a pas pu être effectuée",
-                "liveness_failed": "Score de vivacité inférieur au minimum requis",
+                "liveness_failed": "La preuve de vie n’est pas réussie",
                 "multiple_faces_detected": "Plusieurs visages dans l'image",
                 "no_face_detected": "Aucun visage détecté dans la capture",
                 "poor_lighting": "Mauvaises conditions d'éclairage"
@@ -5155,7 +5150,7 @@
                 "faceCompareFailed": "Comparaison sous le seuil ({{score}}%, requis {{threshold}}%).",
                 "compareNoDocumentFace": "La comparaison faciale n'a jamais été exécutée : aucun portrait n'a pu être lu sur le scan du document.",
                 "compareNotRun": "La comparaison faciale n'a jamais été exécutée, bien que le document et le selfie soient au dossier.",
-                "livenessFailed": "Vivacité sous le seuil ({{score}}%, requis {{threshold}}%).",
+                "livenessFailed": "Preuve de vie non réussie.",
                 "namesMismatch": "Faible correspondance du nom ({{score}}%).",
                 "documentUnverified": "Statut du document : {{status}}.",
                 "documentCategoryUnknown": "Catégorie de document inconnue.",
@@ -5327,7 +5322,8 @@
                 "names": "Noms",
                 "namesMismatch": "Ne correspondent pas",
                 "faceMatchScore": "Visage {{score}} %",
-                "livenessScore": "Preuve de vie {{score}} %",
+                "livenessPassed": "Preuve de vie réussie",
+                "livenessFailed": "Preuve de vie non réussie",
                 "humanIdFaceMismatch": "Émis, visage non concordant",
                 "background": "Vérification des antécédents",
                 "humanIdNotIssued": "Non émis"
@@ -6395,7 +6391,7 @@
             "reviewDeclinedToast": "Dossier refusé et consigné",
             "signal": {
                 "faceMismatch": "Visage différent",
-                "lowLiveness": "Vivacité faible",
+                "lowLiveness": "Preuve de vie non réussie",
                 "docIssue": "Alerte document",
                 "nameMismatch": "Noms différents",
                 "backgroundHit": "Alerte antécédents",
@@ -6484,7 +6480,7 @@
             "reason": {
                 "listHit": "Correspondance possible par nom sur une liste internationale",
                 "backgroundRecordsFound": "La vérification des antécédents a trouvé des éléments",
-                "livenessFailed": "Test de personne réelle {{score}} %, minimum {{threshold}} %",
+                "livenessFailed": "Le test de personne réelle n’est pas réussi",
                 "faceCompareFailed": "Ressemblance du visage {{score}} %, minimum {{threshold}} %",
                 "typedNameMismatch": "Le nom du formulaire est celui d’une autre personne",
                 "nameDiffers": "Le nom du formulaire n’est pas identique à celui du document",
@@ -12087,9 +12083,8 @@
             "msgBelowSkip": "La similarité faciale est sous compare_min_score, la vivacité n'a donc pas été exécutée.",
             "msgBelowMatch": "La similarité faciale est sous le seuil de comparaison.",
             "msgLivenessSkipped": "L'étape vivacité a été ignorée.",
-            "msgLivenessLow": "Le score de vivacité de la sonde est sous le minimum configuré.",
+            "msgLivenessLow": "L’image testée n’a pas réussi la preuve de vie.",
             "similarityMin": "Similarité (min. {{score}})",
-            "livenessMin": "Vivacité (min. {{score}})",
             "pass": "PASS",
             "fail": "FAIL",
             "skipped": "SKIPPED",
@@ -12207,7 +12202,6 @@
             "errorResultTitle": "Échec de la vérification de vivacité",
             "defaultPass": "Le sujet a réussi la vérification de vivacité Verifik.",
             "defaultFail": "L'image n'a pas passé les contrôles anti-spoofing.",
-            "confidence": "Confiance",
             "verdict": "Décision",
             "cost": "Coût",
             "pass": "PASS",
@@ -12936,7 +12930,6 @@
             "status": "Statut",
             "passed": "Réussi",
             "failed": "Échoué",
-            "livenessScore": "Score de vivacité",
             "minScore": "Score min.",
             "searchMode": "Mode de recherche",
             "os": "OS",
@@ -12981,7 +12974,6 @@
             "os": "OS",
             "created": "Créé",
             "updated": "Mis à jour",
-            "score": "Score",
             "passedField": "Réussi"
         },
         "demoStage": {
@@ -15883,7 +15875,7 @@
             "confirmationCodeLabel": "Code de Confirmation",
             "jwtProofTitle": "Jeton de Preuve Signé (JWT)",
             "pendingIdentity": "La preuve d'identité s'affichera dès que l'utilisateur aura terminé la vérification.",
-            "livenessScoreLabel": "Score de Liveness",
+            "livenessScoreLabel": "Vivacité",
             "documentStatusLabel": "Statut du Document",
             "noVerificationYet": "Aucun enregistrement biométrique ou documentaire lié pour le moment.",
             "noDispatches": "Aucun envoi par e-mail, SMS ou WhatsApp effectué pour ce lien.",
@@ -16016,7 +16008,7 @@
                 "expiresAt": "Expire le",
                 "outcomeType": "Résultat",
                 "confirmationCode": "Code de confirmation",
-                "livenessScore": "Score de vivacité",
+                "livenessScore": "Vivacité",
                 "compareScore": "Score de correspondance",
                 "code": "Motif",
                 "changedFields": "Champs modifiés",
@@ -16347,7 +16339,7 @@
             "faceCompareFailed": "Visage {{score}}%, minimum {{threshold}}%",
             "compareNoDocumentFace": "Aucun portrait sur le document",
             "compareNotRun": "La comparaison faciale n'a pas eu lieu",
-            "livenessFailed": "Vivacité {{score}}%, minimum {{threshold}}%",
+            "livenessFailed": "Preuve de vie non réussie",
             "namesMismatch": "Nom concordant à {{score}}% seulement",
             "documentUnverified": "Le document doit être vérifié",
             "documentCategoryUnknown": "Type de document inconnu",

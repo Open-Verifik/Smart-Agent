@@ -24,6 +24,7 @@ import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifi
 import { DateTime } from 'luxon';
 import { StaffPermissionService } from 'app/core/permissions';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
+import { LIVENESS_VERDICT_KEYS } from 'app/core/utils/liveness-verdict.util';
 import { isNumericStepValue } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { environment } from 'environments/environment';
 import { from } from 'rxjs';
@@ -149,6 +150,8 @@ export interface ReviewDialogState {
     styleUrl: './project-records.component.scss',
 })
 export class ProjectRecordsComponent implements OnInit, OnDestroy {
+    readonly livenessVerdictKeys = LIVENESS_VERDICT_KEYS;
+
     @ViewChild('reviewDialog') private _reviewDialogRef?: ElementRef<HTMLDialogElement>;
     @ViewChild('searchField') private _searchFieldRef?: ElementRef<HTMLInputElement>;
 
@@ -897,10 +900,9 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
 
     stageTooltip(checks: VerificationChecksSummary): string {
         const parts: string[] = [`${checks.progressPercent}%`];
-        if (checks.livenessPercent !== null) {
-            parts.push(
-                `${this._transloco.translate('smartEnrollProjects.records.livenessLabel')}: ${checks.livenessPercent}%`
-            );
+        if (checks.liveness) {
+            const verdict = this._transloco.translate(LIVENESS_VERDICT_KEYS[checks.liveness]);
+            parts.push(`${this._transloco.translate('smartEnrollProjects.records.livenessLabel')}: ${verdict}`);
         }
         if (checks.comparePercent !== null) {
             parts.push(

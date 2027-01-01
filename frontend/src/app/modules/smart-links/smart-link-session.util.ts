@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon';
 
+import { LIVENESS_VERDICT_KEYS, livenessVerdict } from 'app/core/utils/liveness-verdict.util';
+
 import type {
     SmartLinkInteractionEvent,
     SmartLinkSessionDetail,
@@ -368,7 +370,13 @@ export function formatTimelineMetaEntries(ev: SmartLinkInteractionEvent): Timeli
             continue;
         }
 
-        if ((key === 'livenessScore' || key === 'compareScore') && typeof raw === 'number' && Number.isFinite(raw)) {
+        const verdict = key === 'livenessScore' && typeof raw === 'number' ? livenessVerdict({ livenessScore: raw }) : null;
+        if (verdict) {
+            items.push({ key, labelKey, fallbackLabel, valueKey: LIVENESS_VERDICT_KEYS[verdict], rawValue: verdict });
+            continue;
+        }
+
+        if (key === 'compareScore' && typeof raw === 'number' && Number.isFinite(raw)) {
             const pct = raw <= 1 ? Math.round(raw * 100) : Math.round(raw);
             items.push({
                 key,

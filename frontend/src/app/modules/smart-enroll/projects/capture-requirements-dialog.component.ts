@@ -8,10 +8,6 @@ import { TranslocoModule } from '@jsverse/transloco';
 export interface CaptureRequirementsDialogData {
     /** Canonical liveness reason to call out first, when opened from a specific failed attempt. */
     reason?: string | null;
-    /** Achieved liveness score as a percentage, when the frame was scored. */
-    scorePercent?: number | null;
-    /** Liveness threshold configured on the project flow, as a percentage. */
-    thresholdPercent?: number | null;
 }
 
 /** A capture rule, paired with the reasons that indicate it was broken. */
@@ -21,7 +17,7 @@ interface RequirementRow {
 }
 
 /**
- * The engine rejects a frame on quality grounds before scoring it, so each reason maps back to
+ * The engine rejects a frame on quality grounds before judging it, so each reason maps back to
  * one of these rules. Keeping the mapping here lets the dialog highlight the rule that a given
  * attempt actually broke instead of listing all of them with equal weight.
  */
@@ -53,8 +49,8 @@ export class CaptureRequirementsDialogComponent {
     /** True when the attempt failed on capture quality, so a specific rule can be highlighted. */
     readonly hasReason = computed(() => Boolean(this.data.reason) && this.data.reason !== 'liveness_error');
 
-    /** True when the frame was usable and scored, so the score comparison is meaningful. */
-    readonly isScoreFailure = computed(() => this.data.reason === 'liveness_failed' && this.data.scorePercent != null);
+    /** True when the frame was usable and the person was not taken as live. */
+    readonly isLivenessFailure = computed(() => this.data.reason === 'liveness_failed');
 
     isHighlighted(requirement: RequirementRow): boolean {
         return this.data.reason != null && requirement.reasons.includes(this.data.reason);

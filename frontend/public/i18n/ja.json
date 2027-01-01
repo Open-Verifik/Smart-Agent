@@ -2353,7 +2353,7 @@
                 },
                 "test_liveness_demo": {
                     "description": "本物の人間が存在することを確認するために、ドキュメントのライブネスまたはセルフィーの顔のライブネスチェックを実行します。",
-                    "requirement": "Smart Enrollデモに移動し、ライブネスチェックデモを実行し、セルフィー写真をアップロードして、ライブネスの信頼度スコアを確認します。"
+                    "requirement": "Smart Enrollデモに移動し、ライブネスチェックデモを実行し、セルフィー写真をアップロードして、合格するか確認します。"
                 },
                 "test_humanauthn_creation": {
                     "description": "身元データと顔のバイオメトリクスを、暗号化された分散型HumanID証明にバインドします。",
@@ -4893,8 +4893,7 @@
             "livenessPassed": "合格",
             "livenessFailed": "不合格",
             "ocr": "抽出データ",
-            "livenessScore": "ライブネススコア",
-            "livenessMinimum": "ライブネス最低スコア",
+            "livenessScore": "ライブネス",
             "livenessSelfie": "登録時セルフィー",
             "compareScore": "類似度スコア",
             "compareMinimum": "必要最低スコア",
@@ -4954,10 +4953,6 @@
                 "reverify_document_mismatch": "再確認のために送られた書類が、登録済みの書類と一致しません。",
                 "document_type_mismatch": "写真には選んだものとは別の書類が写っています。"
             },
-            "livenessBand": {
-                "nearMiss": "基準をわずかに下回っています。実在の人物で撮影条件が少し悪かった可能性が高く、再撮影の価値があります。",
-                "farMiss": "基準を大きく下回っています。印刷写真や画面を撮影した場合のスコアです。"
-            },
             "livenessAttemptsUsed": "{{limit}} 回のうち {{used}} 回を使用",
             "livenessAttemptsRemaining": "この記録が最後に更新された時点で残り {{remaining}} 回でした。",
             "livenessAttemptsExhausted": "設定された試行回数をすべて使い切りました。",
@@ -4971,12 +4966,12 @@
             "biometricFailedHint": "この生体認証は通過しませんでした。",
             "captureRequirements": {
                 "title": "キャプチャが失敗する理由",
-                "subtitle": "ライブネスエンジンは、以下のいずれかのルールに違反したフレームをスコア算出前に拒否します。そのため、スコアが出ないまま失敗することがあります。",
+                "subtitle": "ライブネスエンジンは、以下のいずれかのルールに違反したフレームを判定前に拒否します。そのため、実在の人物かどうか判定されないまま失敗することがあります。",
                 "tooltip": "失敗した理由",
                 "explainLink": "失敗した理由",
                 "diagnosisTitle": "この試行で報告された内容",
-                "scoreLine": "必要な最低値 {{threshold}}% に対してスコアは {{score}}% でした。フレーム自体は使用可能だったため、キャプチャの問題ではなく実際の拒否です。",
-                "qualityNote": "フレームはスコア算出前に拒否されたため、ライブネススコアは生成されていません。ユーザーは撮り直しで解決できます。",
+                "livenessFailedNote": "フレームは使用可能でしたが、生体検知に合格しませんでした。キャプチャの問題ではなく実際の拒否です。",
+                "qualityNote": "フレームは検知の前に拒否されたため、実在の人物かどうかは判定されていません。ユーザーは撮り直しで解決できます。",
                 "requirementsTitle": "キャプチャの要件",
                 "requirement": {
                     "singleFace": "顔はちょうど 1 つで、フレーム内に完全に収まっていること。背景の小さな顔は無視されます。",
@@ -5070,7 +5065,7 @@
                 "face_too_close": "顔がカメラに近すぎます",
                 "face_too_far": "顔がカメラから遠すぎます",
                 "liveness_error": "生体検知を完了できませんでした",
-                "liveness_failed": "生体検知スコアが必要な最低値を下回りました",
+                "liveness_failed": "生体検知に合格しませんでした",
                 "multiple_faces_detected": "画面内に複数の顔が検出されました",
                 "no_face_detected": "撮影画像から顔を検出できませんでした",
                 "poor_lighting": "照明条件が不十分です"
@@ -5155,7 +5150,7 @@
                 "faceCompareFailed": "顔照合がしきい値未満です（{{score}}%、必要 {{threshold}}%）。",
                 "compareNoDocumentFace": "顔照合が実行されていません。書類スキャンから顔写真を読み取れませんでした。",
                 "compareNotRun": "書類と自撮りの両方が揃っているにもかかわらず、顔照合が実行されていません。",
-                "livenessFailed": "ライブネスがしきい値未満です（{{score}}%、必要 {{threshold}}%）。",
+                "livenessFailed": "生体検知に合格していません。",
                 "namesMismatch": "氏名の一致率が低いです（{{score}}%）。",
                 "documentUnverified": "書類ステータス: {{status}}。",
                 "documentCategoryUnknown": "書類カテゴリを判定できませんでした。",
@@ -5327,7 +5322,8 @@
                 "names": "氏名",
                 "namesMismatch": "不一致",
                 "faceMatchScore": "顔の一致 {{score}}%",
-                "livenessScore": "生体検知 {{score}}%",
+                "livenessPassed": "生体検知 合格",
+                "livenessFailed": "生体検知 不合格",
                 "humanIdFaceMismatch": "発行済み、顔は不一致",
                 "background": "バックグラウンドチェック",
                 "humanIdNotIssued": "未発行"
@@ -6395,7 +6391,7 @@
             "reviewDeclinedToast": "却下して監査ログに保存しました",
             "signal": {
                 "faceMismatch": "顔不一致",
-                "lowLiveness": "ライブネス低下",
+                "lowLiveness": "生体検知 不合格",
                 "docIssue": "書類アラート",
                 "nameMismatch": "氏名不一致",
                 "backgroundHit": "背景チェック検出",
@@ -6484,7 +6480,7 @@
             "reason": {
                 "listHit": "国際的なリストに同じ氏名の可能性",
                 "backgroundRecordsFound": "経歴確認で記録あり",
-                "livenessFailed": "本人確認スコア {{score}}%（必要 {{threshold}}%）",
+                "livenessFailed": "実在の人物の確認に合格していません",
                 "faceCompareFailed": "顔の一致度 {{score}}%（必要 {{threshold}}%）",
                 "typedNameMismatch": "フォームの氏名は別人のものです",
                 "nameDiffers": "フォームの氏名が身分証と同じではない",
@@ -12087,9 +12083,8 @@
             "msgBelowSkip": "顔の類似度がcompare_min_scoreを下回っているため、活性化は実行されませんでした。",
             "msgBelowMatch": "顔の類似性が比較しきい値を下回っています。",
             "msgLivenessSkipped": "活性化ステップがスキップされました。",
-            "msgLivenessLow": "プローブの活性スコアが構成された最小値を下回っています。",
+            "msgLivenessLow": "プローブ画像は生体検知に合格しませんでした。",
             "similarityMin": "類似度 (最小 {{score}})",
-            "livenessMin": "生存度 (最小 {{score}})",
             "pass": "PASS",
             "fail": "FAIL",
             "skipped": "SKIPPED",
@@ -12207,7 +12202,6 @@
             "errorResultTitle": "ライブネスチェックに失敗しました",
             "defaultPass": "対象者は Verifik の生存確認に合格しました。",
             "defaultFail": "イメージはスプーフィング対策チェックに合格しませんでした。",
-            "confidence": "自信",
             "verdict": "評決",
             "cost": "コスト",
             "pass": "PASS",
@@ -12936,7 +12930,6 @@
             "status": "状態",
             "passed": "合格した",
             "failed": "失敗した",
-            "livenessScore": "活性スコア",
             "minScore": "最小スコア",
             "searchMode": "検索モード",
             "os": "OS",
@@ -12981,7 +12974,6 @@
             "os": "OS",
             "created": "作成されました",
             "updated": "更新されました",
-            "score": "スコア",
             "passedField": "合格した"
         },
         "demoStage": {
@@ -15883,7 +15875,7 @@
             "confirmationCodeLabel": "確認コード",
             "jwtProofTitle": "署名付き証明トークン (JWT)",
             "pendingIdentity": "ユーザーが検証を完了すると本人確認証明が表示されます。",
-            "livenessScoreLabel": "ライブネススコア",
+            "livenessScoreLabel": "ライブネス",
             "documentStatusLabel": "書類ステータス",
             "noVerificationYet": "関連する生体認証または書類検証の記録はまだありません。",
             "noDispatches": "このリンクに対するメール、SMS、またはWhatsApp配信はありません。",
@@ -16016,7 +16008,7 @@
                 "expiresAt": "有効期限",
                 "outcomeType": "種別",
                 "confirmationCode": "確認コード",
-                "livenessScore": "ライブネススコア",
+                "livenessScore": "ライブネス",
                 "compareScore": "一致スコア",
                 "code": "理由",
                 "changedFields": "変更項目",
@@ -16347,7 +16339,7 @@
             "faceCompareFailed": "顔照合 {{score}}%（必要 {{threshold}}%）",
             "compareNoDocumentFace": "書類に顔写真がありません",
             "compareNotRun": "顔照合が実行されていません",
-            "livenessFailed": "生体検知 {{score}}%（必要 {{threshold}}%）",
+            "livenessFailed": "生体検知 不合格",
             "namesMismatch": "氏名の一致は {{score}}% のみ",
             "documentUnverified": "書類の確認が必要",
             "documentCategoryUnknown": "書類の種類が不明",
