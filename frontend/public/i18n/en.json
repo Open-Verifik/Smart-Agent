@@ -10105,7 +10105,8 @@
             "save": "Save",
             "delete": "Delete group",
             "deleteTitle": "Delete group",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "Delete the group {{name}}? Its vehicles and drivers stay, without a group. Rules made for this group stop and move to your unassigned rules.",
+            "deleteRulesCount": "Rules that will stop now: {{count}}.",
             "fleetRules": "Rule for the whole fleet",
             "moveFailed": "The vehicle could not be moved",
             "duplicate": "A group with that name already exists"
@@ -10626,6 +10627,7 @@
             "blueprintsApply": "Apply blueprint",
             "blueprintsApplied": "Blueprint policy applied",
             "blueprintsActive": "Active",
+            "blueprintsCustom": "The checks you already watch keep your own frequency and days of notice.",
             "blueprintsRideHailingTitle": "Ride-Hailing & Passenger Fleet",
             "blueprintsRideHailingBody": "Weekly Mandatory Insurance (SOAT), Technical Inspection (RTM), and Driver License expiry tracking (30-day alert).",
             "blueprintsLastMileTitle": "Last-Mile & Urban Delivery",

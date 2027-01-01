@@ -10221,6 +10221,7 @@
             "blueprintsApply": "블루프린트 적용",
             "blueprintsApplied": "정책이 적용되었습니다",
             "blueprintsActive": "활성",
+            "blueprintsCustom": "이미 모니터링 중인 확인 항목은 기존 주기와 사전 알림 일수를 유지합니다.",
             "blueprintsRideHailingTitle": "승차 공유 및 여객 플릿",
             "blueprintsRideHailingBody": "매주 의무보험(SOAT), 정기검사(RTM), 운전면허 만료 추적(30일 전 알림).",
             "blueprintsLastMileTitle": "라스트 마일 및 도심 배송",
@@ -10366,7 +10367,8 @@
             "save": "저장",
             "delete": "그룹 삭제",
             "deleteTitle": "그룹 삭제",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "{{name}} 그룹을 삭제할까요? 차량과 운전자는 그룹 없이 유지됩니다. 이 그룹의 규칙은 중지되고 미지정 규칙으로 이동합니다.",
+            "deleteRulesCount": "지금 중지되는 규칙: {{count}}개.",
             "fleetRules": "전체 차량 규칙",
             "moveFailed": "차량을 옮길 수 없습니다",
             "duplicate": "같은 이름의 그룹이 이미 있습니다"

@@ -10221,6 +10221,7 @@
             "blueprintsApply": "Appliquer le modèle",
             "blueprintsApplied": "Politique appliquée",
             "blueprintsActive": "Active",
+            "blueprintsCustom": "Les contrôles que vous surveillez déjà gardent votre fréquence et vos jours de préavis.",
             "blueprintsRideHailingTitle": "VTC & Transport de Passagers",
             "blueprintsRideHailingBody": "Suivi hebdomadaire SOAT, contrôle technique (RTM) et expiration du permis (alerte 30 jours).",
             "blueprintsLastMileTitle": "Livraison Urbaine & Dernier Kilomètre",
@@ -10366,7 +10367,8 @@
             "save": "Enregistrer",
             "delete": "Supprimer le groupe",
             "deleteTitle": "Supprimer le groupe",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "Supprimer le groupe {{name}} ? Ses véhicules et conducteurs sont conservés, sans groupe. Les règles de ce groupe s’arrêtent et rejoignent vos règles non attribuées.",
+            "deleteRulesCount": "Règles qui vont s’arrêter maintenant : {{count}}.",
             "fleetRules": "Règle pour toute la flotte",
             "moveFailed": "Impossible de déplacer le véhicule",
             "duplicate": "Un groupe portant ce nom existe déjà"
