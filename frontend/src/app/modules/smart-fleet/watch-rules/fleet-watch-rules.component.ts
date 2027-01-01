@@ -51,13 +51,7 @@ import {
     FLEET_GROUP_ICON_DEFAULT,
     FleetGroupIcon,
 } from '../smart-fleet.service';
-
-interface BlueprintRuleSpec {
-    checkType: FleetCheckType;
-    frequency: FleetFrequency;
-    thresholdDays?: number;
-    kind: 'threshold' | 'delta';
-}
+import { BlueprintRuleSpec, describeBlueprint, FREQUENCY_DAYS } from './fleet-blueprint.util';
 
 export interface PolicyBlueprint {
     id: 'ride_hailing' | 'last_mile' | 'executive_audit';
@@ -141,13 +135,6 @@ const EMPTY_DRAFT: RuleDraft = {
     whatsappRecipients: '',
 };
 
-const FREQUENCY_DAYS: Record<Exclude<FleetFrequency, 'custom'>, number> = {
-    daily: 1,
-    weekly: 7,
-    biweekly: 14,
-    monthly: 30,
-};
-
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 @Component({
@@ -205,8 +192,22 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
         return [...names].sort((left, right) => left.localeCompare(right));
     });
 
-    readonly blueprints = POLICY_BLUEPRINTS;
     applyingBlueprintId = signal<string | null>(null);
+    /** Every ready-made set with the settings its checks really have today. */
+    blueprintCards = computed(() => {
+        const fleetRules = this.rules().filter((rule) => this._isFleetWideActiveRule(rule));
+
+        return POLICY_BLUEPRINTS.map((blueprint) => {
+            const checks = describeBlueprint(blueprint.rules, fleetRules);
+
+            return {
+                blueprint,
+                checks,
+                isActive: checks.every((check) => check.isCovered),
+                isCustom: checks.some((check) => check.isCustom),
+            };
+        });
+    });
 
     groupColor(name: string): string {
         return this.savedGroups().find((group) => group.name === name)?.color || FLEET_GROUP_COLOR_DEFAULT;
@@ -391,16 +392,6 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
             onAuthenticated: () => this._load(),
             panelClass: 'auth-required-dialog',
         });
-    }
-
-    isBlueprintActive(blueprint: PolicyBlueprint): boolean {
-        const activeFleetChecks = new Set(
-            this.rules()
-                .filter((rule) => this._isFleetWideActiveRule(rule))
-                .map((rule) => rule.checkType)
-        );
-
-        return blueprint.rules.every((spec) => activeFleetChecks.has(spec.checkType));
     }
 
     async applyBlueprint(blueprint: PolicyBlueprint): Promise<void> {
@@ -709,21 +700,29 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
         return this.assets().filter((asset) => fleetAssetSupportsCheck(check, asset));
     }
 
-    assignRule(rule: FleetWatchRule, assetId: string, event: Event): void {
+    assignRule(rule: FleetWatchRule, target: { asset?: string; group?: string }, event: Event): void {
         event.stopPropagation();
 
-        if (!rule._id || !assetId) return;
+        if (!rule._id || !(target.asset || target.group)) return;
 
         this.assigningRuleId.set(rule._id);
 
         this._fleetService
-            .updateWatchRule(rule._id, { asset: assetId, group: null, unassigned: false })
+            .updateWatchRule(rule._id, {
+                asset: target.asset || null,
+                group: target.group || null,
+                unassigned: false,
+            })
             .subscribe({
                 next: () => {
                     this.assigningRuleId.set(null);
-                    this._snackBar.open(this._transloco.translate('smartFleet.rules.assigned'), undefined, {
-                        duration: 3000,
-                    });
+                    this._snackBar.open(
+                        this._transloco.translate(
+                            target.group ? 'smartFleet.rules.updated' : 'smartFleet.rules.assigned'
+                        ),
+                        undefined,
+                        { duration: 3000 }
+                    );
                     this._loadRules();
                 },
                 error: (err) => {
@@ -1107,6 +1106,7 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
      */
     private _refreshEstimate(): void {
         const draft = this.draft();
+        const editingId = this.editingRuleId();
 
         if (!draft.checkType) {
             this.estimate.set(null);
@@ -1118,6 +1118,7 @@ export class FleetWatchRulesComponent implements OnInit, AfterViewInit {
 
         this._fleetService
             .estimateWatchRule({
+                ...(editingId ? { rule: editingId } : {}),
                 checkType: draft.checkType,
                 frequency: draft.frequency,
                 ...(draft.frequency === 'custom' && draft.intervalDays
