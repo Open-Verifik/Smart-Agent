@@ -3539,7 +3539,9 @@
             "test_success_message": "Succès",
             "test_failed_message": "Échec",
             "description1": "Description",
-            "description_required": "La description est requise"
+            "description_required": "La description est requise",
+            "description_optional": "Description (facultative)",
+            "description_too_long": "La description est trop longue"
         },
         "details": {
             "all": "Tous",
@@ -4224,7 +4226,12 @@
         "collectionBadgeDemo": "Démo",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "Autre",
-        "imageSearchDisabledHint": "La recherche par image n'est disponible que dans la vue SmartEnroll (Onboarding)."
+        "imageSearchDisabledHint": "La recherche par image n'est disponible que dans la vue SmartEnroll (Onboarding).",
+        "zeroFace": {
+            "title": "Mode sans stockage de visages actif (HumanID)",
+            "text": "Par défaut, aucun gabarit de visage n'est conservé. SmartEnroll utilise HumanID et une comparaison 1:1 sans conservation de données, sans frais de stockage. Besoin d'une recherche faciale 1:N ou de profils enregistrés ? Activez-les quand vous voulez ($10/Go/mois) dans Conservation des données.",
+            "link": "Conservation des données"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "Gestion des personnes héritée obsolète",
@@ -4411,7 +4418,8 @@
             "form": "Formulaire",
             "end": "Parcours terminé",
             "skipKYC": "KYC ignoré",
-            "stepNumber": "Étape {{number}}"
+            "stepNumber": "Étape {{number}}",
+            "adminOverride": "Décidé par votre équipe"
         },
         "status": {
             "all": "Tous les statuts",
@@ -6227,6 +6235,34 @@
                 "fullKycDesc": "Capture de document + vérification biométrique avec émission HumanID optionnelle.",
                 "biometricOnlyTitle": "HumanID Biométrie seule (Sans document)",
                 "biometricOnlyDesc": "Flux biométrique HumanID axé sur la confidentialité sans capture de document."
+            },
+            "cost": {
+                "title": "Coût par inscription",
+                "titleFinal": "Prêt à lancer. Voici le coût de chaque inscription",
+                "intro": "Ce que chaque inscription terminée consomme de vos crédits unifiés avec {{plan}}. Mis à jour pendant la configuration du parcours.",
+                "perEnrollment": "par inscription",
+                "sandbox": "$0.00 en mode Sandbox",
+                "minimum": "à partir de {{price}} si les étapes facultatives sont ignorées",
+                "optional": "facultatif",
+                "carrierRate": "tarif de l'opérateur",
+                "carrierHint": "Facturé au tarif de l'opérateur du pays de destination, donc non inclus dans le total.",
+                "empty": "Aucune étape facturable pour l'instant. Ajoutez la lecture du document ou la preuve de vie pour voir le coût.",
+                "zeroStorage": "HumanID ne conserve ni image ni gabarit du visage",
+                "asLowAs": "Dès {{price}} avec un forfait",
+                "plans": "Forfaits et prix",
+                "item": {
+                    "emailOtp": "Code de vérification par e-mail",
+                    "phoneOtp": "Code de vérification par SMS / WhatsApp",
+                    "documentScan": "Lecture de la pièce d'identité",
+                    "documentLiveness": "Authenticité du document",
+                    "liveness": "Preuve de vie HumanID",
+                    "faceMatch": "Comparaison faciale (selfie et pièce d'identité)",
+                    "identityLookup": "Consultation officielle d'identité",
+                    "backgroundCheck": "Vérification des antécédents",
+                    "humanId": "HumanID émis",
+                    "humanIdSession": "Session HumanID (selfie incluse)",
+                    "humanIdActiveUser": "Utilisateur actif HumanID (mensuel)"
+                }
             }
         },
         "retentionPurgedTooltip": "Image purgée conformément à la politique de conservation des données",
@@ -7489,7 +7525,29 @@
                 "special_case": "Cas particulier"
             },
             "products": {
-                "allRecords": "Tous les enregistrements"
+                "allRecords": "Tous les enregistrements",
+                "smartlink_session": "SmartLink créé",
+                "smartlink_face_check": "Vérification faciale SmartLink",
+                "smartlink_dispatch_email": "SmartLink envoyé par e-mail",
+                "smartlink_dispatch_sms": "SmartLink envoyé par SMS",
+                "smartlink_dispatch_whatsapp": "SmartLink envoyé par WhatsApp",
+                "co_person_basic": "Rapport sur une personne · Essentiel (Colombie)",
+                "co_person_standard": "Rapport sur une personne · Standard (Colombie)",
+                "co_person_full": "Rapport sur une personne · Complet (Colombie)",
+                "co_vehicle_basic": "Rapport sur un véhicule · Essentiel (Colombie)",
+                "co_vehicle_standard": "Rapport sur un véhicule · Standard (Colombie)",
+                "co_vehicle_full": "Rapport sur un véhicule · Complet (Colombie)",
+                "co_company_basic": "Rapport sur une entreprise · Essentiel (Colombie)",
+                "co_company_standard": "Rapport sur une entreprise · Standard (Colombie)",
+                "co_company_full": "Rapport sur une entreprise · Complet (Colombie)",
+                "pe_person_basic": "Rapport sur une personne · Essentiel (Pérou)",
+                "pe_person_standard": "Rapport sur une personne · Standard (Pérou)",
+                "pe_person_full": "Rapport sur une personne · Complet (Pérou)",
+                "pe_vehicle_basic": "Rapport sur un véhicule · Essentiel (Pérou)",
+                "pe_vehicle_standard": "Rapport sur un véhicule · Standard (Pérou)",
+                "pe_vehicle_full": "Rapport sur un véhicule · Complet (Pérou)",
+                "co_vehicle_moto_express": "Rapport express moto (Colombie)",
+                "global_person_watchlists": "Consultation des listes mondiales"
             }
         },
         "profile": {
@@ -16073,7 +16131,8 @@
             "directEmail": "E-mail direct du support",
             "copy": "Copier",
             "copied": "Copié",
-            "openFullCenter": "Ouvrir le Centre d'assistance complet"
+            "openFullCenter": "Ouvrir le Centre d'assistance complet",
+            "guideCount": "{{count}} guides"
         },
         "guideDetail": {
             "readMore": "Lire le guide complet",

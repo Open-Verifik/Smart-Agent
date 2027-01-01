@@ -3842,7 +3842,9 @@
             "test_success_message": "Correcto",
             "test_failed_message": "Fallido",
             "description1": "Descripción",
-            "description_required": "La descripción es obligatoria"
+            "description_required": "La descripción es obligatoria",
+            "description_optional": "Descripción (opcional)",
+            "description_too_long": "La descripción es demasiado larga"
         },
         "details": {
             "all": "Todos",
@@ -4534,7 +4536,12 @@
         "collectionBadgeDemo": "Demo",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "Otra",
-        "imageSearchDisabledHint": "La búsqueda por imagen solo está disponible en la vista SmartEnroll (Onboarding)."
+        "imageSearchDisabledHint": "La búsqueda por imagen solo está disponible en la vista SmartEnroll (Onboarding).",
+        "zeroFace": {
+            "title": "Modo sin almacenamiento de rostros activo (HumanID)",
+            "text": "Por defecto nunca se guardan plantillas de rostros. SmartEnroll usa HumanID y una comparación 1:1 que no guarda datos, sin costo de almacenamiento. ¿Necesitas búsqueda facial 1:N o perfiles guardados? Actívalo cuando quieras ($10/GB/mes) en Retención de datos.",
+            "link": "Retención de datos"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "Gestión de personas obsoleta",
@@ -4725,7 +4732,8 @@
             "form": "Formulario",
             "end": "Terminó el flujo",
             "skipKYC": "KYC omitido",
-            "stepNumber": "Paso {{number}}"
+            "stepNumber": "Paso {{number}}",
+            "adminOverride": "Decidido por tu equipo"
         },
         "status": {
             "all": "Todos los estados",
@@ -6541,6 +6549,34 @@
                 "fullKycDesc": "Captura de documento + prueba de vida biométrica con emisión opcional de HumanID de conocimiento cero.",
                 "biometricOnlyTitle": "HumanID Solo Biométrico (Sin Documento)",
                 "biometricOnlyDesc": "Flujo biométrico HumanID sin captura de documento. Omite el documento y genera un HumanID sin almacenamiento."
+            },
+            "cost": {
+                "title": "Costo por registro",
+                "titleFinal": "Todo listo. Esto cuesta cada registro",
+                "intro": "Lo que cada registro completado usa de tus créditos unificados con {{plan}}. Se actualiza mientras configuras el flujo.",
+                "perEnrollment": "por registro",
+                "sandbox": "$0.00 en modo Sandbox",
+                "minimum": "desde {{price}} si se omiten los pasos opcionales",
+                "optional": "opcional",
+                "carrierRate": "tarifa del operador",
+                "carrierHint": "Se cobra según la tarifa del operador del país de destino, por eso no está en el total.",
+                "empty": "Aún no hay pasos con costo. Agrega el escaneo del documento o la prueba de vida para ver el costo.",
+                "zeroStorage": "HumanID no guarda imagen ni plantilla del rostro",
+                "asLowAs": "Desde {{price}} con un plan",
+                "plans": "Planes y precios",
+                "item": {
+                    "emailOtp": "Código de verificación por correo",
+                    "phoneOtp": "Código de verificación por SMS / WhatsApp",
+                    "documentScan": "Escaneo del documento",
+                    "documentLiveness": "Autenticidad del documento",
+                    "liveness": "Prueba de vida HumanID",
+                    "faceMatch": "Comparación facial (selfie y documento)",
+                    "identityLookup": "Consulta oficial de identidad",
+                    "backgroundCheck": "Verificación de antecedentes",
+                    "humanId": "HumanID emitido",
+                    "humanIdSession": "Sesión HumanID (incluye la selfie)",
+                    "humanIdActiveUser": "Usuario activo de HumanID (mensual)"
+                }
             }
         },
         "deleteDialog": {
@@ -7983,7 +8019,29 @@
                 "special_case": "Caso especial"
             },
             "products": {
-                "allRecords": "Todos los registros"
+                "allRecords": "Todos los registros",
+                "smartlink_session": "SmartLink creado",
+                "smartlink_face_check": "Verificación facial de SmartLink",
+                "smartlink_dispatch_email": "SmartLink enviado por correo",
+                "smartlink_dispatch_sms": "SmartLink enviado por SMS",
+                "smartlink_dispatch_whatsapp": "SmartLink enviado por WhatsApp",
+                "co_person_basic": "Reporte de persona · Básico (Colombia)",
+                "co_person_standard": "Reporte de persona · Estándar (Colombia)",
+                "co_person_full": "Reporte de persona · Completo (Colombia)",
+                "co_vehicle_basic": "Reporte de vehículo · Básico (Colombia)",
+                "co_vehicle_standard": "Reporte de vehículo · Estándar (Colombia)",
+                "co_vehicle_full": "Reporte de vehículo · Completo (Colombia)",
+                "co_company_basic": "Reporte de empresa · Básico (Colombia)",
+                "co_company_standard": "Reporte de empresa · Estándar (Colombia)",
+                "co_company_full": "Reporte de empresa · Completo (Colombia)",
+                "pe_person_basic": "Reporte de persona · Básico (Perú)",
+                "pe_person_standard": "Reporte de persona · Estándar (Perú)",
+                "pe_person_full": "Reporte de persona · Completo (Perú)",
+                "pe_vehicle_basic": "Reporte de vehículo · Básico (Perú)",
+                "pe_vehicle_standard": "Reporte de vehículo · Estándar (Perú)",
+                "pe_vehicle_full": "Reporte de vehículo · Completo (Perú)",
+                "co_vehicle_moto_express": "Reporte exprés de moto (Colombia)",
+                "global_person_watchlists": "Consulta de listas mundiales"
             }
         },
         "paymentHistory": {
@@ -16053,7 +16111,8 @@
             "directEmail": "Correo directo de soporte",
             "copy": "Copiar",
             "copied": "Copiado",
-            "openFullCenter": "Abrir Centro de Soporte completo"
+            "openFullCenter": "Abrir Centro de Soporte completo",
+            "guideCount": "{{count}} guías"
         },
         "guideDetail": {
             "readMore": "Leer guía completa",

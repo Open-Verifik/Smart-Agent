@@ -3842,7 +3842,9 @@
             "test_success_message": "Success",
             "test_failed_message": "Failed",
             "description1": "Description",
-            "description_required": "Description is required"
+            "description_required": "Description is required",
+            "description_optional": "Description (optional)",
+            "description_too_long": "The description is too long"
         },
         "details": {
             "all": "All",
@@ -4534,7 +4536,12 @@
         "collectionBadgeDemo": "Demo",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "Other",
-        "imageSearchDisabledHint": "Image search is available in SmartEnroll (Onboarding) view only."
+        "imageSearchDisabledHint": "Image search is available in SmartEnroll (Onboarding) view only.",
+        "zeroFace": {
+            "title": "Zero-Face-Storage Mode Active (HumanID)",
+            "text": "Face templates are never stored by default. SmartEnroll uses privacy-first HumanID and stateless 1:1 compare with zero storage fees. Need 1:N face search or stored person profiles? Opt in anytime ($10/GB/mo) under Data Retention settings.",
+            "link": "Data Retention Settings"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "Legacy Person Management Deprecated",
@@ -4725,7 +4732,8 @@
             "form": "Form",
             "end": "Finished the flow",
             "skipKYC": "Skipped KYC",
-            "stepNumber": "Step {{number}}"
+            "stepNumber": "Step {{number}}",
+            "adminOverride": "Decided by your team"
         },
         "status": {
             "all": "All statuses",
@@ -5912,6 +5920,34 @@
                 "fullKycDesc": "Document capture + biometric liveness verification with optional Zero-Knowledge HumanID issuance.",
                 "biometricOnlyTitle": "HumanID Biometric-Only (No Document)",
                 "biometricOnlyDesc": "Privacy-first biometric HumanID flow without document capture. Skips document upload and mints a zero-storage HumanID."
+            },
+            "cost": {
+                "title": "Cost per enrollment",
+                "titleFinal": "Ready to launch. Here is what each enrollment costs",
+                "intro": "What each completed enrollment uses from your Unified Credits on {{plan}}. Updates as you configure the flow.",
+                "perEnrollment": "per enrollment",
+                "sandbox": "$0.00 while in Sandbox Mode",
+                "minimum": "from {{price}} if optional steps are skipped",
+                "optional": "optional",
+                "carrierRate": "carrier rate",
+                "carrierHint": "Billed at the carrier rate for the destination country, so it is not part of the total.",
+                "empty": "No billable steps yet. Add a document scan or liveness step to see the cost.",
+                "zeroStorage": "HumanID keeps no face image or template",
+                "asLowAs": "As low as {{price}} on a plan",
+                "plans": "Plans & pricing",
+                "item": {
+                    "emailOtp": "Email verification code",
+                    "phoneOtp": "SMS / WhatsApp verification code",
+                    "documentScan": "ID document scan",
+                    "documentLiveness": "Document liveness",
+                    "liveness": "HumanID liveness",
+                    "faceMatch": "Face match (selfie vs. ID)",
+                    "identityLookup": "Official identity lookup",
+                    "backgroundCheck": "Background check",
+                    "humanId": "HumanID issued",
+                    "humanIdSession": "HumanID session (selfie included)",
+                    "humanIdActiveUser": "HumanID active user (monthly)"
+                }
             }
         },
         "recordDetail": {
@@ -7983,7 +8019,29 @@
                 "special_case": "Special case"
             },
             "products": {
-                "allRecords": "All records"
+                "allRecords": "All records",
+                "smartlink_session": "SmartLink created",
+                "smartlink_face_check": "SmartLink face check",
+                "smartlink_dispatch_email": "SmartLink sent by email",
+                "smartlink_dispatch_sms": "SmartLink sent by SMS",
+                "smartlink_dispatch_whatsapp": "SmartLink sent by WhatsApp",
+                "co_person_basic": "Person report · Basic (Colombia)",
+                "co_person_standard": "Person report · Standard (Colombia)",
+                "co_person_full": "Person report · Full (Colombia)",
+                "co_vehicle_basic": "Vehicle report · Basic (Colombia)",
+                "co_vehicle_standard": "Vehicle report · Standard (Colombia)",
+                "co_vehicle_full": "Vehicle report · Full (Colombia)",
+                "co_company_basic": "Company report · Basic (Colombia)",
+                "co_company_standard": "Company report · Standard (Colombia)",
+                "co_company_full": "Company report · Full (Colombia)",
+                "pe_person_basic": "Person report · Basic (Peru)",
+                "pe_person_standard": "Person report · Standard (Peru)",
+                "pe_person_full": "Person report · Full (Peru)",
+                "pe_vehicle_basic": "Vehicle report · Basic (Peru)",
+                "pe_vehicle_standard": "Vehicle report · Standard (Peru)",
+                "pe_vehicle_full": "Vehicle report · Full (Peru)",
+                "co_vehicle_moto_express": "Motorcycle express report (Colombia)",
+                "global_person_watchlists": "Worldwide lists check"
             }
         },
         "paymentHistory": {
@@ -16053,7 +16111,8 @@
             "directEmail": "Direct support email",
             "copy": "Copy",
             "copied": "Copied",
-            "openFullCenter": "Open full Support Center"
+            "openFullCenter": "Open full Support Center",
+            "guideCount": "{{count}} guides"
         },
         "guideDetail": {
             "readMore": "Read full guide",

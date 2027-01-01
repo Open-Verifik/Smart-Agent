@@ -453,8 +453,8 @@
             "description": "コロンビア向けの公式検証および身元確認サービス：Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "コロンビア — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "コロンビア — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "コロンビア — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "コロンビア向けの公式検証および身元確認サービス：Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - Agreements",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - Agreements",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry comprehensive data by document service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry comprehensive data by plate service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry traffic violation resolutions service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - Resolutions",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - Fines",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry traffic citations and fines service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - Fines",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "コロンビア — Colombia - Traffic infraction registry Subpoena Details",
             "description": "コロンビア向けの公式検証および身元確認サービス：Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "コロンビア — Colombia - Traffic infraction registry - License suspensions",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — 研修・受講記録",
@@ -625,8 +625,8 @@
             "description": "CC または NIT でコロンビアの公務員・契約者情報を SIGEP から照会します。"
         },
         "colombia_sisben_api_lookup": {
-            "title": "コロンビア — Colombia — the official social benefit classification registry score",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "コロンビア — Colombia — Social benefit registry score",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "コロンビア - 個人市民情報",

@@ -103,15 +103,15 @@
             </div>
 
             <div class="field">
-                <label class="field-label">{{ t('webhooks.new.description1') }}</label>
+                <label class="field-label">{{ t('webhooks.new.description_optional') }}</label>
                 <textarea
                     formControlName="description"
                     rows="3"
                     class="field-textarea"
                     [class.field-input-invalid]="fieldsForm.get('description')?.invalid && fieldsForm.get('description')?.touched"
                 ></textarea>
-                <span class="field-error" *ngIf="fieldsForm.get('description')?.hasError('required') && fieldsForm.get('description')?.touched">
-                    {{ t('webhooks.new.description_required') }}
+                <span class="field-error" *ngIf="fieldsForm.get('description')?.hasError('maxlength') && fieldsForm.get('description')?.touched">
+                    {{ t('webhooks.new.description_too_long') }}
                 </span>
             </div>
 
