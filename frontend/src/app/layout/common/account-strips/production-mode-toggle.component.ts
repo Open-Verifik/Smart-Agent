@@ -1,84 +1,84 @@
 import { Component, inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
+import { take } from 'rxjs/operators';
 import { AccountEnvironmentService } from '../../../core/account/account-environment.service';
+import { AccountMode, AccountModeDialogComponent } from './account-mode-dialog.component';
+
+/** Below this width the choice opens as a sheet at the bottom of the screen. Same as Tailwind `sm`. */
+const PHONE_MAX_WIDTH = 599;
 
 /**
- * Compact Production / Sandbox toggle for the app shell header.
- * Only rendered when the user is authenticated (canRecharge check lives in service).
+ * Names the account mode (Production or Sandbox) in the app shell header, on every screen size.
+ * Opens the choice; the mode only changes after the person confirms it there.
  */
-import { StaffPermissionService } from '../../../core/permissions';
-
 @Component({
     selector: 'production-mode-toggle',
     standalone: true,
-    imports: [MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, TranslocoModule],
+    imports: [MatIconModule, MatProgressSpinnerModule, TranslocoModule],
     template: `
         @if (env.isAuthenticated()) {
-            <div class="flex items-center gap-2 pl-1 pr-2">
+            <button
+                #trigger
+                type="button"
+                class="mode-button"
+                [class.mode-button--sandbox]="!env.productionModeOn()"
+                aria-haspopup="dialog"
+                [attr.aria-label]="
+                    ('accountEnv.toggle.aria' | transloco) + ': ' + (label | transloco)
+                "
+                [disabled]="env.sandboxToggleLoading()"
+                (click)="choose(trigger)"
+            >
                 @if (env.sandboxToggleLoading()) {
-                    <mat-spinner diameter="16"></mat-spinner>
+                    <mat-spinner diameter="14"></mat-spinner>
+                } @else if (env.productionModeOn()) {
+                    <span class="mode-button__dot" aria-hidden="true"></span>
+                } @else {
+                    <mat-icon aria-hidden="true">science</mat-icon>
                 }
-                <span
-                    class="hidden text-xs font-semibold uppercase tracking-wide sm:inline"
-                    [class.text-emerald-700]="env.productionModeOn()"
-                    [class.dark:text-emerald-300]="env.productionModeOn()"
-                    [class.text-amber-700]="!env.productionModeOn()"
-                    [class.dark:text-amber-300]="!env.productionModeOn()"
-                >
-                    {{
-                        env.productionModeOn()
-                            ? ('accountEnv.toggle.productionLabel' | transloco)
-                            : ('accountEnv.toggle.sandboxLabel' | transloco)
-                    }}
-                </span>
-                <mat-slide-toggle
-                    [checked]="env.productionModeOn()"
-                    [disabled]="toggleDisabled"
-                    [matTooltip]="toggleTooltip"
-                    [aria-label]="'accountEnv.toggle.aria' | transloco"
-                    (change)="onToggle($event)"
-                ></mat-slide-toggle>
-            </div>
+                <span>{{ label | transloco }}</span>
+                <mat-icon aria-hidden="true">expand_more</mat-icon>
+            </button>
         }
     `,
-    styles: [
-        `
-            :host {
-                display: contents;
-            }
-        `,
-    ],
+    styleUrl: './production-mode-toggle.component.scss',
 })
 export class ProductionModeToggleComponent {
     readonly env = inject(AccountEnvironmentService);
-    private _transloco = inject(TranslocoService);
-    private readonly _permissions = inject(StaffPermissionService);
+    private readonly _dialog = inject(MatDialog);
 
-    get canManageKeys(): boolean {
-        return this._permissions.can('apiKeys', 'manageKeys');
+    get label(): string {
+        return this.env.productionModeOn()
+            ? 'accountEnv.toggle.productionLabel'
+            : 'accountEnv.toggle.sandboxLabel';
     }
 
-    get toggleDisabled(): boolean {
-        return this.env.productionToggleDisabled() || !this.canManageKeys;
-    }
+    choose(trigger: HTMLElement): void {
+        const phone = window.innerWidth <= PHONE_MAX_WIDTH;
+        const button = trigger.getBoundingClientRect();
+        const pageWidth = document.documentElement.clientWidth;
 
-    get toggleTooltip(): string {
-        if (!this.canManageKeys) {
-            return this._transloco.translate('staffRbac.tooltips.toggleEnvironmentLocked');
-        }
-        if (this.env.productionToggleDisabled() && !this.env.sandboxToggleLoading()) {
-            return this._transloco.translate('accountEnv.toggle.tooltipDisabled');
-        }
-        return '';
-    }
-
-    onToggle(change: MatSlideToggleChange): void {
-        if (!this.canManageKeys) {
-            return;
-        }
-        this.env.toggleProductionMode(change.checked);
+        this._dialog
+            .open<AccountModeDialogComponent, void, AccountMode>(AccountModeDialogComponent, {
+                panelClass: ['account-mode-dialog', ...(phone ? ['account-mode-dialog--sheet'] : [])],
+                ariaLabelledBy: 'account-mode-title',
+                autoFocus: 'input:checked',
+                width: phone ? '100vw' : '390px',
+                maxWidth: '100vw',
+                position: phone
+                    ? { bottom: '0' }
+                    : {
+                          top: `${button.bottom + 8}px`,
+                          right: `${Math.max(pageWidth - button.right, 8)}px`,
+                      },
+            })
+            .afterClosed()
+            .pipe(take(1))
+            .subscribe((mode) => {
+                if (mode) this.env.toggleProductionMode(mode === 'production');
+            });
     }
 }

@@ -288,3 +288,20 @@ body.has-decision-bar {
 router-outlet + :is(request-history, template-catalog, template-version) {
     overflow: clip !important;
 }
+
+/* Production / Sandbox choice (header mode button) */
+.mat-mdc-dialog-panel.account-mode-dialog .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    padding: 0 !important;
+    border-radius: 18px !important;
+    background-color: #ffffff !important;
+}
+
+body.dark .account-mode-dialog .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    border: 1px solid #334155 !important;
+    background-color: #0f172a !important;
+}
+
+.mat-mdc-dialog-panel.account-mode-dialog--sheet .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    border-radius: 22px 22px 0 0 !important;
+}
