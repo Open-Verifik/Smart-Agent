@@ -1,14 +1,17 @@
 import { CommonModule } from '@angular/common';
 import {
+    afterNextRender,
     Component,
     computed,
     effect,
+    ElementRef,
     EventEmitter,
     inject,
     Input,
     OnInit,
     Output,
     signal,
+    viewChild,
     ViewEncapsulation,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
@@ -153,7 +156,8 @@ interface FleetNavItem {
     template: `
         <div class="flex flex-col gap-3">
             <nav
-                class="fleet-nav -mx-1 border-b border-zinc-200/80 bg-white px-1 dark:border-zinc-800 dark:bg-zinc-950"
+                #navStrip
+                class="fleet-nav fleet-scroll-fade -mx-1 border-b border-zinc-200/80 bg-white px-1 dark:border-zinc-800 dark:bg-zinc-950"
                 [attr.aria-label]="'smartFleet.title' | transloco"
             >
                 @for (item of items; track item.link) {
@@ -188,7 +192,7 @@ interface FleetNavItem {
 
             @if (env.isSandboxModeActive()) {
                 <div
-                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-2.5 text-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
+                    class="fleet-demo-banner flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-4 py-2.5 text-sm dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900"
                     role="region"
                     [attr.aria-label]="'smartFleet.sandbox.labTitle' | transloco"
                 >
@@ -202,12 +206,12 @@ interface FleetNavItem {
                             ></span>
                             {{ 'smartFleet.sandbox.labTitle' | transloco }}
                         </span>
-                        <span class="text-xs text-zinc-600 dark:text-zinc-300 sm:text-sm">
+                        <span class="text-xs text-zinc-600 dark:text-zinc-300 max-sm:sr-only sm:text-sm">
                             {{ 'smartFleet.sandbox.instantIndicator' | transloco }}
                         </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="fleet-phone-actions flex flex-wrap items-center gap-2">
                         <button
                             type="button"
                             class="fleet-tactile-btn inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
@@ -260,6 +264,8 @@ export class FleetNavComponent implements OnInit {
 
     @Output() sandboxDemoAction = new EventEmitter<'seeded' | 'reset'>();
 
+    private readonly _navStrip = viewChild<ElementRef<HTMLElement>>('navStrip');
+
     readonly sandboxAction = signal<'seed' | 'reset' | null>(null);
     readonly sandboxWorking = computed(() => this.sandboxAction() !== null);
 
@@ -303,6 +309,8 @@ export class FleetNavComponent implements OnInit {
     ];
 
     constructor() {
+        afterNextRender(() => this._revealActiveTab());
+
         effect(() => {
             if (this.env.isAuthenticated()) {
                 this._fleet.ensureDashboard();
@@ -323,6 +331,18 @@ export class FleetNavComponent implements OnInit {
             fragment: 'ignored',
             matrixParams: 'ignored',
         });
+    }
+
+    /** On a phone the strip scrolls sideways, so bring the current page's tab into sight. */
+    private _revealActiveTab(): void {
+        const strip = this._navStrip()?.nativeElement;
+        const active = strip?.querySelector<HTMLElement>('[aria-current="page"]');
+
+        if (!strip || !active) return;
+
+        const offset = active.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+
+        strip.scrollLeft += offset - (strip.clientWidth - active.offsetWidth) / 2;
     }
 
     async seedDemo(): Promise<void> {

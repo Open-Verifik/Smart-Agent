@@ -97,10 +97,11 @@ export class BatchBrowserRunnerService {
 
         this.running.set(true);
         try {
+            // Closing the tab now must not make the report look complete, so the old errors stay until the end.
             const pending = await this._putRow(batchId, rowIndex, {
                 status: 'pending',
                 results,
-                errors,
+                errors: row.errors || [],
             });
             onBatch(pending.data);
 

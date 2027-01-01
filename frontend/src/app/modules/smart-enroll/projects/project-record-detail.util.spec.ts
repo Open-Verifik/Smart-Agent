@@ -110,6 +110,18 @@ describe('project-record-detail.util', () => {
         expect(judge('COMPLETED', never).verdict.tone).toBe('ok');
     });
 
+    it('asks for a look at an unverified contact only when somebody can act on it', () => {
+        const contact = (status: string, state: 'warn' | 'info') =>
+            judge(status, { emailState: state, phoneState: 'pending' }).row('contact');
+        const notChecked = { key: 'smartEnrollProjects.records.stageState.notChecked' };
+
+        expect(contact('ONGOING', 'warn')).toMatchObject({ tone: 'pending', detail: undefined });
+        expect(contact('EXPIRED', 'warn')).toMatchObject({ tone: 'pending', detail: notChecked });
+        expect(contact('NEEDS_MANUAL_VERIFICATION', 'warn')?.tone).toBe('review');
+        expect(contact('COMPLETED', 'warn')?.tone).toBe('review');
+        expect(contact('ONGOING', 'info')).toMatchObject({ tone: 'pending', detail: notChecked });
+    });
+
     it('credits a reviewer only for the status they set', () => {
         const byStatus = { manualReviewLog: [{ reviewType: 'status', newStatus: 'COMPLETED' }] } as Partial<AppRegistrationDetail>;
         const byNames = { manualReviewLog: [{ reviewType: 'names', newStatus: 'COMPLETED' }] } as Partial<AppRegistrationDetail>;

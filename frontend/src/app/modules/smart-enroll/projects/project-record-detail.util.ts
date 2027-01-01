@@ -106,6 +106,7 @@ function mapStepStateToChecklistTone(state: StepState): ChecklistTone {
 }
 
 const CHECKLIST_KEY = 'smartEnrollProjects.recordDetail.checklist';
+const NOT_CHECKED_KEY = 'smartEnrollProjects.records.stageState.notChecked';
 
 /** Nothing else will run on these by itself, so a check without a result isn't pending any more. */
 const FINISHED_STATUSES = ['COMPLETED', 'COMPLETED_WITHOUT_KYC', 'FAILED', 'EXPIRED'];
@@ -135,12 +136,15 @@ export function buildRecordChecklist(
     const statusUpper = (record?.status ?? '').toUpperCase();
     const skippedKyc = statusUpper === 'COMPLETED_WITHOUT_KYC';
 
+    const contactStates = [inputs.emailState, inputs.phoneState];
+    // A code that was sent and not typed yet has nothing to review: the person simply isn't done.
+    const contactClosed = ['COMPLETED', 'NEEDS_MANUAL_VERIFICATION'].includes(statusUpper);
     let contactTone: ChecklistTone = 'pending';
     if (inputs.emailState === 'error' && inputs.phoneState === 'error') {
         contactTone = 'error';
-    } else if (inputs.emailState === 'ok' || inputs.phoneState === 'ok') {
+    } else if (contactStates.includes('ok')) {
         contactTone = 'ok';
-    } else if (inputs.emailState === 'warn' || inputs.phoneState === 'warn') {
+    } else if (contactStates.includes('warn') && contactClosed) {
         contactTone = 'review';
     }
 
@@ -173,6 +177,11 @@ export function buildRecordChecklist(
             key: 'contact',
             labelKey: 'smartEnrollProjects.records.stageContact',
             tone: contactTone,
+            // `info`: the project collects the contact and sends no code, so no check will ever run.
+            detail:
+                contactTone === 'pending' && contactStates.includes('info') && !contactStates.includes('warn')
+                    ? { key: NOT_CHECKED_KEY }
+                    : undefined,
             targetTab: 'overview',
         },
         {
@@ -236,7 +245,7 @@ export function buildRecordChecklist(
                       key:
                           item.key === 'humanId'
                               ? `${CHECKLIST_KEY}.humanIdNotIssued`
-                              : 'smartEnrollProjects.records.stageState.notChecked',
+                              : NOT_CHECKED_KEY,
                   },
               }
             : item

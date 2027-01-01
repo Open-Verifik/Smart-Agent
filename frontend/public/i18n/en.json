@@ -666,6 +666,32 @@
         "loadFailed": "The icon could not be loaded.",
         "tooLarge": "The file is larger than 512 KB."
     },
+    "failedSources": {
+        "titleOne": "1 source didn't answer",
+        "title": "{{count}} sources didn't answer",
+        "body": "Their information is missing from the report. Nothing is asked again automatically, so retry when you want.",
+        "missingTitleOne": "The report is missing 1 source",
+        "missingTitle": "The report is missing {{count}} sources",
+        "missingBody": "Asking again with the same data would give the same answer.",
+        "reason": {
+            "noCredits": "Not asked: not enough credits",
+            "notAsked": "Not asked: some information is missing",
+            "noRecord": "Answered: no record found"
+        },
+        "ask": "Try again",
+        "askOne": "Try {{source}} again",
+        "askAll": "Try all {{count}} again",
+        "asking": "Asking again…",
+        "cost": "You only pay for the sources that answer.",
+        "sandbox": "Sandbox mode: nothing is charged.",
+        "last": {
+            "done": "Tried again at {{time}}. The sources in this list still have no information.",
+            "stillRunning": "This is taking longer than usual. It continues in the background, so come back in a few minutes.",
+            "error": "We couldn't ask again at {{time}}. Please try once more."
+        },
+        "fixedTitle": "All the sources answered",
+        "fixedBody": "The missing information is in the report now."
+    },
     "visitaGuide": {
         "progress": "Step {{current}} of {{total}}",
         "nowHint": "One question at a time. You can always go back.",
@@ -6644,6 +6670,7 @@
                 "faceMismatch": "Face mismatch",
                 "lowLiveness": "Low liveness",
                 "docIssue": "Document issue",
+                "nameMismatch": "Names don't match",
                 "backgroundHit": "Background hit",
                 "manualReview": "Manual review",
                 "redFlags": "{{count}} flag(s)"
@@ -10104,7 +10131,8 @@
             "save": "Save",
             "delete": "Delete group",
             "deleteTitle": "Delete group",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "Delete the group {{name}}? Its vehicles and drivers stay, without a group. Rules made for this group stop and move to your unassigned rules.",
+            "deleteRulesCount": "Rules that will stop now: {{count}}.",
             "fleetRules": "Rule for the whole fleet",
             "moveFailed": "The vehicle could not be moved",
             "duplicate": "A group with that name already exists"
@@ -10625,6 +10653,7 @@
             "blueprintsApply": "Apply blueprint",
             "blueprintsApplied": "Blueprint policy applied",
             "blueprintsActive": "Active",
+            "blueprintsCustom": "The checks you already watch keep your own frequency and days of notice.",
             "blueprintsRideHailingTitle": "Ride-Hailing & Passenger Fleet",
             "blueprintsRideHailingBody": "Weekly Mandatory Insurance (SOAT), Technical Inspection (RTM), and Driver License expiry tracking (30-day alert).",
             "blueprintsLastMileTitle": "Last-Mile & Urban Delivery",
@@ -10694,6 +10723,8 @@
             "type_license_expired": "Driver license expired",
             "type_new_driver_fine": "New driver traffic fine",
             "type_driver_fine_amount_changed": "Driver fine balance changed",
+            "type_check_failed": "Monitoring check failed",
+            "type_custom": "Monitored value changed",
             "filterSeverity": "Severity",
             "emptyHint": "Alerts appear here automatically when Watch Rules detect expiring documents, new traffic fines, or compliance changes.",
             "emptyConfigureRules": "Configure Watch Rules",
@@ -13536,8 +13567,8 @@
         "retryStep": "Retry",
         "retrying": "Retrying...",
         "retryAllFailed": "Retry all failed ({{count}})",
-        "retryAllFailedTooltip": "Clear results for every failed row, set them back to pending, and run the batch again from the first step for those rows only.",
-        "retryThisFailedRow": "Retry this row from the first step",
+        "retryAllFailedTooltip": "Ask again only the sources that failed. What already answered is kept.",
+        "retryThisFailedRow": "Ask again only the sources that failed in this row",
         "retryFailedBlocked": "Wait until the current run finishes before retrying.",
         "retryAllFailedError": "Could not queue retries. Try again.",
         "retryRowFailedError": "Could not retry this row. Try again.",
