@@ -305,3 +305,189 @@ body.dark .account-mode-dialog .mat-mdc-dialog-container .mat-mdc-dialog-surface
     padding-bottom: env(safe-area-inset-bottom) !important;
     border-radius: 22px 22px 0 0 !important;
 }
+
+/*
+ * Phone cards: on phones, a table with class "phone-cards" shows each row as a card, so no column is cut off.
+ * Cells carry [attr.data-label] with the column name. data-phone sets the special cells:
+ * "title" (top line, no label), "lead" (picture), "corner" (checkbox or arrow), "actions" (buttons) and "hide".
+ */
+@media (max-width: 599.98px) {
+    table.phone-cards {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+
+        > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        > tbody {
+            display: block;
+
+            > tr {
+                position: relative;
+                display: block;
+                height: auto;
+                padding: 0.875rem 1rem;
+            }
+
+            > tr + tr {
+                border-top: 1px solid rgb(228 228 231 / 0.9);
+            }
+
+            > tr.detail-row {
+                padding: 0;
+                border: 0;
+            }
+
+            > tr > :is(td, th) {
+                display: flow-root;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                height: auto;
+                border: 0 !important;
+                text-align: left;
+                white-space: normal !important;
+            }
+
+            > tr > :is(td, th)[data-label] {
+                padding: 0.375rem 0 !important;
+                text-align: right !important;
+                overflow-wrap: anywhere;
+
+                &::before {
+                    content: attr(data-label);
+                    float: left;
+                    max-width: 45%;
+                    margin-right: 1rem;
+                    color: rgb(113 113 122);
+                    font-family: inherit;
+                    font-size: 0.75rem;
+                    font-weight: 500;
+                    line-height: 1.25rem;
+                    letter-spacing: normal;
+                    text-align: left;
+                    text-transform: none;
+                }
+
+                > .flex:not(.flex-col) {
+                    justify-content: flex-end !important;
+                }
+
+                > .flex-col {
+                    align-items: flex-end !important;
+                }
+            }
+
+            > tr > :is(td, th)[data-phone='title'],
+            > tr > :is(td, th)[data-phone='lead'] {
+                padding: 0 0 0.375rem !important;
+                overflow-wrap: anywhere;
+            }
+
+            /* The title comes first, whatever its column. */
+            > tr:has(> [data-phone='title']):not(:has(> [data-phone='lead'])) {
+                display: flex;
+                flex-direction: column;
+
+                > [data-phone='title'] {
+                    order: -1;
+                }
+            }
+
+            /* The picture sits left of the title. */
+            > tr > :is(td, th)[data-phone='lead'] {
+                float: left;
+                margin-right: 0.75rem;
+            }
+
+            > tr:has(> [data-phone='corner']) > [data-phone='title'] {
+                padding-right: 3rem !important;
+            }
+
+            > tr > :is(td, th)[data-phone='corner'] {
+                position: absolute;
+                top: 0.375rem;
+                right: 0.5rem;
+                z-index: 1;
+                padding: 0 !important;
+            }
+
+            > tr > :is(td, th)[data-phone='actions'] {
+                padding: 0.375rem 0 0 !important;
+                text-align: right;
+
+                &:empty {
+                    display: none;
+                }
+            }
+
+            > tr > :is(td, th):is(.hidden, [data-phone='hide']) {
+                display: none;
+            }
+        }
+    }
+
+    .dark table.phone-cards > tbody > tr + tr {
+        border-top-color: rgb(39 39 42);
+    }
+
+    .dark table.phone-cards > tbody > tr > :is(td, th)[data-label]::before {
+        color: rgb(161 161 170);
+    }
+}
+
+/* Phones: tabs that scroll by swipe instead of with arrows */
+@media (max-width: 599.98px) {
+    .team-hub-tabs .mat-mdc-tab-label-container {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .team-hub-tabs .mat-mdc-tab {
+        padding: 0 0.875rem;
+    }
+}
+
+/* Phones: setup steps. The option cards fill the width with their text on the left, and the titles get their own line. */
+@media (max-width: 719.98px) {
+    .requirement-options .mat-button-toggle {
+        width: 100%;
+        margin-left: 0 !important;
+
+        .mat-button-toggle-button,
+        .mat-button-toggle-label-content {
+            justify-content: flex-start !important;
+            text-align: left;
+        }
+    }
+}
+
+@media (max-width: 599.98px) {
+    [class$='-panel__status'],
+    [class*='-panel__status '] {
+        align-self: flex-start;
+    }
+
+    .documents-panel__header.documents-panel__header.documents-panel__header {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    /* Date choices (today, last 7 days...) wrap instead of running off the screen. */
+    .mat-button-toggle-group.date-presets {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 100%;
+
+        .mat-button-toggle {
+            flex: 1 1 auto;
+            border-left: 0;
+        }
+    }
+}

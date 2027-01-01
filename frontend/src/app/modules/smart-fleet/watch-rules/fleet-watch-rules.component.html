@@ -1103,7 +1103,7 @@
                 </div>
 
                 <div class="fleet-table-region" *ngIf="rules().length">
-                    <table class="w-full text-left">
+                    <table class="phone-cards w-full text-left">
                         <thead>
                             <tr class="border-b border-zinc-200/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                                 <th scope="col" class="px-5 py-3">{{ 'smartFleet.rules.check' | transloco }}</th>
@@ -1126,7 +1126,7 @@
                                 }"
                                 (click)="openDetail(rule)"
                             >
-                                <td class="px-5 py-3">
+                                <td data-phone="title" class="px-5 py-3">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="font-semibold text-zinc-900 dark:text-white">{{
                                             'smartFleet.checkType.' + rule.checkType | transloco
@@ -1158,7 +1158,7 @@
                                         >
                                     </div>
                                 </td>
-                                <td class="px-5 py-3">
+                                <td [attr.data-label]="'smartFleet.rules.scope' | transloco" class="px-5 py-3">
                                     <a
                                         class="text-xs font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-900 dark:text-zinc-100 dark:decoration-zinc-700 dark:hover:decoration-zinc-100"
                                         [routerLink]="['/smart-fleet/watch-rules']"
@@ -1167,20 +1167,20 @@
                                         >{{ scopeLabel(rule) }}</a
                                     >
                                 </td>
-                                <td class="px-5 py-3 text-xs text-zinc-600 dark:text-zinc-300">
+                                <td [attr.data-label]="'smartFleet.rules.frequency' | transloco" class="px-5 py-3 text-xs text-zinc-600 dark:text-zinc-300">
                                     {{ frequencyLabel(rule) }}
                                 </td>
-                                <td class="px-5 py-3">
+                                <td [attr.data-label]="'smartFleet.rules.channels' | transloco" class="px-5 py-3">
                                     <span
                                         *ngFor="let channel of rule.channels"
                                         class="mr-1 inline-flex rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                         >{{ 'smartFleet.channel.' + channel | transloco }}</span
                                     >
                                 </td>
-                                <td class="px-5 py-3 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                                <td [attr.data-label]="'smartFleet.rules.lastTriggered' | transloco" class="px-5 py-3 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                                     {{ rule.lastTriggeredAt ? (rule.lastTriggeredAt | date: 'short') : '—' }}
                                 </td>
-                                <td class="px-5 py-3">
+                                <td data-phone="actions" class="px-5 py-3">
                                     <div class="flex items-center justify-end gap-1">
                                         <button
                                             type="button"

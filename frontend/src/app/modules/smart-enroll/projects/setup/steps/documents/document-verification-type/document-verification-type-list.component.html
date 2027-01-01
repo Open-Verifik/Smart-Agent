@@ -83,7 +83,7 @@
                 [formGroup]="g"
             >
                 <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="flex min-w-0 flex-1 flex-col gap-2">
+                    <div class="flex min-w-0 flex-1 flex-col gap-2 max-sm:basis-full">
                         <button
                             type="button"
                             class="flex w-full items-start gap-2 rounded-lg text-left"
@@ -163,7 +163,7 @@
                         <mat-form-field
                             appearance="outline"
                             subscriptSizing="dynamic"
-                            class="min-w-[16rem] max-w-md"
+                            class="max-sm:w-full sm:min-w-[16rem] sm:max-w-md"
                             (click)="$event.stopPropagation()"
                         >
                             <mat-label>
