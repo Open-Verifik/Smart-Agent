@@ -8,7 +8,9 @@
     <!-- Welcome / Hero -->
     <div class="home-welcome mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-            @if (seasonalTheme.isHolidaySeason()) {
+            @if (seasonalTheme.isNewYear()) {
+                <verifik-new-year-greeting />
+            } @else if (seasonalTheme.isHolidaySeason()) {
                 <div class="home-holiday-chip mb-2.5">
                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">ac_unit</mat-icon>
                     <span>{{ 'seasonal.holidayBadge' | transloco }}</span>
