@@ -1,6 +1,8 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -43,6 +45,7 @@ import type {
 } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import { AccessSignInDesignComponent } from '../setup/access-sign-in-design.component';
+import { FollowWindowDirective } from 'app/modules/smart-enroll/projects/setup/preview/follow-window.directive';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
 import {
     SmartAccessDeveloperKitComponent,
@@ -120,6 +123,7 @@ interface LoginPreview {
         AccessSignInDesignComponent,
         AccessSharedPeopleComponent,
         AccessSignInPreviewComponent,
+        FollowWindowDirective,
         ProjectFlowOtpEmailEditorComponent,
         SmartAccessDeveloperKitComponent,
         SmartAccessWebhookConnectComponent,
@@ -135,6 +139,8 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     private _transloco = inject(TranslocoService);
     private _snack = inject(MatSnackBar);
     private _fb = inject(FormBuilder);
+    /** From the theme's `xl` on there is room for a column beside the page. */
+    private _wideWindow = toSignal(inject(BreakpointObserver).observe('(min-width: 1440px)'));
 
     private _paramSub?: Subscription;
     private _fragmentSub?: Subscription;
@@ -185,6 +191,13 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     sandboxModeBusy = signal(false);
     activeTab = signal<SmartAccessDetailTab>('overview');
     copiedKey = signal<string | null>(null);
+
+    hasRoomBeside = computed(() => !!this._wideWindow()?.matches);
+    /** The same on every tab, so the page doesn't move when the tab changes. */
+    pageWidth = computed(() => (this.hasRoomBeside() ? 'max-w-[1424px]' : 'max-w-5xl'));
+    showsSidePreview = computed(
+        () => this.hasRoomBeside() && !!this.previewForm() && ['overview', 'auth'].includes(this.activeTab())
+    );
     private _copyTimer: ReturnType<typeof setTimeout> | null = null;
 
     oidcTestCallbackNotice = signal<'added' | 'exists' | null>(null);
