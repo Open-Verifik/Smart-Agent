@@ -10099,6 +10099,7 @@
             "apiRequestParams": "Paramètres",
             "apiRequestParamsFromAsset": "(depuis chaque véhicule)",
             "apiRequestShared": "Même API que {{checks}} - une requête couvre les deux.",
+            "requiresApproval": "Cette vérification nécessite un forfait payant et l'approbation de Verifik. Vous pouvez enregistrer la règle, mais elle ne donnera aucun résultat tant que votre compte n'y aura pas accès.",
             "conditionTitle": "Ce que nous surveillons",
             "conditionWatches": "Observe",
             "conditionOkStatus": "Statut OK",
