@@ -1,0 +1,137 @@
+:host {
+    --mode-live: #047857;
+    --mode-test: #92400e;
+    --mode-text: #0f172a;
+    --mode-muted: #475569;
+    --mode-line: #cbd5e1;
+    --mode-well: #f8fafc;
+
+    display: block;
+}
+
+:host-context(.dark) {
+    --mode-live: #8ff0cc;
+    --mode-test: #fbbf24;
+    --mode-text: #f1f5f9;
+    --mode-muted: #cbd5e1;
+    --mode-line: #334155;
+    --mode-well: #16203a;
+}
+
+.account-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    color: var(--mode-text);
+}
+
+.account-mode__title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+}
+
+.account-mode__text {
+    display: block;
+    margin: 0;
+    color: var(--mode-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.account-mode__options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.account-mode__option {
+    --mode-color: var(--mode-live);
+
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 2px solid var(--mode-line);
+    border-radius: 14px;
+    background: var(--mode-well);
+    cursor: pointer;
+
+    input {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        margin: 1px 0 0;
+        accent-color: var(--mode-color);
+    }
+}
+
+.account-mode__option--sandbox {
+    --mode-color: var(--mode-test);
+}
+
+.account-mode__option--selected {
+    border-color: var(--mode-color);
+}
+
+.account-mode__option--disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.account-mode__option:has(input:focus-visible) {
+    outline: 2px solid var(--mode-color);
+    outline-offset: 2px;
+}
+
+.account-mode__name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+    color: var(--mode-color);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+
+    mat-icon {
+        width: 18px;
+        min-width: 18px;
+        height: 18px;
+        min-height: 18px;
+        color: inherit;
+        font-size: 18px;
+        line-height: 18px;
+    }
+}
+
+.account-mode__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.account-mode__actions {
+    display: flex;
+    gap: 10px;
+
+    button {
+        flex: 1;
+        min-height: 46px;
+        padding: 8px 12px;
+        border: 1px solid var(--mode-line);
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .account-mode__confirm {
+        flex: 1.6;
+        border-color: transparent;
+        background: linear-gradient(90deg, #2563eb, #4f46e5);
+        color: #fff;
+    }
+}

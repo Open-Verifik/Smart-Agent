@@ -9,13 +9,13 @@
 } @else {
     <!-- Agent Wallet Card -->
     <button
-        class="flex min-w-0 items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1 sm:py-1.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer hover:shadow-md transition-all group"
+        class="flex min-w-0 max-w-full items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1 sm:py-1.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer hover:shadow-md transition-all group"
         [matMenuTriggerFor]="userActions"
         (menuOpened)="onMenuOpened()"
     >
         <!-- Wallet/User Icon -->
         <div
-            class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors"
+            class="max-[399px]:hidden w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-colors"
         >
             <mat-icon
                 class="text-indigo-600 dark:text-indigo-400 !w-5 !h-5 !text-[20px]"
@@ -25,14 +25,14 @@
 
         <!-- Text Info -->
         <div class="flex min-w-0 flex-col items-start sm:min-w-[100px]">
-            <span class="max-w-[110px] truncate text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight sm:max-w-none">
+            <span class="w-full max-w-[110px] truncate text-left text-xs font-bold text-slate-800 dark:text-slate-200 leading-tight sm:max-w-none">
                 {{ user.name || 'User' }}
             </span>
             <div class="flex items-center gap-1.5 leading-none mt-0.5">
                 <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">{{
                     totalCredits | number: '1.2-4'
                 }}</span>
-                <span class="text-[9px] font-bold text-slate-400 mt-[1px]">{{
+                <span class="text-[9px] font-bold text-slate-400 mt-[1px] max-[399px]:hidden">{{
                     'userMenu.creditsLabel' | transloco
                 }}</span>
 
@@ -263,6 +263,15 @@
                 </button>
             </section>
         }
+
+        <!-- Language: the header has no room for it on phones -->
+        <section
+            class="account-menu__language sm:!hidden"
+            (click)="$event.stopPropagation()"
+        >
+            <span class="account-menu__section-label">{{ 'userMenu.language' | transloco }}</span>
+            <languages [showName]="true"></languages>
+        </section>
 
         <!-- Compact Appearance Controls (Scheme + Quick Layouts + Full Drawer trigger) -->
         @if (fuseConfig(); as cfg) {
