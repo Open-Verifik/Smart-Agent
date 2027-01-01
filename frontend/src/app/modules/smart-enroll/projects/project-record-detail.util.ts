@@ -1,3 +1,4 @@
+import type { LivenessVerdict } from 'app/core/utils/liveness-verdict.util';
 import type { BackgroundCheckSummary } from './background-check.util';
 import type { StepState } from './app-registration-record.utils';
 import type { AppRegistrationDetail, ManualReviewLogEntry } from './smart-enroll-projects.types';
@@ -123,7 +124,7 @@ export interface RecordChecklistInputs {
     /** `null` when the background check doesn't apply. */
     backgroundState: StepState | null;
     background: BackgroundCheckSummary | null;
-    livenessPercent: number | null;
+    liveness: LivenessVerdict | null;
     comparePercent: number | null;
     humanIdIssued: boolean;
     hasHumanIdFlow: boolean;
@@ -158,12 +159,12 @@ export function buildRecordChecklist(
         bioTone = 'review';
     }
 
-    // The score next to the row has to be the one that decided it.
+    // The detail next to the row has to be the one that decided it.
     let bioDetail: RecordChecklistItem['detail'];
     if (compareFailed && inputs.comparePercent !== null) {
         bioDetail = { key: `${CHECKLIST_KEY}.faceMatchScore`, params: { score: inputs.comparePercent } };
-    } else if (inputs.livenessPercent !== null && inputs.livenessPercent > 0 && inputs.compareState !== 'warn') {
-        bioDetail = { key: `${CHECKLIST_KEY}.livenessScore`, params: { score: inputs.livenessPercent } };
+    } else if (inputs.liveness !== null && inputs.compareState !== 'warn') {
+        bioDetail = { key: `${CHECKLIST_KEY}.${inputs.liveness === 'passed' ? 'livenessPassed' : 'livenessFailed'}` };
     }
 
     const items: RecordChecklistItem[] = [

@@ -487,7 +487,7 @@
 
                                 <!-- Center: Monochrome Biometric Telemetry Readout -->
                                 <div class="flex flex-row items-center justify-center gap-2.5 md:flex-col md:px-2">
-                                    @let livePct = livenessDisplayPercent();
+                                    @let live = liveness();
                                     @let cmpPct = compareScore();
                                     @let cmpSt = compareStatus();
                                     @if (cmpSt === 'passed' || cmpSt === 'failed') {
@@ -517,8 +517,8 @@
                                             </span>
                                         </button>
                                     }
-                                    @if (livePct > 0) {
-                                        @let livePassed = livePct >= (livenessMinScorePercent() ?? 65);
+                                    @if (live) {
+                                        @let livePassed = live === 'passed';
                                         <button
                                             type="button"
                                             (click)="selectTab('biometrics')"
@@ -541,7 +541,7 @@
                                                 class="mt-0.5 text-lg font-semibold leading-tight tabular-nums"
                                                 [ngClass]="!livePassed ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-900 dark:text-white'"
                                             >
-                                                {{ livePct }}%
+                                                {{ livenessVerdictKeys[live] | transloco }}
                                             </span>
                                         </button>
                                     }
@@ -1434,7 +1434,6 @@
                             }
 
                             @for (fb of failedBiometricAttempts(); track $index) {
-                                @let minLivFailed = livenessThresholdPercent();
                                 <div
                                     class="record-detail-panel mb-6"
                                     [ngClass]="
@@ -1553,49 +1552,6 @@
                                                     }}</span>
                                                 </button>
                                             </div>
-
-                                            @if (fb.scorePercent != null) {
-                                                <div>
-                                                    <div class="flex items-center justify-between gap-2 text-sm">
-                                                        <span class="text-stone-600 dark:text-stone-400">{{
-                                                            'smartEnrollProjects.recordDetail.livenessScore' | transloco
-                                                        }}</span>
-                                                        <span class="font-semibold tabular-nums text-stone-900 dark:text-white"
-                                                            >{{ fb.scorePercent }}%</span
-                                                        >
-                                                    </div>
-                                                    <div class="record-progress-track mt-2">
-                                                        <div
-                                                            class="record-progress-fill bg-red-500"
-                                                            [style.width.%]="fb.scorePercent"
-                                                        ></div>
-                                                    </div>
-                                                    @if (fb.scoreBand) {
-                                                        <p class="mt-2 text-xs text-stone-600 dark:text-stone-400">
-                                                            {{
-                                                                'smartEnrollProjects.recordDetail.livenessBand.' + fb.scoreBand
-                                                                    | transloco
-                                                            }}
-                                                        </p>
-                                                    }
-                                                    @if (minLivFailed != null) {
-                                                        <div class="mt-4 flex items-center justify-between gap-2 text-sm">
-                                                            <span class="text-stone-600 dark:text-stone-400">{{
-                                                                'smartEnrollProjects.recordDetail.livenessMinimum' | transloco
-                                                            }}</span>
-                                                            <span class="font-semibold tabular-nums text-stone-900 dark:text-white"
-                                                                >{{ minLivFailed }}%</span
-                                                            >
-                                                        </div>
-                                                        <div class="record-progress-track mt-2">
-                                                            <div
-                                                                class="record-progress-fill bg-stone-400 dark:bg-stone-500"
-                                                                [style.width.%]="minLivFailed"
-                                                            ></div>
-                                                        </div>
-                                                    }
-                                                </div>
-                                            }
                                         </div>
                                     </div>
                                 </div>
@@ -1634,45 +1590,20 @@
                                             </div>
                                         }
                                         <div class="min-w-0 flex-1 space-y-4">
-                                            @if ($any(r.biometricValidation)['livenessScore'] != null) {
-                                                @let minLiv = livenessMinScorePercent();
-                                                <div>
-                                                    <div class="flex items-center justify-between gap-2 text-sm">
-                                                        <span class="text-stone-600 dark:text-stone-400">{{
-                                                            'smartEnrollProjects.recordDetail.livenessScore' | transloco
-                                                        }}</span>
-                                                        <span class="font-semibold tabular-nums text-stone-900 dark:text-white">{{
-                                                            livenessDisplayPercent()
-                                                        }}%</span>
-                                                    </div>
-                                                    <div class="record-progress-track mt-2">
-                                                        <div
-                                                            class="record-progress-fill"
-                                                            [ngClass]="
-                                                                r.biometricValidation?.status === 'failed' ||
-                                                                (minLiv != null && livenessDisplayPercent() < minLiv)
-                                                                    ? 'bg-rose-600'
-                                                                    : 'bg-zinc-900 dark:bg-zinc-100'
-                                                            "
-                                                            [style.width.%]="livenessDisplayPercent()"
-                                                        ></div>
-                                                    </div>
-                                                    @if (minLiv != null) {
-                                                        <div class="mt-4 flex items-center justify-between gap-2 text-sm">
-                                                            <span class="text-stone-600 dark:text-stone-400">{{
-                                                                'smartEnrollProjects.recordDetail.livenessMinimum' | transloco
-                                                            }}</span>
-                                                            <span class="font-semibold tabular-nums text-stone-900 dark:text-white"
-                                                                >{{ minLiv }}%</span
-                                                            >
-                                                        </div>
-                                                        <div class="record-progress-track mt-2">
-                                                            <div
-                                                                class="record-progress-fill bg-stone-400 dark:bg-stone-500"
-                                                                [style.width.%]="minLiv"
-                                                            ></div>
-                                                        </div>
-                                                    }
+                                            @if (liveness(); as live) {
+                                                <div class="flex items-center justify-between gap-2 text-sm">
+                                                    <span class="text-stone-600 dark:text-stone-400">{{
+                                                        'smartEnrollProjects.recordDetail.livenessScore' | transloco
+                                                    }}</span>
+                                                    <span
+                                                        class="font-semibold"
+                                                        [ngClass]="
+                                                            live === 'failed'
+                                                                ? 'text-rose-600 dark:text-rose-400'
+                                                                : 'text-emerald-700 dark:text-emerald-400'
+                                                        "
+                                                        >{{ livenessVerdictKeys[live] | transloco }}</span
+                                                    >
                                                 </div>
                                             }
                                         </div>
@@ -2872,13 +2803,10 @@
                                 }
                             </div>
                         }
-                        @if (livenessDisplayPercent() > 0) {
+                        @if (liveness(); as live) {
                             <div class="enrollment-resume__metric">
                                 <span>{{ 'smartEnrollProjects.records.livenessLabel' | transloco }}</span>
-                                <strong>{{ livenessDisplayPercent() }}%</strong>
-                                @if (livenessMinScorePercent() != null) {
-                                    <small>min {{ livenessMinScorePercent() }}%</small>
-                                }
+                                <strong>{{ livenessVerdictKeys[live] | transloco }}</strong>
                             </div>
                         }
                     </div>

@@ -21,6 +21,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import QRCode from 'qrcode';
 import { Subject, takeUntil } from 'rxjs';
 
+import { LIVENESS_VERDICT_KEYS, livenessVerdict } from 'app/core/utils/liveness-verdict.util';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { SmartLinkSessionDeleteDialogComponent } from '../dialogs/smart-link-session-delete-dialog.component';
 import { SmartLinkSessionEditDialogComponent } from '../dialogs/smart-link-session-edit-dialog.component';
@@ -69,6 +70,9 @@ type DossierStepId = 'overview' | 'timeline' | 'identity' | 'verification' | 'di
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SmartLinkSessionDetailComponent implements OnInit, OnDestroy {
+    readonly livenessVerdict = livenessVerdict;
+    readonly livenessVerdictKeys = LIVENESS_VERDICT_KEYS;
+
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _service = inject(SmartLinksService);

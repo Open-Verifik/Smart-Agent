@@ -764,8 +764,12 @@
                                                                 <dt class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                                                     {{ t('smartLinks.sessionDetail.livenessScoreLabel') }}
                                                                 </dt>
-                                                                <dd class="mt-1 text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
-                                                                    {{ bio.livenessScore ?? '-' }}%
+                                                                @let live = livenessVerdict(bio);
+                                                                <dd
+                                                                    class="mt-1 text-sm font-semibold"
+                                                                    [ngClass]="live === 'failed' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'"
+                                                                >
+                                                                    {{ live ? t(livenessVerdictKeys[live]) : '-' }}
                                                                 </dd>
                                                             </div>
                                                         }
@@ -819,8 +823,12 @@
                                                                     <dt class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                                                                         {{ t('smartLinks.sessionDetail.livenessScoreLabel') }}
                                                                     </dt>
-                                                                    <dd class="mt-1 text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
-                                                                        {{ bio.livenessScore ?? '-' }}%
+                                                                    @let live = livenessVerdict(bio);
+                                                                    <dd
+                                                                        class="mt-1 text-sm font-semibold"
+                                                                        [ngClass]="live === 'failed' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-300'"
+                                                                    >
+                                                                        {{ live ? t(livenessVerdictKeys[live]) : '-' }}
                                                                     </dd>
                                                                 </div>
                                                             }

@@ -823,12 +823,12 @@
                                                                 {{ item.checks.progressPercent }}%
                                                             </span>
                                                         </div>
-                                                        @if (item.checks.livenessPercent !== null || item.checks.comparePercent !== null) {
+                                                        @if (item.checks.liveness || item.checks.comparePercent !== null) {
                                                             <div class="flex items-center gap-2 text-[11px] tabular-nums text-stone-500 dark:text-stone-400">
-                                                                @if (item.checks.livenessPercent !== null) {
+                                                                @if (item.checks.liveness) {
                                                                     <span>
                                                                         {{ 'smartEnrollProjects.records.livenessShort' | transloco }}
-                                                                        <strong class="font-semibold text-stone-700 dark:text-stone-200">{{ item.checks.livenessPercent }}%</strong>
+                                                                        <strong class="font-semibold text-stone-700 dark:text-stone-200">{{ livenessVerdictKeys[item.checks.liveness] | transloco }}</strong>
                                                                     </span>
                                                                 }
                                                                 @if (item.checks.comparePercent !== null) {
@@ -1355,28 +1355,17 @@
                         }
 
                         <!-- Biometric Scores -->
-                        @if (sel.checks.livenessPercent !== null || sel.checks.comparePercent !== null) {
+                        @if (sel.checks.liveness || sel.checks.comparePercent !== null) {
                             <div class="mt-3.5 grid grid-cols-2 gap-2.5 rounded-xl bg-stone-50/90 p-3 dark:bg-gray-950/70">
-                                @if (sel.checks.livenessPercent !== null) {
+                                @if (sel.checks.liveness; as live) {
                                     <div>
                                         <div class="flex items-center justify-between text-[11px]">
                                             <span class="font-medium text-stone-500 dark:text-stone-400">
                                                 {{ 'smartEnrollProjects.records.livenessLabel' | transloco }}
                                             </span>
                                             <span class="font-bold tabular-nums text-stone-900 dark:text-white">
-                                                {{ sel.checks.livenessPercent }}%
+                                                {{ livenessVerdictKeys[live] | transloco }}
                                             </span>
-                                        </div>
-                                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                                            <div
-                                                class="h-full rounded-full"
-                                                [style.width.%]="sel.checks.livenessPercent"
-                                                [ngClass]="
-                                                    sel.checks.livenessPercent >= 65
-                                                        ? 'bg-zinc-900 dark:bg-zinc-100'
-                                                        : 'bg-rose-500'
-                                                "
-                                            ></div>
                                         </div>
                                     </div>
                                 }

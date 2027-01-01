@@ -30,7 +30,7 @@ describe('project-record-detail.util', () => {
         nameState: 'ok',
         backgroundState: null,
         background: null,
-        livenessPercent: 78,
+        liveness: 'passed',
         comparePercent: 91,
         humanIdIssued: true,
         hasHumanIdFlow: true,

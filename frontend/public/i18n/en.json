@@ -2656,7 +2656,7 @@
                 },
                 "test_liveness_demo": {
                     "description": "Perform a document liveness or selfie face liveness check to verify the presence of a real human.",
-                    "requirement": "Go to Smart Enroll demos, run the Liveness check demo, upload a photo/video selfie, and check the liveness confidence score."
+                    "requirement": "Go to Smart Enroll demos, run the Liveness check demo, upload a photo/video selfie, and see if it passes."
                 },
                 "test_humanauthn_creation": {
                     "description": "Bind identity data and face biometrics to an encrypted decentralized HumanID proof.",
@@ -6103,8 +6103,7 @@
             "livenessPassed": "Passed",
             "livenessFailed": "Failed",
             "ocr": "Extracted data",
-            "livenessScore": "Liveness score",
-            "livenessMinimum": "Liveness minimum",
+            "livenessScore": "Liveness",
             "livenessSelfie": "Enrollment selfie",
             "compareScore": "Similarity score",
             "compareMinimum": "Minimum required",
@@ -6164,10 +6163,6 @@
                 "reverify_document_mismatch": "The document sent for re-verification does not match the one on file.",
                 "document_type_mismatch": "The photo shows another document, not the one that was chosen."
             },
-            "livenessBand": {
-                "nearMiss": "Just below the bar — a live person whose capture was slightly off, worth a retry.",
-                "farMiss": "Far below the bar — this is what a printed photo or a screen scores."
-            },
             "livenessAttemptsUsed": "{{used}} of {{limit}} attempts used",
             "livenessAttemptsRemaining": "{{remaining}} still available when this record was last touched.",
             "livenessAttemptsExhausted": "Every configured attempt was spent.",
@@ -6181,12 +6176,12 @@
             "biometricFailedHint": "This biometric capture did not pass.",
             "captureRequirements": {
                 "title": "Why a capture fails",
-                "subtitle": "The liveness engine rejects a frame that breaks any of the rules below before it ever scores it. That is why a capture can fail without producing a score.",
+                "subtitle": "The liveness engine rejects a frame that breaks any of the rules below before it ever judges it. That is why a capture can fail without the person being judged as live or not.",
                 "tooltip": "Why did this fail?",
                 "explainLink": "Why did this fail?",
                 "diagnosisTitle": "This attempt reported",
-                "scoreLine": "Scored {{score}}% against a required minimum of {{threshold}}%. The frame was usable, so this is a genuine rejection rather than a capture problem.",
-                "qualityNote": "The frame was rejected before scoring, so no liveness score was produced. The user can fix this by recapturing.",
+                "livenessFailedNote": "The frame was usable and the person wasn’t taken as live. This is a genuine rejection rather than a capture problem.",
+                "qualityNote": "The frame was rejected before the check, so the person wasn’t judged as live or not. The user can fix this by recapturing.",
                 "requirementsTitle": "Capture requirements",
                 "requirement": {
                     "singleFace": "Exactly one face, fully visible inside the frame. Small faces in the background are ignored.",
@@ -6280,7 +6275,7 @@
                 "face_too_close": "Face was too close to the camera",
                 "face_too_far": "Face was too far from the camera",
                 "liveness_error": "Liveness check could not be completed",
-                "liveness_failed": "Liveness score below the required minimum",
+                "liveness_failed": "The person wasn’t taken as live",
                 "multiple_faces_detected": "More than one face in the frame",
                 "no_face_detected": "No face detected in the capture",
                 "poor_lighting": "Poor lighting conditions"
@@ -6365,7 +6360,7 @@
                 "faceCompareFailed": "Face comparison below threshold (score {{score}}%, required {{threshold}}%).",
                 "compareNoDocumentFace": "The face comparison never ran: no portrait could be read from the document scan.",
                 "compareNotRun": "The face comparison never ran, even though both the document and the selfie are on file.",
-                "livenessFailed": "Liveness below threshold (score {{score}}%, required {{threshold}}%).",
+                "livenessFailed": "Liveness not passed.",
                 "namesMismatch": "Name match is low ({{score}}%; minimum typically 80%).",
                 "documentUnverified": "Document status: {{status}}.",
                 "documentCategoryUnknown": "Document category could not be determined.",
@@ -6523,7 +6518,8 @@
                 "names": "Names",
                 "namesMismatch": "Don't match",
                 "faceMatchScore": "Face match {{score}}%",
-                "livenessScore": "Liveness {{score}}%",
+                "livenessPassed": "Liveness passed",
+                "livenessFailed": "Liveness not passed",
                 "humanIdFaceMismatch": "Issued, face didn't match",
                 "background": "Background check",
                 "humanIdNotIssued": "Not issued"
@@ -6705,7 +6701,7 @@
             "reviewDeclinedToast": "Enrollment declined and saved to audit log",
             "signal": {
                 "faceMismatch": "Face mismatch",
-                "lowLiveness": "Low liveness",
+                "lowLiveness": "Liveness not passed",
                 "docIssue": "Document issue",
                 "nameMismatch": "Names don't match",
                 "backgroundHit": "Background hit",
@@ -6794,7 +6790,7 @@
             "reason": {
                 "listHit": "Possible match by name on an international list",
                 "backgroundRecordsFound": "The background check found records",
-                "livenessFailed": "Real person check {{score}}%, needs {{threshold}}%",
+                "livenessFailed": "The real person check didn’t pass",
                 "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
                 "typedNameMismatch": "The name on the form belongs to someone else",
                 "nameDiffers": "The name on the form isn’t the same as on the ID",
@@ -12476,9 +12472,8 @@
             "msgBelowSkip": "Face similarity is below compare_min_score, so liveness was not executed.",
             "msgBelowMatch": "Face similarity is below the compare threshold.",
             "msgLivenessSkipped": "Liveness step was skipped.",
-            "msgLivenessLow": "Probe liveness score is below the configured minimum.",
+            "msgLivenessLow": "The probe didn’t pass the liveness check.",
             "similarityMin": "Similarity (min {{score}})",
-            "livenessMin": "Liveness (min {{score}})",
             "pass": "PASS",
             "fail": "FAIL",
             "skipped": "SKIPPED",
@@ -12596,7 +12591,6 @@
             "errorResultTitle": "Liveness Check Failed",
             "defaultPass": "The subject passed Verifik liveness verification.",
             "defaultFail": "The image did not pass anti-spoofing checks.",
-            "confidence": "Confidence",
             "verdict": "Verdict",
             "cost": "Cost",
             "pass": "PASS",
@@ -13325,7 +13319,6 @@
             "status": "Status",
             "passed": "Passed",
             "failed": "Failed",
-            "livenessScore": "Liveness score",
             "minScore": "Min score",
             "searchMode": "Search mode",
             "os": "OS",
@@ -13370,7 +13363,6 @@
             "os": "OS",
             "created": "Created",
             "updated": "Updated",
-            "score": "Score",
             "passedField": "Passed"
         }
     },
@@ -15863,7 +15855,7 @@
             "confirmationCodeLabel": "Confirmation Code",
             "jwtProofTitle": "Signed Proof Token (JWT)",
             "pendingIdentity": "Identity proof will populate once the user finishes verification.",
-            "livenessScoreLabel": "Liveness Score",
+            "livenessScoreLabel": "Liveness",
             "documentStatusLabel": "Document Status",
             "noVerificationYet": "No linked biometric or document verification records yet.",
             "noDispatches": "No email, SMS, or WhatsApp dispatches have been sent for this link.",
@@ -15996,7 +15988,7 @@
                 "expiresAt": "Expires at",
                 "outcomeType": "Outcome",
                 "confirmationCode": "Confirmation code",
-                "livenessScore": "Liveness score",
+                "livenessScore": "Liveness",
                 "compareScore": "Match score",
                 "code": "Reason",
                 "changedFields": "Updated fields",
@@ -16327,7 +16319,7 @@
             "faceCompareFailed": "Face match {{score}}%, needs {{threshold}}%",
             "compareNoDocumentFace": "No portrait on the document",
             "compareNotRun": "Face comparison never ran",
-            "livenessFailed": "Liveness {{score}}%, needs {{threshold}}%",
+            "livenessFailed": "Liveness not passed",
             "namesMismatch": "Name match only {{score}}%",
             "documentUnverified": "Document needs a check",
             "documentCategoryUnknown": "Unknown kind of document",
