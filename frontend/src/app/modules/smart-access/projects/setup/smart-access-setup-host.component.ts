@@ -68,6 +68,7 @@ import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { PhoneStepsComponent } from 'app/shared/phone-steps/phone-steps.component';
 import { doorPalette } from './preview/door-palette.util';
 import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
+import { FollowWindowDirective } from 'app/modules/smart-enroll/projects/setup/preview/follow-window.directive';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
 import {
     SmartAccessLeaveDialogComponent,
@@ -206,6 +207,7 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         SetupUserInterfaceComponent,
         AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
+        FollowWindowDirective,
     ],
     templateUrl: './smart-access-setup-host.component.html',
     styleUrls: ['./smart-access-setup-host.component.scss'],
