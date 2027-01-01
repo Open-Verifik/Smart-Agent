@@ -2399,6 +2399,7 @@
                 "rewardLocked": "크레딧이나 유료 플랜을 구매하면 잔액에 추가됩니다",
                 "rewardPending": "승인 대기 중",
                 "rewardActive": "잔액에 반영됨",
+                "rewardExpiry": "사용하지 않은 보상은 잔액에 추가되고 15일 후에 만료됩니다",
                 "showFewer": "퀘스트 간단히 보기",
                 "needsStorage": "저장된 얼굴을 사용하는 데모이므로 얼굴 저장 기능(GB당 월 $10)이 필요합니다.",
                 "turnOnStorage": "켜기"
@@ -9006,7 +9007,7 @@
         "availableCredits": "사용 가능한 크레딧",
         "pendingWelcome": {
             "title": "{{amount}} 무료 크레딧이 잠겨 있음",
-            "body": "크레딧이나 유료 플랜을 구매하면 모두 사용할 수 있습니다. 신원 인증으로는 환영 크레딧만 사용할 수 있으며, 퀘스트 보상은 포함되지 않습니다."
+            "body": "크레딧이나 유료 플랜을 구매하면 모두 사용할 수 있습니다. 신원 인증으로는 환영 크레딧만 사용할 수 있으며, 퀘스트 보상은 포함되지 않습니다. 이 무료 크레딧은 잔액에 추가되고 15일 후에 만료됩니다."
         },
         "purchaseCredits": "크레딧 구매",
         "addCard": "카드 추가",
@@ -9169,7 +9170,7 @@
             "subtitle": "SmartCheck, SmartEnroll, API 요청 및 신원 확인 플로우에서 크레딧을 사용할 수 있습니다."
         },
         "breadcrumbBilling": "결제",
-        "validityBadge": "12개월간 유효"
+        "validityBadge": "구매한 크레딧은 12개월간 유효"
     },
     "paymentReturn": {
         "title": "결제 상태",

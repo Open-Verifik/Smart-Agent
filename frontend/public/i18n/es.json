@@ -2702,6 +2702,7 @@
                 "rewardLocked": "Pasa a tu saldo cuando compras créditos o un plan de pago",
                 "rewardPending": "Pendiente de aprobación",
                 "rewardActive": "Añadido a tu saldo",
+                "rewardExpiry": "Las recompensas que no uses vencen 15 días después de llegar a tu saldo",
                 "showFewer": "Mostrar menos misiones",
                 "needsStorage": "Necesita el almacenamiento de rostros ($10 por GB al mes), porque esta demo trabaja con rostros guardados.",
                 "turnOnStorage": "Activarlo"
@@ -9337,7 +9338,7 @@
         "availableCredits": "Créditos disponibles",
         "pendingWelcome": {
             "title": "{{amount}} créditos gratis bloqueados",
-            "body": "Compra créditos o un plan de pago para desbloquearlos todos. Verificar tu identidad desbloquea solo tus créditos de bienvenida, no las recompensas de tus misiones."
+            "body": "Compra créditos o un plan de pago para desbloquearlos todos. Verificar tu identidad desbloquea solo tus créditos de bienvenida, no las recompensas de tus misiones. Estos créditos gratis vencen 15 días después de llegar a tu saldo."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Agregar Tarjeta",
@@ -9500,7 +9501,7 @@
             }
         },
         "breadcrumbBilling": "Facturación",
-        "validityBadge": "Válidos por 12 meses"
+        "validityBadge": "Los créditos que compras duran 12 meses"
     },
     "paymentReturn": {
         "title": "Estado del pago",
