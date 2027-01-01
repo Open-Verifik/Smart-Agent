@@ -6644,6 +6644,7 @@
                 "faceMismatch": "Face mismatch",
                 "lowLiveness": "Low liveness",
                 "docIssue": "Document issue",
+                "nameMismatch": "Names don't match",
                 "backgroundHit": "Background hit",
                 "manualReview": "Manual review",
                 "redFlags": "{{count}} flag(s)"

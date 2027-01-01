@@ -6334,6 +6334,7 @@
                 "faceMismatch": "顔不一致",
                 "lowLiveness": "ライブネス低下",
                 "docIssue": "書類アラート",
+                "nameMismatch": "氏名不一致",
                 "backgroundHit": "背景チェック検出",
                 "manualReview": "手動レビュー",
                 "redFlags": "{{count}} 件のフラグ"

@@ -55,109 +55,127 @@ describe('project-records.util', () => {
         });
     });
 
-    it('computes 4-stage KYC verification checks and biometric/compare scores across statuses', () => {
-        const completedRow: AppRegistrationRow = {
+    /** A sign-up that passed every check, as the list gets it. */
+    const passedRow = (extra: Partial<AppRegistrationRow> = {}): AppRegistrationRow =>
+        ({
             _id: '1',
             status: 'COMPLETED',
             currentStep: 'end',
+            email: 'camila@demo.verifik.co',
             emailValidation: { email: 'camila@demo.verifik.co', status: 'validated' },
+            projectFlow: { signUpForm: { emailGateway: 'mailgun', phoneGateway: 'sms' } },
+            informationValidation: { fullName: 'Camila Vargas' },
+            documentValidation: { _id: 'doc_1', status: 'ACTIVE', documentType: 'CC', OCRExtraction: { 'Full Name': 'CAMILA VARGAS' } },
+            documentFace: 'face_1',
+            face: { base64: 'x' },
             biometricValidation: { status: 'validated', livenessScore: 0.94 },
-            compareFaceVerification: { status: 'validated', result: { score: 0.89, passed: true } },
+            compareFaceVerification: { status: 'success', result: { score: 0.89, passed: true } },
             zelfKey: { issued: true, recordId: 'zk_123' },
-        };
-        const completedSummary = computeVerificationChecks(completedRow);
-        expect(completedSummary.progressPercent).toBe(100);
-        expect(completedSummary.livenessPercent).toBe(94);
-        expect(completedSummary.comparePercent).toBe(89);
-        expect(completedSummary.humanIdIssued).toBe(true);
-        expect(completedSummary.stages.map((s) => s.state)).toEqual(['passed', 'passed', 'passed', 'passed']);
+            ...extra,
+        }) as AppRegistrationRow;
+    const bar = (row: AppRegistrationRow) => computeVerificationChecks(row).stages.map((s) => s.state);
+    const panel = (row: AppRegistrationRow) =>
+        Object.fromEntries(
+            computeVerificationChecks(row).checks.map((s) => [s.key, s.stateKey.split('.').pop()])
+        );
 
-        const docReviewRow: AppRegistrationRow = {
-            _id: '2',
-            status: 'NEEDS_MANUAL_VERIFICATION',
-            currentStep: 'document',
-            emailValidation: { email: 'andres@demo.verifik.co', status: 'validated' },
-        };
-        const reviewSummary = computeVerificationChecks(docReviewRow);
-        expect(reviewSummary.stages.map((s) => s.state)).toEqual(['passed', 'review', 'pending', 'review']);
-        expect(reviewSummary.progressPercent).toBe(40);
-
-        const livenessFailRow: AppRegistrationRow = {
-            _id: '3',
-            status: 'FAILED',
-            currentStep: 'liveness',
-            emailValidation: { email: 'mari@demo.verifik.co', status: 'validated' },
-            biometricValidation: { status: 'failed', livenessScore: 0.42 },
-            compareFaceVerification: { status: 'failed', result: { score: 0.51, passed: false } },
-        };
-        const failSummary = computeVerificationChecks(livenessFailRow);
-        expect(failSummary.stages.map((s) => s.state)).toEqual(['passed', 'passed', 'failed', 'failed']);
-        expect(failSummary.livenessPercent).toBe(42);
-        expect(failSummary.comparePercent).toBe(51);
-        expect(failSummary.progressPercent).toBe(50);
-
-        const skippedRow: AppRegistrationRow = {
-            _id: '4',
-            status: 'COMPLETED_WITHOUT_KYC',
-            currentStep: 'skipKYC',
-        };
-        expect(computeVerificationChecks(skippedRow).stages.map((s) => s.state)).toEqual([
-            'passed',
-            'skipped',
-            'skipped',
-            'passed',
-        ]);
-        expect(computeVerificationChecks(skippedRow).progressPercent).toBe(100);
-
-        const earlyStartedRow: AppRegistrationRow = {
-            _id: '5',
-            status: 'STARTED',
-            currentStep: 'instructions',
-            emailValidation: { email: 'valentina@demo.verifik.co' },
-            informationValidation: { country: 'Colombia' },
-        };
-        expect(computeVerificationChecks(earlyStartedRow).stages.map((s) => s.state)).toEqual([
-            'pending',
-            'pending',
-            'pending',
-            'pending',
-        ]);
-        expect(computeVerificationChecks(earlyStartedRow).progressPercent).toBe(0);
-
-        const ongoingSignupRow: AppRegistrationRow = {
-            _id: '6',
-            status: 'ONGOING',
-            currentStep: 'signUpForm',
-            emailValidation: { email: 'carlos@demo.verifik.co' },
-            informationValidation: { country: 'Colombia' },
-        };
-        expect(computeVerificationChecks(ongoingSignupRow).stages.map((s) => s.state)).toEqual([
-            'passed',
-            'pending',
-            'pending',
-            'pending',
-        ]);
-        expect(computeVerificationChecks(ongoingSignupRow).progressPercent).toBe(25);
+    it('reads scores and passed checks of a completed sign-up', () => {
+        const summary = computeVerificationChecks(passedRow());
+        expect(summary).toMatchObject({ progressPercent: 100, livenessPercent: 94, comparePercent: 89, humanIdIssued: true });
+        expect(bar(passedRow())).toEqual(['passed', 'passed', 'passed', 'passed']);
     });
 
-    it('shows a failed face match on a completed record instead of four passed steps', () => {
-        const row: AppRegistrationRow = {
-            _id: '7',
-            status: 'COMPLETED',
-            currentStep: 'end',
-            biometricValidation: { status: 'validated', livenessScore: 0.78 },
-            compareFaceVerification: { result: { score: 0.5, passed: false } },
-            failedBiometricValidations: ['bio_1'],
-        };
-        const states = (r: AppRegistrationRow) => computeVerificationChecks(r).stages.map((s) => s.state);
+    it.each(['document', 'end', 'liveness', 'adminOverride', '1'])(
+        'tells the checks from their answers when the sign-up is on step %s',
+        (currentStep) => {
+            expect(bar(passedRow({ currentStep, status: 'FAILED' }))).toEqual(['passed', 'passed', 'passed', 'failed']);
+            expect(bar(passedRow({ currentStep, status: 'NEEDS_MANUAL_VERIFICATION' }))).toEqual([
+                'passed',
+                'passed',
+                'passed',
+                'review',
+            ]);
+        }
+    );
 
-        expect(states(row)).toEqual(['passed', 'passed', 'failed', 'passed']);
-        expect(states({ ...row, compareFaceVerification: { result: { score: 0.9, passed: true } } })).toEqual([
-            'passed',
-            'passed',
-            'passed',
+    it('shows a check that failed, also on a sign-up that somebody approved', () => {
+        const noMatch = { compareFaceVerification: { result: { score: 0.5, passed: false } } };
+        expect(bar(passedRow(noMatch))).toEqual(['passed', 'passed', 'failed', 'passed']);
+        expect(bar(passedRow({ ...noMatch, status: 'FAILED' }))).toEqual(['passed', 'passed', 'failed', 'failed']);
+        expect(
+            bar(passedRow({ status: 'FAILED', documentValidation: null, failedDocumentValidations: ['doc_0'] }))
+        ).toEqual(['passed', 'failed', 'passed', 'failed']);
+        // A retry that passed is a pass.
+        expect(bar(passedRow({ failedDocumentValidations: ['doc_0'] }))[1]).toBe('passed');
+    });
+
+    it('says pending only while a check can still run', () => {
+        const waiting: Partial<AppRegistrationRow> = {
+            currentStep: 'signUpForm',
+            emailValidation: { email: 'carlos@demo.verifik.co', status: 'sent' },
+            documentValidation: null,
+            biometricValidation: undefined,
+            compareFaceVerification: null,
+        };
+        const states = (status: string) => panel(passedRow({ ...waiting, status }));
+
+        expect(states('ONGOING')).toEqual({ contact: 'pending', document: 'pending', biometrics: 'pending', outcome: 'pending' });
+        expect(computeVerificationChecks(passedRow({ ...waiting, status: 'ONGOING' })).progressPercent).toBe(0);
+        expect(states('EXPIRED')).toEqual({
+            contact: 'notChecked',
+            document: 'notChecked',
+            biometrics: 'notChecked',
+            outcome: 'EXPIRED',
+        });
+        expect(bar(passedRow({ ...waiting, status: 'COMPLETED_WITHOUT_KYC' }))).toEqual([
+            'pending',
+            'skipped',
+            'skipped',
             'passed',
         ]);
+    });
+
+    it('does not wait for a contact code the project never sends', () => {
+        const flow = { projectFlow: { signUpForm: { emailGateway: 'none' } } } as unknown as Partial<AppRegistrationRow>;
+        const row = passedRow({ ...flow, status: 'ONGOING', emailValidation: undefined });
+        expect(panel(row)['contact']).toBe('notChecked');
+    });
+
+    it('adds names and background check when they have something to say', () => {
+        const doc = passedRow().documentValidation as Record<string, unknown>;
+        const withDoc = (status: string, extra: Record<string, unknown>) =>
+            passedRow({ status, documentValidation: { ...doc, ...extra } });
+        const checkedNames = { scoreValidated: true, imageValidated: true };
+        const otherName = { OCRExtraction: { 'Full Name': 'MARI FALQUEZ' } };
+        const local = (foundRecords: boolean) => ({ criminalData: { local: { sources: { a: { success: true, foundRecords } } } } });
+
+        expect(panel(passedRow())).not.toHaveProperty('names');
+        expect(panel(withDoc('FAILED', { ...checkedNames, namesMatch: false }))['names']).toBe('namesMismatch');
+        expect(panel(withDoc('COMPLETED', { ...checkedNames, fullNameMatchPercentage: 100 }))['names']).toBe('passed');
+        expect(panel(withDoc('FAILED', otherName))['names']).toBe('review');
+        expect(panel(withDoc('NEEDS_MANUAL_VERIFICATION', otherName))['names']).toBe('review');
+        expect(panel(withDoc('COMPLETED', otherName))).not.toHaveProperty('names');
+
+        expect(panel(withDoc('FAILED', local(true)))['background']).toBe('found');
+        expect(panel(withDoc('COMPLETED', local(false)))['background']).toBe('passed');
+        expect(bar(withDoc('FAILED', local(true)))).toHaveLength(4);
+        expect(extractRiskSignals(withDoc('FAILED', local(true))).map((s) => s.code)).toEqual(['background_hit']);
+        expect(
+            extractRiskSignals(withDoc('FAILED', { ...checkedNames, namesMatch: false })).map((s) => s.code)
+        ).toEqual(['name_mismatch']);
+    });
+
+    it('flags an ID that is a photo of a screen and a name that is not the one on the ID', () => {
+        const doc = passedRow().documentValidation as Record<string, unknown>;
+        const withDoc = (extra: Record<string, unknown>) =>
+            passedRow({ status: 'FAILED', documentValidation: { ...doc, ...extra } });
+        const codes = (row: AppRegistrationRow) => extractRiskSignals(row).map((s) => s.code);
+
+        expect(panel(withDoc({ documentLiveness: { isLive: false } }))['document']).toBe('review');
+        expect(codes(withDoc({ documentLiveness: { isLive: false } }))).toEqual(['doc_issue']);
+        expect(panel(withDoc({ documentLiveness: { isLive: true } }))['document']).toBe('passed');
+        expect(codes(withDoc({ documentLiveness: { isLive: true } }))).toEqual([]);
+        expect(codes(withDoc({ OCRExtraction: { 'Full Name': 'MARI FALQUEZ' } }))).toEqual(['name_mismatch']);
     });
 
     it('never uses flat yellowish/amber alert tokens for status tones', () => {

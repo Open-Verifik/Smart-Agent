@@ -79,11 +79,11 @@ import {
     recordFullName,
     recordRetentionNotice,
     requiresDocumentRescan,
-    resolveCaptureState,
+    resolveCompareState,
     resolveCompareStatus,
     resolveLivenessMinScoreUnit,
-    resolveNameState,
     resolveOtpStepState,
+    resolveSelfieState,
     scoreToPercent,
     showNameVerificationSection,
     type CompareStatus,
@@ -109,7 +109,13 @@ import {
     type RecordVerdict,
 } from './project-record-detail.util';
 import { NewPhotoDialogComponent, type NewPhotoDialogData, type NewPhotoDialogResult } from './record-review/new-photo-dialog.component';
-import { buildRecordReview, isDecidedStatus, type ReviewOutcome } from './record-review/record-review.util';
+import {
+    buildRecordReview,
+    isDecidedStatus,
+    resolveDocumentState,
+    resolveNameCheckState,
+    type ReviewOutcome,
+} from './record-review/record-review.util';
 import { ReviewDecisionActionsComponent } from './record-review/review-decision-actions.component';
 import { ReviewDecisionService, type ReviewDecisionStatus } from './record-review/review-decision.service';
 import { ReviewPassComponent } from './record-review/review-pass.component';
@@ -1898,30 +1904,11 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             case 'phone':
                 return resolveOtpStepState(r, 'phone');
             case 'documents':
-                return resolveCaptureState(r.documentValidation, r.failedDocumentValidations);
-            case 'biometrics': {
-                const state = resolveCaptureState(r.biometricValidation, r.failedBiometricValidations);
-                if (state !== 'ok') return state;
-                // A project that keeps no selfies has nothing missing.
-                const selfieExpected = !this.isRecordFaceNoStorage(r) && !this.isRecordFacePurged(r);
-                return this.hasEnrollmentSelfie(r) || !selfieExpected ? 'ok' : 'warn';
-            }
-            case 'compare': {
-                // Only a compare score can turn this green. It used to also accept the name-match
-                // card being visible, which reported a passing compare on records where none had
-                // ever run.
-                switch (resolveCompareStatus(r)) {
-                    case 'passed':
-                        return 'ok';
-                    case 'failed':
-                        return 'error';
-                    case 'notRun':
-                    case 'missingDocumentFace':
-                        return 'warn';
-                    default:
-                        return 'pending';
-                }
-            }
+                return resolveDocumentState(r);
+            case 'biometrics':
+                return resolveSelfieState(r, this.project()?.dataRetention);
+            case 'compare':
+                return resolveCompareState(r);
             case 'verdict': {
                 const st = r.status || '';
                 if (st === 'FAILED') return 'error';
@@ -2345,8 +2332,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     /** `null` when this record has no names card. A check that never ran needs a look only during review. */
     private _nameState(): StepState | null {
         if (!this.showNameMatchCard()) return null;
-        const state = resolveNameState(this.record());
-        return state === 'pending' && this.record()?.status === 'NEEDS_MANUAL_VERIFICATION' ? 'warn' : state;
+        return resolveNameCheckState(this.record());
     }
 
     openLightbox(src: SafeUrl | string, titleKey: string): void {

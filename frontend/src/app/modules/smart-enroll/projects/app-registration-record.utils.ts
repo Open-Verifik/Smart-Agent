@@ -1150,3 +1150,31 @@ export const recordRetentionNotice = (
     return null;
 };
 
+/** State of the selfie step. A project that keeps no selfies has nothing missing. */
+export const resolveSelfieState = (
+    record: AppRegistrationDetail,
+    projectRetention?: ProjectDataRetentionOverride | null
+): StepState => {
+    const state = resolveCaptureState(record.biometricValidation, record.failedBiometricValidations);
+    if (state !== 'ok') return state;
+
+    const selfie = pickEnrollmentFaceMedia(record);
+    const kept = Boolean(selfie?.base64 || selfie?.url);
+
+    return kept || isFaceNoStorage(record, projectRetention) || isFacePurged(record) ? 'ok' : 'warn';
+};
+
+/** State of the face match. Only a compare score can turn it green. */
+export const resolveCompareState = (record: AppRegistrationDetail): StepState => {
+    switch (resolveCompareStatus(record)) {
+        case 'passed':
+            return 'ok';
+        case 'failed':
+            return 'error';
+        case 'notRun':
+        case 'missingDocumentFace':
+            return 'warn';
+        default:
+            return 'pending';
+    }
+};

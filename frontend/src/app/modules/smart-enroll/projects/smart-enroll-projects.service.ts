@@ -5,6 +5,7 @@ import { Observable, catchError, map, of, shareReplay, switchMap, tap, throwErro
 import type { ClientSettingsOverrideSnapshot } from 'app/core/client-settings/override-conditions';
 import { StaffPermissionService } from 'app/core/permissions';
 import { projectHasOnboardingFlow } from './onboarding-flow.util';
+import { RECORDS_LIST_POPULATE_SELECTS } from './project-records/project-records.util';
 import type {
     AppRegistrationDetail,
     AppRegistrationFunnel,
@@ -568,7 +569,9 @@ export class SmartEnrollProjectsService {
                 'face',
                 'informationValidation',
                 'compareFaceVerification',
+                ...Object.keys(RECORDS_LIST_POPULATE_SELECTS),
             ],
+            populateSelects: JSON.stringify(RECORDS_LIST_POPULATE_SELECTS),
         };
 
         const term = filters.search?.trim();
