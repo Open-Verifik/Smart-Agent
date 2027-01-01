@@ -20,8 +20,8 @@
 >
 </plan-change-dialog>
 
-@if (screen.isNew()) {
-    <div class="min-h-screen w-full min-w-0 flex-auto bg-[#FAFAFA] dark:bg-zinc-950">
+@if (newDesign) {
+    <div class="min-h-screen w-full min-w-0 flex-auto bg-stone-50 dark:bg-gray-950">
         <plans-overview
             [ready]="overviewReady"
             [plansFailed]="plansFailed"
@@ -36,12 +36,26 @@
             [checks]="requestsPerMonth"
             [maxChecks]="monthlyVolumeMax"
             [focus]="pricingFocus"
+            [offerExample]="bringBackPromoExampleCredits"
             (intervalChange)="changeInterval($event)"
+            (useMine)="resetToUsageBaseline()"
+            (openFeature)="openFeatureModal($event)"
             (checksChange)="setMonthlyVolume($event)"
             (choosePlan)="chooseFromOverview($event)"
             (manageBilling)="manageBilling()"
             (retry)="retryPlans()"
         />
+        @if (overviewReady) {
+            <div class="mx-auto box-border flex w-full max-w-[1344px] flex-col gap-5 px-4 pb-10 min-[960px]:px-8">
+                @if (currentSubscription) {
+                    <ng-container [ngTemplateOutlet]="includedPart" />
+                }
+                <ng-container [ngTemplateOutlet]="creditsPart" />
+                <smart-access-promo [showPlansLink]="false" />
+                <ng-container [ngTemplateOutlet]="pricesPart" />
+                <ng-container [ngTemplateOutlet]="billingNewsPart" />
+            </div>
+        }
     </div>
 } @else {
 <div
@@ -122,7 +136,6 @@
 
                 <!-- Right Toolbar: Interval Segmented Toggle & Plan Actions -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <design-switch class="w-full sm:w-auto" />
                     <a
                         routerLink="/pricing"
                         class="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus-visible:ring-zinc-100"
@@ -259,61 +272,7 @@
                 </div>
             </section>
 
-            <!-- UX-8: Dismissible "What's New: One Global Subscription & Lower Biometric Pricing" Card -->
-            <section
-                *ngIf="showWhatsNewBillingCard"
-                data-testid="whats-new-billing-card"
-                class="relative overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-4 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:px-6"
-            >
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex min-w-0 items-start gap-3.5">
-                        <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-100/80 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300"
-                        >
-                            <mat-icon aria-hidden="true">auto_awesome</mat-icon>
-                        </div>
-                        <div class="min-w-0 space-y-1.5">
-                            <span
-                                class="inline-flex items-center rounded-full border border-indigo-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
-                            >
-                                {{ 'billingNews.eyebrow' | transloco }}
-                            </span>
-                            <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
-                                {{ 'billingNews.title' | transloco }}
-                            </h2>
-                            <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                                {{ 'billingNews.plansBody' | transloco }}
-                            </p>
-                            <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">savings</mat-icon>
-                                    {{ 'billingNews.pillRates' | transloco }}
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 dark:border-indigo-800/60 dark:bg-zinc-900/80">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-emerald-600 dark:text-emerald-400" aria-hidden="true">verified</mat-icon>
-                                    {{ 'smartAccessPromo.headline.freePeople' | transloco: { people: (smartAccessFreePeople | number: '1.0-0') } }}
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400" aria-hidden="true">event_available</mat-icon>
-                                    {{ 'billingNews.pillTopUp' | transloco }}
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">shield</mat-icon>
-                                    {{ 'billingNews.pillStorage' | transloco }}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-indigo-100/70 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-400 dark:hover:bg-indigo-900/50 dark:hover:text-white"
-                        [attr.aria-label]="'billingNews.dismiss' | transloco"
-                        (click)="dismissWhatsNewBillingCard()"
-                    >
-                        <mat-icon class="!h-4 !w-4 !text-[18px]" aria-hidden="true">close</mat-icon>
-                    </button>
-                </div>
-            </section>
+            <ng-container [ngTemplateOutlet]="billingNewsPart" />
 
             <!-- ================================================== -->
             <!-- CURRENT PLAN VIEW                                   -->
@@ -423,111 +382,9 @@
                     </div>
                 </section>
 
-                <!-- Features Card -->
-                <section
-                    *ngIf="currentSubscription && currentPlanHasIncludedBenefits"
-                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
-                >
-                    <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ 'subscriptionPlans.whatsIncluded' | transloco }}
-                    </h3>
-                    <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <ng-container
-                            *ngFor="let feature of currentSubscription.subscriptionPlan.changesLeft"
-                        >
-                            <div
-                                *ngIf="feature.key !== 'OCR'"
-                                class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200"
-                            >
-                                <mat-icon
-                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
-                                    aria-hidden="true"
-                                    >check_circle</mat-icon
-                                >
-                                <span>{{ 'pricing.' + feature.key | transloco }}</span>
-                                <span
-                                    class="ml-auto text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
-                                    *ngIf="feature.value && !isBoolean(feature.value)"
-                                    >{{ feature.value }}</span
-                                >
-                            </div>
-                        </ng-container>
-                        <ng-container
-                            *ngFor="
-                                let feature of currentSubscription.subscriptionPlan.changesRight
-                            "
-                        >
-                            <div
-                                *ngIf="feature.key !== 'OCR'"
-                                class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200"
-                            >
-                                <mat-icon
-                                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
-                                    aria-hidden="true"
-                                    >check_circle</mat-icon
-                                >
-                                <span>{{ 'pricing.' + feature.key | transloco }}</span>
-                                <span
-                                    class="ml-auto text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
-                                    *ngIf="feature.value && !isBoolean(feature.value)"
-                                    >{{ feature.value }}</span
-                                >
-                            </div>
-                        </ng-container>
-                    </div>
-                </section>
+                <ng-container [ngTemplateOutlet]="includedPart" />
 
-                <!-- What's included fallback -->
-                <section
-                    *ngIf="showCurrentPlanIncludedFallback"
-                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
-                >
-                    <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
-                        {{ 'subscriptionPlans.whatsIncluded' | transloco }}
-                    </h3>
-                    <p class="mt-3 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
-                        {{ 'subscriptionPlans.dialog.includedFallback' | transloco }}
-                    </p>
-                    <div class="mt-4 space-y-2">
-                        <div
-                            class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
-                        >
-                            <mat-icon
-                                class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
-                                aria-hidden="true"
-                                >check_circle</mat-icon
-                            >
-                            <span>{{
-                                'subscriptionPlans.dialog.includedFallbackBullet1' | transloco
-                            }}</span>
-                        </div>
-                        <div
-                            class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
-                        >
-                            <mat-icon
-                                class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
-                                aria-hidden="true"
-                                >check_circle</mat-icon
-                            >
-                            <span>{{
-                                'subscriptionPlans.dialog.includedFallbackBullet2' | transloco
-                            }}</span>
-                        </div>
-                    </div>
-                    <button
-                        type="button"
-                        *ngIf="hasOtherPlansWithApiDiscountForCurrent"
-                        class="mt-5 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-white dark:focus-visible:ring-zinc-100"
-                        (click)="compareDiscountedPlansFromCurrentCard()"
-                    >
-                        <span>{{
-                            'subscriptionPlans.dialog.compareDiscountedPlansShort' | transloco
-                        }}</span>
-                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
-                    </button>
-                </section>
-
-                <!-- Your API prices -->
+            <!-- Your API prices -->
                 <section
                     *ngIf="
                         currentSubscription && (myListFeatures.length > 0 || loadingMyListFeatures)
@@ -1654,149 +1511,14 @@
                 </div>
             </ng-container>
 
-            <!-- UX-6: How Your Unified Credits Work Explainer Card -->
-            <section
-                data-testid="unified-credits-explainer"
-                class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
-            >
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <span
-                            class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200"
-                        >
-                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">account_balance_wallet</mat-icon>
-                            Unified Wallet
-                        </span>
-                        <h2 class="mt-1.5 text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
-                            How Your Unified Credits Work
-                        </h2>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <span
-                            *ngIf="userCredits !== null"
-                            class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
-                        >
-                            Available Balance:
-                            <span class="tabular-nums text-indigo-700 dark:text-indigo-300"
-                                >${{ userCredits | number: '1.2-2' }}</span
-                            >
-                        </span>
-                        <a
-                            routerLink="/add-credits"
-                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
-                        >
-                            <mat-icon
-                                class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900"
-                                aria-hidden="true"
-                                >autorenew</mat-icon
-                            >
-                            <span>{{
-                                autoRechargeEnabled
-                                    ? 'Manage Auto-Recharge & Top-Ups'
-                                    : 'Top Up or Enable Auto-Recharge'
-                            }}</span>
-                        </a>
-                    </div>
-                </div>
+            <ng-container [ngTemplateOutlet]="creditsPart" />
 
-                <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                    <div
-                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
-                    >
-                        <div class="flex items-center gap-2 text-zinc-900 dark:text-white">
-                            <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400" aria-hidden="true"
-                                >calendar_month</mat-icon
-                            >
-                            <h3 class="text-sm font-semibold">Monthly Plan Credits</h3>
-                        </div>
-                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
-                            100% of your plan fee converts to credits. Monthly credits
-                            <strong class="font-semibold text-zinc-800 dark:text-zinc-200">burn first</strong>
-                            and refresh automatically every billing cycle.
-                        </p>
-                    </div>
+            <ng-container [ngTemplateOutlet]="pricesPart" />
 
-                    <div
-                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
-                    >
-                        <div class="flex items-center gap-2 text-zinc-900 dark:text-white">
-                            <mat-icon class="!h-5 !w-5 !text-[20px] text-blue-600 dark:text-blue-400" aria-hidden="true"
-                                >event_available</mat-icon
-                            >
-                            <h3 class="text-sm font-semibold">Top-Up Credits (12 Months)</h3>
-                        </div>
-                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
-                            Extra top-ups stay valid for
-                            <strong class="font-semibold text-zinc-800 dark:text-zinc-200">12 months</strong>
-                            and work across SmartCheck, SmartEnroll, SmartAccess, HumanID, and SmartBusiness.
-                        </p>
-                    </div>
-
-                    <div
-                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
-                    >
-                        <div class="flex items-center justify-between gap-2 text-zinc-900 dark:text-white">
-                            <div class="flex items-center gap-2">
-                                <mat-icon class="!h-5 !w-5 !text-[20px] text-emerald-600 dark:text-emerald-400" aria-hidden="true"
-                                    >autorenew</mat-icon
-                                >
-                                <h3 class="text-sm font-semibold">Auto-Recharge</h3>
-                            </div>
-                            <span
-                                class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
-                                [ngClass]="
-                                    autoRechargeEnabled
-                                        ? 'border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
-                                        : 'border border-zinc-200/90 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
-                                "
-                            >
-                                {{ autoRechargeEnabled ? 'ON' : 'OFF' }}
-                            </span>
-                        </div>
-                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
-                            Keeps live KYC &amp; API flows running without interruption when balance dips.
-                            <a
-                                routerLink="/add-credits"
-                                class="font-semibold text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
-                                >Configure in Wallet →</a
-                            >
-                        </p>
-                    </div>
-
-                    <div
-                        class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
-                    >
-                        <div class="flex items-center justify-between gap-2 text-zinc-900 dark:text-white">
-                            <div class="flex items-center gap-2">
-                                <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400" aria-hidden="true"
-                                    >science</mat-icon
-                                >
-                                <h3 class="text-sm font-semibold">Sandbox Mode</h3>
-                            </div>
-                            <span
-                                class="rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                            >
-                                $0.00
-                            </span>
-                        </div>
-                        <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
-                            Sandbox Mode is always
-                            <strong class="font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">$0.00</strong>
-                            — test every API endpoint, KYC flow, and biometric check before spending credits.
-                        </p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Unified Global Per-Item Credit Pricing Matrix (All Core Products) -->
-            <app-unified-pricing-matrix
-                [focus]="pricingFocus"
-                [features]="catalogFeatures"
-                [plans]="plans"
-            ></app-unified-pricing-matrix>
-        </div>
+            </div>
     </main>
 </div>
+}
 
 <!-- ============================================ -->
 <!-- API FEATURE MODAL                            -->
@@ -1949,4 +1671,305 @@
         </div>
     </div>
 </div>
-}
+
+<!-- Parts of both designs -->
+<ng-template #billingNewsPart>
+    <!-- UX-8: Dismissible "What's New: One Global Subscription & Lower Biometric Pricing" Card -->
+    <section
+        *ngIf="showWhatsNewBillingCard"
+        data-testid="whats-new-billing-card"
+        class="relative overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/75 to-white px-5 py-4 shadow-xs dark:border-indigo-900/60 dark:from-indigo-950/50 dark:via-slate-900 dark:to-zinc-900 md:px-6"
+    >
+        <div class="flex items-start justify-between gap-4">
+            <div class="flex min-w-0 items-start gap-3.5">
+                <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-100/80 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-300"
+                >
+                    <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+                </div>
+                <div class="min-w-0 space-y-1.5">
+                    <span
+                        class="inline-flex items-center rounded-full border border-indigo-200/90 bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-800 dark:border-indigo-800/70 dark:bg-indigo-950/70 dark:text-indigo-200"
+                    >
+                        {{ 'billingNews.eyebrow' | transloco }}
+                    </span>
+                    <h2 class="text-base font-semibold text-zinc-900 dark:text-white">
+                        {{ 'billingNews.title' | transloco }}
+                    </h2>
+                    <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                        {{ 'billingNews.plansBody' | transloco }}
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">savings</mat-icon>
+                            {{ 'billingNews.pillRates' | transloco }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-emerald-600 dark:text-emerald-400" aria-hidden="true">verified</mat-icon>
+                            {{ 'smartAccessPromo.headline.freePeople' | transloco: { people: (smartAccessFreePeople | number: '1.0-0') } }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-blue-600 dark:text-blue-400" aria-hidden="true">event_available</mat-icon>
+                            {{ 'billingNews.pillTopUp' | transloco }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-2.5 py-1 tabular-nums dark:border-indigo-800/60 dark:bg-zinc-900/80">
+                            <mat-icon class="!h-3.5 !w-3.5 !text-[14px] text-indigo-600 dark:text-indigo-400" aria-hidden="true">shield</mat-icon>
+                            {{ 'billingNews.pillStorage' | transloco }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <button
+                type="button"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-indigo-100/70 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:text-zinc-400 dark:hover:bg-indigo-900/50 dark:hover:text-white"
+                [attr.aria-label]="'billingNews.dismiss' | transloco"
+                (click)="dismissWhatsNewBillingCard()"
+            >
+                <mat-icon class="!h-4 !w-4 !text-[18px]" aria-hidden="true">close</mat-icon>
+            </button>
+        </div>
+    </section>
+</ng-template>
+<ng-template #includedPart>
+    <!-- Features Card -->
+    <section
+        *ngIf="currentSubscription && currentPlanHasIncludedBenefits"
+        class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
+    >
+        <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
+            {{ 'subscriptionPlans.whatsIncluded' | transloco }}
+        </h3>
+        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <ng-container
+                *ngFor="let feature of currentSubscription.subscriptionPlan.changesLeft"
+            >
+                <div
+                    *ngIf="feature.key !== 'OCR'"
+                    class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200"
+                >
+                    <mat-icon
+                        class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                        >check_circle</mat-icon
+                    >
+                    <span>{{ 'pricing.' + feature.key | transloco }}</span>
+                    <span
+                        class="ml-auto text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
+                        *ngIf="feature.value && !isBoolean(feature.value)"
+                        >{{ feature.value }}</span
+                    >
+                </div>
+            </ng-container>
+            <ng-container
+                *ngFor="
+                    let feature of currentSubscription.subscriptionPlan.changesRight
+                "
+            >
+                <div
+                    *ngIf="feature.key !== 'OCR'"
+                    class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200"
+                >
+                    <mat-icon
+                        class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                        >check_circle</mat-icon
+                    >
+                    <span>{{ 'pricing.' + feature.key | transloco }}</span>
+                    <span
+                        class="ml-auto text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"
+                        *ngIf="feature.value && !isBoolean(feature.value)"
+                        >{{ feature.value }}</span
+                    >
+                </div>
+            </ng-container>
+        </div>
+    </section>
+
+    <!-- What's included fallback -->
+    <section
+        *ngIf="showCurrentPlanIncludedFallback"
+        class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
+    >
+        <h3 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
+            {{ 'subscriptionPlans.whatsIncluded' | transloco }}
+        </h3>
+        <p class="mt-3 text-sm leading-6 text-zinc-500 dark:text-zinc-400">
+            {{ 'subscriptionPlans.dialog.includedFallback' | transloco }}
+        </p>
+        <div class="mt-4 space-y-2">
+            <div
+                class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
+            >
+                <mat-icon
+                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                    >check_circle</mat-icon
+                >
+                <span>{{
+                    'subscriptionPlans.dialog.includedFallbackBullet1' | transloco
+                }}</span>
+            </div>
+            <div
+                class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200"
+            >
+                <mat-icon
+                    class="!h-4 !w-4 shrink-0 !text-base text-emerald-600 dark:text-emerald-400"
+                    aria-hidden="true"
+                    >check_circle</mat-icon
+                >
+                <span>{{
+                    'subscriptionPlans.dialog.includedFallbackBullet2' | transloco
+                }}</span>
+            </div>
+        </div>
+        <button
+            type="button"
+            *ngIf="hasOtherPlansWithApiDiscountForCurrent"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:text-white dark:focus-visible:ring-zinc-100"
+            (click)="compareDiscountedPlansFromCurrentCard()"
+        >
+            <span>{{
+                'subscriptionPlans.dialog.compareDiscountedPlansShort' | transloco
+            }}</span>
+            <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">arrow_forward</mat-icon>
+        </button>
+    </section>
+</ng-template>
+<ng-template #creditsPart>
+    <!-- UX-6: How Your Unified Credits Work Explainer Card -->
+    <section
+        data-testid="unified-credits-explainer"
+        class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 md:p-6"
+    >
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <span
+                    class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200"
+                >
+                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]" aria-hidden="true">account_balance_wallet</mat-icon>
+                    {{ 'subscriptionPlans.wallet.badge' | transloco }}
+                </span>
+                <h2 class="mt-1.5 text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
+                    {{ 'subscriptionPlans.wallet.title' | transloco }}
+                </h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span
+                    *ngIf="userCredits !== null"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                >
+                    {{ 'subscriptionPlans.wallet.balance' | transloco }}
+                    <span class="tabular-nums text-indigo-700 dark:text-indigo-300"
+                        >${{ userCredits | number: '1.2-2' }}</span
+                    >
+                </span>
+                <a
+                    routerLink="/add-credits"
+                    class="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-900"
+                >
+                    <mat-icon
+                        class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900"
+                        aria-hidden="true"
+                        >autorenew</mat-icon
+                    >
+                    <span>{{
+    (autoRechargeEnabled
+        ? 'subscriptionPlans.wallet.manage'
+        : 'subscriptionPlans.wallet.topUp'
+    ) | transloco
+}}</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+                class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+                <div class="flex items-center gap-2 text-zinc-900 dark:text-white">
+                    <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400" aria-hidden="true"
+                        >calendar_month</mat-icon
+                    >
+                    <h3 class="text-sm font-semibold">{{ 'subscriptionPlans.wallet.planTitle' | transloco }}</h3>
+                </div>
+                <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                    {{ 'subscriptionPlans.wallet.planBody' | transloco }}
+                </p>
+            </div>
+
+            <div
+                class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+                <div class="flex items-center gap-2 text-zinc-900 dark:text-white">
+                    <mat-icon class="!h-5 !w-5 !text-[20px] text-blue-600 dark:text-blue-400" aria-hidden="true"
+                        >event_available</mat-icon
+                    >
+                    <h3 class="text-sm font-semibold">{{ 'subscriptionPlans.wallet.extraTitle' | transloco }}</h3>
+                </div>
+                <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                    {{ 'subscriptionPlans.wallet.extraBody' | transloco }}
+                </p>
+            </div>
+
+            <div
+                class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+                <div class="flex items-center justify-between gap-2 text-zinc-900 dark:text-white">
+                    <div class="flex items-center gap-2">
+                        <mat-icon class="!h-5 !w-5 !text-[20px] text-emerald-600 dark:text-emerald-400" aria-hidden="true"
+                            >autorenew</mat-icon
+                        >
+                        <h3 class="text-sm font-semibold">{{ 'subscriptionPlans.wallet.autoTitle' | transloco }}</h3>
+                    </div>
+                    <span
+                        class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                        [ngClass]="
+                            autoRechargeEnabled
+                                ? 'border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                : 'border border-zinc-200/90 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
+                        "
+                    >
+                        {{ 'subscriptionPlans.wallet.' + (autoRechargeEnabled ? 'on' : 'off') | transloco }}
+                    </span>
+                </div>
+                <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                    {{ 'subscriptionPlans.wallet.autoBody' | transloco }}
+                    <a
+                        routerLink="/add-credits"
+                        class="font-semibold text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
+                        >{{ 'subscriptionPlans.wallet.autoLink' | transloco }}</a
+                    >
+                </p>
+            </div>
+
+            <div
+                class="rounded-xl border border-zinc-200/80 bg-zinc-50/75 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+                <div class="flex items-center justify-between gap-2 text-zinc-900 dark:text-white">
+                    <div class="flex items-center gap-2">
+                        <mat-icon class="!h-5 !w-5 !text-[20px] text-indigo-600 dark:text-indigo-400" aria-hidden="true"
+                            >science</mat-icon
+                        >
+                        <h3 class="text-sm font-semibold">{{ 'subscriptionPlans.wallet.sandboxTitle' | transloco }}</h3>
+                    </div>
+                    <span
+                        class="rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    >
+                        $0.00
+                    </span>
+                </div>
+                <p class="mt-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                    {{ 'subscriptionPlans.wallet.sandboxBody' | transloco }}
+                </p>
+            </div>
+        </div>
+    </section>
+</ng-template>
+<ng-template #pricesPart>
+    <!-- Unified Global Per-Item Credit Pricing Matrix (All Core Products) -->
+    <app-unified-pricing-matrix
+        [focus]="pricingFocus"
+        [features]="catalogFeatures"
+        [plans]="plans"
+    ></app-unified-pricing-matrix>
+</ng-template>

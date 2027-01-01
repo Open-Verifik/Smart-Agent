@@ -2250,7 +2250,12 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
         "inputs": [
             "plate"
         ],
-        "outputs": []
+        "outputs": [
+            "plate",
+            "owners",
+            "documentType",
+            "documentNumber"
+        ]
     },
     "colombia_api_runt_vehicle_by_plate_only": {
         "inputs": [
@@ -6157,7 +6162,9 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "brand",
             "line",
             "model",
-            "owners"
+            "owners",
+            "documentType",
+            "documentNumber"
         ]
     },
     "peru_api_pep": {

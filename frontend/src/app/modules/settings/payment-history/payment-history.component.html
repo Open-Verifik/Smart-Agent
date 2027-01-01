@@ -33,7 +33,6 @@
     <app-settings-business-account-empty-state
         *ngIf="!userClientId"
         hintKey="settings.paymentHistory.sign_in_hint"
-        (userChange)="onBusinessAccountLinked($event)"
     />
 
     <ng-container *ngIf="userClientId">

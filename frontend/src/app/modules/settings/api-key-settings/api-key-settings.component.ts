@@ -5,12 +5,10 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
-    EventEmitter,
     Input,
     OnChanges,
     OnDestroy,
     OnInit,
-    Output,
     SimpleChanges,
     ViewEncapsulation,
 } from '@angular/core';
@@ -86,7 +84,6 @@ export class ApiKeySettingsComponent implements OnInit, OnChanges, OnDestroy {
     private _destroy$ = new Subject<void>();
 
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     accessToken: string;
     hidePassword = true;
@@ -244,11 +241,6 @@ export class ApiKeySettingsComponent implements OnInit, OnChanges, OnDestroy {
                     : undefined,
             docsLabel: this._translocoService.translate('settings.api_key.view_docs'),
         };
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
-        this._loadAccessToken();
     }
 
     ngOnDestroy(): void {

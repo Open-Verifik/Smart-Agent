@@ -19,7 +19,6 @@ import { environment } from 'environments/environment';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
@@ -80,11 +79,11 @@ import {
     recordFullName,
     recordRetentionNotice,
     requiresDocumentRescan,
-    resolveCaptureState,
+    resolveCompareState,
     resolveCompareStatus,
     resolveLivenessMinScoreUnit,
-    resolveNameState,
     resolveOtpStepState,
+    resolveSelfieState,
     scoreToPercent,
     showNameVerificationSection,
     type CompareStatus,
@@ -110,7 +109,13 @@ import {
     type RecordVerdict,
 } from './project-record-detail.util';
 import { NewPhotoDialogComponent, type NewPhotoDialogData, type NewPhotoDialogResult } from './record-review/new-photo-dialog.component';
-import { buildRecordReview, isDecidedStatus, type ReviewOutcome } from './record-review/record-review.util';
+import {
+    buildRecordReview,
+    isDecidedStatus,
+    resolveDocumentState,
+    resolveNameCheckState,
+    type ReviewOutcome,
+} from './record-review/record-review.util';
 import { ReviewDecisionActionsComponent } from './record-review/review-decision-actions.component';
 import { ReviewDecisionService, type ReviewDecisionStatus } from './record-review/review-decision.service';
 import { ReviewPassComponent } from './record-review/review-pass.component';
@@ -263,7 +268,6 @@ const RESUME_DOCUMENT_OCR_EXCLUDE = new Set<string>([
         MatTooltipModule,
         NgxPrintDirective,
         BarcodeValidationPanelComponent,
-        DesignSwitchComponent,
         ReviewDecisionActionsComponent,
         ReviewPassComponent,
         ReviewQuestionComponent,
@@ -294,6 +298,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     @ViewChild('eventsPanel') private _eventsPanel?: WebhookEventsComponent;
     @ViewChild('lightboxDialog') private _lightboxDialogRef?: ElementRef<HTMLDialogElement>;
+
+    @ViewChild('tablist') private _tablist?: ElementRef<HTMLElement>;
 
     readonly detailTabs: Array<{ id: RecordDetailTabId; labelKey: string }> = [
         { id: 'overview', labelKey: 'smartEnrollProjects.recordDetail.tabs.overview' },
@@ -372,7 +378,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     readonly partOfBusiness = signal(false);
     /** The question and the pass take the place of the evidence and verdict cards. */
     readonly newDesign = computed(
-        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.isNew()
+        () => (this.awaitsDecision() || !!this.outcome()) && !this.devView() && this._screenDesign.available
     );
     readonly showsBar = computed(() => this.newDesign() && this.awaitsDecision());
     readonly review = computed(() => {
@@ -1898,30 +1904,11 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             case 'phone':
                 return resolveOtpStepState(r, 'phone');
             case 'documents':
-                return resolveCaptureState(r.documentValidation, r.failedDocumentValidations);
-            case 'biometrics': {
-                const state = resolveCaptureState(r.biometricValidation, r.failedBiometricValidations);
-                if (state !== 'ok') return state;
-                // A project that keeps no selfies has nothing missing.
-                const selfieExpected = !this.isRecordFaceNoStorage(r) && !this.isRecordFacePurged(r);
-                return this.hasEnrollmentSelfie(r) || !selfieExpected ? 'ok' : 'warn';
-            }
-            case 'compare': {
-                // Only a compare score can turn this green. It used to also accept the name-match
-                // card being visible, which reported a passing compare on records where none had
-                // ever run.
-                switch (resolveCompareStatus(r)) {
-                    case 'passed':
-                        return 'ok';
-                    case 'failed':
-                        return 'error';
-                    case 'notRun':
-                    case 'missingDocumentFace':
-                        return 'warn';
-                    default:
-                        return 'pending';
-                }
-            }
+                return resolveDocumentState(r);
+            case 'biometrics':
+                return resolveSelfieState(r, this.project()?.dataRetention);
+            case 'compare':
+                return resolveCompareState(r);
             case 'verdict': {
                 const st = r.status || '';
                 if (st === 'FAILED') return 'error';
@@ -2212,6 +2199,18 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     selectTab(tab: RecordDetailTabId): void {
         this.activeTab.set(tab);
+        this._showTabs();
+    }
+
+    /** A check or a score outside the tabs can open one that is further down the page. */
+    private _showTabs(): void {
+        const tabs = this._tablist?.nativeElement;
+        if (!tabs) return;
+        const top = tabs.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.6) {
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            tabs.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        }
     }
 
     shortRecordId(id?: string): string {
@@ -2333,8 +2332,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     /** `null` when this record has no names card. A check that never ran needs a look only during review. */
     private _nameState(): StepState | null {
         if (!this.showNameMatchCard()) return null;
-        const state = resolveNameState(this.record());
-        return state === 'pending' && this.record()?.status === 'NEEDS_MANUAL_VERIFICATION' ? 'warn' : state;
+        return resolveNameCheckState(this.record());
     }
 
     openLightbox(src: SafeUrl | string, titleKey: string): void {

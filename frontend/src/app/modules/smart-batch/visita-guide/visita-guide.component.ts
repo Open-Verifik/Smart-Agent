@@ -25,6 +25,9 @@ import {
 import { catchError, firstValueFrom, interval, of, Subscription, take } from 'rxjs';
 import { endpointsNotInAccountCodes } from '../account-endpoint-access.util';
 import { BatchBrowserRunnerService } from '../batch-browser-runner.service';
+import { FailedSourcesAlertComponent } from '../failed-sources/failed-sources-alert.component';
+import { failedSourcesOf } from '../failed-sources/failed-sources.util';
+import { SourceRetryService } from '../failed-sources/source-retry.service';
 import { ReportBuilderPreviewDataService } from '../report-builder-preview-data.service';
 import { DesktopRecommendedService } from '../report-builder/desktop-recommended-dialog/desktop-recommended.service';
 import { SignaturePadDialogComponent } from '../report-builder/signature-pad-dialog/signature-pad-dialog.component';
@@ -247,12 +250,12 @@ import {
     writeFlowDraft,
     writeStoredFlow,
 } from './visita-guide-flow-draft';
+import { needsThisTab } from '../current-owner.util';
 import { guideStepPath, isGuideStep, parseGuideUrl, serializeGuideUrl } from './visita-guide-url';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { ReportsStartComponent } from '../reports-start/reports-start.component';
 import { ReportsStartState } from '../reports-start/reports-start.state';
-import { nameFromResults, plainDesign, renameSubject, type ReportOrder } from '../reports-start/reports-start.util';
+import { nameFromResults, plainDesign, renameSubject, stopReason, type ReportOrder } from '../reports-start/reports-start.util';
 import {
     availableCountries,
     countryIsoFromHint,
@@ -524,9 +527,10 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         ColorHexFieldComponent,
         EndpointChainBoardComponent,
         IdCheckPanelComponent,
-        DesignSwitchComponent,
         ReportsStartComponent,
+        FailedSourcesAlertComponent,
     ],
+    providers: [SourceRetryService],
     templateUrl: './visita-guide.component.html',
     styleUrls: ['./visita-guide.component.scss'],
     styles: [
@@ -672,8 +676,11 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     addingConsult = this._state.addingConsult;
     /** Endpoint chain opened from the report designer; continuing returns there. */
     editingEndpointsFromLayout = signal(false);
-    /** The new start page takes the place of this guide's first step. */
-    readonly onNewStart = computed(() => this.step() === 'intent' && this._screen.isNew());
+    /**
+     * The new start page is approved and takes the place of this guide's first step. Production keeps
+     * the previous one until its release is approved.
+     */
+    readonly onNewStart = computed(() => this.step() === 'intent' && this._screen.available);
     /** The report asked for on the start page, while it runs. */
     private _order: ReportOrder | null = null;
     /** Screens the user actually left, so Back follows that path. */
@@ -697,7 +704,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _leavingConsult = false;
     private readonly consultLive = signal<Record<number, { ok: boolean; error: string | null }>>({});
     isGenerating = signal(false);
-    retryingSequences = signal<number[]>([]);
+    private readonly _sourceRetry = inject(SourceRetryService);
+    retryingSequences = this._sourceRetry.retrying;
     isRetryingAnyResult = computed(() => this.retryingSequences().length > 0);
     templates = this._reports.templates;
 
@@ -741,7 +749,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const graph = this._state.flowGraph();
         const inputValues = this._state.inputValues();
         const features = this._state.selectedFeatures();
-        const executor = this._state.executor();
+        const executor = this.executor();
         untracked(() => {
             if (!this._guideUrlReady) return;
             if (!endpointNodes(graph).length) {
@@ -761,7 +769,8 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     entities = this._state.entities;
     countryIsos = this._state.countryIsos;
     mode = this._state.mode;
-    executor = this._state.executor;
+    onlyThisTab = computed(() => needsThisTab(this._state.flowGraph()));
+    executor = computed(() => (this.onlyThisTab() ? 'browser' : this._state.executor()));
     inputValues = this._state.inputValues;
     inputFields = this._state.inputFields;
     requiredInputFields = computed(() => this.inputFields().filter((field) => field.required));
@@ -1758,11 +1767,18 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this.previewRecordIndex.set(Math.min(Math.max(0, index), Math.max(0, max)));
     }
 
+    private _resultRow = computed(() => {
+        const rows = this.batch()?.rows ?? [];
+        return rows.find((item) => item.rowIndex === this.previewData().rowIndex) ?? rows[0];
+    });
+    resultRowIndex = computed(() => this._resultRow()?.rowIndex ?? 0);
+    failedSources = computed(() =>
+        this.designSource() === 'simulated' ? [] : failedSourcesOf(this._resultRow(), this.resultCards())
+    );
+
     resultCards = computed((): GuideResultCard[] => {
         const config = this.configuration();
-        const rows = this.batch()?.rows ?? [];
-        const row =
-            rows.find((item) => item.rowIndex === this.previewData().rowIndex) ?? rows[0];
+        const row = this._resultRow();
         if (!config || !row) return [];
         const results =
             this.designSource() === 'simulated'
@@ -2214,6 +2230,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         this._order = null;
         const configId = this._state.configId();
         const batchId = batch._id;
+        const stopped = this._whyItStopped(order, batch);
+        if (stopped) {
+            this.isWorking.set(false);
+            this._state.consultError.set(this._transloco.translate(`reportsStart.stopped.${stopped}`));
+            await this.goBack();
+            return;
+        }
         if (!configId || !batchId) {
             this.step.set('results');
             return;
@@ -2236,6 +2259,14 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
             queryParams: templateId ? { templateId } : {},
             replaceUrl: true,
         });
+    }
+
+    /** The first source gave nothing, so nothing else was asked: back to the form, which keeps what was typed. */
+    private _whyItStopped(order: ReportOrder, batch: SmartBatch): string | null {
+        const config = this.configuration();
+        const first = prepareStepsForRun(config?.steps ?? [], config).find((step) => step.primary);
+        const error = first && batch.rows?.[0]?.errors?.find((item) => Number(item.step) === first.sequence);
+        return error ? stopReason(order.entity, error) : null;
     }
 
     /** Every kind of report has one plain design in the account, made the first time. The report opens without it too. */
@@ -2394,7 +2425,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
 
     selectGuideExecutor(executor: 'queue' | 'browser'): void {
         const next = executor === 'browser' ? 'browser' : 'queue';
-        if (this._state.executor() === next) return;
+        if (this.executor() === next || (this.onlyThisTab() && next === 'queue')) return;
         this._state.executor.set(next);
         const graph = this._state.flowGraph();
         const configId = this._state.configId();
@@ -11190,42 +11221,16 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     }
 
     async retryResultCard(card: GuideResultCard): Promise<void> {
-        if (this.designSource() === 'simulated') return;
+        await this.retrySources([card.sequence]);
+        if (this._sourceRetry.last()?.result !== 'error') return;
+        this._snack.open(this._transloco.translate('visitaGuide.retryEndpointFailed'), undefined, { duration: 3500 });
+    }
+
+    async retrySources(sequences: number[]): Promise<void> {
         const batch = this.batch();
         const config = this.configuration();
-        const batchId = batch?._id;
-        if (!batchId || !config || this.isRetryingResult(card.sequence)) return;
-
-        this.retryingSequences.update((list) => [...list, card.sequence]);
-        try {
-            const executor = batch.executor ?? config.executor;
-            if (executor === 'queue' || (executor === 'featureRunner' && batch.run)) {
-                const res = await firstValueFrom(
-                    this._batch.retrySmartBatchSteps(batchId, {
-                        rowIndex: 0,
-                        sequences: [card.sequence],
-                    })
-                );
-                this._state.batch.set(res.data.batch);
-                this._startPoll(batchId);
-                return;
-            }
-
-            await this._browserRunner.retryRowSteps(
-                batch,
-                prepareStepsForRun(config.steps ?? [], config),
-                0,
-                [card.sequence],
-                (next) => this._state.batch.set(next)
-            );
-        } catch {
-            this._snack.open(this._transloco.translate('visitaGuide.retryEndpointFailed'), undefined, {
-                duration: 3500,
-            });
-        } finally {
-            if (this._pollSub) return;
-            this.retryingSequences.update((list) => list.filter((sequence) => sequence !== card.sequence));
-        }
+        if (this.designSource() === 'simulated' || !batch || !config) return;
+        await this._sourceRetry.retry(batch, config, this.resultRowIndex(), sequences, (next) => this._state.batch.set(next));
     }
 
     resultStatusKey(status: 'ok' | 'failed' | 'skipped' | 'empty'): string {
@@ -12450,7 +12455,6 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
                     if (status === 'completed' || status === 'failed') {
                         this._consultRunBatchId = null;
                         this._stopPoll();
-                        this.retryingSequences.set([]);
                         this.ensureIncludeItems();
                         if (this._order) {
                             void this._finishOrder(this._order, res.data);

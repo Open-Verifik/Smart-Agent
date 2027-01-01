@@ -19,14 +19,18 @@ import { Subscription } from 'rxjs';
 
 import { Attachment } from '../../../../../../core/services/attachment.service';
 import { FileDropZoneComponent } from '../../../../../../shared/file-drop-zone/file-drop-zone.component';
+import { BackgroundStylePickerComponent } from '../../../../../../shared/backdrop/background-style-picker.component';
 import { SwatchPickerComponent } from '../../../../../../shared/swatch-picker/swatch-picker.component';
 import {
     parseVerifyStyle,
     VERIFY_STYLE_COLOR_DEFAULTS,
     VerifyStyleColorDefaults,
+    VerifyStyleId,
 } from '../../preview/preview-verify-shell/verify-style';
 import { canChooseV4 } from '../../../enrollment-client.util';
-import { V4_DEFAULT_FIELD } from '../../preview/preview-v4/v4-palette';
+import { V4_DEFAULT_FIELD, v4Palette } from '../../preview/preview-v4/v4-palette';
+import { contrast } from '../../../../../smart-access/projects/setup/preview/door-palette.util';
+import { chosenBackground, VerifyBackgroundPickerComponent } from './verify-background-picker.component';
 import { VerifyStylePickerComponent } from '../../../verify-style-picker.component';
 
 type BrandImage = 'logo' | 'logoOnWhite' | 'image';
@@ -56,6 +60,8 @@ const TWO_MEGABYTES = 2 * 1024 * 1024;
         MatSnackBarModule,
         TranslocoModule,
         FileDropZoneComponent,
+        BackgroundStylePickerComponent,
+        VerifyBackgroundPickerComponent,
         SwatchPickerComponent,
         VerifyStylePickerComponent,
     ],
@@ -67,6 +73,8 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
     @Input() loading = false;
     @Input() saving = false;
     @Input() showFlowOrder?: boolean;
+    /** The door's colors, on the SmartAccess projects that use it. It has no looks, no banner and one color. */
+    @Input() doorColors: Record<string, string> | null = null;
 
     readonly customOverrides = new Set<string>();
 
@@ -144,6 +152,16 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
         }
     }
 
+    /** The door doesn't ask for the button's text color, but the emailed sign-in link still uses it. */
+    private _keepButtonTextReadable(buttonColor: unknown): void {
+        const text = this.brandingFormGroup?.get('buttonTextColor');
+
+        if (!/^#[0-9a-f]{6}$/i.test(`${buttonColor}`)) return;
+
+        text?.setValue(contrast('#ffffff', `${buttonColor}`) >= 4.5 ? '#ffffff' : '#0c0a08');
+        text?.markAsDirty();
+    }
+
     private _destroySubscriptions(): void {
         this._subscriptions.forEach((sub) => sub.unsubscribe());
         this._subscriptions = [];
@@ -167,6 +185,7 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
                 const sub = ctrl.valueChanges.subscribe(() => {
                     if (!this._isApplyingDefaults) {
                         this.customOverrides.add(field);
+                        if (field === 'buttonColor' && this.isDoor) this._keepButtonTextReadable(ctrl.value);
                     }
                 });
                 this._subscriptions.push(sub);
@@ -259,6 +278,51 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
     /** v4 has no banner and works out every color from the button's, so the rest isn't asked. */
     get isV4(): boolean {
         return this.offersV4 && this.enrollmentClientControl?.value === 'v4';
+    }
+
+    get isDoor(): boolean {
+        return !!this.doorColors;
+    }
+
+    /** These designs work out every other color from the button's and can have a background. */
+    get usesOneColor(): boolean {
+        return this.isV4 || this.isDoor;
+    }
+
+    get colorsHint(): string {
+        if (this.isDoor) return 'smartAccessSignIn.design.colors_hint';
+
+        return this.isV4 ? 'smartEnrollProjects.setup.ui.colors.subtitleV4' : 'smartEnrollProjects.setup.ui.colors.subtitle';
+    }
+
+    /** The six looks, which always have a background beside the steps. Setups that share this step still have the older pages. */
+    get isV3(): boolean {
+        const type = this.form?.get('projectFlow.type')?.value;
+        const target = this.form?.get('target')?.value ?? this.form?.get('projectFlow.target')?.value;
+
+        if (this.isV4 || target === 'business') return false;
+
+        return type === 'humanAuthn' || (type === 'onboarding' && Boolean(this.enrollmentClientControl?.value === 'v2' || this._savedLook));
+    }
+
+    get verifyLook(): VerifyStyleId {
+        return this._savedLook || 'a';
+    }
+
+    get hasPictureBackground(): boolean {
+        return chosenBackground(this.backgroundStyleControl?.value, this.imageValue('image')) === 'picture';
+    }
+
+    get backgroundStyleControl(): FormControl | null {
+        return (this.brandingFormGroup?.get('backgroundStyle') as FormControl) || null;
+    }
+
+    private get _savedLook(): VerifyStyleId | null {
+        return parseVerifyStyle(this.verifyStyleControl?.value);
+    }
+
+    get v4Colors(): Record<string, string> {
+        return v4Palette(this.brandingFormGroup?.get('buttonColor')?.value, this.brandingFormGroup?.get('buttonTextColor')?.value);
     }
 
     get flowOrderControl(): FormControl | null {

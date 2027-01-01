@@ -1,55 +1,82 @@
+/* The colors follow the panel's cards. */
 :host {
+    --ink: #0c0a09;
+    --soft: #71717a;
+    --line: #e4e4e7;
+    --field: #f4f4f5;
+    --good: #047857;
+    --good-tint: #d1fae5;
+    --bad: #b91c1c;
+    --bad-tint: #fee2e2;
+
     display: block;
+    color: var(--ink);
+    font-size: 14px;
     line-height: 1.45;
     container: pass / inline-size;
 }
 
-/* White paper on color in both schemes: blue while it waits, green when approved, black when declined. */
-.field {
-    --field: #2440ff;
-    --shadow: #1a30c9;
-
-    padding: 20px;
-    background: var(--field);
-    color: #fff;
-}
-
-.field--approved {
-    --field: #1f7a3d;
-    --shadow: #155a2c;
-}
-
-.field--declined {
-    --field: #0b0b0c;
-    --shadow: #3a3b40;
+:host-context(.dark) {
+    --ink: #fafafa;
+    --soft: #a1a1aa;
+    --line: #27272a;
+    --field: #27272a;
+    --good: #6ee7b7;
+    --good-tint: rgb(6 78 59 / 45%);
+    --bad: #fca5a5;
+    --bad-tint: rgb(127 29 29 / 38%);
 }
 
 .pass {
-    margin-right: 6px;
-    padding: 16px;
-    border-radius: 16px;
-    background: #fff;
-    color: #0b0b0c;
-    box-shadow: 6px 7px 0 var(--shadow);
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+}
+
+.outcome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--bad-tint);
+    color: var(--bad);
+    font-weight: 600;
+
+    svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+.outcome--approved {
+    background: var(--good-tint);
+    color: var(--good);
 }
 
 .pass__person {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 .pass__photo {
     flex: none;
-    width: 70px;
-    height: 82px;
+    width: 56px;
+    height: 64px;
     overflow: hidden;
     border-radius: 10px;
-    background: #e9ebf0;
+    background: var(--field);
     cursor: zoom-in;
 
     &:focus-visible {
-        outline: 3px solid #2440ff;
+        outline: 2px solid #2563eb;
         outline-offset: 2px;
     }
 
@@ -65,111 +92,97 @@
 }
 
 .pass__name {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
     overflow-wrap: anywhere;
 }
 
-.pass__sent {
-    margin-top: 4px;
-    color: #5a5d66;
+.pass__sent,
+.also {
+    color: var(--soft);
     font-size: 13px;
 }
 
-.seals {
-    display: grid;
-    grid-template-columns: repeat(var(--seals, 3), minmax(0, 1fr));
-    gap: 10px 4px;
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid #e6e6e8;
+.count {
+    font-weight: 600;
+}
+
+.checks {
+    margin-top: 4px;
 
     li {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        gap: 2px;
-        color: #1f7a3d;
-        font-size: 13px;
-        font-weight: 700;
-        text-align: center;
-    }
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
 
-    li.seal--open {
-        color: #0b0b0c;
-    }
-
-    svg {
-        width: 38px;
+        &:last-child {
+            border-bottom: 0;
+        }
     }
 }
 
-.seal__shape {
-    fill: #1f7a3d;
-    stroke: #1f7a3d;
-    stroke-width: 3;
-    stroke-linejoin: round;
+.pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 11px;
+    background: var(--field);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.seal__shape--accepted {
-    fill: #fff;
-    stroke-width: 2.5;
+.pill--success {
+    background: var(--good-tint);
+    color: var(--good);
 }
 
-.seal__check,
-.seal__mark {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 3.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.pill--error {
+    background: var(--bad-tint);
+    color: var(--bad);
 }
 
-.seal__check--accepted {
-    stroke: #1f7a3d;
+.checks--more {
+    margin-top: 0;
+    border-top: 1px solid var(--line);
 }
 
-.seal__mark {
-    stroke: #0b0b0c;
+/* A check opens the part of the record with its details. */
+.check {
+    min-width: 0;
+    text-align: left;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
 }
 
-.seal__ring {
-    fill: #fff;
-    stroke: #0b0b0c;
-    stroke-width: 2.5;
-    stroke-dasharray: 5 4.4;
+.also {
+    margin-top: 6px;
 }
 
-.words {
-    margin-top: 22px;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.words__outcome {
-    margin-bottom: 4px;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-}
-
-/* Between a phone and a wide window the card is wide, so the words go next to the pass. */
+/* Between a phone and a wide window the card is wide, so the checks go next to the person. */
 @container pass (min-width: 560px) {
-    .field {
-        display: flex;
-        align-items: center;
-        gap: 32px;
-    }
-
     .pass {
-        flex: 0 0 360px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px 32px;
     }
 
-    .words {
-        margin-top: 0;
-        font-size: 15px;
+    .outcome {
+        grid-column: 1 / -1;
     }
 }

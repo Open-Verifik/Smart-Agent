@@ -4,6 +4,7 @@ import {
     evaluateSmartAccessReadiness,
     isValidDetailTab,
     resolveDetailTabForFragment,
+    unconfirmedOldRedirectUrl,
 } from './smart-access-project-readiness.util';
 
 describe('smart-access-project-readiness.util', () => {
@@ -82,5 +83,15 @@ describe('smart-access-project-readiness.util', () => {
         expect(res.isLaunchReady).toBe(true);
         expect(res.nextEssential).toBeNull();
         expect(res.recommendedDone).toBe(3); // branding + webhook + mfaPolicy
+    });
+
+    it('offers the old saved address only while there is no current one', () => {
+        const old = 'https://old.example.com';
+
+        expect(unconfirmedOldRedirectUrl({ _id: 'f1', redirectUrl: old })).toBe(old);
+        expect(unconfirmedOldRedirectUrl({ _id: 'f1', redirectUrl: ` ${old} `, integrations: { redirectUrl: '' } })).toBe(old);
+        expect(unconfirmedOldRedirectUrl({ _id: 'f1', redirectUrl: old, integrations: { redirectUrl: 'https://new.example.com' } })).toBe('');
+        expect(unconfirmedOldRedirectUrl({ _id: 'f1' })).toBe('');
+        expect(unconfirmedOldRedirectUrl(null)).toBe('');
     });
 });

@@ -1,4 +1,28 @@
 {
+    "backgroundStyle": {
+        "stageTitle": "Fondo junto a los pasos",
+        "stageSubtitle": "En una computadora va a la izquierda, y en un teléfono va arriba.",
+        "scene": "El dibujo del diseño",
+        "scene_detail": "Hecho para el diseño que elegiste",
+        "picture": "Tu imagen",
+        "picture_detail": "Una foto o imagen tuya",
+        "plain": "Color liso",
+        "plain_detail": "Solo el color de tu botón",
+        "title": "Fondo de la página",
+        "subtitle": "Cada uno sale del color de tu botón. El texto encima siempre se puede leer.",
+        "solid": "Liso",
+        "solid_detail": "Tu color, sin nada más",
+        "frost": "Vidrio esmerilado",
+        "frost_detail": "Claro, con vidrio suave",
+        "night": "Vidrio nocturno",
+        "night_detail": "Oscuro, con vidrio que brilla",
+        "crystal": "Cristal",
+        "crystal_detail": "Tu color detrás de un vidrio acanalado",
+        "aurora": "Aurora",
+        "aurora_detail": "Blanco, con cortinas de luz pálida",
+        "silk": "Seda",
+        "silk_detail": "Franjas de color cepilladas"
+    },
     "appFooter": {
         "apiDocumentation": "Documentación API",
         "privacyPolicy": "Políticas de privacidad",
@@ -641,6 +665,32 @@
         "invalidSvg": "El SVG no es válido o es demasiado grande.",
         "loadFailed": "No se pudo cargar el ícono.",
         "tooLarge": "El archivo supera 512 KB."
+    },
+    "failedSources": {
+        "titleOne": "1 fuente no respondió",
+        "title": "{{count}} fuentes no respondieron",
+        "body": "Su información falta en el reporte. No se consultan de nuevo automáticamente: reintenta cuando quieras.",
+        "missingTitleOne": "Al reporte le falta 1 fuente",
+        "missingTitle": "Al reporte le faltan {{count}} fuentes",
+        "missingBody": "Consultar otra vez con los mismos datos daría la misma respuesta.",
+        "reason": {
+            "noCredits": "No se consultó: créditos insuficientes",
+            "notAsked": "No se consultó: falta información",
+            "noRecord": "Respondió: no hay registros"
+        },
+        "ask": "Reintentar",
+        "askOne": "Reintentar {{source}}",
+        "askAll": "Reintentar las {{count}}",
+        "asking": "Consultando otra vez…",
+        "cost": "Solo pagas las fuentes que respondan.",
+        "sandbox": "Modo Sandbox: no se cobra nada.",
+        "last": {
+            "done": "Reintentamos a las {{time}}. Las fuentes de esta lista siguen sin información.",
+            "stillRunning": "Está tardando más de lo normal. Sigue en segundo plano: vuelve en unos minutos.",
+            "error": "No pudimos volver a consultar a las {{time}}. Inténtalo de nuevo."
+        },
+        "fixedTitle": "Todas las fuentes respondieron",
+        "fixedBody": "La información que faltaba ya está en el reporte."
     },
     "visitaGuide": {
         "progress": "Paso {{current}} de {{total}}",
@@ -1694,6 +1744,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Corre en segundo plano. Puedes cerrar esta pestaña; seguimos procesando el lote.",
         "runModeSyncHint": "Esta pestaña llama cada endpoint. Si la cierras, el lote se detiene.",
+        "runModeOnlyThisTab": "Esta consulta saca el documento del dueño a partir de la placa, y eso solo funciona con esta pestaña abierta.",
         "saving": "Guardando...",
         "next": "Siguiente",
         "selectEndpoints": "Qué quieres consultar",
@@ -2564,7 +2615,7 @@
         },
         "onboarding": {
             "title": "Explora y obtén créditos",
-            "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $23.00 USD en total). Las recompensas se acreditarán al saldo de tu cuenta.",
+            "subtitle": "Completa estas tareas para verificar tu integración, probar nuestras APIs y recibir recompensas. Gana $1.00 USD por cada tarea completada (hasta $23.00 USD en total). Las recompensas se añaden al saldo de tu cuenta cuando compras créditos o un plan de pago.",
             "progressBar": "Progreso de la Lista: {{completed}} / {{total}} tareas completadas",
             "verify": "Verificar",
             "verifying": "Comprobando...",
@@ -2643,14 +2694,15 @@
             "quests": {
                 "nextUp": "Siguientes",
                 "activeQuest": "Misión activa",
-                "questsRemaining": "Te quedan {{count}} misiones para desbloquear tus recompensas",
+                "questsRemaining": "Misiones pendientes: {{count}}. Con cada una ganas $1.00 USD.",
                 "moreQuests": "+{{count}} misiones más después de estas",
                 "completedCount": "Completadas ({{count}})",
                 "milestoneReached": "Hito del {{value}}%",
                 "allDoneTitle": "Misiones completadas",
-                "allDoneBody": "Terminaste toda la lista. Tus recompensas están en camino.",
+                "rewardLocked": "Pasa a tu saldo cuando compras créditos o un plan de pago",
                 "rewardPending": "Pendiente de aprobación",
-                "rewardActive": "Activo en tu saldo",
+                "rewardActive": "Añadido a tu saldo",
+                "rewardExpiry": "Las recompensas que no uses vencen 15 días después de llegar a tu saldo",
                 "showFewer": "Mostrar menos misiones",
                 "needsStorage": "Necesita el almacenamiento de rostros ($10 por GB al mes), porque esta demo trabaja con rostros guardados.",
                 "turnOnStorage": "Activarlo"
@@ -3525,9 +3577,9 @@
             "reason2_title": "Registros de seguridad",
             "reason2_desc": "Mantener registros seguros de liveness y documentos en nuestro sistema para futuras referencias.",
             "reason3_title": "Acceso a producción",
-            "reason3_desc": "Desbloquea el modo Producción para comenzar a realizar solicitudes de verificación de API reales en vivo.",
+            "reason3_desc": "Quita los límites de las consultas reales: sin tope por hora ni por día.",
             "reason4_title": "Créditos y recargas",
-            "reason4_desc": "Tu primera recarga de créditos o plan de pago desbloquea tus créditos gratis. Esto es independiente de la verificación de identidad.",
+            "reason4_desc": "Tu primera compra o la verificación de identidad desbloquea tus créditos de bienvenida.",
             "reason5_title": "Prevención de fraude",
             "reason5_desc": "Garantizar un entorno seguro y prevenir el uso no autorizado o fraudulento.",
             "cta": "Verificar identidad",
@@ -3547,6 +3599,57 @@
         "errors": {
             "updateFailed": "No se pudo actualizar el modo de entorno. Intenta de nuevo.",
             "verifyFailed": "No se pudo abrir la verificación. Intenta de nuevo o usa Agregar créditos."
+        },
+        "access": {
+            "test": {
+                "title": "Estás en modo Sandbox",
+                "text": "Los resultados son simulados y gratuitos. Pasa a producción para obtener resultados reales."
+            },
+            "noCredits": {
+                "title": "Agrega créditos para empezar",
+                "text": "Producción usa créditos reales y tu saldo está vacío."
+            },
+            "verifyToBuyCta": "Verifica tu identidad para comprar",
+            "pendingRequired": {
+                "title": "Estamos revisando tu verificación",
+                "text": "Te escribiremos cuando termine. Los pagos y las consultas reales siguen en pausa hasta entonces."
+            },
+            "limited": {
+                "title": "Estás en producción",
+                "text": "Todos los servicios están abiertos. Verifica tu identidad para quitar los límites."
+            },
+            "hourUsed": {
+                "title": "Usaste las consultas de esta hora",
+                "text": "Tendrás más a las {{time}}, o verifica tu identidad para continuar ahora."
+            },
+            "dayUsed": {
+                "title": "Usaste las consultas de hoy",
+                "text": "Tendrás más a las {{time}}, o verifica tu identidad para continuar ahora."
+            },
+            "required": {
+                "title": "Verifica tu identidad para continuar",
+                "text": "Los pagos y las consultas reales están en pausa. Por seguridad, necesitamos confirmar quién es el titular de la cuenta."
+            },
+            "pending": {
+                "title": "Estamos revisando tu verificación",
+                "text": "Te escribiremos cuando termine. Mientras tanto, los límites se mantienen."
+            },
+            "steps": {
+                "test": "Sandbox",
+                "testText": "Resultados simulados",
+                "live": "Producción",
+                "liveText": "{{hourLimit}} consultas por hora, {{dayLimit}} al día",
+                "full": "Sin límites",
+                "fullText": "Al verificar tu identidad"
+            },
+            "usage": "{{hourUsed}} de {{hourLimit}} esta hora · {{dayUsed}} de {{dayLimit}} hoy",
+            "verifyCta": "Verificar identidad",
+            "goLiveCta": "Pasar a producción",
+            "refused": {
+                "limit": "Ya usaste tus consultas reales por ahora. Verifica tu identidad para quitar los límites.",
+                "verification_required": "Verifica tu identidad para hacer consultas reales."
+            },
+            "stepsAria": "Pasos de la cuenta"
         }
     },
     "network": {
@@ -3740,7 +3843,9 @@
             "test_success_message": "Correcto",
             "test_failed_message": "Fallido",
             "description1": "Descripción",
-            "description_required": "La descripción es obligatoria"
+            "description_required": "La descripción es obligatoria",
+            "description_optional": "Descripción (opcional)",
+            "description_too_long": "La descripción es demasiado larga"
         },
         "details": {
             "all": "Todos",
@@ -4113,8 +4218,8 @@
                 "sectionHelp": "Mapea cada dependencia a una clave de campo, o deja este paso solo como escaneo.",
                 "explainTitle": "Qué pasa en un escaneo",
                 "explainHelp": "SmartCheck corre después de extraer el texto.",
-                "noteOptional": "Puedes terminar sin un endpoint. El escaneo igual extrae los campos.",
-                "noteMap": "Cada dependencia obligatoria necesita una clave de tus campos.",
+                "noteOptional": "Puedes terminar sin una verificación. El escaneo igual lee los campos.",
+                "noteMap": "La verificación necesita datos para buscar. Tú eliges qué campo del documento los da.",
                 "noteSkip": "Si falta un valor obligatorio al escanear, SmartCheck se omite y el escaneo igual termina bien."
             },
             "steps": {
@@ -4432,7 +4537,12 @@
         "collectionBadgeDemo": "Demo",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "Otra",
-        "imageSearchDisabledHint": "La búsqueda por imagen solo está disponible en la vista SmartEnroll (Onboarding)."
+        "imageSearchDisabledHint": "La búsqueda por imagen solo está disponible en la vista SmartEnroll (Onboarding).",
+        "zeroFace": {
+            "title": "Modo sin almacenamiento de rostros activo (HumanID)",
+            "text": "Por defecto nunca se guardan plantillas de rostros. SmartEnroll usa HumanID y una comparación 1:1 que no guarda datos, sin costo de almacenamiento. ¿Necesitas búsqueda facial 1:N o perfiles guardados? Actívalo cuando quieras ($10/GB/mes) en Retención de datos.",
+            "link": "Retención de datos"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "Gestión de personas obsoleta",
@@ -4564,11 +4674,6 @@
         "totalRequests": "{{count}} solicitudes",
         "noRequests": "Aún no hay solicitudes de biometría"
     },
-    "designSwitch": {
-        "label": "Diseño de esta página",
-        "today": "Actual",
-        "new": "Nuevo diseño"
-    },
     "smartEnrollProjects": {
         "title": "Proyectos",
         "subtitle": "Consulta tus proyectos Smart Enroll y abre los registros de inscripción.",
@@ -4628,7 +4733,8 @@
             "form": "Formulario",
             "end": "Terminó el flujo",
             "skipKYC": "KYC omitido",
-            "stepNumber": "Paso {{number}}"
+            "stepNumber": "Paso {{number}}",
+            "adminOverride": "Decidido por tu equipo"
         },
         "status": {
             "all": "Todos los estados",
@@ -5064,6 +5170,34 @@
             "backScan": "Reverso",
             "documentFace": "Retrato del documento",
             "documentLiveness": "Vivacidad del documento",
+            "mrz": {
+                "title": "Frente y reverso comparados",
+                "verdict": {
+                    "confirmed": "Coinciden",
+                    "mismatch": "No coinciden",
+                    "unreadable": "Reverso sin leer"
+                },
+                "says": {
+                    "confirmed": "Las líneas de lectura mecánica (MRZ) del reverso tienen el mismo nombre y la misma fecha de nacimiento que el frente.",
+                    "mismatch": "Las líneas de lectura mecánica (MRZ) del reverso tienen otro nombre u otra fecha de nacimiento. Son dos documentos, o el frente fue alterado.",
+                    "unreadable": "No se pudieron leer completas las líneas de lectura mecánica (MRZ) del reverso, así que no hay con qué comparar el frente. Prueba con una foto más nítida del reverso."
+                },
+                "front": "Frente",
+                "back": "Reverso",
+                "same": "Igual",
+                "different": "Diferente",
+                "onlyOnBack": "También en las líneas del reverso",
+                "male": "Hombre",
+                "female": "Mujer",
+                "field": {
+                    "fullName": "Nombre",
+                    "dateOfBirth": "Fecha de nacimiento",
+                    "sex": "Sexo",
+                    "dateOfExpiry": "Vence",
+                    "documentNumber": "Número de documento",
+                    "nationality": "Nacionalidad"
+                }
+            },
             "barcode": {
                 "title": "Código de barras del reverso",
                 "attempts": "Intentos de lectura: {{count}}",
@@ -6416,6 +6550,34 @@
                 "fullKycDesc": "Captura de documento + prueba de vida biométrica con emisión opcional de HumanID de conocimiento cero.",
                 "biometricOnlyTitle": "HumanID Solo Biométrico (Sin Documento)",
                 "biometricOnlyDesc": "Flujo biométrico HumanID sin captura de documento. Omite el documento y genera un HumanID sin almacenamiento."
+            },
+            "cost": {
+                "title": "Costo por registro",
+                "titleFinal": "Todo listo. Esto cuesta cada registro",
+                "intro": "Lo que cada registro completado usa de tus créditos unificados con {{plan}}. Se actualiza mientras configuras el flujo.",
+                "perEnrollment": "por registro",
+                "sandbox": "$0.00 en modo Sandbox",
+                "minimum": "desde {{price}} si se omiten los pasos opcionales",
+                "optional": "opcional",
+                "carrierRate": "tarifa del operador",
+                "carrierHint": "Se cobra según la tarifa del operador del país de destino, por eso no está en el total.",
+                "empty": "Aún no hay pasos con costo. Agrega el escaneo del documento o la prueba de vida para ver el costo.",
+                "zeroStorage": "HumanID no guarda imagen ni plantilla del rostro",
+                "asLowAs": "Desde {{price}} con un plan",
+                "plans": "Planes y precios",
+                "item": {
+                    "emailOtp": "Código de verificación por correo",
+                    "phoneOtp": "Código de verificación por SMS / WhatsApp",
+                    "documentScan": "Escaneo del documento",
+                    "documentLiveness": "Autenticidad del documento",
+                    "liveness": "Prueba de vida HumanID",
+                    "faceMatch": "Comparación facial (selfie y documento)",
+                    "identityLookup": "Consulta oficial de identidad",
+                    "backgroundCheck": "Verificación de antecedentes",
+                    "humanId": "HumanID emitido",
+                    "humanIdSession": "Sesión HumanID (incluye la selfie)",
+                    "humanIdActiveUser": "Usuario activo de HumanID (mensual)"
+                }
             }
         },
         "deleteDialog": {
@@ -6545,6 +6707,7 @@
                 "faceMismatch": "Rostro no coincide",
                 "lowLiveness": "Vida baja",
                 "docIssue": "Alerta documento",
+                "nameMismatch": "Nombres no coinciden",
                 "backgroundHit": "Alerta antecedentes",
                 "manualReview": "Revisión manual",
                 "redFlags": "{{count}} alerta(s)"
@@ -6559,7 +6722,7 @@
             "approvedHere": "Aprobaste este registro",
             "declinedHere": "Rechazaste este registro",
             "sent": "Enviado {{when}}",
-            "sealsCount": "{{done}} de {{total}} sellos están en su lugar.",
+            "sealsCount": "{{done}} de {{total}} verificaciones aprobadas",
             "faceMatches": "La cara coincide con la foto del documento ({{score}}%).",
             "seeBackground": "Ver qué respondió cada fuente",
             "onlyOne": "Solo esto necesita una revisión. Todo lo demás pasó.",
@@ -6776,19 +6939,22 @@
         },
         "signIn": {
             "title_1": "Bienvenido",
-            "title_2": "Inicia sesión",
-            "no_account": "¿No tienes cuenta?",
-            "register_here": "Regístrate aquí",
+            "title_2": "Iniciar sesión",
+            "no_account": "¿Aún no tienes una cuenta?",
+            "register_here": "Crea una",
             "email_label": "Correo electrónico",
             "phone_label": "Teléfono",
             "country_code": "Código",
-            "send_email": "Enviar correo",
+            "send_email": "Enviar correo electrónico",
             "sms": "SMS",
             "whatsapp": "WhatsApp",
-            "or_continue": "O continua con",
-            "use_biometrics": "Verificación facial",
-            "use_passkey": "Ingresar con llave de acceso",
+            "or_continue": "O continúa con",
+            "use_biometrics": "Continuar con biometría facial",
+            "use_passkey": "Iniciar sesión con un passkey",
             "no_methods": "Activa al menos un método de acceso para ver la vista previa.",
+            "use_human_id": "Continuar con HumanID",
+            "passkey_helper": "Usa Face ID / Touch ID — sin códigos que escribir",
+            "secured_by": "Protegido por Verifik",
             "send_magic_link": "Enviar enlace mágico"
         },
         "staff": {
@@ -6845,6 +7011,19 @@
             "channelsSubtitle": "Métodos de autenticación disponibles para tus usuarios.",
             "integrationsTitle": "Después del acceso",
             "integrationsSubtitle": "A dónde se redirige al usuario después de un inicio de sesión exitoso.",
+            "notInThisAccount": "No podemos abrir este proyecto desde la cuenta con la que iniciaste sesión. Puede ser de otra cuenta o haber sido eliminado. Cambia de cuenta e inténtalo de nuevo.",
+            "noSignInSettings": "No se cambió nada. Este proyecto aún no tiene ajustes de inicio de sesión. Termina primero su configuración.",
+            "redirectSave": {
+                "saved": "Guardado. Las personas van a esta dirección después de iniciar sesión.",
+                "cleared": "Guardado. Ahora las personas se quedan en la página de confirmación después de iniciar sesión.",
+                "failed": "No se guardó. Revisa tu conexión e inténtalo de nuevo.",
+                "noSettings": "No se guardó. Este proyecto aún no tiene ajustes de inicio de sesión. Termina primero su configuración y luego agrega la dirección."
+            },
+            "oldRedirect": {
+                "title": "Este proyecto solo tiene una dirección guardada de antes",
+                "body": "Comprueba que sigue siendo tuya: las personas pueden llegar ahí después de iniciar sesión, junto con su token de inicio de sesión. Úsala para confirmarla o edita para poner otra.",
+                "use": "Usar esta dirección"
+            },
             "securityTitle": "Conectar base de datos",
             "securitySubtitle": "Cómo Smart Access verifica la identidad del usuario antes de dar acceso.",
             "previewTitle": "Vista previa del acceso",
@@ -7417,7 +7596,6 @@
                 "manageWebhook": "Editar o rotar secreto",
                 "connectWebhookCta": "Conectar webhook",
                 "connectedToast": "Webhook conectado al proyecto",
-                "redirectSavedToast": "URL de redireccion actualizada",
                 "saveRedirect": "Guardar URL",
                 "wizardSubtitle": "Pega directamente la URL HTTPS de tu servidor o elige un webhook existente.",
                 "pickOne": "Selecciona un webhook para vincular.",
@@ -7842,7 +8020,29 @@
                 "special_case": "Caso especial"
             },
             "products": {
-                "allRecords": "Todos los registros"
+                "allRecords": "Todos los registros",
+                "smartlink_session": "SmartLink creado",
+                "smartlink_face_check": "Verificación facial de SmartLink",
+                "smartlink_dispatch_email": "SmartLink enviado por correo",
+                "smartlink_dispatch_sms": "SmartLink enviado por SMS",
+                "smartlink_dispatch_whatsapp": "SmartLink enviado por WhatsApp",
+                "co_person_basic": "Reporte de persona · Básico (Colombia)",
+                "co_person_standard": "Reporte de persona · Estándar (Colombia)",
+                "co_person_full": "Reporte de persona · Completo (Colombia)",
+                "co_vehicle_basic": "Reporte de vehículo · Básico (Colombia)",
+                "co_vehicle_standard": "Reporte de vehículo · Estándar (Colombia)",
+                "co_vehicle_full": "Reporte de vehículo · Completo (Colombia)",
+                "co_company_basic": "Reporte de empresa · Básico (Colombia)",
+                "co_company_standard": "Reporte de empresa · Estándar (Colombia)",
+                "co_company_full": "Reporte de empresa · Completo (Colombia)",
+                "pe_person_basic": "Reporte de persona · Básico (Perú)",
+                "pe_person_standard": "Reporte de persona · Estándar (Perú)",
+                "pe_person_full": "Reporte de persona · Completo (Perú)",
+                "pe_vehicle_basic": "Reporte de vehículo · Básico (Perú)",
+                "pe_vehicle_standard": "Reporte de vehículo · Estándar (Perú)",
+                "pe_vehicle_full": "Reporte de vehículo · Completo (Perú)",
+                "co_vehicle_moto_express": "Reporte exprés de moto (Colombia)",
+                "global_person_watchlists": "Consulta de listas mundiales"
             }
         },
         "paymentHistory": {
@@ -9137,8 +9337,8 @@
         "subtitle": "Administra tus créditos y métodos de pago",
         "availableCredits": "Créditos disponibles",
         "pendingWelcome": {
-            "title": "{{amount}} créditos de bienvenida bloqueados",
-            "body": "Compra créditos (agrega una tarjeta y recarga) o suscríbete a un plan de pago para desbloquearlos."
+            "title": "{{amount}} créditos gratis bloqueados",
+            "body": "Compra créditos o un plan de pago para desbloquearlos todos. Verificar tu identidad desbloquea solo tus créditos de bienvenida, no las recompensas de tus misiones. Estos créditos gratis vencen 15 días después de llegar a tu saldo."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Agregar Tarjeta",
@@ -9252,7 +9452,8 @@
                 "boldUnavailable": "El checkout de Bold no está disponible en este momento. Inténtalo de nuevo o paga con una tarjeta guardada.",
                 "boldWholeAmount": "Bold solo acepta montos en dólares enteros. Quita los centavos e inténtalo de nuevo.",
                 "boldFxUnavailable": "No pudimos obtener la TRM de hoy, así que pagar en pesos no está disponible. Aún puedes pagar en dólares con tarjeta.",
-                "firstPurchaseRequiresPse": "Tu primera compra debe pagarse con transferencia PSE. Cuando quede aprobada podrás pagar con tarjeta."
+                "firstPurchaseRequiresPse": "Tu primera compra debe pagarse con transferencia PSE. Cuando quede aprobada podrás pagar con tarjeta.",
+                "firstPurchaseOverLimit": "Tu primera compra puede ser de hasta $50. Elige un monto menor o verifica tu identidad para comprar más."
             },
             "savedCard": "Tarjeta guardada",
             "addCardButton": "Agregar tarjeta",
@@ -9300,7 +9501,7 @@
             }
         },
         "breadcrumbBilling": "Facturación",
-        "validityBadge": "Válidos por 12 meses"
+        "validityBadge": "Los créditos que compras duran 12 meses"
     },
     "paymentReturn": {
         "title": "Estado del pago",
@@ -9473,7 +9674,8 @@
                 "documents": "Documentos de identidad",
                 "humanId": "HumanID",
                 "vehicles": "Vehículos",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Todas las consultas"
             },
             "product": "Producto",
             "noPlan": "Sin plan",
@@ -9488,7 +9690,14 @@
             "access": {
                 "body": "{{people}} personas entran gratis cada mes, en todos los planes.",
                 "link": "Precios por encima de eso"
-            }
+            },
+            "budget": "O lo que quieres gastar al mes",
+            "budgetPlan": "{{amount}} alcanzan para {{checks}} consultas con {{plan}}.",
+            "budgetNoPlan": "{{amount}} alcanzan para {{checks}} consultas sin plan.",
+            "useMine": "Usar mis {{checks}} consultas al mes",
+            "each": "{{price}} cada una",
+            "payNow": "Lo que pagas hoy",
+            "clear": "Limpiar"
         },
         "badge": "Planes de Suscripción",
         "title": "Elige tu plan",
@@ -9630,6 +9839,24 @@
             "title": "Detalles de facturación requeridos",
             "message": "Necesitamos su información de facturación para emitir facturas y enviar correos relacionados con pagos. Complete sus datos de facturación antes de suscribirse.",
             "cta": "Ir a Detalles de Facturación"
+        },
+        "wallet": {
+            "badge": "Tus créditos",
+            "title": "Cómo funcionan tus créditos",
+            "balance": "Saldo disponible:",
+            "manage": "Gestionar recarga automática y recargas",
+            "topUp": "Recargar o activar la recarga automática",
+            "planTitle": "Créditos de tu plan",
+            "planBody": "Todo lo que pagas por tu plan vuelve como créditos. Se usan primero y se renuevan en cada periodo de facturación.",
+            "extraTitle": "Créditos extra (12 meses)",
+            "extraBody": "Los créditos extra duran 12 meses y sirven en SmartCheck, SmartEnroll, SmartAccess, HumanID y SmartBusiness.",
+            "autoTitle": "Recarga automática",
+            "autoBody": "Tus consultas y llamadas a la API siguen funcionando cuando baja el saldo.",
+            "autoLink": "Configúrala en tu billetera",
+            "sandboxTitle": "Modo sandbox",
+            "sandboxBody": "El modo sandbox siempre cuesta $0.00: prueba cada API, registro y verificación biométrica antes de gastar créditos.",
+            "on": "Activa",
+            "off": "Inactiva"
         }
     },
     "smartenroll": {
@@ -9963,7 +10190,8 @@
             "save": "Guardar",
             "delete": "Eliminar grupo",
             "deleteTitle": "Eliminar grupo",
-            "deleteConfirmation": "¿Eliminar el grupo {{name}}? Los vehículos quedan sin grupo. Las reglas de ese grupo se conservan.",
+            "deleteConfirmation": "¿Eliminar el grupo {{name}}? Sus vehículos y conductores se conservan, sin grupo. Las reglas de este grupo se detienen y pasan a tus reglas sin asignar.",
+            "deleteRulesCount": "Reglas que se detendrán ahora: {{count}}.",
             "fleetRules": "Regla para toda la flota",
             "moveFailed": "No se pudo mover el vehículo",
             "duplicate": "Ya existe un grupo con ese nombre"
@@ -10394,6 +10622,7 @@
             "apiRequestParams": "Parámetros",
             "apiRequestParamsFromAsset": "(de cada vehículo)",
             "apiRequestShared": "Misma API que {{checks}} - una solicitud cubre ambos.",
+            "requiresApproval": "Esta consulta necesita un plan de pago y la aprobación de Verifik. Puedes guardar la regla, pero no dará resultados hasta que tu cuenta tenga acceso.",
             "conditionTitle": "Qué monitoreamos",
             "conditionWatches": "Observa",
             "conditionOkStatus": "Estado OK",
@@ -10483,6 +10712,7 @@
             "blueprintsApply": "Aplicar plantilla",
             "blueprintsApplied": "Política aplicada",
             "blueprintsActive": "Activa",
+            "blueprintsCustom": "Las verificaciones que ya monitoreas conservan tu frecuencia y tus días de aviso.",
             "blueprintsRideHailingTitle": "Flota de Transporte de Pasajeros",
             "blueprintsRideHailingBody": "Seguimiento semanal de SOAT, RTM y vencimiento de licencia de conducción (alerta a 30 días).",
             "blueprintsLastMileTitle": "Última Milla y Entregas Urbanas",
@@ -10552,6 +10782,8 @@
             "type_license_expired": "Licencia de conducción vencida",
             "type_new_driver_fine": "Nuevo comparendo de conductor",
             "type_driver_fine_amount_changed": "Cambio en monto de comparendo de conductor",
+            "type_check_failed": "Falló una consulta de monitoreo",
+            "type_custom": "Cambió un dato monitoreado",
             "filterSeverity": "Severidad",
             "emptyHint": "Las alertas aparecen aquí automáticamente cuando las reglas de monitoreo detectan documentos próximos a vencer, nuevas multas o cambios de cumplimiento.",
             "emptyConfigureRules": "Configurar reglas de monitoreo",
@@ -10737,6 +10969,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "Contacto",
+                "document": "Tu documento",
+                "selfie": "Tu rostro",
+                "done": "Listo"
+            },
             "acceptedBody": "Aceptamos estos documentos con foto para este proyecto.",
             "acceptedTitle": "Documentos aceptados",
             "agreementsTitle": "Revisa y acepta",
@@ -13378,8 +13616,8 @@
         "retryStep": "Reintentar",
         "retrying": "Reintentando...",
         "retryAllFailed": "Reintentar todos los fallidos ({{count}})",
-        "retryAllFailedTooltip": "Borra los resultados de cada fila fallida, las vuelve a poner en pendiente y ejecuta el lote otra vez desde el primer paso solo para esas filas.",
-        "retryThisFailedRow": "Reintentar esta fila desde el primer paso",
+        "retryAllFailedTooltip": "Vuelve a consultar solo las fuentes que fallaron. Lo que ya respondió se conserva.",
+        "retryThisFailedRow": "Volver a consultar solo las fuentes que fallaron en esta fila",
         "retryFailedBlocked": "Espere a que termine la ejecución actual antes de reintentar.",
         "retryAllFailedError": "No se pudieron programar los reintentos. Inténtelo de nuevo.",
         "retryRowFailedError": "No se pudo reintentar esta fila. Inténtelo de nuevo.",
@@ -13913,7 +14151,9 @@
             "required": "Obligatorio",
             "optional": "Opcional",
             "updated": "Actualizado",
-            "continueSetup": "Continuar Configuración"
+            "continueSetup": "Continuar Configuración",
+            "demo": "Demo",
+            "demoNote": "Empresas de ejemplo para explorar. Apruébalas o recházalas con libertad: nada aquí es real, se envía ni se cobra."
         },
         "list": {
             "title": "Proyectos SmartBusiness (KYB)",
@@ -14059,11 +14299,40 @@
             "copyInviteTitle": "Copiar enlace directo de verificación",
             "loadError": "Error al cargar expediente de la empresa",
             "inviteResent": "Enlace de verificación reenviado a {{name}}",
-            "inviteSentFallback": "Enlace enviado a {{email}} vía WhatsApp / Email",
+            "loadErrorBody": "No pudimos cargar esta empresa. Revisa tu conexión e intenta de nuevo.",
+            "retry": "Intentar de nuevo",
+            "notChecked": "Sin verificar",
+            "notAssessed": "Riesgo sin evaluar",
+            "registryActive": "Activo",
+            "registryMismatch": "Los datos no coinciden",
+            "registryFailed": "No superado",
+            "matchesFound": "Coincidencias: {{count}}",
+            "reasonWatchlist": "Posible coincidencia en una lista de sanciones",
+            "reasonRegistry": "El registro oficial no confirma los datos de la empresa",
+            "reasonRegistryNotChecked": "No se consultó el registro oficial",
+            "reasonSanctionsNotChecked": "No se consultaron las listas de sanciones",
+            "reasonChecksPassed": "Registro oficial y listas de sanciones verificados",
+            "actionFailed": "No pudimos guardar tu decisión, así que nada cambió. Intenta de nuevo.",
+            "inviteFailed": "No pudimos enviar el enlace. Intenta de nuevo en un momento.",
+            "inviteLinkUnavailable": "Aún no hay enlace para copiar. Reenvía primero la invitación.",
+            "approveByHandTitle": "¿Aprobar esta empresa manualmente?",
+            "approveByHandBody": "La consulta del registro o de las listas de sanciones no se hizo o no se superó. Explica cómo verificaste la empresa. Tu motivo queda en el historial de revisión.",
+            "approveReasonLabel": "Motivo",
+            "approveReasonRequired": "Escribe un motivo para aprobar esta empresa.",
             "inviteLinkCopied": "Enlace directo de verificación KYC copiado al portapapeles",
             "approvedSuccess": "Expediente KYB aprobado con éxito",
             "rejectedSuccess": "Expediente marcado como Rechazado",
-            "resubmissionSuccess": "Notificación de subsanación enviada a la empresa"
+            "resubmissionSuccess": "Notificación de subsanación enviada a la empresa",
+            "noAnswer": "Consultas sin respuesta: {{count}}",
+            "askAgainHint": "Solo se repiten estas, y solo se cobran las que respondan.",
+            "askAgain": "Consultar de nuevo",
+            "asking": "Consultando…",
+            "allAnswered": "Todas las consultas ya tienen respuesta.",
+            "stillNoAnswer": "Algunas consultas siguen sin respuesta. Inténtalo más tarde.",
+            "askAgainFailed": "No pudimos consultar de nuevo. Inténtalo en un momento.",
+            "papersAsked": "Se lo pedimos a la empresa por correo.",
+            "papersAskedNoEmail": "El pedido quedó en el expediente, pero el correo no salió. Avísale tú a la empresa.",
+            "papersNotAsked": "No pudimos pedir los documentos, así que la empresa no recibió nada. Inténtalo otra vez."
         },
         "setup": {
             "newProjectBreadcrumb": "Nuevo Proyecto KYB",
@@ -14072,7 +14341,9 @@
             "loadError": "Error al cargar proyecto SmartBusiness",
             "demoLoaded": "Valores de prueba KYB cargados exitosamente",
             "savedSuccess": "Proyecto SmartBusiness guardado con éxito",
-            "savedSandbox": "Proyecto SmartBusiness guardado en modo local sandbox",
+            "saveFailed": "No pudimos guardar el proyecto y nada cambió. Inténtalo de nuevo.",
+            "saveNeedsDocument": "Aún no se guardó. Elige al menos un documento para uno de los países y guarda de nuevo.",
+            "saveNameTaken": "Aún no se guardó. Otro proyecto ya tiene este nombre. Cámbialo y guarda de nuevo.",
             "stepXof6": "Paso {{step}} de 6",
             "steps": {
                 "basic_setup": "Configuración",
@@ -14400,6 +14671,33 @@
                             "source": "Fuente · Registro global LEI"
                         }
                     }
+                },
+                "live": {
+                    "title": "Verificar empresas automáticamente",
+                    "description": "Consulta los registros oficiales y las listas que elijas abajo, y usa tus créditos. Una empresa que pasa todo se aprueba sin revisor.",
+                    "noRegistry": "Sin consulta al registro por número fiscal: lo verifica un revisor",
+                    "total": "{{amount}} créditos",
+                    "note": "Tu plan puede cambiar estos precios. Una fuente que no responde no se cobra. Si la empresa busca otro número fiscal, esa consulta también se cobra, hasta cinco.",
+                    "byReviewer": "No es automática: la verifica un revisor",
+                    "off": "Desactivado. Un revisor verifica cada empresa.",
+                    "on": "Activado. Un revisor solo ve las empresas que no pasan todo.",
+                    "most": "Lo máximo que cuesta una empresa, a precio de lista",
+                    "people": "Personas en la empresa",
+                    "fewer": "Una persona menos",
+                    "more": "Una persona más",
+                    "registryLine": "Registro",
+                    "companyLine": "Listas para la empresa",
+                    "peopleLine": "Listas para cada persona",
+                    "lists": "Listas: {{count}}",
+                    "oneRegistry": "Si eliges varios registros, solo se cobra el primero que responde.",
+                    "showAll": "Mostrar las {{count}} listas",
+                    "showChosen": "Mostrar solo las listas elegidas",
+                    "for": {
+                        "company": "por empresa",
+                        "person": "por persona",
+                        "both": "por empresa y por persona"
+                    },
+                    "peopleNext": "El precio de la revisión del documento y el rostro de cada persona está en el siguiente paso."
                 }
             },
             "reps": {
@@ -14426,7 +14724,38 @@
                 "notificationChannelDesc": "Canal utilizado para despachar el enlace de verificación cuando el representante no completa el flujo en sitio.",
                 "whatsappDirect": "WhatsApp Directo",
                 "emailChannel": "Correo Electrónico",
-                "whatsappAndEmailRecommended": "WhatsApp y Correo (Recomendado)"
+                "whatsappAndEmailRecommended": "WhatsApp y Correo (Recomendado)",
+                "person": {
+                    "title": "Lo que cuesta cada persona",
+                    "text": "Cada revisión que activas usa tus créditos cada vez que alguien la hace, al mismo precio que en SmartEnroll. Activa solo las que necesites.",
+                    "tab": "Documento y rostro",
+                    "each": "Por cada persona que pasa al primer intento",
+                    "perPerson": "por persona",
+                    "credits": "{{amount}} créditos",
+                    "people": "Personas en la empresa",
+                    "fewer": "Una persona menos",
+                    "more": "Una persona más",
+                    "together": "{{count}} personas: {{amount}} créditos",
+                    "plan": "Precios de tu plan: {{plan}}",
+                    "note": "Una revisión se cobra aunque la persona no la pase, y otra vez si la repite. Si no pudimos hacerla, no se cobra.",
+                    "compared": "También comparamos el nombre y el número del documento con los que dio la empresa, sin costo. Si son distintos, decide un revisor.",
+                    "scan": {
+                        "title": "Leer el documento",
+                        "text": "Lee lo que dice el documento y revisa de qué país es."
+                    },
+                    "fakes": {
+                        "title": "Buscar documentos falsos",
+                        "text": "Busca la foto de una pantalla, una copia impresa, un retrato cambiado o una imagen editada."
+                    },
+                    "face": {
+                        "title": "Revisión del rostro",
+                        "text": "Comprueba que hay una persona real frente a la cámara."
+                    },
+                    "match": {
+                        "title": "Comparar el rostro con el documento",
+                        "plus": "Más {{amount}} por compararlo con el documento."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Paso 4: Integraciones, Webhooks & Redirecciones",
@@ -14525,6 +14854,439 @@
             "e_desc": "Paleta suave de lujo con bordes delicados, tintes lavanda y esquinas curvas.",
             "f_name": "Cuaderno",
             "f_desc": "Neo-brutalismo de alto contraste con bordes negros sólidos y botón lima fluorescente."
+        },
+        "review": {
+            "back": "Todas las empresas",
+            "noName": "Empresa sin nombre todavía",
+            "state": {
+                "filling": "La está llenando",
+                "waiting": "Espera tu decisión",
+                "asked": "Esperando a la empresa",
+                "approved": "Aprobada",
+                "declined": "No aprobada"
+            },
+            "summary": {
+                "filling": "La empresa todavía no ha enviado su expediente. Esto es lo que lleva.",
+                "asked": "Le pediste documentos a la empresa. Puedes decidir sin esperarlos.",
+                "clean": "Todo lo que revisamos salió bien. Solo falta tu decisión.",
+                "one": "Hay algo que debes mirar antes de decidir.",
+                "many": "Hay {{count}} cosas que debes mirar antes de decidir.",
+                "approved": "Esta empresa está aprobada. La evidencia queda aquí.",
+                "declined": "Esta empresa no está aprobada. La evidencia queda aquí."
+            },
+            "facts": {
+                "type": "Tipo",
+                "place": "Ubicación"
+            },
+            "lookTitle": "Mira esto primero",
+            "lookedTitle": "Lo que había que mirar",
+            "passedTitle": "Lo que está bien",
+            "lookAt": "Ver",
+            "askAgain": "Preguntar otra vez",
+            "asking": "Preguntando…",
+            "askAgainHint": "Solo se pregunta lo que no tiene respuesta, y solo se cobra si responde.",
+            "find": {
+                "nothingAsked": {
+                    "title": "Nadie consultó el registro ni las listas de sanciones",
+                    "text": "Esto no es un resultado limpio. Revisa la empresa por tu cuenta antes de aprobarla."
+                },
+                "registryNotAsked": {
+                    "title": "Nadie consultó el registro oficial",
+                    "text": "Comprueba que la empresa existe antes de aprobarla."
+                },
+                "registryNotCovered": {
+                    "title": "No podemos consultar el registro de este país",
+                    "text": "Comprueba que la empresa existe antes de aprobarla."
+                },
+                "registrySilent": {
+                    "title": "El registro oficial no respondió",
+                    "text": "Todavía no sabemos si la empresa aparece."
+                },
+                "registryUnknown": {
+                    "title": "El registro oficial no conoce esta empresa",
+                    "text": "El número fiscal puede tener un error, o la empresa puede ser nueva."
+                },
+                "registryInactive": {
+                    "title": "El registro dice que esta empresa no está activa",
+                    "text": "La encontramos, pero no está operando."
+                },
+                "registryName": {
+                    "title": "El registro tiene otro nombre",
+                    "text": "El número fiscal es de una empresa con otro nombre."
+                },
+                "listHit": {
+                    "title": "{{name}} puede estar en una lista de sanciones",
+                    "text": "Puede ser alguien con el mismo nombre. Compara los datos."
+                },
+                "listHitUnnamed": {
+                    "title": "Posible coincidencia en una lista de sanciones",
+                    "text": "Puede ser alguien con el mismo nombre. Compara los datos."
+                },
+                "listsNotAsked": {
+                    "title": "Nadie consultó las listas de sanciones",
+                    "text": "Esto no es un resultado limpio. Revisa los nombres por tu cuenta."
+                },
+                "listsSilent": {
+                    "title": "Algunas listas de sanciones no respondieron",
+                    "text": "Esto no es un resultado limpio para {{names}}."
+                },
+                "saysShare": {
+                    "title": "{{name}} dice que tiene el {{stated}}%",
+                    "text": "La empresa dijo {{share}}%."
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} dice que no es dueño de la empresa",
+                    "text": "Pregunta a la empresa quién es el dueño."
+                },
+                "saysStranger": {
+                    "title": "El enlace de {{name}} le llegó a otra persona",
+                    "text": "El correo o el teléfono que dio la empresa puede estar mal."
+                },
+                "saysFraud": {
+                    "title": "{{name}} no reconoce esta empresa",
+                    "text": "Lo reportó como posible fraude. Habla con esa persona antes de decidir."
+                },
+                "personFailed": {
+                    "title": "{{name}} no pasó la revisión de identidad y rostro",
+                    "text": "Abre la revisión para ver qué pasó."
+                },
+                "idAnother": {
+                    "title": "El documento que usó {{name}} dice otra cosa"
+                },
+                "personToReview": {
+                    "title": "La revisión de identidad de {{name}} necesita a una persona",
+                    "text": "Compara la foto con el documento."
+                },
+                "peoplePending": {
+                    "title": "No todos han terminado",
+                    "text": "Falta la revisión de identidad y rostro de: {{names}}."
+                },
+                "signer": {
+                    "title": "{{name}} no aparece como representante",
+                    "text": "El registro o un documento nombra a otra persona."
+                },
+                "address": {
+                    "title": "Las direcciones no coinciden"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}: rechazado",
+                    "text": "Pídele otro a la empresa."
+                },
+                "paperWithout": {
+                    "title": "La empresa dice que no tiene: {{paper}}",
+                    "text": "Su motivo: {{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "La empresa dice que no tiene: {{paper}}",
+                    "text": "No dijo por qué."
+                },
+                "noPapers": {
+                    "title": "La empresa no envió documentos",
+                    "text": "No hay con qué comparar lo que escribió."
+                },
+                "paperAnother": {
+                    "title": "{{paper}}: es de otra empresa"
+                },
+                "paperUnread": {
+                    "title": "No pudimos leer: {{paper}}",
+                    "text": "Ábrelo y comprueba que sea de esta empresa."
+                }
+            },
+            "compare": {
+                "title": "Lo que dice cada fuente",
+                "text": "Las diferencias se marcan, nunca se esconden.",
+                "fact": "Dato",
+                "registry": "El registro",
+                "paper": "Los documentos",
+                "company": "La empresa",
+                "result": "Resultado",
+                "name": "Nombre legal",
+                "taxNumber": "Número fiscal",
+                "address": "Dirección",
+                "founded": "Fundación",
+                "signs": "Puede firmar",
+                "nothing": "No dice",
+                "same": "Coincide",
+                "different": "Distinto"
+            },
+            "details": {
+                "tradeName": "Nombre comercial",
+                "email": "Correo",
+                "phone": "Teléfono",
+                "website": "Sitio web",
+                "fileId": "Número de expediente"
+            },
+            "owners": {
+                "title": "Dueños y firmantes",
+                "owner": "Tiene parte de la empresa",
+                "signer": "Firma por la empresa",
+                "signs": "firma por la empresa",
+                "identity": "Documento y rostro",
+                "identityIs": {
+                    "ok": "Pasó",
+                    "look": "Necesita revisión",
+                    "bad": "No pasó",
+                    "none": "Sin terminar"
+                },
+                "lists": "Listas de sanciones",
+                "listsAre": {
+                    "ok": "Sin coincidencias",
+                    "look": "Sin respuesta",
+                    "bad": "Posible coincidencia",
+                    "none": "Sin consultar"
+                },
+                "failedTries": "Intentos anteriores que no pasaron: {{count}}",
+                "confirmed": "Confirmó su parte desde su propio enlace.",
+                "open": "Ver la revisión",
+                "resend": "Reenviar el enlace",
+                "copy": "Copiar el enlace",
+                "none": "La empresa todavía no agrega a nadie.",
+                "idDiffers": "No coincide"
+            },
+            "papers": {
+                "title": "Documentos",
+                "open": "Abrirlo",
+                "read": "Lo que leímos en él",
+                "rejected": "Rechazado",
+                "none": "La empresa no envió documentos.",
+                "replaced": "Reemplazado por uno más nuevo"
+            },
+            "sources": {
+                "title": "Fuentes",
+                "text": "Cuándo preguntamos y qué respondieron.",
+                "none": "No se consultó ninguna fuente sobre esta empresa.",
+                "source": "Fuente",
+                "about": "Sobre",
+                "asked": "Consultado",
+                "answer": "Respuesta",
+                "noDate": "Sin fecha",
+                "registry": "Registro oficial",
+                "registryIs": {
+                    "ok": "Confirmada",
+                    "look": "No la confirma",
+                    "none": "Sin respuesta"
+                },
+                "list": {
+                    "ok": "Sin coincidencias",
+                    "bad": "Posible coincidencia",
+                    "none": "Sin respuesta"
+                },
+                "said": "Lo que dijeron las listas"
+            },
+            "history": {
+                "title": "Historial",
+                "sent": "La empresa envió su expediente",
+                "approved": "Aprobada",
+                "declined": "No aprobada",
+                "review": "Enviada a revisión",
+                "asked": "Se pidieron documentos",
+                "newTry": "Alguien recibió otro intento",
+                "answered": "Un dueño respondió",
+                "removed": "Se quitó a alguien",
+                "checks": "Terminaron las consultas automáticas",
+                "paperApproved": "Se aprobó un documento",
+                "paperRejected": "Se rechazó un documento"
+            },
+            "decide": {
+                "title": {
+                    "choose": "Tu decisión",
+                    "approve": "¿Aprobar esta empresa?",
+                    "ask": "¿Qué necesitas?",
+                    "decline": "¿No aprobar esta empresa?"
+                },
+                "decided": {
+                    "approved": "Ya está aprobada",
+                    "declined": "No se aprobó"
+                },
+                "back": "Volver a la decisión",
+                "changeHint": "Si algo cambió, puedes cambiar la decisión.",
+                "filling": "Podrás pedir documentos cuando la empresa envíe su expediente.",
+                "askedFor": "A la empresa le falta enviar:",
+                "approve": "Aprobar",
+                "approveChecked": "El registro y las listas salieron bien",
+                "approveByHand": "A mano, con tu motivo",
+                "ask": "Pedir algo",
+                "askHint": "Un documento, o uno mejor",
+                "decline": "No aprobar",
+                "declineHint": "Solo tu equipo lee tu motivo",
+                "approveText": "El registro la confirma y las listas no tienen coincidencias.",
+                "byHandText": "La consulta del registro o de las listas no se hizo o no pasó. Di cómo revisaste la empresa.",
+                "declineText": "La empresa sabrá que no fue aprobada, sin tu motivo.",
+                "reasonLabel": "Cómo la revisaste",
+                "noteLabel": "Tu motivo (opcional)",
+                "whyLabel": "Por qué, con tus palabras",
+                "otherLabel": "¿Cuál?",
+                "companyReads": "La empresa lee esto en un correo con el enlace a su expediente.",
+                "teamReads": "Solo lo lee tu equipo, en el historial.",
+                "error": {
+                    "reason": "Escribe cómo revisaste la empresa.",
+                    "paper": "Elige al menos un documento.",
+                    "other": "Escribe qué documento necesitas.",
+                    "why": "Dile a la empresa por qué, para que envíe el correcto."
+                },
+                "saving": "Guardando…",
+                "send": {
+                    "approve": "Aprobarla",
+                    "decline": "No aprobarla",
+                    "ask": "Enviar"
+                }
+            },
+            "paper": {
+                "business_document": "Certificado de registro de la empresa",
+                "tax_document": "Constancia fiscal",
+                "proof_of_address": "Comprobante de domicilio",
+                "bylaws": "Documento que muestre a los dueños",
+                "bank_document": "Certificado bancario",
+                "other": "Otra cosa"
+            },
+            "seal": {
+                "company": "Empresa",
+                "lists": "Listas",
+                "owners": "Dueños",
+                "signer": "Representante",
+                "papers": "Documentos"
+            },
+            "proof": {
+                "idSays": "El documento dice",
+                "ownerSays": "El dueño dice",
+                "paperSays": "Este documento dice",
+                "share": "Participación",
+                "noPhotos": "No hay fotos de esta revisión."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} pasó la revisión de identidad y rostro",
+                    "look": "La revisión de identidad de {{name}} necesita a una persona",
+                    "bad": "{{name}} no pasó la revisión de identidad y rostro",
+                    "none": "{{name}} no ha terminado la revisión de identidad y rostro",
+                    "another": "El documento que usó {{name}} dice otra cosa"
+                },
+                "text": "Lo que escribió la empresa junto a lo que dice el documento.",
+                "notYet": "Las fotos y el documento aparecen aquí cuando termine.",
+                "more": "Qué más dice el documento",
+                "finished": "Fecha de verificación",
+                "field": {
+                    "birthplace": "Lugar de nacimiento",
+                    "nationality": "Nacionalidad",
+                    "issued": "Expedición",
+                    "expires": "Vencimiento",
+                    "sex": "Sexo",
+                    "blood": "Tipo de sangre",
+                    "height": "Estatura"
+                },
+                "yes": "Sí"
+            }
+        },
+        "companyPages": {
+            "name": "Expediente de la empresa",
+            "intro": {
+                "title": "Cómo se ven tus páginas",
+                "subtitle": "Elige el diseño, lo que va detrás y tu color. La vista previa muestra las páginas como las ve la empresa."
+            },
+            "design": {
+                "title": "Diseño",
+                "subtitle": "Lo que ven la empresa y sus dueños.",
+                "file_detail": "Una pregunta a la vez. El expediente se completa y recibe un sello por cada verificación.",
+                "new": "Nuevo",
+                "looks": "Páginas anteriores",
+                "looks_detail": "El formulario por pasos, en uno de seis estilos."
+            },
+            "street": "Una calle",
+            "street_detail": "Sus ventanas se encienden con cada sello",
+            "pictureSubtitle": "JPG o PNG, hasta 2MB. La oscurecemos un poco para que el texto se pueda leer.",
+            "color": {
+                "title": "Tu color",
+                "subtitle": "De él salen el fondo y los botones de los correos. El texto encima siempre se puede leer."
+            },
+            "logoSubtitle": "Va en los correos. Las páginas muestran el nombre de tu proyecto. PNG o JPG, hasta 512KB.",
+            "screens": {
+                "start": "Inicio",
+                "company": "Empresa",
+                "papers": "Documentos",
+                "owners": "Dueños",
+                "done": "Aprobada"
+            },
+            "page": {
+                "address": "Dirección",
+                "country": "País",
+                "name": "Razón social",
+                "registered": "Registrada",
+                "representedBy": "Representada por",
+                "secured": "Protegido por Verifik",
+                "step": "Paso {{step}} de {{total}}",
+                "taxNumber": "Número fiscal",
+                "aside": {
+                    "start": "Abre el expediente de tu empresa",
+                    "startSub": "Se completa con cada verificación.",
+                    "which": "Dinos qué empresa es",
+                    "whichSub": "El registro completa lo demás.",
+                    "open": "Tu expediente está abierto",
+                    "openSub": "Cada verificación suma un sello."
+                },
+                "file": {
+                    "label": "El expediente de la empresa. {{count}} de 4 sellos puestos.",
+                    "for": "Para {{project}}",
+                    "record": "Datos del registro",
+                    "papers": "Documentos",
+                    "owners": "Dueños"
+                },
+                "seal": {
+                    "company": "Empresa",
+                    "papers": "Documentos",
+                    "owners": "Dueños",
+                    "you": "Tú"
+                },
+                "start": {
+                    "title": "Verifiquemos tu empresa",
+                    "sub": "{{project}} lo pide antes de abrir tu cuenta.",
+                    "number": "Su número fiscal",
+                    "numberSub": "El registro completa lo demás",
+                    "papers": "Sus documentos",
+                    "papersSub": "Un PDF o una foto de cada uno",
+                    "owners": "Sus dueños",
+                    "ownersSub": "Su correo o su teléfono",
+                    "you": "Tu identificación y tu cara",
+                    "youSub": "Una foto y una mirada breve a la cámara",
+                    "go": "Empezar"
+                },
+                "found": {
+                    "title": "¿Es esta tu empresa?",
+                    "sub": "Esto es lo que dice el registro oficial.",
+                    "yes": "Sí, es esta",
+                    "wrong": "Hay algo mal"
+                },
+                "papers": {
+                    "title": "Agrega los documentos de la empresa",
+                    "sub": "En PDF o en fotos, como los tengas.",
+                    "sent": "Recibido",
+                    "next": "Agregar el siguiente",
+                    "why": {
+                        "deed": "Muestra que la empresa existe y quién puede firmar por ella.",
+                        "tax": "Muestra el número fiscal de la empresa.",
+                        "address": "Muestra dónde trabaja hoy la empresa.",
+                        "bank": "Muestra que la cuenta está a nombre de la empresa.",
+                        "other": "{{project}} lo pide."
+                    }
+                },
+                "owners": {
+                    "aside": "Casi completo",
+                    "asideSub": "El sello de los dueños llega cuando todos se verifican.",
+                    "again": "Enviar de nuevo",
+                    "me": "Verificarme ahora",
+                    "sub": "Se actualiza solo.",
+                    "title": "{{count}} de {{total}} verificados",
+                    "done": "Verificación lista",
+                    "invited": "Enlace enviado",
+                    "you": "Tú"
+                },
+                "approved": {
+                    "aside": "El expediente está completo",
+                    "asideSub": "{{project}} lo aceptó.",
+                    "title": "{{company}} está aprobada",
+                    "sub": "Desde el {{date}}.",
+                    "leave": "Ir a {{project}}"
+                }
+            }
         }
     },
     "verify": {
@@ -15350,7 +16112,8 @@
             "directEmail": "Correo directo de soporte",
             "copy": "Copiar",
             "copied": "Copiado",
-            "openFullCenter": "Abrir Centro de Soporte completo"
+            "openFullCenter": "Abrir Centro de Soporte completo",
+            "guideCount": "{{count}} guías"
         },
         "guideDetail": {
             "readMore": "Leer guía completa",
@@ -15375,6 +16138,8 @@
         }
     },
     "seasonal": {
+        "newYear": "¡Feliz Año Nuevo!",
+        "celebrate": "Celebrar",
         "holidayBadge": "Edición de Invierno · Felices Fiestas",
         "snowToggle": "Nieve festiva",
         "snowOn": "ON",
@@ -15973,6 +16738,8 @@
             "PEP": "Permiso especial de permanencia (PEP)",
             "PPT": "Permiso por protección temporal (PPT)"
         },
+        "issueDate": "Fecha de expedición (opcional)",
+        "issueDateHint": "Con ella el reporte también revisa las medidas correctivas de la policía (RNMC).",
         "oneSource": "1 fuente",
         "sources": "{{count}} fuentes",
         "get": "Obtener el reporte por {{price}}",
@@ -15985,6 +16752,21 @@
         "sampleFailed": "No se pudo cargar el ejemplo. Ciérralo e inténtalo de nuevo.",
         "close": "Cerrar",
         "missing": "Llena la casilla vacía para obtener el reporte.",
+        "wrong": {
+            "plate": "Esa placa no es correcta. Un carro tiene 3 letras y 3 números, y una moto 3 letras, 2 números y una letra.",
+            "number": "Ese número de documento no es correcto. Revísalo e inténtalo de nuevo.",
+            "dni": "El DNI tiene 8 dígitos.",
+            "residentCard": "El carné de extranjería tiene 9 caracteres.",
+            "date": "Esa fecha no es correcta. Revísala e inténtalo de nuevo."
+        },
+        "stopped": {
+            "vehicle": "No encontramos un vehículo con esos datos, así que las demás fuentes no se consultaron ni se cobraron. Revísalos e inténtalo de nuevo.",
+            "citizen": "No encontramos a nadie con ese documento, así que las demás fuentes no se consultaron ni se cobraron. Revísalo e inténtalo de nuevo.",
+            "company": "No encontramos una empresa con ese NIT, así que las demás fuentes no se consultaron ni se cobraron. Revísalo e inténtalo de nuevo.",
+            "owner": "Ese documento no es el del dueño actual, así que las demás fuentes no se consultaron ni se cobraron. Revísalo, o pide el reporte Completo, que solo necesita la placa.",
+            "source": "El registro oficial no está respondiendo, así que las demás fuentes no se consultaron ni se cobraron. Inténtalo de nuevo en unos minutos.",
+            "details": "El registro oficial no acepta esos datos como están escritos, así que las demás fuentes no se consultaron ni se cobraron. Revísalos e inténtalo de nuevo."
+        },
         "credits": "Te faltan {{amount}} en créditos para este reporte.",
         "addCredits": "Agregar créditos",
         "newPrice": "El precio de este reporte ahora es {{amount}}. Pulsa el botón otra vez para aceptarlo.",
@@ -16005,31 +16787,13 @@
             "stopped": "Detenido",
             "failed": "Falló"
         },
-        "list": {
-            "title": "Muchos a la vez:",
-            "text": "sube una hoja de cálculo y obtén este reporte para cada fila.",
-            "action": "Subir una lista"
-        },
-        "saved": {
-            "title": "Consultas guardadas:",
-            "one": "1 grupo de fuentes que puedes usar otra vez.",
-            "text": "{{count}} grupos de fuentes que puedes usar otra vez.",
-            "action": "Verlas"
-        },
-        "design": {
-            "title": "Diseño del reporte:",
-            "ready": "{{count}} listos para usar. Elige qué muestra.",
-            "logo": "Puedes agregar tu logo.",
-            "logoPrice": "Tu logo cuesta {{price}} más por reporte.",
-            "action": "Ver los diseños"
-        },
         "about": {
             "co_citizen_basic": "Nombre y cédula en la Registraduría",
             "co_citizen_standard": "Para contratar o arrendar: policía, juzgados, deudas y salud",
             "co_citizen_full": "Para cumplimiento: suma listas de sanciones, cargos públicos y noticias",
             "co_vehicle_basic": "El registro oficial del RUNT",
             "co_vehicle_standard": "Multas, accidentes, siniestros y valor comercial",
-            "co_vehicle_full": "Todo lo del Estándar, más los dueños anteriores",
+            "co_vehicle_full": "Solo con la placa: todo lo del Estándar, más los dueños anteriores",
             "co_company_basic": "NIT y razón social en la DIAN",
             "co_company_standard": "Para proveedores nuevos: facturación y deudas con el Estado",
             "co_company_full": "Para cumplimiento: suma tres superintendencias",
@@ -16047,7 +16811,7 @@
             "judicial_disciplinary": "Procesos judiciales y disciplinarios",
             "financial_risk": "Deudores del Estado",
             "labor_social": "Afiliación en salud",
-            "compliance_local": "Cárcel, noticias y contratos con el Estado",
+            "compliance_local": "Cárcel, cargos públicos, noticias y contratos con el Estado",
             "pep_screening": "Cargos públicos y noticias",
             "politically_exposed": "Cargos públicos",
             "global_sanctions_core": "Listas de sanciones: OFAC, ONU, UE, Reino Unido, Interpol",
@@ -16067,10 +16831,51 @@
             "inspection_capture": "Revisión técnica y órdenes de captura",
             "background": "Antecedentes y registros oficiales",
             "watchlists_media": "Listas de control y noticias",
-            "other": "Otras fuentes"
+            "other": "Otras fuentes",
+            "corrective_measures": "Medidas correctivas de la policía (RNMC)",
+            "disciplinary": "Antecedentes disciplinarios y fiscales",
+            "positions_news_contracts": "Cargos públicos, noticias y contratos con el Estado",
+            "news": "Noticias sobre la persona"
+        },
+        "ways": {
+            "title": "Más formas de empezar",
+            "own": "Diseña tu propio reporte",
+            "ownText": "Uno o más países, personas y vehículos juntos, y tu propio diseño de PDF.",
+            "scratch": "Crear una plantilla desde cero",
+            "scratchText": "Diseña el PDF con datos de ejemplo. No consulta nada y no cuesta nada.",
+            "sources": "Elegir las fuentes",
+            "sourcesText": "Todas las fuentes que tenemos, en uno o más países.",
+            "list": "Subir una lista",
+            "listText": "Una hoja de cálculo, y este reporte para cada una de sus filas.",
+            "saved": "Consultas guardadas y lotes",
+            "savedText": "Repite un grupo de fuentes, mira sus resultados y edítalo.",
+            "savedOne": "1 grupo de fuentes para repetir, con sus resultados.",
+            "savedCount": "{{count}} grupos de fuentes para repetir, con sus resultados.",
+            "designs": "Plantillas PDF",
+            "designsText": "Mira, cambia y crea diseños de reporte.",
+            "designsReady": "{{count}} listas para usar. Elige qué muestran.",
+            "logo": "Puedes agregar tu logo.",
+            "logoPrice": "Tu logo cuesta {{price}} más por reporte."
+        },
+        "all": "Ver todos",
+        "facts": {
+            "title": "Cómo funciona todo junto",
+            "lookup": {
+                "name": "Una consulta es un grupo de fuentes",
+                "text": "Eliges las fuentes una vez y se consultan juntas, en orden. Se guarda como configuración."
+            },
+            "template": {
+                "name": "Una plantilla es el diseño",
+                "text": "Define cómo se ven las respuestas en el PDF, con tu marca. Sirve para cualquier consulta."
+            },
+            "many": {
+                "name": "Un registro o miles",
+                "text": "Consulta una persona, un vehículo o una empresa, o sube un archivo CSV o Excel con muchos."
+            }
         }
     },
     "scanResult": {
+        "close": "Cerrar este escaneo",
         "failed": {
             "title": "No se pudo abrir este escaneo",
             "text": "Puede que se haya borrado o que sea de otra cuenta.",
@@ -16094,6 +16899,7 @@
             "face": "La cara del documento parece cambiada",
             "edited": "Esta imagen parece editada",
             "notReal": "Este no parece el documento original",
+            "mrzMismatch": "El frente y el reverso no coinciden",
             "barcodeMismatch": "El código de barras dice otra cosa",
             "review": "Alguien tiene que revisar este",
             "expired": "Este documento está vencido",
@@ -16103,7 +16909,8 @@
             "uncheckable": "Se leyó el documento",
             "almost": "Es el original, pero falta una verificación",
             "passed": "Este documento pasó las {{total}} verificaciones",
-            "passedPaper": "Este documento pasó las {{total}} verificaciones"
+            "passedPaper": "Este documento pasó las {{total}} verificaciones",
+            "checkUnloaded": "No se pudo cargar el resultado de la revisión"
         },
         "text": {
             "notChosen": "Elegiste “{{document}}” y la foto no muestra una.",
@@ -16122,16 +16929,20 @@
             "face": "Puede que hayan puesto otra foto sobre la original.",
             "edited": "Puede que hayan cambiado el texto o la foto en un computador.",
             "notReal": "Pide una foto nueva del documento original.",
+            "mrzMismatch": "Las líneas del reverso tienen otro nombre u otra fecha de nacimiento. Son dos documentos, o el frente fue alterado.",
             "barcodeMismatch": "El frente y el código de barras deberían decir lo mismo. Mira los datos marcados abajo.",
             "review": "Las verificaciones no bastaron para decidir.",
             "expired": "Pide uno que esté vigente.",
             "notFound": "Compara el número de abajo con la foto. Puede que se haya leído mal.",
             "unchecked": "Eso no se ha verificado todavía. Buscamos fotos de pantallas, copias impresas, caras cambiadas e imágenes editadas.",
             "uncheckable": "No podemos verificar si es el original porque la foto no está guardada.",
+            "almostMrz": "No se pudieron leer las líneas del reverso, así que no se compararon con el frente.",
             "almostBarcode": "No se pudo leer el código de barras, así que no se comparó con el frente.",
             "almostRegistry": "El registro oficial no dio un resultado.",
             "passed": "Es el documento que elegiste y es el original.",
-            "passedBarcode": "Es el documento original y su código de barras dice lo mismo que el frente."
+            "passedMrz": "Es el documento original y su reverso dice lo mismo que el frente.",
+            "passedBarcode": "Es el documento original y su código de barras dice lo mismo que el frente.",
+            "checkUnloaded": "Recarga la página para intentarlo de nuevo. Lo demás del escaneo está abajo."
         },
         "action": {
             "again": "Escanear de nuevo",
@@ -16163,27 +16974,17 @@
             "shine": "Sin brillo",
             "shineText": "Inclínalo hasta que se lea todo"
         },
-        "looked": {
-            "title": "Qué buscamos",
-            "found": "Encontrado",
-            "clear": "No encontrado",
-            "skipped": "No verificado",
-            "screen": "Una pantalla",
-            "copy": "Una copia impresa",
-            "face": "Una cara cambiada",
-            "edited": "Una imagen editada",
-            "screenText": "La foto tiene marcas de una pantalla, como los píxeles o el borde.",
-            "copyText": "La foto tiene marcas de papel o tinta, no de un documento original.",
-            "faceText": "La foto de la persona no encaja con el resto del documento.",
-            "editedText": "Algunas letras o zonas no coinciden con el resto de la imagen."
-        },
         "data": {
             "title": "Qué dice el documento",
             "titlePaper": "Qué dice el documento",
             "copy": "Copiar todo",
             "copied": "Copiado",
             "barcode": "El código de barras dice {{value}}",
-            "empty": "Este escaneo no tiene datos guardados."
+            "empty": "Este escaneo no tiene datos guardados.",
+            "unread": "No se leyó",
+            "front": "En el frente",
+            "back": "En el reverso",
+            "other": "También se leyó"
         },
         "field": {
             "name": "Nombre",
@@ -16206,12 +17007,13 @@
             "real": "Original",
             "realPaper": "Original",
             "barcode": "Código de barras",
+            "mrz": "Frente y reverso coinciden",
             "registry": "Registro oficial",
             "passed": "Pasó",
             "open": "Necesita revisión"
         },
         "side": {
-            "count": "{{done}} de {{total}} sellos en su lugar",
+            "count": "{{done}} de {{total}} verificaciones aprobadas",
             "chosen": "Es el documento que elegiste.",
             "notThere": "Los datos vienen de un documento, pero el original no estaba.",
             "doubt": "No confíes en estos datos hasta ver el original.",
@@ -16219,6 +17021,7 @@
             "nothing": "No se leyó nada"
         },
         "photo": {
+            "backNotSaved": "El reverso se leyó, pero su foto no se guardó con este escaneo.",
             "notSaved": "La foto no se guardó con este escaneo.",
             "deleted": "La foto se borró el {{date}}.",
             "noStorage": "Tu cuenta no guarda fotos.",
@@ -16229,20 +17032,11 @@
         },
         "row": {
             "close": "Ocultar",
-            "data": {
-                "action": "Ver los datos"
-            },
             "note": {
                 "title": "Qué anotó el lector"
             },
-            "checks": {
-                "title": "Todas las verificaciones",
-                "text": "puntajes, límites y avisos.",
-                "action": "Ver el detalle"
-            },
             "registry": {
-                "title": "Registro oficial",
-                "text": "qué respondió la fuente."
+                "title": "Registro oficial"
             },
             "dev": {
                 "title": "Para desarrolladores",
@@ -16263,7 +17057,37 @@
                 "action": "Borrar",
                 "photos": "Borrar solo las fotos",
                 "all": "Borrar todo el escaneo"
+            },
+            "signUp": {
+                "title": "Registro",
+                "text": "esta foto viene de un registro de SmartEnroll.",
+                "action": "Ver el registro"
             }
+        },
+        "about": {
+            "title": "Sobre este escaneo",
+            "chosen": "Elegiste",
+            "seen": "La foto muestra",
+            "seenAs": "{{document}} ({{percent}} % de seguridad)",
+            "unknown": "Un documento que no reconocemos",
+            "notCompared": "No se comparó con lo que elegiste",
+            "number": "Número de documento",
+            "status": "Estado",
+            "registry": "Registro oficial",
+            "registry_completed": "Respondió",
+            "registry_failed": "No dio resultado",
+            "registry_skipped": "Se omitió",
+            "registry_none": "No se consultó",
+            "photos": "Fotos",
+            "twoPhotos": "Frente y reverso",
+            "onePhoto": "Una foto",
+            "backNotSaved": "Frente. El reverso se leyó, pero su foto no se guardó",
+            "backMissing": "Solo el frente, falta el reverso",
+            "method": "Leído con",
+            "template": "Campos",
+            "yours": "Los tuyos",
+            "verifik": "Los de Verifik",
+            "cost": "Costo"
         }
     },
     "templateCatalog": {
@@ -16388,10 +17212,7 @@
             "textOwn": "Apaga lo que no necesites. Los escaneos y registros de tu equipo con este documento lo usarán.",
             "name": "Nombre de tu versión",
             "team": "Solo tu equipo la ve",
-            "preview": "Vista previa",
             "fields": "Datos que se leen",
-            "backUnused": "El escaneo todavía pide el reverso, y no se lee nada de él.",
-            "onlyFront": "Pedir solo el frente",
             "addField": "Agregar un dato",
             "newField": "¿Cómo se llama en el documento?",
             "newFieldHelp": "Escríbelo como está impreso, para que sea fácil encontrarlo.",
@@ -16409,11 +17230,7 @@
             "change": "Cambiar",
             "close": "Cerrar",
             "pictures": {
-                "title": "Fotos:",
-                "verifik": "la muestra de Verifik.",
-                "yours": "las tuyas.",
-                "none": "no hay muestra.",
-                "askBack": "Pedir también el reverso",
+                "heading": "Fotos",
                 "pick": "Elegir una foto",
                 "help": "Tu equipo ve esta foto como ejemplo. Usa una sin datos de una persona real."
             },
@@ -16425,20 +17242,42 @@
                 "connect": "Conectar",
                 "change": "Guardar y cambiar"
             },
-            "developers": {
-                "title": "Para desarrolladores:",
-                "text": "el código y los nombres en la respuesta.",
-                "open": "Verlos"
+            "sidesTitle": "Qué lados se fotografían",
+            "addFront": "Agregar un campo del frente",
+            "addBack": "Agregar un campo del reverso",
+            "apiName": "Nombre en la API",
+            "codeHelp": "Los escaneos y la API encuentran el documento por su código. Con el mismo código que el de Verifik, los escaneos de tu equipo usan tu versión.",
+            "codeNeeded": "Ponle un código a tu versión.",
+            "codeTaken": "Tu equipo ya tiene un documento con ese código.",
+            "fieldIncomplete": "Este campo necesita los dos nombres.",
+            "type": {
+                "string": "Texto",
+                "number": "Número",
+                "date": "Fecha",
+                "boolean": "Sí o no"
+            },
+            "read": {
+                "go": "Buscar los campos en las fotos",
+                "reading": "Leyendo las fotos",
+                "help": "Los campos nuevos se agregan a los que ya tienes.",
+                "needs": "Primero elige una foto de cada lado.",
+                "found": "{{found}} campos encontrados, {{added}} nuevos.",
+                "none": "No se encontraron campos. Prueba con una foto más nítida.",
+                "failed": "No se pudieron leer las fotos. Inténtalo de nuevo en un momento."
             }
-        }
+        },
+        "view": "Cómo se ven los documentos",
+        "viewList": "Lista",
+        "viewCards": "Tarjetas",
+        "sideEmpty": "No se lee nada de este lado.",
+        "noPicture": "Aún no hay un ejemplo de este lado",
+        "backNotAsked": "Los escaneos de este documento no piden el reverso."
     },
     "requestHistory": {
-        "title": "Historial de consultas",
         "sub30": "Lo que consultó tu equipo en los últimos 30 días y cuánto costó cada respuesta.",
         "sub": "Lo que consultó tu equipo y cuánto costó cada respuesta.",
         "figures": {
-            "label": "Mostrar",
-            "all": "Todas",
+            "all": "Consultas",
             "success": "Con respuesta",
             "failed": "Fallidas",
             "cost": "Costo"
@@ -16457,19 +17296,15 @@
         },
         "from": "Desde",
         "to": "Hasta",
-        "filters": "Filtros",
         "filter": {
-            "status": "Resultado",
             "service": "Servicio",
             "country": "País",
             "costCenter": "Centro de costos",
             "team": "Equipo",
-            "any": "Todos",
+            "any": "Todas",
             "pending": "Sin respuesta guardada",
             "clear": "Quitar filtros"
         },
-        "download": "Descargar",
-        "downloading": "Descargando",
         "day": {
             "today": "Hoy",
             "yesterday": "Ayer"
@@ -16531,8 +17366,6 @@
         "someTime": "un tiempo",
         "asked": "Lo que consultaste",
         "cameBack": "Lo que llegó",
-        "cost": "Lo que costó",
-        "credits": "Créditos",
         "gone": "La respuesta ya no está guardada.",
         "detailFailed": "No se pudo cargar la respuesta.",
         "notCharged": "Sin cobro",
@@ -16540,17 +17373,11 @@
         "exampleText": "Un ejemplo del modo Sandbox. No se usaron créditos.",
         "again": "Consultar de nuevo",
         "tryAgain": "Intentar de nuevo",
-        "full": "Ver la respuesta completa",
+        "full": "Respuesta completa",
         "short": "Ver menos",
-        "onlyFailed": "Solo las fallidas de este servicio",
-        "api": "Para la API:",
+        "onlyFailed": "Solo sus fallas",
         "copy": "Copiar",
         "copied": "Copiado",
-        "service": {
-            "title": "Este servicio ({{period}})",
-            "requests": "Consultas",
-            "failed": "Fallidas"
-        },
         "records": {
             "none": "Ninguno",
             "one": "1 registro",
@@ -16560,12 +17387,6 @@
         "no": "No",
         "more": "Ver más",
         "services": "Servicios más usados",
-        "failedCount": "{{count}} fallidas",
-        "x402": {
-            "title": "Pagadas con créditos.",
-            "text": "Las consultas pagadas desde una billetera (x402) están en su propia lista.",
-            "link": "Verlas"
-        },
         "loading": "Buscando las consultas",
         "loadFailed": "No se pudieron cargar las consultas",
         "loadFailedText": "Revisa tu conexión e inténtalo de nuevo.",
@@ -16594,6 +17415,17 @@
             "city": "Ciudad",
             "status": "Estado",
             "photo": "Foto"
-        }
+        },
+        "status": {
+            "success": "Respondida",
+            "failed": "Fallida",
+            "pending": "Sin respuesta"
+        },
+        "searched": "Buscado",
+        "time": "Hora",
+        "requests": "Consultas",
+        "range": "{{shown}} de {{total}}",
+        "serviceFails": "Este servicio falló {{failed}} de {{requests}} veces en este periodo.",
+        "fullAsked": "Solicitud completa"
     }
 }

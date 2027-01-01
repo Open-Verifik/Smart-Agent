@@ -106,11 +106,14 @@ export class SmartAccessSetupService {
                 magicLinkTtlSeconds: 600,
                 mfaIssuer: '',
                 mfaPolicy: 'off',
+                neutralSignInMessages: true,
                 phone: false,
                 phoneGateway: 'none',
+                rememberLastSignIn: true,
                 requireBiometricStepUp: false,
                 searchMode: 'FAST',
                 showFaceLivenessRecommendation: false,
+                signInDesign: 'classic',
             },
             integrations: {
                 redirectUrl: '',
@@ -230,6 +233,7 @@ export type AccessProjectLike = {
     allowedCountries?: string[];
     branding?: {
         backgroundColor?: string;
+        backgroundStyle?: string | null;
         buttonColor?: string;
         buttonTextColor?: string;
         image?: string | null;

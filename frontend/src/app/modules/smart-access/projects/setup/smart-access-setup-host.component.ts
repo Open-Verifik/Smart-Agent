@@ -13,6 +13,7 @@ import {
     AbstractControl,
     FormArray,
     FormBuilder,
+    FormControl,
     FormGroup,
     ReactiveFormsModule,
     ValidatorFn,
@@ -39,6 +40,7 @@ import {
     catchError,
     finalize,
     of,
+    map,
     switchMap,
     takeUntil,
     throwError,
@@ -62,6 +64,9 @@ import { SmartAccessProjectsService } from '../smart-access-projects.service';
 import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity } from '../smart-access-projects.types';
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
+import { doorPalette } from './preview/door-palette.util';
+import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
 import {
     SmartAccessLeaveDialogComponent,
@@ -75,6 +80,7 @@ import {
 import { AccessBasicSetupStepComponent } from './steps/access-basic-setup-step.component';
 import { AccessLoginMethodsStepComponent } from './steps/access-login-methods-step.component';
 import { AccessWhitelistStepComponent } from './steps/access-whitelist-step.component';
+import { PROJECT_NOT_IN_ACCOUNT_KEY, openableProject } from 'app/core/projects/openable-project.util';
 
 /** Step-local form control paths validated before save/navigate. */
 const BASIC_KEYS = [
@@ -196,6 +202,7 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         AccessLoginMethodsStepComponent,
         AccessWhitelistStepComponent,
         SetupUserInterfaceComponent,
+        AccessSignInDesignComponent,
         AccessSignInPreviewComponent,
     ],
     templateUrl: './smart-access-setup-host.component.html',
@@ -253,6 +260,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     readonly humanIdSourcesLoaded = signal(false);
 
     projectId = '';
+    /** Shared list of people a new project starts with; empty for its own. */
+    sharedList = '';
     stepIndex = 0;
     project: AccessProjectLike = {} as AccessProjectLike;
 
@@ -433,8 +442,26 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         const projectId = `${this.project?._id ?? ''}`.trim();
         const v3Call = projectId
             ? this._setup.updateProject(projectId, body as Partial<AccessProjectLike> & { projectFlowType?: 'login' })
-            : this._setup.createProject(body as Partial<AccessProjectLike> & { projectFlowType?: 'login' });
+            : this._setup
+                  .createProject(body as Partial<AccessProjectLike> & { projectFlowType?: 'login' })
+                  .pipe(switchMap((created) => this._useSharedList(created)));
         return this._withPendingWhitelist(v3Call);
+    }
+
+    /** The project exists by now, so a list that can't be used leaves it with its own and says so. */
+    private _useSharedList(created: { data: AccessProjectLike }): Observable<{ data: AccessProjectLike }> {
+        const list = this.sharedList;
+        const id = `${created?.data?._id ?? ''}`;
+        if (!list || !id) return of(created);
+
+        this.sharedList = '';
+        return this._projects.addToDirectory(list, id).pipe(
+            map(() => created),
+            catchError(() => {
+                this._snack.open(this._t('smartAccessPeople.setup.not_added'), this._t('close'), { duration: 8000 });
+                return of(created);
+            })
+        );
     }
 
     private _withPendingWhitelist(
@@ -497,6 +524,17 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this._router.navigate(['/smart-access/projects']);
     }
 
+    /** Null on the classic page, which has its own looks and colors. */
+    get doorColors(): Record<string, string> | null {
+        if (this.signInSettings.get('signInDesign')?.value !== 'door') return null;
+
+        return doorPalette(this.brandingValue()?.buttonColor);
+    }
+
+    get signInSettings(): FormGroup {
+        return this.form.get(LOGIN_SETTINGS_PREFIX) as FormGroup;
+    }
+
     /** Live branding object fed to the side preview. */
     brandingValue(): AccessProjectLike['branding'] {
         return this.form?.get('branding')?.value as AccessProjectLike['branding'];
@@ -516,7 +554,8 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                   '');
         const baseUrl = `${baseRaw}`.replace(/\/+$/, '');
         if (!baseUrl || this.projectId === 'new') return;
-        const style = `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
+        const isDoor = this.form?.get(`${LOGIN_SETTINGS_PREFIX}.signInDesign`)?.value === 'door';
+        const style = isDoor ? 'door' : `${this.form?.get('projectFlow.onboardingSettings.verifyStyle')?.value ?? ''}`.trim();
         const query = style ? `?style=${encodeURIComponent(style)}` : '';
         window.open(`${baseUrl}/sign-in/${this.projectId}${query}`, '_blank', 'noopener,noreferrer');
     }
@@ -604,21 +643,25 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         this.loading.set(true);
         this._setup.requestProject(id).subscribe({
             next: (res) => {
-                const proj = res?.data as AccessProjectLike | null;
-                this.project = proj ?? (this._setup.getDefaultProjectShell() as AccessProjectLike);
+                const proj = openableProject(res?.data);
+                if (!proj) {
+                    this._leaveUnopened(PROJECT_NOT_IN_ACCOUNT_KEY);
+                    return;
+                }
+                this.project = proj;
                 this._initForm();
                 this.loading.set(false);
                 this._cdr.markForCheck();
             },
-            error: () => {
-                this._snack.open(this._t('smartAccessProjects.setup.api_error'), this._t('close'), {
-                    duration: 3000,
-                });
-                this.project = this._setup.getDefaultProjectShell() as AccessProjectLike;
-                this._initForm();
-                this.loading.set(false);
-            },
+            error: () => this._leaveUnopened('smartAccessProjects.loadError'),
         });
+    }
+
+    /** A blank form here would look like the project and could not be saved to it. */
+    private _leaveUnopened(key: string): void {
+        this._snack.open(this._t(key), this._t('close'), { duration: 8000 });
+        this.form?.markAsPristine();
+        this.returnToProjects();
     }
 
     private _loginFlow(raw: AccessProjectLike) {
@@ -663,6 +706,7 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                     (p?.branding?.backgroundColor || defaultBranding.backgroundColor)!,
                     Validators.required,
                 ],
+                backgroundStyle: [savedBackgroundOf(p?.branding?.backgroundStyle)],
                 buttonColor: [
                     (p?.branding?.buttonColor || defaultBranding.buttonColor)!,
                     Validators.required,
@@ -752,6 +796,16 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
                         allowDirectHumanIdInput: [flowLogin?.humanId === true],
                         humanId: [flowLogin?.humanId === true],
                         humanIdBilling: [normalizeHumanIdBilling(flowLogin?.humanIdBilling)],
+                        // Only when the project has the setting. The sign-in step adds it when it is turned on.
+                        ...(flowLogin?.combinedSignIn
+                            ? {
+                                  combinedSignIn: [flowLogin.combinedSignIn],
+                                  combinedSignInFirstPasskey: [flowLogin.combinedSignInFirstPasskey === true],
+                              }
+                            : {}),
+                        signInDesign: [flowLogin?.signInDesign === 'door' ? 'door' : 'classic'],
+                        rememberLastSignIn: [flowLogin?.rememberLastSignIn !== false],
+                        neutralSignInMessages: [flowLogin?.neutralSignInMessages === true],
                     },
                     { validators: loginSettingsGroupValidator }
                 ),
@@ -965,7 +1019,9 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
         } else if (this.stepIndex === 2) {
             projectFlow = { ...projectFlow, integrations, oauth, security };
         } else if (this.stepIndex === 3) {
-            projectFlow = { ...projectFlow, onboardingSettings };
+            // The design of the sign-in page is chosen here. The rest goes with it, because the server fills gaps with defaults.
+            const designChanged = SIGN_IN_DESIGN_KEYS.some((key) => this.form.get(`${LOGIN_SETTINGS_PREFIX}.${key}`)?.dirty);
+            projectFlow = { ...projectFlow, onboardingSettings, ...(designChanged ? { loginSettings } : {}) };
             return {
                 branding,
                 projectFlow,

@@ -25,17 +25,21 @@ const COPIED_MS = 1500;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            font-size: 14px;
+            color: var(--soft);
+            font-size: 13px;
         }
 
         b {
+            color: var(--ink);
+            font-weight: 600;
             overflow-wrap: anywhere;
         }
 
         button {
             flex: none;
-            min-height: 44px;
-            font-weight: 600;
+            min-height: 40px;
+            color: var(--blue);
+            font-weight: 500;
 
             &:hover {
                 text-decoration: underline;
@@ -44,7 +48,7 @@ const COPIED_MS = 1500;
 
             &:focus-visible {
                 border-radius: 8px;
-                outline: 3px solid currentColor;
+                outline: 2px solid var(--blue);
                 outline-offset: 2px;
             }
         }

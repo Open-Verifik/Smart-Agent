@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -31,7 +30,6 @@ import {
     shouldShowNotificationCta,
 } from 'app/core/notifications/notification-cta.util';
 import { SessionService } from 'app/core/services/session.service';
-import { AuthModalComponent } from 'app/layout/common/auth-modal/auth-modal.component';
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
 import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 
@@ -55,7 +53,6 @@ export type BellFilter = 'all' | 'unread';
 export class NotificationBellComponent implements OnDestroy {
     private readonly _notifications = inject(AppNotificationsService);
     private readonly _session = inject(SessionService);
-    private readonly _dialog = inject(MatDialog);
     private readonly _router = inject(Router);
     private readonly _quickChat = inject(QuickChatService);
     private readonly _transloco = inject(TranslocoService);
@@ -178,10 +175,7 @@ export class NotificationBellComponent implements OnDestroy {
     }
 
     openSignIn(): void {
-        this._dialog.open(AuthModalComponent, {
-            panelClass: 'auth-modal-dialog',
-            width: '400px',
-        });
+        this._session.openSignIn();
     }
 
     markAll(): void {

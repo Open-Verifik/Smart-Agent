@@ -23,6 +23,8 @@ export interface DataProtection {
 
 export interface Branding {
     backgroundColor: string;
+    /** What the pages have behind them: solid, frost, night, crystal, aurora or silk. The six looks also have scene, picture and plain. */
+    backgroundStyle?: string | null;
     buttonColor?: string;
     buttonTextColor?: string;
     image?: string | null;

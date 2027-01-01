@@ -1,64 +1,47 @@
 @let now = moment();
 
-<header class="top">
-    <div class="top__words">
-        @if (now === 'waiting' || now === 'clear') {
-            <p class="top__hello">
+<header class="hello">
+    <div>
+        <h1>
+            @if (now === 'first') {
+                {{ 'home.overview.first.title' | transloco }}
+            } @else {
                 {{
                     'home.welcome.greeting'
                         | transloco: { name: name() || ('home.welcome.fallbackName' | transloco) }
                 }}
-            </p>
-        }
-        <h1>
-            @switch (now) {
-                @case ('waiting') {
-                    {{ headline() }}
-                }
-                @case ('clear') {
-                    {{ 'home.overview.clear.title' | transloco }}
-                }
-                @case ('first') {
-                    {{ 'home.overview.first.title' | transloco }}
-                }
-                @default {
-                    {{
-                        'home.welcome.greeting'
-                            | transloco
-                                : { name: name() || ('home.welcome.fallbackName' | transloco) }
-                    }}
-                }
             }
         </h1>
+        @if (now === 'waiting') {
+            <p>{{ headline() }}</p>
+        } @else if (now === 'clear') {
+            <p>{{ 'home.overview.clear.title' | transloco }}</p>
+        }
     </div>
 </header>
 
 @switch (now) {
     @case ('loading') {
-        <div class="band band--loading" role="status">
+        <div class="card band band--loading" role="status">
             <span class="sr-only">{{ 'home.stats.loading' | transloco }}</span>
         </div>
     }
     @case ('waiting') {
         @if (waiting()?.longest; as person) {
-            <section class="band" [attr.aria-label]="headline()">
-                <div class="pass">
-                    @if (person.photo) {
-                        <img class="pass__photo" [src]="person.photo" alt="" />
-                    }
-                    <div class="pass__who">
-                        <p class="pass__name">{{ person.name }}</p>
-                        <p class="pass__project">{{ person.project }}</p>
-                    </div>
-                    @if (person.openSeal; as seal) {
-                        <div class="pass__seal">
-                            <svg viewBox="-2 -2 52 52" aria-hidden="true">
-                                <circle class="seal__ring" cx="24" cy="24" r="21" />
-                                <path class="seal__mark" d="M24 14v13M24 33.5v.5" />
-                            </svg>
-                            <span>{{ 'smartEnrollProjects.review.seal.' + seal | transloco }}</span>
-                        </div>
-                    }
+            <section class="card band" [attr.aria-label]="headline()">
+                @if (person.photo) {
+                    <img class="band__photo" [src]="person.photo" alt="" />
+                }
+                <div class="band__who">
+                    <p class="band__name">
+                        {{ person.name }}
+                        @if (person.openSeal; as seal) {
+                            <span class="pill">{{
+                                'smartEnrollProjects.review.seal.' + seal | transloco
+                            }}</span>
+                        }
+                    </p>
+                    <p>{{ person.project }}</p>
                 </div>
                 <div class="band__words">
                     <h2>{{ person.headlineKey | transloco }}</h2>
@@ -74,33 +57,30 @@
                     }
                 </div>
                 <div class="band__acts">
-                    <a
-                        class="button"
-                        [routerLink]="person.link"
-                        [queryParams]="{ from: 'review-queue' }"
-                    >
-                        {{ 'home.overview.waiting.review' | transloco: { name: person.firstName } }}
-                    </a>
                     @if (totalWaiting() > 1) {
-                        <a class="band__all" routerLink="/smart-enroll/review-queue">
+                        <a class="link" routerLink="/smart-enroll/review-queue">
                             {{
                                 'home.overview.waiting.seeAll'
                                     | transloco: { count: totalInWords() }
                             }}
                         </a>
                     }
+                    <a
+                        class="button button--main"
+                        [routerLink]="person.link"
+                        [queryParams]="{ from: 'review-queue' }"
+                    >
+                        {{ 'home.overview.waiting.review' | transloco: { name: person.firstName } }}
+                    </a>
                 </div>
             </section>
         }
     }
     @case ('clear') {
-        <section class="band band--clear">
-            <div class="band__seal" aria-hidden="true">
-                <svg viewBox="-2 -2 52 52">
-                    <path class="seal__shape" [attr.d]="sealPath" />
-                    <path class="seal__check" d="M16 25l6 6 11-13" />
-                </svg>
-            </div>
+        <section class="card band">
+            <svg class="band__check" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
             <div class="band__words">
                 <h2>{{ 'home.overview.clear.lead' | transloco }}</h2>
                 <p>{{ 'home.overview.clear.body' | transloco }}</p>
@@ -115,17 +95,17 @@
     }
     @case ('first') {
         <div class="choices">
-            <section class="card choice choice--main">
+            <section class="card part-card choice">
                 <h2>{{ 'home.overview.first.person' | transloco }}</h2>
                 <p>{{ 'home.overview.first.personBody' | transloco }}</p>
                 <ng-container [ngTemplateOutlet]="checkPerson" />
             </section>
-            <section class="card choice">
+            <section class="card part-card choice">
                 <h2>{{ 'home.overview.first.document' | transloco }}</h2>
                 <p>{{ 'home.overview.first.documentBody' | transloco }}</p>
                 <ng-container [ngTemplateOutlet]="scanDocument" />
             </section>
-            <section class="card choice">
+            <section class="card part-card choice">
                 <h2>{{ 'home.overview.first.signUps' | transloco }}</h2>
                 <p>{{ 'home.overview.first.signUpsBody' | transloco }}</p>
                 <ng-container [ngTemplateOutlet]="newProject" />
@@ -134,13 +114,34 @@
     }
 }
 
+@if (openTickets(); as count) {
+    <div class="card line">
+        <p>
+            <b>{{ 'home.overview.tickets.title' | transloco }}</b>
+            {{ 'home.overview.tickets.open' | transloco: { count } }}
+        </p>
+        <a class="link" routerLink="/support"
+            >{{ 'home.overview.open' | transloco
+            }}<span class="sr-only"> {{ 'home.overview.tickets.title' | transloco }}</span></a
+        >
+    </div>
+}
+
+@if (focusPanel(); as panel) {
+    <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
+}
+
+@if (offersPanel(); as panel) {
+    <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
+}
+
 @if (verificationPanel(); as panel) {
     <div class="part"><ng-container [ngTemplateOutlet]="panel" /></div>
 }
 
 <div class="columns" [class.columns--one]="!questsPanel()">
     @if (now === 'first') {
-        <section class="card">
+        <section class="card part-card">
             <h2>{{ 'home.overview.developers.title' | transloco }}</h2>
             <div class="row">
                 <div>
@@ -185,48 +186,40 @@
         </section>
         <ng-container [ngTemplateOutlet]="quests" />
     } @else {
-        <section class="card">
-            <div class="card__head">
+        <section>
+            <div class="head">
                 <h2>{{ 'home.stats.title' | transloco }}</h2>
                 <p>{{ 'home.overview.month.title' | transloco: { month: monthName() } }}</p>
             </div>
             <dl class="figures" [class.figures--loading]="stats() === undefined">
-                <div>
+                <div class="card">
                     <dt>{{ 'home.stats.totalValidations' | transloco }}</dt>
                     <dd>{{ (stats()?.total | number) ?? '–' }}</dd>
                 </div>
-                <div>
+                <div class="card">
                     <dt>{{ 'home.stats.successful' | transloco }}</dt>
                     <dd>{{ (stats()?.ok | number) ?? '–' }}</dd>
                 </div>
-                <div>
+                <div class="card">
                     <dt>{{ 'home.stats.failed' | transloco }}</dt>
                     <dd>{{ (stats()?.failed | number) ?? '–' }}</dd>
                 </div>
-                <div>
+                <div class="card">
                     <dt>{{ 'home.stats.creditsUsed' | transloco }}</dt>
                     <dd>{{ (stats()?.credits | number: '1.2-2') ?? '–' }}</dd>
                 </div>
             </dl>
-            <div class="card__links">
-                <button
-                    type="button"
-                    class="link"
-                    [attr.aria-expanded]="isOpen('charts')"
-                    (click)="toggle('charts')"
-                >
-                    {{
-                        (isOpen('charts')
-                            ? 'home.overview.month.hideCharts'
-                            : 'home.overview.month.showCharts'
-                        ) | transloco
-                    }}
-                </button>
+            <div class="links">
+                @if (!isOpen('charts')) {
+                    <button type="button" class="link" (click)="showCharts()">
+                        {{ 'home.overview.month.showCharts' | transloco }}
+                    </button>
+                }
                 <a class="link" routerLink="/settings/usage-report">{{
                     'home.overview.month.report' | transloco
                 }}</a>
                 @if (credits() !== null) {
-                    <p class="card__balance">
+                    <p class="balance">
                         {{ 'home.overview.month.credits' | transloco }}
                         <b>{{ credits() | number: '1.2-2' }}</b>
                         @if (lowCredits()) {
@@ -241,117 +234,123 @@
 
         <ng-container [ngTemplateOutlet]="quests" />
 
-        <section class="card">
-            <h2>{{ 'home.overview.recent.title' | transloco }}</h2>
+        <section>
+            <h2 class="recent__title">{{ 'home.overview.recent.title' | transloco }}</h2>
             @if (recent(); as work) {
-                @for (item of work.items; track item.kind + item.id) {
-                    <div class="row">
-                        <div>
-                            <h3>{{ item.name }}</h3>
-                            <p>
-                                {{
-                                    'home.overview.recent.' + item.kind
-                                        | transloco: { when: touched(item) }
-                                }}
-                            </p>
-                        </div>
-                        <button type="button" class="link" (click)="openRecent(item)">
-                            {{ 'home.overview.open' | transloco
-                            }}<span class="sr-only"> {{ item.name }}</span>
-                        </button>
-                    </div>
-                } @empty {
-                    <p class="row row--empty">{{ 'home.overview.recent.empty' | transloco }}</p>
+                @if (work.items.length) {
+                    <ul class="recent">
+                        @for (item of work.items; track item.kind + item.id) {
+                            <li>
+                                <button
+                                    type="button"
+                                    class="card recent__item"
+                                    (click)="openRecent(item)"
+                                >
+                                    <span class="recent__icon">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            @switch (item.kind) {
+                                                @case ('project') {
+                                                    <path
+                                                        d="M9.5 11.5a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3.500 19.500c.4-3.300 2.800-5 6-5s5.600 1.700 6 5M16 9.500l1.800 1.800 3.200-3.600"
+                                                    />
+                                                }
+                                                @case ('report') {
+                                                    <path
+                                                        d="M7 3.500h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20zM14 3.500V8h4M10 17v-2.500M12.500 17v-5M15 17v-3.500"
+                                                    />
+                                                }
+                                                @default {
+                                                    <path
+                                                        d="M5 5.500h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4.500 3.500v-3.500H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM8 9.500h8M8 12.500h5"
+                                                    />
+                                                }
+                                            }
+                                        </svg>
+                                    </span>
+                                    <span class="recent__words">
+                                        <b>{{ item.name }}</b>
+                                        <span>{{
+                                            'home.overview.recent.' + item.kind
+                                                | transloco: { when: touched(item) }
+                                        }}</span>
+                                    </span>
+                                    <span class="recent__open">
+                                        <span>{{ 'home.overview.open' | transloco }}</span>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                } @else {
+                    <p class="card recent__none">
+                        {{ 'home.overview.recent.empty' | transloco }}
+                    </p>
                 }
             } @else {
-                <p class="row row--empty" role="status">{{ 'home.stats.loading' | transloco }}</p>
+                <p class="card recent__none" role="status">
+                    {{ 'home.stats.loading' | transloco }}
+                </p>
             }
         </section>
     }
 
-    <section class="start">
-        @if (now !== 'first') {
+    @if (now !== 'first') {
+        <section class="card part-card">
             <h2>{{ 'home.overview.start.title' | transloco }}</h2>
-            <ng-container [ngTemplateOutlet]="checkPerson" />
-            <a
-                class="button"
-                routerLink="/smart-reports/builder/country"
-                [queryParams]="{ intent: 'vehicle', entities: 'vehicle' }"
-            >
-                {{ 'home.overview.start.vehicle' | transloco }}
-            </a>
-            <ng-container [ngTemplateOutlet]="scanDocument" />
-            <ng-container [ngTemplateOutlet]="newProject" />
-        }
-        <button
-            type="button"
-            class="link start__all"
-            [attr.aria-expanded]="isOpen('tools')"
-            (click)="toggle('tools')"
-        >
-            {{
-                (isOpen('tools') ? 'home.overview.start.hideAll' : 'home.overview.start.all')
-                    | transloco
-            }}
-        </button>
-    </section>
-</div>
-@if (isOpen('charts')) {
-    <div class="part"><ng-container [ngTemplateOutlet]="chartsPanel()" /></div>
-}
-
-@if (isOpen('tools')) {
-    <div class="part"><ng-container [ngTemplateOutlet]="toolsPanel()" /></div>
-}
-
-<div class="lines">
-    @if (offer(); as deal) {
-        <div class="line">
-            <p>
-                <b>{{ deal.titleKey | transloco: { multiplier: deal.multiplier } }}.</b>
-                @if (offerEnds(); as date) {
-                    {{ 'home.overview.offer.until' | transloco: { date } }}
-                }
-            </p>
-            <a class="link" routerLink="/add-credits">{{
-                'home.shortcuts.addCredits' | transloco
-            }}</a>
-        </div>
-    }
-    @if (openTickets(); as count) {
-        <div class="line">
-            <p>
-                <b>{{ 'home.overview.tickets.title' | transloco }}</b>
-                {{ 'home.overview.tickets.open' | transloco: { count } }}
-            </p>
-            <a class="link" routerLink="/support"
-                >{{ 'home.overview.open' | transloco
-                }}<span class="sr-only"> {{ 'home.overview.tickets.title' | transloco }}</span></a
-            >
-        </div>
-    }
-    @if (news(); as piece) {
-        <div class="line">
-            <p>
-                <b>{{ 'home.overview.news.' + piece + 'Title' | transloco }}</b>
-                {{ 'home.overview.news.' + piece | transloco: { people: (freeSignIns | number) } }}
-            </p>
-            <button
-                type="button"
-                class="link"
-                [attr.aria-expanded]="isOpen('news')"
-                (click)="toggle('news')"
-            >
-                {{
-                    (isOpen('news') ? 'home.overview.hide' : 'home.overview.news.more') | transloco
-                }}
-            </button>
-        </div>
-        @if (isOpen('news')) {
-            <div class="part"><ng-container [ngTemplateOutlet]="newsPanel()" /></div>
-        }
+            <div class="start__buttons">
+                <ng-container [ngTemplateOutlet]="checkPerson" />
+                <a
+                    class="button"
+                    routerLink="/smart-reports/builder/country"
+                    [queryParams]="{ intent: 'vehicle', entities: 'vehicle' }"
+                >
+                    {{ 'home.overview.start.vehicle' | transloco }}
+                </a>
+                <ng-container [ngTemplateOutlet]="scanDocument" />
+                <ng-container [ngTemplateOutlet]="newProject" />
+            </div>
+        </section>
     }
 </div>
+
+<section #charts class="part part--big" [class.part--open]="isOpen('charts')" tabindex="-1">
+    <button
+        type="button"
+        class="link"
+        [attr.aria-expanded]="isOpen('charts')"
+        (click)="toggle('charts')"
+    >
+        {{
+            (isOpen('charts') ? 'home.overview.month.hideCharts' : 'home.overview.month.showCharts')
+                | transloco
+        }}
+    </button>
+    @if (isOpen('charts')) {
+        <ng-container [ngTemplateOutlet]="chartsPanel()" />
+    }
+</section>
+
+<section class="part">
+    <button
+        type="button"
+        class="link"
+        [attr.aria-expanded]="isOpen('tools')"
+        (click)="toggle('tools')"
+    >
+        {{
+            (isOpen('tools') ? 'home.overview.start.hideAll' : 'home.overview.start.all')
+                | transloco
+        }}
+    </button>
+    @if (isOpen('tools')) {
+        <ng-container [ngTemplateOutlet]="toolsPanel()" />
+    }
+</section>
+
+<div class="part"><ng-container [ngTemplateOutlet]="newsPanel()" /></div>
 
 <ng-template #checkPerson>
     <a

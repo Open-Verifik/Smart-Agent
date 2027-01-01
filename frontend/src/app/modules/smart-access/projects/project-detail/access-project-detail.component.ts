@@ -42,6 +42,7 @@ import type {
     VerifyStepUpProofResponse,
 } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
+import { AccessSignInDesignComponent } from '../setup/access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from '../setup/preview/access-sign-in-preview.component';
 import {
     SmartAccessDeveloperKitComponent,
@@ -55,11 +56,14 @@ import {
     SmartAccessDetailTab,
     countActiveLoginMethods,
     evaluateSmartAccessReadiness,
+    unconfirmedOldRedirectUrl,
     isValidDetailTab,
     resolveDetailTabForFragment,
 } from './smart-access-project-readiness.util';
+import { AccessSharedPeopleComponent } from './access-shared-people.component';
 import { ProjectFlowOtpEmailEditorComponent } from 'app/core/project-flow-otp-email/project-flow-otp-email-editor.component';
 import { thresholdScoreBarClass } from 'app/modules/smart-enroll/projects/app-registration-record.utils';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 interface BrandingPreview {
     logo?: string;
@@ -69,6 +73,7 @@ interface BrandingPreview {
     buttonColor: string;
     buttonTextColor: string;
     backgroundColor: string;
+    backgroundStyle?: string;
     imageBackgroundColor: string;
 }
 
@@ -112,6 +117,8 @@ interface LoginPreview {
         MatSlideToggleModule,
         MatSnackBarModule,
         TranslocoModule,
+        AccessSignInDesignComponent,
+        AccessSharedPeopleComponent,
         AccessSignInPreviewComponent,
         ProjectFlowOtpEmailEditorComponent,
         SmartAccessDeveloperKitComponent,
@@ -146,6 +153,7 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
 
     /** Reactive form used only to drive the sign-in preview widget. */
     previewForm = signal<FormGroup | null>(null);
+    signInDesignSaving = signal(false);
     sessionPolicyForm = signal<FormGroup | null>(null);
     magicLinkForm = signal<FormGroup | null>(null);
     mfaForm = signal<FormGroup | null>(null);
@@ -162,6 +170,8 @@ export class AccessProjectDetailComponent implements OnInit, OnDestroy {
     redirectUrlDraft = signal('');
     redirectSaving = signal(false);
     redirectUrlError = signal(false);
+    /** Result of the last attempt to save the redirect address, shown next to the field. */
+    redirectSaveResult = signal<'saved' | 'cleared' | 'failed' | 'noSettings' | null>(null);
     editingWebhookSection = signal(false);
     authProtectionConfig = signal<SmartAccessAuthProtectionConfig | null>(null);
     authProtectionForm = signal<FormGroup | null>(null);
@@ -305,6 +315,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
             buttonColor: (b['buttonColor'] as string) || '#2563eb',
             buttonTextColor: (b['buttonTextColor'] as string) || (b['buttonTxtColor'] as string) || '#ffffff',
             backgroundColor: (b['backgroundColor'] as string) || (b['bgColor'] as string) || '#ffffff',
+            backgroundStyle: b['backgroundStyle'] as string | undefined,
             imageBackgroundColor: (b['imageBackgroundColor'] as string) || '#ffffff',
         };
     });
@@ -351,6 +362,8 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         const i = this.flow()?.integrations ?? {};
         return { redirectUrl: i.redirectUrl ?? '', webhook: i.webhook ?? null };
     });
+
+    oldRedirectUrl = computed(() => unconfirmedOldRedirectUrl(this.flow()));
 
     testCallbackUrl = computed(() => {
         if (typeof window !== 'undefined' && window.location?.origin) {
@@ -448,7 +461,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
             this._projectsService.getProject(id).subscribe({
                 next: (proj) => {
                     if (!proj) {
-                        this.errorKey.set('smartAccessProjects.projectNotFound');
+                        this.errorKey.set(PROJECT_NOT_IN_ACCOUNT_KEY);
                     } else {
                         this.project.set(proj);
                         this.previewForm.set(this._buildPreviewForm(proj));
@@ -679,8 +692,50 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         }, 80);
     }
 
+    signInSettings(form: FormGroup): FormGroup {
+        return form.get('projectFlow.loginSettings') as FormGroup;
+    }
+
+    saveSignInDesign(form: FormGroup): void {
+        const flow = this._flowOrTell();
+        if (!flow?._id || this.signInDesignSaving()) return;
+
+        const { signInDesign, rememberLastSignIn, neutralSignInMessages } = this.signInSettings(form).getRawValue();
+        const nextLoginSettings: SmartAccessLoginSettings = {
+            ...(flow.loginSettings ?? {}),
+            signInDesign,
+            rememberLastSignIn,
+            neutralSignInMessages,
+        };
+
+        this.signInDesignSaving.set(true);
+        this._projectsService.updateProjectFlow(flow._id, { loginSettings: nextLoginSettings }).subscribe({
+            next: (res) => {
+                const updated = res?.data?.loginSettings ?? nextLoginSettings;
+                this.project.update((current) => {
+                    if (!current) return current;
+                    const flows = normalizeProjectFlows(current.projectFlows).map((f) =>
+                        f._id === flow._id ? { ...f, loginSettings: updated } : f
+                    );
+                    return { ...current, projectFlows: flows };
+                });
+                this.signInSettings(form).markAsPristine();
+                this.signInDesignSaving.set(false);
+                this._toast('smartAccessSignIn.saved');
+            },
+            error: () => {
+                this.signInDesignSaving.set(false);
+                this._toast('smartAccessSignIn.save_failed');
+            },
+        });
+    }
+
+    private _toast(key: string): void {
+        this._snack.open(this._transloco.translate(key), this._transloco.translate('close'), { duration: 2500 });
+    }
+
     saveMagicLinkSettings(): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         const form = this.magicLinkForm();
         if (!flow?._id || !form || this.magicLinkSaving()) return;
 
@@ -739,7 +794,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     saveMfaPolicy(): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         const form = this.mfaForm();
         if (!flow?._id || !form || this.mfaSaving()) return;
 
@@ -921,13 +976,35 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     startEditPostLoginRedirect(): void {
         const nextOpen = !this.editingRedirectUrl();
         this.redirectUrlError.set(false);
+        this.redirectSaveResult.set(null);
         this.redirectUrlDraft.set(this.integrationsPreview().redirectUrl || '');
         this.editingRedirectUrl.set(nextOpen);
+    }
+
+    /** The sign-in settings to change. Without any, says so instead of leaving the button silent. */
+    private _flowOrTell(): ReturnType<typeof smartAccessLoginFlow> {
+        const flow = this.flow();
+        if (!flow?._id) {
+            this._snack.open(
+                this._transloco.translate('smartAccessProjects.detail.noSignInSettings'),
+                this._transloco.translate('close'),
+                { duration: 6000 }
+            );
+        }
+        return flow;
+    }
+
+    /** The form stays open with the address in it when it can't be saved. */
+    useOldRedirectUrl(): void {
+        this.redirectUrlDraft.set(this.oldRedirectUrl());
+        this.editingRedirectUrl.set(true);
+        this.savePostLoginRedirectUrl();
     }
 
     useTestCallbackForRedirect(saveImmediately = false): void {
         const url = this.testCallbackUrl();
         this.redirectUrlError.set(false);
+        this.redirectSaveResult.set(null);
         this.redirectUrlDraft.set(url);
         if (saveImmediately) {
             this.savePostLoginRedirectUrl();
@@ -959,8 +1036,13 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     savePostLoginRedirectUrl(): void {
+        if (this.redirectSaving()) return;
+        this.redirectSaveResult.set(null);
         const flow = this.flow();
-        if (!flow?._id || this.redirectSaving()) return;
+        if (!flow?._id) {
+            this.redirectSaveResult.set('noSettings');
+            return;
+        }
         const cleanUrl = this.redirectUrlDraft().trim();
         if (cleanUrl && !isValidWebhookUrl(cleanUrl)) {
             this.redirectUrlError.set(true);
@@ -979,19 +1061,11 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 });
                 this.redirectSaving.set(false);
                 this.editingRedirectUrl.set(false);
-                this._snack.open(
-                    this._transloco.translate('smartAccessProjects.developerKit.webhookConnect.redirectSavedToast'),
-                    this._transloco.translate('close'),
-                    { duration: 2500 }
-                );
+                this.redirectSaveResult.set(cleanUrl ? 'saved' : 'cleared');
             },
             error: () => {
                 this.redirectSaving.set(false);
-                this._snack.open(
-                    this._transloco.translate('smartAccessProjects.setup.api_error'),
-                    this._transloco.translate('close'),
-                    { duration: 3000 }
-                );
+                this.redirectSaveResult.set('failed');
             },
         });
     }
@@ -1169,7 +1243,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     authorizeTestCallbackAndRetry(): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.redirectSaving()) return;
         const cleanUrl = this.testCallbackUrl();
         this.redirectSaving.set(true);
@@ -1456,7 +1530,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     toggleAttackMode(enable: boolean): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.attackModeBusy()) return;
         this.attackModeBusy.set(true);
         this._projectsService
@@ -1490,7 +1564,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
     }
 
     toggleDeviceBlock(device: AuthDeviceRow): void {
-        const flow = this.flow();
+        const flow = this._flowOrTell();
         if (!flow?._id || this.deviceActionBusyId()) return;
         this.deviceActionBusyId.set(device._id);
         const obs =
@@ -1623,7 +1697,9 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
         const flow = smartAccessLoginFlow(proj);
         const ls = flow?.loginSettings ?? {};
         return this._fb.group({
+            name: [proj.name ?? ''],
             projectFlow: this._fb.group({
+                onboardingSettings: this._fb.group({ verifyStyle: [flow?.onboardingSettings?.verifyStyle || 'a'] }),
                 loginSettings: this._fb.group({
                     email: [!!ls.email],
                     emailGateway: [ls.emailGateway || 'none'],
@@ -1638,6 +1714,10 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                     searchMinScore: [ls.searchMinScore ?? 0.85],
                     searchMode: [ls.searchMode || 'FAST'],
                     showFaceLivenessRecommendation: [!!ls.showFaceLivenessRecommendation],
+                    humanId: [ls.humanId === true],
+                    signInDesign: [ls.signInDesign === 'door' ? 'door' : 'classic'],
+                    rememberLastSignIn: [ls.rememberLastSignIn !== false],
+                    neutralSignInMessages: [ls.neutralSignInMessages === true],
                 }),
             }),
         });

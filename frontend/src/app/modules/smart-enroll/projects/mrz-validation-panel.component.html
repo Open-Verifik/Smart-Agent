@@ -1,0 +1,50 @@
+@let M = 'smartEnrollProjects.recordDetail.mrz.';
+@let is = verdict();
+
+@if (!bare()) {
+    <h3>
+        {{ M + 'title' | transloco }}
+        <span class="verdict" [class]="'verdict--' + is">{{ M + 'verdict.' + is | transloco }}</span>
+    </h3>
+}
+<p class="says" [class.says--bad]="is === 'mismatch'">{{ M + 'says.' + is | transloco }}</p>
+
+@if (rows().length) {
+    <table>
+        <thead>
+            <tr>
+                <td></td>
+                <th scope="col">{{ M + 'front' | transloco }}</th>
+                <th scope="col">{{ M + 'back' | transloco }}</th>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of rows(); track row.key) {
+                <tr>
+                    <th scope="row">{{ label(row.key) }}</th>
+                    <td class="value" [attr.data-side]="M + 'front' | transloco">{{ say(row.key, row.front) }}</td>
+                    <td class="value" [attr.data-side]="M + 'back' | transloco">{{ say(row.key, row.back) }}</td>
+                    <td class="agrees" [class.agrees--not]="!row.agrees">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path [attr.d]="row.agrees ? 'M5 12.500l4.500 4.500L19 7.500' : 'M7 7l10 10M17 7L7 17'" />
+                        </svg>
+                        {{ M + (row.agrees ? 'same' : 'different') | transloco }}
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (onlyOnBack().length) {
+    <h4>{{ M + 'onlyOnBack' | transloco }}</h4>
+    <dl>
+        @for (field of onlyOnBack(); track field.key) {
+            <div>
+                <dt>{{ label(field.key) }}</dt>
+                <dd>{{ say(field.key, field.value) }}</dd>
+            </div>
+        }
+    </dl>
+}

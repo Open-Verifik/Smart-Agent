@@ -67,3 +67,56 @@ export const answerName = (name: string, taken: readonly string[]): string => {
     for (let count = 2; taken.includes(result); count++) result = `${base}${count}`;
     return result;
 };
+
+export const newField = (
+    name: string,
+    page: 0 | 1,
+    rows: readonly VersionField[]
+): VersionField => ({
+    field: {
+        name,
+        mapKey: answerName(
+            name,
+            rows.map((row) => row.field.mapKey)
+        ),
+        type: 'string',
+        page,
+    },
+    on: true,
+    added: true,
+});
+
+const TYPES = ['string', 'number', 'date', 'boolean'];
+
+/** Adds the fields found on the pictures that the version doesn't have. What was turned off stays off. */
+export const withFound = (
+    rows: readonly VersionField[],
+    found: readonly DocumentTypeField[],
+    bothSides: boolean
+): { rows: VersionField[]; found: number; added: number } => {
+    const usable = found.filter((field) => field?.name?.trim() && field?.mapKey?.trim());
+    const known = new Set(rows.map((row) => row.field.mapKey));
+    const added: VersionField[] = [];
+    for (const field of usable) {
+        const mapKey = field.mapKey.trim();
+        if (known.has(mapKey)) continue;
+        known.add(mapKey);
+        const type = (field.type || '').toLowerCase();
+        added.push({
+            field: {
+                name: field.name.trim(),
+                mapKey,
+                type: TYPES.includes(type) ? type : 'string',
+                // The reader answers 1 or 2 for the back.
+                page: bothSides && Number(field.page) >= 1 ? 1 : 0,
+            },
+            on: true,
+            added: true,
+        });
+    }
+    return {
+        rows: [...rows, ...added],
+        found: usable.length,
+        added: added.length,
+    };
+};

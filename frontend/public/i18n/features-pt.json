@@ -453,8 +453,8 @@
             "description": "Serviço oficial de verificação e validação para Colômbia: Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "Colômbia — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "Serviço oficial de verificação e validação para Colômbia: Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "Colômbia — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "Serviço oficial de verificação e validação para Colômbia: Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "Colômbia — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "Serviço oficial de verificação e validação para Colômbia: Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry - Agreements",
-            "description": "Serviço oficial de verificação e validação para Colômbia: the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "Colômbia — Colombia - Traffic infraction registry - Agreements",
+            "description": "Serviço oficial de verificação e validação para Colômbia: The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "Serviço oficial de verificação e validação para Colômbia: the official traffic infraction registry comprehensive data by document service"
+            "title": "Colômbia — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "Serviço oficial de verificação e validação para Colômbia: The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "Serviço oficial de verificação e validação para Colômbia: the official traffic infraction registry comprehensive data by plate service"
+            "title": "Colômbia — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "Serviço oficial de verificação e validação para Colômbia: The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "Serviço oficial de verificação e validação para Colômbia: the official traffic infraction registry traffic violation resolutions service"
+            "title": "Colômbia — Colombia - Traffic infraction registry - Resolutions",
+            "description": "Serviço oficial de verificação e validação para Colômbia: The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry - Fines",
-            "description": "Serviço oficial de verificação e validação para Colômbia: the official traffic infraction registry traffic citations and fines service"
+            "title": "Colômbia — Colombia - Traffic infraction registry - Fines",
+            "description": "Serviço oficial de verificação e validação para Colômbia: The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "Colômbia — Colombia - Traffic infraction registry Subpoena Details",
             "description": "Serviço oficial de verificação e validação para Colômbia: Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "Colômbia — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "Serviço oficial de verificação e validação para Colômbia: Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "Colômbia — Colombia - Traffic infraction registry - License suspensions",
+            "description": "Serviço oficial de verificação e validação para Colômbia: Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — Formação / registos",
@@ -625,8 +625,8 @@
             "description": "Consulte o diretório SIGEP com CC ou NIT (servidores e contratados)."
         },
         "colombia_sisben_api_lookup": {
-            "title": "Colômbia — Colombia — the official social benefit classification registry score",
-            "description": "Serviço oficial de verificação e validação para Colômbia: Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "Colômbia — Colombia — Social benefit registry score",
+            "description": "Serviço oficial de verificação e validação para Colômbia: Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "Colombia - Informação Privada de Cidadãos",

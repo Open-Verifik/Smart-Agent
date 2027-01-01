@@ -8,16 +8,20 @@ import { AccountEnvironmentService } from '../../../core/account/account-environ
 
 /**
  * Full-width strip shown above the header when `canRecharge === false`.
- * Prompts the user to complete company verification to unlock production access.
+ * Shows the account's level and limits; while the server does not send them, it prompts
+ * the user to complete company verification to unlock production access.
  */
 import { StaffPermissionService } from '../../../core/permissions';
+import { AccountAccessStripComponent } from './account-access-strip.component';
 
 @Component({
     selector: 'account-verification-strip',
     standalone: true,
-    imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink, TranslocoModule],
+    imports: [AccountAccessStripComponent, MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink, TranslocoModule],
     template: `
-        @if (env.showVerifyStrip() && canManageVerification()) {
+        @if (env.showAccessStrip()) {
+            <account-access-strip></account-access-strip>
+        } @else if (env.showVerifyStrip() && canManageVerification()) {
             <section class="verification-strip" aria-labelledby="verification-strip-title">
                 <div class="verification-strip__glow" aria-hidden="true"></div>
 

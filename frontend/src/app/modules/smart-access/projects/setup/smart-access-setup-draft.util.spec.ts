@@ -30,6 +30,14 @@ describe('smart-access-setup-draft.util display helpers', () => {
         expect(safeLoginSettings({ humanIdBilling: 'free' })['humanIdBilling']).toBe('active_user');
     });
 
+    it('keeps the sign-in page settings and leaves out the ones never chosen', () => {
+        const chosen = { neutralSignInMessages: false, rememberLastSignIn: false, signInDesign: 'door' };
+
+        expect(safeLoginSettings(chosen)).toMatchObject(chosen);
+        for (const key of Object.keys(chosen)) expect(safeLoginSettings({})).not.toHaveProperty(key);
+        expect(safeLoginSettings({ signInDesign: 'window' })).not.toHaveProperty('signInDesign');
+    });
+
     it('preserves allowDirectHumanIdInput and allowPasskeys in safeLoginSettings', () => {
         const res = safeLoginSettings({
             allowDirectHumanIdInput: true,
@@ -40,6 +48,18 @@ describe('smart-access-setup-draft.util display helpers', () => {
         expect(res['allowDirectHumanIdInput']).toBe(true);
         expect(res['allowPasskeys']).toBe(true);
         expect(res['magicLink']).toBe(true);
+    });
+
+    it('keeps the combined sign-in only with both of its methods, and leaves it out when unknown', () => {
+        const on = { allowPasskeys: true, humanId: true, combinedSignIn: 'passkey_and_humanid', combinedSignInFirstPasskey: true };
+        expect(safeLoginSettings(on)).toMatchObject({
+            combinedSignIn: 'passkey_and_humanid',
+            combinedSignInFirstPasskey: true,
+        });
+        expect(safeLoginSettings({ ...on, humanId: false })['combinedSignIn']).toBe('off');
+        expect(safeLoginSettings({ ...on, allowPasskeys: false })['combinedSignIn']).toBe('off');
+        expect(safeLoginSettings({ ...on, combinedSignIn: 'other' })['combinedSignIn']).toBe('off');
+        expect('combinedSignIn' in safeLoginSettings({ allowPasskeys: true, humanId: true })).toBe(false);
     });
 
     it('deduplicates valid HTTP/HTTPS redirectUris in safeOauth', () => {

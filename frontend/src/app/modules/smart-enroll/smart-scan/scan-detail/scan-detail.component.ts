@@ -20,7 +20,6 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { DataRetentionService } from 'app/core/data-retention/data-retention.service';
 import { manualEraseErrorKey, projectIdFromRef } from 'app/core/data-retention/manual-erase.util';
@@ -30,6 +29,8 @@ import {
     BarcodeValidationPanelComponent,
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
+import { MrzValidationPanelComponent } from '../../projects/mrz-validation-panel.component';
+import type { MrzValidation } from '../../projects/mrz-validation.util';
 import { DocumentLivenessForensicsPanelComponent } from '../document-liveness/document-liveness-forensics-panel.component';
 import {
     buildDefaultLivenessConfig,
@@ -69,7 +70,7 @@ const SUMMARY_RING_CIRCUMFERENCE = 2 * Math.PI * SUMMARY_RING_RADIUS;
         MatIconModule,
         MatMenuModule,
         BarcodeValidationPanelComponent,
-        DesignSwitchComponent,
+        MrzValidationPanelComponent,
         DocumentLivenessForensicsPanelComponent,
         ScanResultComponent,
         ScanToolSmartCheckResultComponent,
@@ -574,6 +575,11 @@ export class ScanDetailComponent implements OnInit {
         return Math.round((cls?.confidence ?? 0) * 100);
     }
 
+    mrzValidation(): MrzValidation | null {
+        const extraction = this.scan?.OCRExtraction as { mrzValidation?: MrzValidation } | undefined;
+        return extraction?.mrzValidation ?? null;
+    }
+
     barcodeValidation(): CedulaBarcodeValidation | null {
         const extraction = this.scan?.OCRExtraction as { barcodeValidation?: CedulaBarcodeValidation } | undefined;
         return extraction?.barcodeValidation || null;
@@ -583,7 +589,13 @@ export class ScanDetailComponent implements OnInit {
         const extraction = this.scan?.OCRExtraction;
         if (!extraction || typeof extraction !== 'object') return [];
         return Object.entries(extraction)
-            .filter(([k]) => k !== 'documentClassification' && k !== 'barcodeValidation' && !k.startsWith('_'))
+            .filter(
+                ([k]) =>
+                    k !== 'documentClassification' &&
+                    k !== 'barcodeValidation' &&
+                    k !== 'mrzValidation' &&
+                    !k.startsWith('_')
+            )
             .map(([key, value]) => ({ key, value }));
     }
 

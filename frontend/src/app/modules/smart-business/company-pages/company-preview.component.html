@@ -1,0 +1,259 @@
+<div
+    *transloco="let t"
+    class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900"
+>
+    <div class="flex items-center justify-between gap-2 px-4 pt-3">
+        <h2 class="m-0 text-sm font-semibold text-stone-900 dark:text-white">{{ t('smart_enroll.preview.title') }}</h2>
+        <div class="flex gap-1">
+            @for (option of devices; track option.id) {
+                <button
+                    type="button"
+                    class="grid h-9 w-9 place-items-center rounded-lg"
+                    [ngClass]="device === option.id ? on : off"
+                    [attr.aria-label]="t('smart_enroll.preview.' + option.label)"
+                    [attr.aria-pressed]="device === option.id"
+                    (click)="turn(option.id)"
+                >
+                    <mat-icon class="!h-5 !w-5 !text-[20px]">{{ option.icon }}</mat-icon>
+                </button>
+            }
+        </div>
+    </div>
+
+    <nav class="flex flex-wrap gap-1 px-3 pt-2" [attr.aria-label]="t('smart_enroll.preview.title')">
+        @for (item of screens; track item) {
+            <button
+                type="button"
+                class="rounded-full px-3 py-1.5 text-xs font-medium"
+                [ngClass]="screen === item ? on : off"
+                [attr.aria-current]="screen === item ? 'step' : null"
+                (click)="screen = item"
+            >
+                {{ t('smartBusiness.companyPages.screens.' + item) }}
+            </button>
+        }
+    </nav>
+
+    <div class="stage" #stage>
+        <div class="fit" [style.width.px]="frame.width * scale" [style.height.px]="frame.height * scale">
+            <!-- A drawing of the page: its buttons do nothing, so nobody is led to them. -->
+            <div
+                class="company"
+                inert
+                [attr.data-device]="device"
+                [attr.data-screen]="screen"
+                [class.has-gradient]="gradient !== 'solid'"
+                [ngStyle]="colors"
+                [style.width.px]="frame.width"
+                [style.height.px]="frame.height"
+                [style.transform]="'scale(' + scale + ')'"
+            >
+                @if (gradient !== 'solid') {
+                    <page-backdrop [backdrop]="gradient" [color]="colors['--field']" [isDark]="colors['--on-field'] === '#ffffff'"></page-backdrop>
+                }
+                <aside class="side" [attr.data-background]="background">
+                    @if (background === 'scene' || background === 'picture') {
+                        <company-scene
+                            [background]="background"
+                            [lit]="shown.done.length"
+                            [picture]="picture"
+                            [size]="device"
+                        ></company-scene>
+                    }
+                    @if (device === 'phone' && screen !== 'start') {
+                        <svg class="side__mini" viewBox="0 0 66 60" aria-hidden="true">
+                            <path fill="#c9d0e4" d="M4 14a4 4 0 0 1 4-4H26l5 6H60a4 4 0 0 1 4 4V56H4Z" />
+                            <rect x="4" y="22" width="60" height="38" rx="4" fill="#fff" />
+                            <path d="M4 26a4 4 0 0 1 4-4H60a4 4 0 0 1 4 4" fill="none" stroke="#8b93ad" />
+                            <path d="M12 33h28M12 41h18" stroke="#aeb7cf" stroke-width="4" stroke-linecap="round" />
+                        </svg>
+                        <p class="side__project">{{ stripName }}</p>
+                        <div class="side__seals">
+                            @for (key of sealKeys; track key) {
+                                <svg viewBox="0 0 48 48" [class.is-done]="isDone(key)" aria-hidden="true">
+                                    <path [attr.d]="sealShape" />
+                                    <path transform="translate(12 12)" [attr.d]="isDone(key) ? icons.check : sealIcons[key]" />
+                                </svg>
+                            }
+                        </div>
+                    } @else {
+                        @if (device === 'computer') {
+                            <p class="side__project">{{ project }}</p>
+                        }
+                        <company-file
+                            [country]="screen === 'start' ? '' : sample.country"
+                            [done]="shown.done"
+                            [name]="screen === 'start' ? '' : sample.name"
+                            [project]="project"
+                            [representative]="screen === 'start' ? '' : sample.representative"
+                            [sheets]="shown.sheets"
+                            [taxNumber]="screen === 'start' ? '' : sample.taxNumber"
+                        ></company-file>
+                        @if (device === 'computer') {
+                            <div class="side__words">
+                                <p class="side__title">{{ t(page + shown.said, { project }) }}</p>
+                                <p>{{ t(page + shown.saidSub, { project }) }}</p>
+                            </div>
+                        }
+                    }
+                </aside>
+
+                <div class="main">
+                    <div class="bar">
+                        <span class="square" [class.is-hidden]="!shown.step">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons.back" /></svg>
+                        </span>
+                        <p>
+                            @if (shown.step) {
+                                {{ t(page + 'step', { step: shown.step, total: 4 }) }}
+                            }
+                        </p>
+                        <span class="square">{{ language }}</span>
+                    </div>
+
+                    <div class="body">
+                        @switch (screen) {
+                            @case ('start') {
+                                <div class="head">
+                                    <p class="head__title">{{ t(page + 'start.title') }}</p>
+                                    <p>{{ t(page + 'start.sub', { project }) }}</p>
+                                </div>
+                                <ul class="rows">
+                                    @for (row of startRows; track row.key) {
+                                        <li>
+                                            <span class="box">
+                                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="row.icon" /></svg>
+                                            </span>
+                                            <div>
+                                                <strong>{{ t(page + 'start.' + row.key) }}</strong>
+                                                <span>{{ t(page + 'start.' + row.key + 'Sub') }}</span>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                                <div class="acts">
+                                    <span class="main-button">{{ t(page + 'start.go') }}</span>
+                                </div>
+                            }
+                            @case ('company') {
+                                <div class="head">
+                                    <p class="head__title">{{ t(page + 'found.title') }}</p>
+                                    <p>{{ t(page + 'found.sub') }}</p>
+                                </div>
+                                <dl class="facts">
+                                    @if (device === 'phone') {
+                                        <div>
+                                            <dt>{{ t(page + 'name') }}</dt>
+                                            <dd>{{ sample.name }}</dd>
+                                        </div>
+                                    }
+                                    <div>
+                                        <dt>{{ t(page + 'registered') }}</dt>
+                                        <dd>{{ dateOf(sample.founded) }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>{{ t(page + 'address') }}</dt>
+                                        <dd>{{ sample.address }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>{{ t(page + 'representedBy') }}</dt>
+                                        <dd>{{ sample.representative }}</dd>
+                                    </div>
+                                </dl>
+                                <div class="acts">
+                                    <span class="main-button">{{ t(page + 'found.yes') }}</span>
+                                    <span class="link">{{ t(page + 'found.wrong') }}</span>
+                                </div>
+                            }
+                            @case ('papers') {
+                                <div class="head">
+                                    <p class="head__title">{{ t(page + 'papers.title') }}</p>
+                                    <p>{{ t(page + 'papers.sub') }}</p>
+                                </div>
+                                <ul class="papers">
+                                    @for (paper of papers; track paper.label) {
+                                        <li [class.is-in]="$first && papers.length > 1">
+                                            <paper-art [kind]="paper.kind"></paper-art>
+                                            <div>
+                                                <strong>{{ t(paper.label) }}</strong>
+                                                <span>{{
+                                                    $first && papers.length > 1 ? t(page + 'papers.sent') : t(page + 'papers.why.' + paper.kind)
+                                                }}</span>
+                                            </div>
+                                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path [attr.d]="$first && papers.length > 1 ? icons.check : icons.forward" />
+                                            </svg>
+                                        </li>
+                                    }
+                                </ul>
+                                <div class="acts">
+                                    <span class="main-button">{{ t(page + 'papers.next') }}</span>
+                                </div>
+                            }
+                            @case ('owners') {
+                                <div class="head">
+                                    <p class="head__title">{{ t(page + 'owners.title', { count: 1, total: 3 }) }}</p>
+                                    <p>{{ t(page + 'owners.sub') }}</p>
+                                </div>
+                                <div class="tree">
+                                    <p class="tree__company">
+                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="sealIcons.company" /></svg>
+                                        {{ sample.name }}
+                                    </p>
+                                    <ul>
+                                        @for (person of sample.owners; track person.name) {
+                                            <li>
+                                                <owner-ring [initials]="person.initials" [share]="person.share" [state]="person.state"></owner-ring>
+                                                <b>{{ person.share }}%</b>
+                                                <strong>{{ person.name }}</strong>
+                                                <span>{{ t(page + 'owners.' + person.state) }}</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                                <ul class="rows">
+                                    @for (person of sample.owners.slice(1); track person.name) {
+                                        <li>
+                                            <div>
+                                                <strong>{{ person.name }}</strong>
+                                                <span>{{ t(page + 'owners.' + person.state) }}</span>
+                                            </div>
+                                            <span class="again">{{ t(page + 'owners.again') }}</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            @case ('done') {
+                                @if (device === 'phone') {
+                                    <div class="whole">
+                                        <company-file
+                                            [country]="sample.country"
+                                            [done]="shown.done"
+                                            [name]="sample.name"
+                                            [project]="project"
+                                            [representative]="sample.representative"
+                                            [sheets]="shown.sheets"
+                                            [taxNumber]="sample.taxNumber"
+                                        ></company-file>
+                                    </div>
+                                }
+                                <div class="head">
+                                    <p class="head__title">{{ t(page + 'approved.title', { company: sample.name }) }}</p>
+                                    <p>{{ t(page + 'approved.sub', { date: dateOf(today) }) }}</p>
+                                </div>
+                                <div class="acts">
+                                    <span class="main-button">{{ t(page + 'approved.leave', { project }) }}</span>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <p class="foot">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons.lock" /></svg>
+                        {{ t(page + 'secured') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

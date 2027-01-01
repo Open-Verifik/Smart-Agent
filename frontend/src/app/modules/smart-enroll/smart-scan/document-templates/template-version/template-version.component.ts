@@ -14,39 +14,57 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { forkJoin, map, of, switchMap, type Observable } from 'rxjs';
-import { SmartScanService } from '../../smart-scan.service';
+import { PERSONAL_SCAN_CATEGORIES, SmartScanService } from '../../smart-scan.service';
+import { TEMPLATE_COUNTRIES } from '../../template-countries';
 import type { DocumentType, PromptTemplate } from '../../smart-scan.types';
-import { CopyCodeComponent } from '../template-catalog/copy-code.component';
-import { DocumentSampleComponent } from '../template-catalog/document-sample.component';
+import { DocumentDrawingComponent } from '../template-catalog/document-drawing.component';
 import { samplePicture } from '../../document-samples.util';
-import { drawingOf, nameOnDocument } from '../template-catalog/template-catalog.util';
+import {
+    countryKey,
+    drawingOf,
+    nameOnDocument,
+    sideOf,
+} from '../template-catalog/template-catalog.util';
 import { TemplateWordsService } from '../template-catalog/template-words.service';
 import {
-    answerName,
     fieldsToSave,
+    newField,
     versionFields,
+    withFound,
     type VersionField,
 } from './template-version.util';
 
 const LIST = '/smart-enroll/document-templates';
 const SAVED_MS = 3000;
+const CODE_TAKEN = 'code_already_exists';
 
 type Side = 'front' | 'back';
-type Problem = '' | 'nameNeeded' | 'fieldNeeded' | 'saveFailed';
+type Problem =
+    | ''
+    | 'nameNeeded'
+    | 'codeNeeded'
+    | 'codeTaken'
+    | 'fieldNeeded'
+    | 'fieldIncomplete'
+    | 'saveFailed';
+
+const withCurrent = (options: readonly string[], current: string): string[] =>
+    !current || options.includes(current) ? [...options] : [current, ...options];
 
 /** One page to choose what is read on an ID. It saves the team's version and leaves Verifik's as it is. */
 @Component({
     selector: 'template-version',
     standalone: true,
-    imports: [CopyCodeComponent, DesignSwitchComponent, DocumentSampleComponent, TranslocoPipe],
+    imports: [DocumentDrawingComponent, PageHeadComponent, TranslocoPipe],
     templateUrl: './template-version.component.html',
     styleUrls: [
-        '../../../../../core/screen-design/list-and-panel.scss',
+        '../../../../../core/screen-design/admin-look.scss',
         './template-version.component.scss',
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'block w-full min-h-screen bg-stone-50 dark:bg-gray-950' },
 })
 export class TemplateVersionComponent {
     private readonly _scans = inject(SmartScanService);
@@ -70,33 +88,43 @@ export class TemplateVersionComponent {
     readonly isOwn = computed(() => !!this.document()?.client);
 
     readonly name = signal('');
+    readonly code = signal('');
+    readonly country = signal('');
+    readonly category = signal('');
+    readonly edition = signal('');
     readonly rows = signal<VersionField[]>([]);
     readonly bothSides = signal(false);
     readonly images = signal<Record<Side, string>>({ front: '', back: '' });
 
-    readonly adding = signal(false);
+    /** The side a field is being added to. */
+    readonly adding = signal<Side | ''>('');
     readonly newName = signal('');
-    readonly newSide = signal<Side>('front');
-    readonly open = signal<'' | 'pictures' | 'developers'>('');
+    /** The field whose name, type and side are open. */
+    readonly editing = signal(-1);
+
+    readonly reading = signal(false);
+    readonly readResult = signal<{ found: number; added: number } | null>(null);
+    readonly readFailed = signal(false);
+
+    readonly types = ['string', 'number', 'date', 'boolean'] as const;
+    readonly categories = computed(() => withCurrent(PERSONAL_SCAN_CATEGORIES, this.category()));
+    readonly countries = computed(() =>
+        withCurrent(TEMPLATE_COUNTRIES, countryKey(this.country())).map((key) => ({
+            key,
+            name: this.words.country(key),
+        }))
+    );
 
     readonly sides: readonly Side[] = ['front', 'back'];
     readonly groups = computed(() => {
         const rows = this.rows().map((row, index) => ({ ...row, index }));
-        if (!this.bothSides()) return [{ side: null, rows }];
-        return this.sides.map((side, page) => ({
+        if (!this.bothSides()) return [{ side: 'front' as Side, rows }];
+        return this.sides.map((side) => ({
             side,
-            rows: rows.filter((row) => (row.field.page === 1 ? 1 : 0) === page),
+            rows: rows.filter((row) => sideOf(row.field) === side),
         }));
     });
     readonly on = computed(() => this.rows().filter((row) => row.on));
-    readonly labels = computed(() => [
-        ...new Set(this.on().map((row) => this.words.field(row.field))),
-    ]);
-    /** The scan asks for the back, and nothing on it is read. */
-    readonly backUnused = computed(
-        () =>
-            this.bothSides() && !!this.on().length && !this.on().some((row) => row.field.page === 1)
-    );
     readonly drawing = computed(() => {
         const document = this.document();
         return document ? drawingOf(document) : 'id';
@@ -111,17 +139,8 @@ export class TemplateVersionComponent {
         };
         return {
             front: shown('front', front, verifik?.frontImage),
-            back: this.bothSides() ? shown('back', back, verifik?.backImage) : '',
+            back: shown('back', back, verifik?.backImage),
         };
-    });
-    readonly picturesText = computed(() => {
-        const { front, back } = this.images();
-        if (!front && !back) return 'none';
-        const verifik = this.verifik();
-        const same =
-            (front || '') === (verifik?.frontImage || '') &&
-            (back || '') === (verifik?.backImage || '');
-        return same ? 'verifik' : 'yours';
     });
     readonly registry = computed(() => {
         const feature = this.document()?.appFeature;
@@ -133,9 +152,9 @@ export class TemplateVersionComponent {
 
     private readonly _nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
     private readonly _newInput = viewChild<ElementRef<HTMLInputElement>>('newInput');
-    private readonly _addButton = viewChild<ElementRef<HTMLButtonElement>>('addButton');
 
     readonly onDocument = nameOnDocument;
+    readonly countryKeyOf = countryKey;
 
     constructor() {
         this.load();
@@ -203,11 +222,22 @@ export class TemplateVersionComponent {
         this.verifik.set(verifik);
         this._template.set(template);
         this.name.set(document.name);
+        this.code.set(document.code ?? '');
+        this.country.set(document.country ?? '');
+        this.category.set(document.category ?? '');
+        this.edition.set(document.version ?? '');
         this.rows.set(
             own ? versionFields(verifik.fields ?? [], fields) : versionFields(fields, null)
         );
-        this.bothSides.set(template?.requiresBackSide ?? !!document.backImage);
-        this.images.set({ front: document.frontImage ?? '', back: document.backImage ?? '' });
+        this.bothSides.set(
+            (template?.requiresBackSide ?? !!document.backImage) ||
+                fields.some((field) => sideOf(field) === 'back')
+        );
+        // A version saved without a picture starts from Verifik's, which is the same document.
+        this.images.set({
+            front: document.frontImage || verifik?.frontImage || '',
+            back: document.backImage || verifik?.backImage || '',
+        });
         this.loading.set(false);
     }
 
@@ -223,16 +253,41 @@ export class TemplateVersionComponent {
         if (this.problem() === 'nameNeeded') this.problem.set('');
     }
 
-    startAdding(): void {
-        this.adding.set(true);
+    /** Letters without accents, digits and "_", as the server takes it. */
+    recode(code: string): string {
+        const clean = code.toUpperCase().replace(/[^A-Z0-9_]/g, '');
+        this.code.set(clean);
+        if (this.problem() === 'codeNeeded' || this.problem() === 'codeTaken') this.problem.set('');
+        return clean;
+    }
+
+    edit(index: number): void {
+        this.editing.update((open) => (open === index ? -1 : index));
+    }
+
+    change(index: number, part: Partial<VersionField['field']>): void {
+        this.rows.update((rows) =>
+            rows.map((row, at) =>
+                at === index ? { ...row, field: { ...row.field, ...part } } : row
+            )
+        );
+        if (this.problem() === 'fieldIncomplete') this.problem.set('');
+    }
+
+    /** Verifik's fields are turned off instead, so they can come back. */
+    remove(index: number): void {
+        this.rows.update((rows) => rows.filter((_, at) => at !== index));
+        this.editing.set(-1);
+    }
+
+    startAdding(side: Side): void {
+        this.adding.set(side);
         this.newName.set('');
-        this.newSide.set('front');
         this._focus(() => this._newInput());
     }
 
     stopAdding(): void {
-        this.adding.set(false);
-        this._focus(() => this._addButton());
+        this.adding.set('');
     }
 
     addField(): void {
@@ -241,21 +296,43 @@ export class TemplateVersionComponent {
             this._newInput()?.nativeElement.focus();
             return;
         }
-        const mapKey = answerName(
-            name,
-            this.rows().map((row) => row.field.mapKey)
-        );
-        const page = this.bothSides() && this.newSide() === 'back' ? 1 : 0;
-        this.rows.update((rows) => [
-            ...rows,
-            { field: { name, mapKey, type: 'string', page }, on: true, added: true },
-        ]);
+        const page = this.bothSides() && this.adding() === 'back' ? 1 : 0;
+        this.rows.update((rows) => [...rows, newField(name, page, rows)]);
         if (this.problem() === 'fieldNeeded') this.problem.set('');
         this.stopAdding();
     }
 
-    toggleOpen(part: 'pictures' | 'developers'): void {
-        this.open.update((open) => (open === part ? '' : part));
+    readonly canRead = computed(() => {
+        const { front, back } = this.images();
+        return !!front && (!this.bothSides() || !!back) && !this.reading() && !this.saving();
+    });
+
+    /** Looks for the fields on the pictures and adds the ones the version doesn't have. */
+    readPictures(): void {
+        if (!this.canRead()) return;
+        const { front, back } = this.images();
+        this.reading.set(true);
+        this.readResult.set(null);
+        this.readFailed.set(false);
+        this._scans
+            .identifyDocumentFields(front, this.bothSides() ? back : undefined)
+            .pipe(takeUntilDestroyed(this._destroyRef))
+            .subscribe({
+                next: ({ data }) => {
+                    const { rows, found, added } = withFound(
+                        this.rows(),
+                        Array.isArray(data) ? data : [],
+                        this.bothSides()
+                    );
+                    this.rows.set(rows);
+                    this.readResult.set({ found, added });
+                    this.reading.set(false);
+                },
+                error: () => {
+                    this.readFailed.set(true);
+                    this.reading.set(false);
+                },
+            });
     }
 
     pickPicture(event: Event, side: Side): void {
@@ -282,14 +359,32 @@ export class TemplateVersionComponent {
             this._nameInput()?.nativeElement.focus();
             return;
         }
+        if (!this.code().trim()) {
+            this.problem.set('codeNeeded');
+            return;
+        }
         if (!this.on().length) {
             this.problem.set('fieldNeeded');
             return;
         }
+        const incomplete = this.rows().findIndex(
+            ({ on, field }) => on && !(field.name.trim() && field.mapKey.trim())
+        );
+        if (incomplete >= 0) {
+            this.problem.set('fieldIncomplete');
+            this.editing.set(incomplete);
+            return;
+        }
         this.problem.set('');
         this.saving.set(true);
-        this._store()
-            .pipe(takeUntilDestroyed(this._destroyRef))
+        this._codeIsTaken()
+            .pipe(
+                switchMap((taken) => {
+                    if (taken) throw new Error(CODE_TAKEN);
+                    return this._store();
+                }),
+                takeUntilDestroyed(this._destroyRef)
+            )
             .subscribe({
                 next: (saved) => {
                     if (then === 'registry') {
@@ -303,14 +398,30 @@ export class TemplateVersionComponent {
                     });
                     this._router.navigate([LIST], { queryParams: this._place(saved) });
                 },
-                error: () => {
+                error: (error) => {
+                    const taken = [error?.message, error?.error?.message].includes(CODE_TAKEN);
                     this.saving.set(false);
-                    this.problem.set('saveFailed');
+                    this.problem.set(taken ? 'codeTaken' : 'saveFailed');
                 },
             });
     }
 
-    /** The version keeps the code of the ID, so the team's scans and sign-ups of that ID use it. */
+    /** One document for each code. The server's answer doesn't always say that this is the reason. */
+    private _codeIsTaken(): Observable<boolean> {
+        const document = this.document()!;
+        if (this.code() === document.code) return of(false);
+        return this._scans
+            .getDocumentTemplatesCatalog({ target: 'personal' })
+            .pipe(
+                map((rows) =>
+                    rows.some(
+                        (row) => row.client && row.code === this.code() && row._id !== document._id
+                    )
+                )
+            );
+    }
+
+    /** With the code of the ID, the team's scans and sign-ups of that ID use this version. */
     private _store(): Observable<DocumentType> {
         const document = this.document()!;
         const { front, back } = this.images();
@@ -318,25 +429,26 @@ export class TemplateVersionComponent {
         const fields = fieldsToSave(this.rows(), this.bothSides());
         const body = {
             name,
-            code: document.code,
-            category: document.category,
-            country: document.country,
+            code: this.code(),
+            category: this.category(),
+            country: this.country(),
             fields,
             frontImage: front,
-            backImage: this.bothSides() ? back : '',
+            // Kept when only the front is asked for, so the sample still shows both sides.
+            backImage: back,
         };
         if (!this.isOwn()) {
             return this._scans
                 .createDocumentType({
                     ...body,
-                    version: document.version || undefined,
+                    version: this.edition().trim() || undefined,
                     requiresBackSide: this.bothSides(),
                 })
                 .pipe(map(({ data }) => data));
         }
         const template = this._template();
         return this._scans
-            .updateDocumentType(document._id, { ...body, version: document.version || null })
+            .updateDocumentType(document._id, { ...body, version: this.edition().trim() || null })
             .pipe(
                 switchMap(({ data }) => {
                     const saved = data ?? document;
@@ -344,9 +456,9 @@ export class TemplateVersionComponent {
                     return this._scans
                         .updatePromptTemplate(template._id, {
                             active: true,
-                            country: document.country,
+                            country: this.country(),
                             description: name,
-                            documentCategory: document.category,
+                            documentCategory: this.category(),
                             fields,
                             format: 'json',
                             name,

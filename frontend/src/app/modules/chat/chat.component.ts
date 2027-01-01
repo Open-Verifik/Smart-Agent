@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
+import { SessionService } from 'app/core/services/session.service';
 import { AuthModalComponent } from '../../layout/common/auth-modal/auth-modal.component';
 import { MarkdownPipe } from '../../shared/pipes/markdown.pipe';
 import { AgentErc8004Component } from './agent-erc8004/agent-erc8004.component';
@@ -294,7 +295,8 @@ export class ChatComponent implements OnInit {
     constructor(
         private http: HttpClient,
         public walletService: AgentWalletService,
-        private _matDialog: MatDialog
+        private _matDialog: MatDialog,
+        private _sessionService: SessionService
     ) {}
 
     async ngOnInit() {
@@ -674,11 +676,16 @@ export class ChatComponent implements OnInit {
         this.showAgentInfoModal.set(false);
     }
 
-    openAuthModal() {
+    openSignIn(): void {
+        this._sessionService.openSignIn();
+    }
+
+    openWallet(): void {
         this._matDialog.open(AuthModalComponent, {
+            data: { startWithWallet: true },
+            maxWidth: '100vw',
             panelClass: 'auth-modal-dialog',
             width: '400px',
-            maxWidth: '100vw',
         });
     }
 
@@ -822,15 +829,15 @@ export class ChatComponent implements OnInit {
         const hasCredits = !!localStorage.getItem('accessToken');
 
         if (!hasWallet && !hasCredits) {
-            this.openAuthModal();
+            this.openSignIn();
             return;
         }
         if (!isCredits && !hasWallet) {
-            this.openAuthModal();
+            this.openWallet();
             return;
         }
         if (isCredits && !hasCredits) {
-            this.openAuthModal();
+            this.openSignIn();
             return;
         }
 

@@ -1,8 +1,8 @@
 <ng-container *transloco="let t">
     <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
         <!-- Header -->
-        <header class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6">
-            <div class="mx-auto max-w-6xl">
+        <header class="border-b border-zinc-200/80 bg-white px-5 pt-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-7 md:pt-6">
+            <div class="mx-auto max-w-[1480px]">
                 <div class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400">
                     <a routerLink="/chat" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">Verifik</a>
                     <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
@@ -25,7 +25,7 @@
                             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200/90 bg-white text-zinc-600 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                             [attr.aria-label]="t('smartAccessProjects.backToProject')"
                         >
-                            <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
+                            <mat-icon class="!h-4.5 !min-h-0 !w-4.5 !min-w-0 !text-[18px] !leading-none">arrow_back</mat-icon>
                         </button>
                         <div class="min-w-0">
                             <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
@@ -36,207 +36,421 @@
                             </p>
                         </div>
                     </div>
+                </div>
 
-                    <mat-button-toggle-group
-                        [value]="activeTab()"
-                        (change)="switchTab($event.value)"
-                        class="!rounded-xl !border !border-zinc-200/90 dark:!border-zinc-700"
-                    >
-                        <mat-button-toggle value="users">{{ t('smartAccessProjects.users.tabs.users') }}</mat-button-toggle>
-                        <mat-button-toggle value="sessions">{{ t('smartAccessProjects.users.tabs.sessions') }}</mat-button-toggle>
-                        <mat-button-toggle value="passkeys">{{ t('smartAccessProjects.users.tabs.passkeys') }}</mat-button-toggle>
-                    </mat-button-toggle-group>
+                <div role="tablist" [attr.aria-label]="t('smartAccessProjects.users.title')" class="records-tablist -mx-1 mt-4 border-t border-zinc-100 px-1 dark:border-zinc-800/80">
+                    @for (tab of tabs; track tab) {
+                        <button type="button" role="tab" class="records-tab" [attr.aria-selected]="activeTab() === tab" (click)="switchTab(tab)">
+                            {{ t('smartAccessProjects.users.tabs.' + tab) }}
+                        </button>
+                    }
                 </div>
             </div>
         </header>
 
-        <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
-            <div class="mx-auto w-full max-w-6xl">
+        <main class="flex flex-auto flex-col px-5 pb-28 pt-6 md:px-7 md:pt-7">
+            <div class="mx-auto w-full max-w-[1480px]">
                 @if (errorKey()) {
-                    <div class="mb-4 rounded-2xl border border-red-200/90 bg-red-50/90 p-4 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+                    <div role="alert" class="mb-4 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 p-4 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100">
                         {{ t(errorKey()!) }}
                     </div>
                 }
 
                 <!-- USERS TAB -->
                 @if (activeTab() === 'users') {
-                    <div class="mb-4 flex flex-wrap items-end gap-3">
-                        <mat-form-field appearance="outline" class="w-full max-w-md flex-1" subscriptSizing="dynamic">
-                            <mat-icon matPrefix class="mr-2">search</mat-icon>
-                            <input
-                                matInput
-                                [(ngModel)]="userSearchInput"
-                                (ngModelChange)="onUserSearchInput()"
-                                [placeholder]="t('smartAccessProjects.users.searchPlaceholder')"
-                            />
-                        </mat-form-field>
+                    <div class="grid grid-cols-1 gap-5" [ngClass]="selectedUser() ? 'lg:grid-cols-[minmax(0,1fr)_316px]' : ''">
+                        <section class="flex min-w-0 flex-col gap-4">
+                            <div class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 p-3.5">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <div class="relative min-w-[210px] flex-1">
+                                        <mat-icon class="pointer-events-none absolute left-3 top-1/2 !h-4.5 !min-h-0 !w-4.5 !min-w-0 -translate-y-1/2 !text-[18px] !leading-none text-zinc-400">search</mat-icon>
+                                        <input
+                                            type="search"
+                                            [(ngModel)]="userSearchInput"
+                                            (ngModelChange)="onUserSearchInput()"
+                                            [placeholder]="t('smartAccessProjects.users.searchPlaceholder')"
+                                            [attr.aria-label]="t('smartAccessProjects.users.searchPlaceholder')"
+                                            class="w-full rounded-xl border border-zinc-200/90 bg-zinc-50/70 py-2 pl-9 pr-3 text-sm text-zinc-900 transition-colors placeholder:text-zinc-500 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-white dark:placeholder:text-zinc-400 dark:focus:bg-zinc-900"
+                                        />
+                                    </div>
 
-                        <mat-form-field appearance="outline" class="w-full sm:w-52" subscriptSizing="dynamic">
-                            <mat-label>{{ t('smartAccessProjects.filterStatus') }}</mat-label>
-                            <mat-select [value]="userStatusFilter()" (selectionChange)="onUserStatusChange($event.value)">
-                                @for (opt of userStatusOptions; track opt) {
-                                    <mat-option [value]="opt">{{ t('smartAccessProjects.users.status.' + opt) }}</mat-option>
+                                    <div
+                                        role="group"
+                                        [attr.aria-label]="t('smartAccessPeople.list.view')"
+                                        class="inline-flex shrink-0 items-center rounded-xl border border-zinc-200/90 bg-zinc-100/80 p-1 dark:border-zinc-700 dark:bg-zinc-950"
+                                    >
+                                        @for (view of usersViews; track view.id) {
+                                            <button
+                                                type="button"
+                                                (click)="setUsersView(view.id)"
+                                                [attr.aria-pressed]="usersView() === view.id"
+                                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors"
+                                                [ngClass]="
+                                                    usersView() === view.id
+                                                        ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-white'
+                                                        : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                                                "
+                                            >
+                                                <mat-icon class="!h-4 !min-h-0 !w-4 !min-w-0 !text-[16px] !leading-none" aria-hidden="true">{{ view.icon }}</mat-icon>
+                                                {{ t(view.labelKey) }}
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
+                                    <div role="group" [attr.aria-label]="t('smartAccessProjects.filterStatus')" class="flex flex-wrap items-center gap-1.5">
+                                        @for (opt of userStatusOptions; track opt) {
+                                            <button
+                                                type="button"
+                                                [attr.aria-pressed]="userStatusFilter() === opt"
+                                                (click)="onUserStatusChange(opt)"
+                                                class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors"
+                                                [ngClass]="
+                                                    userStatusFilter() === opt
+                                                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                                                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                                                "
+                                            >
+                                                {{ t('smartAccessProjects.users.status.' + opt) }}
+                                                @if (userCounts(); as counts) {
+                                                    <span class="tabular-nums opacity-70">{{ counts[opt] }}</span>
+                                                }
+                                            </button>
+                                        }
+                                    </div>
+
+                                    @if (directory()) {
+                                        <button
+                                            type="button"
+                                            role="switch"
+                                            [attr.aria-checked]="onlyUsedHere()"
+                                            (click)="onUsedHereChange(!onlyUsedHere())"
+                                            class="inline-flex min-h-[34px] items-center gap-2 text-left text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                                        >
+                                            <span
+                                                class="relative h-5 w-9 shrink-0 rounded-full transition-colors"
+                                                [ngClass]="onlyUsedHere() ? 'bg-zinc-900 dark:bg-white' : 'bg-zinc-300 dark:bg-zinc-700'"
+                                                aria-hidden="true"
+                                            >
+                                                <span
+                                                    class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform"
+                                                    [ngClass]="onlyUsedHere() ? 'translate-x-4 dark:bg-zinc-900' : ''"
+                                                ></span>
+                                            </span>
+                                            {{ t('smartAccessPeople.users.used_here') }}
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            @if (sharedWithOthers()) {
+                                <div
+                                    data-testid="shared-list"
+                                    class="flex items-start gap-3 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 p-4 text-sm text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/50 dark:text-indigo-100"
+                                >
+                                    <mat-icon class="!h-5 !min-h-0 !w-5 !min-w-0 shrink-0 !text-[20px] !leading-none" aria-hidden="true">group</mat-icon>
+                                    <p>{{ t('smartAccessPeople.users.shared', { name: directory()!.name, count: directory()!.projectCount }) }}</p>
+                                </div>
+                            }
+
+                            @if (usersLoading() && users().length === 0) {
+                                <ng-container *ngTemplateOutlet="skeleton"></ng-container>
+                            } @else if (users().length === 0) {
+                                @if (!errorKey()) {
+                                    <div data-testid="no-people" class="flex flex-col items-center rounded-2xl border border-dashed border-zinc-300/90 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900/60">
+                                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 text-indigo-600 ring-1 ring-inset ring-indigo-200/70 dark:from-indigo-950/70 dark:to-blue-950/60 dark:text-indigo-300 dark:ring-indigo-800/60">
+                                            <mat-icon class="!h-6 !min-h-0 !w-6 !min-w-0 !text-[24px] !leading-none" aria-hidden="true">person_search</mat-icon>
+                                        </div>
+                                        @if (userSearchInput.trim() || userStatusFilter() !== 'all' || onlyUsedHere()) {
+                                            <p class="mt-4 text-sm font-semibold text-zinc-900 dark:text-white">{{ t('smartAccessPeople.list.none_match') }}</p>
+                                            <button
+                                                type="button"
+                                                (click)="clearUserFilters()"
+                                                class="mt-4 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+                                            >
+                                                {{ t('smartAccessPeople.list.clear') }}
+                                            </button>
+                                        } @else {
+                                            <p class="mt-4 text-sm font-semibold text-zinc-900 dark:text-white">{{ t('smartAccessProjects.users.emptyUsersTitle') }}</p>
+                                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.emptyUsersBody') }}</p>
+                                        }
+                                    </div>
                                 }
-                            </mat-select>
-                        </mat-form-field>
-                    </div>
-
-                    @if (usersLoading()) {
-                        <div class="flex justify-center py-16">
-                            <mat-spinner diameter="40"></mat-spinner>
-                        </div>
-                    } @else if (users().length === 0) {
-                        <div class="rounded-2xl border border-zinc-200/85 bg-white p-10 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
-                            <p class="text-base font-medium text-zinc-900 dark:text-zinc-100">{{ t('smartAccessProjects.users.emptyUsersTitle') }}</p>
-                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.emptyUsersBody') }}</p>
-                        </div>
-                    } @else {
-                        <div class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
-                            <div class="overflow-x-auto">
-                                <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-800">
-                                    <thead class="bg-zinc-50/90 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
-                                        <tr>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.user') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.methods') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.activeSessions') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.lastLogin') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.status') }}</th>
-                                            <th class="px-4 py-3 text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                            } @else {
+                                @if (usersView() === 'table') {
+                                    <div class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
+                                        <div class="records-table-wrap">
+                                            <table class="records-table" [class.is-refreshing]="usersLoading()">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">{{ t('smartAccessProjects.users.cols.user') }}</th>
+                                                        <th scope="col">{{ t('smartAccessProjects.users.cols.status') }}</th>
+                                                        <th scope="col">{{ t('smartAccessProjects.users.cols.methods') }}</th>
+                                                        <th scope="col">{{ t('smartAccessProjects.users.cols.activeSessions') }}</th>
+                                                        <th scope="col">{{ t('smartAccessProjects.users.cols.lastLogin') }}</th>
+                                                        <th scope="col" class="w-12"><span class="sr-only">{{ t('smartAccessProjects.users.cols.actions') }}</span></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (user of users(); track user._id) {
+                                                        <tr
+                                                            class="records-row"
+                                                            [class.is-selected]="selectedUser()?._id === user._id"
+                                                            [ngClass]="selectedUser()?._id === user._id ? 'lg:bg-zinc-50/90 lg:dark:bg-zinc-800/50' : 'hover:bg-zinc-50/70 dark:hover:bg-zinc-800/35'"
+                                                            (click)="selectUser(user)"
+                                                        >
+                                                            <td class="records-enrollee-cell">
+                                                                <div class="flex min-w-0 items-center gap-3">
+                                                                    <ng-container *ngTemplateOutlet="avatar; context: { $implicit: user, size: 'h-10 w-10 text-xs', dot: true }"></ng-container>
+                                                                    <div class="min-w-0">
+                                                                        <button
+                                                                            type="button"
+                                                                            (click)="selectUser(user)"
+                                                                            [attr.aria-pressed]="selectedUser()?._id === user._id"
+                                                                            class="block max-w-[240px] truncate text-left text-sm font-semibold text-zinc-900 dark:text-white"
+                                                                        >
+                                                                            {{ label(user) }}
+                                                                        </button>
+                                                                        @for (contact of contacts(user); track contact) {
+                                                                            <div class="max-w-[240px] truncate text-xs text-zinc-500 dark:text-zinc-400">{{ contact }}</div>
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td [attr.data-label]="t('smartAccessProjects.users.cols.status')">
+                                                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200/90 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                                                                    <span class="h-1.5 w-1.5 rounded-full" [ngClass]="user.status === 'active' ? 'bg-emerald-500' : user.status === 'expired' ? 'bg-zinc-400' : 'bg-rose-500'" aria-hidden="true"></span>
+                                                                    {{ t('smartAccessProjects.users.status.' + user.status) }}
+                                                                </span>
+                                                            </td>
+                                                            <td [attr.data-label]="t('smartAccessProjects.users.cols.methods')">
+                                                                <div class="flex flex-wrap items-center gap-1 max-sm:justify-end">
+                                                                    @for (way of methods(user); track way.id) {
+                                                                        <ng-container *ngTemplateOutlet="methodChip; context: { $implicit: way }"></ng-container>
+                                                                    }
+                                                                    @if (user.mfaEnabled) {
+                                                                        <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">shield</mat-icon>
+                                                                            TOTP
+                                                                        </span>
+                                                                    }
+                                                                </div>
+                                                            </td>
+                                                            <td [attr.data-label]="t('smartAccessProjects.users.cols.activeSessions')" class="text-sm font-semibold tabular-nums text-zinc-900 dark:text-white">
+                                                                {{ user.activeSessionCount ?? 0 }}
+                                                            </td>
+                                                            <td [attr.data-label]="t('smartAccessProjects.users.cols.lastLogin')" class="whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
+                                                                <time [attr.datetime]="user.lastLoginAt" [title]="exact(user.lastLoginAt)">{{ ago(user.lastLoginAt) }}</time>
+                                                            </td>
+                                                            <td [attr.data-label]="t('smartAccessProjects.users.cols.actions')" class="text-right">
+                                                                <button
+                                                                    type="button"
+                                                                    [matMenuTriggerFor]="personMenu"
+                                                                    [matMenuTriggerData]="{ user: user }"
+                                                                    [disabled]="busyUserId() === user._id"
+                                                                    (click)="$event.stopPropagation()"
+                                                                    [attr.aria-label]="t('smartAccessPeople.list.actions_for', { name: label(user) })"
+                                                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+                                                                >
+                                                                    <mat-icon class="!h-5 !min-h-0 !w-5 !min-w-0 !text-[20px] !leading-none">more_vert</mat-icon>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                } @else {
+                                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                         @for (user of users(); track user._id) {
-                                            <tr class="hover:bg-stone-50/70 dark:hover:bg-gray-900/60">
-                                                <td class="px-4 py-3">
-                                                    <div class="font-medium text-stone-900 dark:text-white">{{ userDisplayLabel(user) }}</div>
-                                                    @if (user.email) {
-                                                        <div class="text-xs text-stone-500 dark:text-stone-400">{{ user.email }}</div>
-                                                    }
-                                                    @if (user.phone) {
-                                                        <div class="text-xs text-stone-500 dark:text-stone-400">{{ user.phone }}</div>
-                                                    }
-                                                </td>
-                                                <td class="px-4 py-3">
-                                                    <div class="flex flex-wrap gap-1">
-                                                        @for (ident of user.identities || []; track ident.provider + ':' + ident.providerId) {
-                                                            <span class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
-                                                                {{ ident.provider }}
-                                                            </span>
-                                                        }
-                                                        @if (user.mfaEnabled) {
-                                                            <span class="inline-flex items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
-                                                                <mat-icon class="!h-3 !w-3 !text-[12px]">shield</mat-icon>
-                                                                TOTP
-                                                            </span>
-                                                        }
-                                                    </div>
-                                                </td>
-                                                <td class="px-4 py-3 font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
-                                                    {{ user.activeSessionCount ?? 0 }}
-                                                </td>
-                                                <td class="px-4 py-3 text-xs tabular-nums text-zinc-600 dark:text-zinc-300">
-                                                    {{ user.lastLoginAt ? (user.lastLoginAt | date:'short') : '—' }}
-                                                </td>
-                                                <td class="px-4 py-3">
-                                                    <span
-                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                                        [ngClass]="user.status === 'active'
-                                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                                            : 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'"
-                                                    >
+                                            <article
+                                                class="relative flex cursor-pointer flex-col items-center rounded-2xl border bg-white p-5 text-center shadow-xs transition-shadow hover:shadow-md dark:bg-zinc-900/90"
+                                                [ngClass]="selectedUser()?._id === user._id ? 'border-zinc-200/85 dark:border-zinc-800 lg:border-zinc-900 lg:dark:border-zinc-100' : 'border-zinc-200/85 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700'"
+                                                (click)="selectUser(user)"
+                                            >
+                                                <div class="flex w-full items-center justify-between">
+                                                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200/90 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="user.status === 'active' ? 'bg-emerald-500' : user.status === 'expired' ? 'bg-zinc-400' : 'bg-rose-500'" aria-hidden="true"></span>
                                                         {{ t('smartAccessProjects.users.status.' + user.status) }}
                                                     </span>
-                                                </td>
-                                                <td class="px-4 py-3 text-right">
-                                                    <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                                        <button mat-stroked-button type="button" class="rounded-lg text-xs" (click)="viewUserSessions(user)">
-                                                            {{ t('smartAccessProjects.users.actions.sessions') }}
-                                                        </button>
-                                                        <button mat-stroked-button type="button" class="rounded-lg text-xs" (click)="viewUserPasskeys(user)">
-                                                            {{ t('smartAccessProjects.users.tabs.passkeys') }}
-                                                        </button>
-                                                        @if (user.mfaEnabled) {
-                                                            <button
-                                                                mat-stroked-button
-                                                                type="button"
-                                                                class="rounded-lg text-xs"
-                                                                [disabled]="busyUserId() === user._id"
-                                                                (click)="resetUserMfa(user)"
-                                                            >
-                                                                {{ t('smartAccessProjects.users.actions.resetMfa') }}
-                                                            </button>
-                                                        }
-                                                        <button
-                                                            mat-stroked-button
-                                                            type="button"
-                                                            class="rounded-lg text-xs"
-                                                            [disabled]="busyUserId() === user._id"
-                                                            (click)="toggleBlockUser(user)"
-                                                        >
-                                                            {{ t(user.status === 'blocked' ? 'smartAccessProjects.users.actions.unblock' : 'smartAccessProjects.users.actions.block') }}
-                                                        </button>
-                                                        @if (confirmEraseUserId() === user._id) {
-                                                            <button
-                                                                mat-flat-button
-                                                                color="warn"
-                                                                type="button"
-                                                                class="rounded-lg text-xs"
-                                                                [disabled]="busyUserId() === user._id"
-                                                                (click)="requestEraseUser(user)"
-                                                            >
-                                                                {{ t('smartAccessProjects.users.actions.confirmErase') }}
-                                                            </button>
-                                                            <button mat-button type="button" class="text-xs" (click)="cancelErase()">
-                                                                {{ t('cancel') }}
-                                                            </button>
-                                                        } @else {
-                                                            <button
-                                                                mat-stroked-button
-                                                                color="warn"
-                                                                type="button"
-                                                                class="rounded-lg text-xs"
-                                                                [disabled]="busyUserId() === user._id"
-                                                                (click)="requestEraseUser(user)"
-                                                            >
-                                                                {{ t('smartAccessProjects.users.actions.erase') }}
-                                                            </button>
-                                                        }
-                                                    </div>
-                                                </td>
-                                            </tr>
+                                                    <button
+                                                        type="button"
+                                                        [matMenuTriggerFor]="personMenu"
+                                                        [matMenuTriggerData]="{ user: user }"
+                                                        [disabled]="busyUserId() === user._id"
+                                                        (click)="$event.stopPropagation()"
+                                                        [attr.aria-label]="t('smartAccessPeople.list.actions_for', { name: label(user) })"
+                                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+                                                    >
+                                                        <mat-icon class="!h-5 !min-h-0 !w-5 !min-w-0 !text-[20px] !leading-none">more_vert</mat-icon>
+                                                    </button>
+                                                </div>
+                                                <div class="mt-2"><ng-container *ngTemplateOutlet="avatar; context: { $implicit: user, size: 'h-14 w-14 text-base', dot: true }"></ng-container></div>
+                                                <button type="button" (click)="selectUser(user)" [attr.aria-pressed]="selectedUser()?._id === user._id" class="mt-3 max-w-full truncate text-sm font-semibold text-zinc-900 dark:text-white">
+                                                    {{ label(user) }}
+                                                </button>
+                                                @for (contact of contacts(user); track contact) {
+                                                    <p class="max-w-full truncate text-xs text-zinc-500 dark:text-zinc-400">{{ contact }}</p>
+                                                }
+                                                <div class="mb-4 mt-3 flex flex-wrap items-center justify-center gap-1">
+                                                    @for (way of methods(user); track way.id) {
+                                                        <ng-container *ngTemplateOutlet="methodChip; context: { $implicit: way }"></ng-container>
+                                                    }
+                                                    @if (user.mfaEnabled) {
+                                                        <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">shield</mat-icon>
+                                                            TOTP
+                                                        </span>
+                                                    }
+                                                </div>
+                                                <div class="mt-auto flex w-full items-center justify-between gap-2 border-t border-zinc-100 pt-3 text-xs dark:border-zinc-800/80 text-zinc-500 dark:text-zinc-400">
+                                                    <span>{{ t('smartAccessProjects.users.cols.activeSessions') }}: <strong class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ user.activeSessionCount ?? 0 }}</strong></span>
+                                                    <time [attr.datetime]="user.lastLoginAt" [title]="exact(user.lastLoginAt)">{{ ago(user.lastLoginAt) }}</time>
+                                                </div>
+                                            </article>
                                         }
-                                    </tbody>
-                                </table>
-                            </div>
-                            <mat-paginator
-                                [length]="usersTotal()"
-                                [pageSize]="usersPageSize"
-                                [pageIndex]="usersPageIndex"
-                                [pageSizeOptions]="pageSizeOptions"
-                                (page)="onUsersPageChange($event)"
-                            ></mat-paginator>
-                        </div>
-                    }
+                                    </div>
+                                }
+                                <ng-container
+                                    *ngTemplateOutlet="pager; context: { index: usersPageIndex, size: usersPageSize, total: usersTotal(), go: goUsers }"
+                                ></ng-container>
+                            }
+                        </section>
+
+                        <!-- The selected person. Phones have the same actions in each person's menu. -->
+                        @if (selectedUser(); as person) {
+                            <aside class="hidden self-start lg:sticky lg:top-6 lg:block" [attr.aria-label]="t('smartAccessPeople.list.selected')">
+                                <div data-testid="person-panel" class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 p-5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ t('smartAccessPeople.list.selected') }}</span>
+                                        <button
+                                            type="button"
+                                            (click)="copyUserId(person)"
+                                            class="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                        >
+                                            {{ t(copiedUserId() === person._id ? 'smartAccessPeople.list.copied' : 'smartAccessPeople.list.copy_id') }}
+                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">{{ copiedUserId() === person._id ? 'check' : 'content_copy' }}</mat-icon>
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-4 flex items-center gap-3">
+                                        <ng-container *ngTemplateOutlet="avatar; context: { $implicit: person, size: 'h-12 w-12 text-sm', dot: true }"></ng-container>
+                                        <div class="min-w-0">
+                                            <h2 class="break-words text-sm font-semibold text-zinc-900 dark:text-white">{{ label(person) }}</h2>
+                                            @for (contact of contacts(person); track contact) {
+                                                <p class="truncate text-xs text-zinc-500 dark:text-zinc-400" [title]="contact">{{ contact }}</p>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3 flex flex-wrap items-center gap-1">
+                                        <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200/90 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                                            <span class="h-1.5 w-1.5 rounded-full" [ngClass]="person.status === 'active' ? 'bg-emerald-500' : person.status === 'expired' ? 'bg-zinc-400' : 'bg-rose-500'" aria-hidden="true"></span>
+                                            {{ t('smartAccessProjects.users.status.' + person.status) }}
+                                        </span>
+                                        @for (way of methods(person); track way.id) {
+                                            <ng-container *ngTemplateOutlet="methodChip; context: { $implicit: way }"></ng-container>
+                                        }
+                                        @if (person.mfaEnabled) {
+                                            <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">shield</mat-icon>
+                                                TOTP
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <dl class="mt-4 flex flex-col gap-2 border-t border-zinc-100 pt-4 text-xs dark:border-zinc-800/80">
+                                        <div class="flex items-baseline justify-between gap-3">
+                                            <dt class="text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.cols.lastLogin') }}</dt>
+                                            <dd class="break-words text-right font-medium tabular-nums text-zinc-900 dark:text-white">{{ exact(person.lastLoginAt) || '—' }}</dd>
+                                        </div>
+                                        @if (person.lastLoginMethod && method(person.lastLoginMethod); as way) {
+                                            <div class="flex items-baseline justify-between gap-3">
+                                                <dt class="text-zinc-500 dark:text-zinc-400">{{ t('smartAccessPeople.list.last_method') }}</dt>
+                                                <dd class="break-words text-right font-medium tabular-nums text-zinc-900 dark:text-white">{{ way.labelKey ? t(way.labelKey) : way.name }}</dd>
+                                            </div>
+                                        }
+                                        <div class="flex items-baseline justify-between gap-3">
+                                            <dt class="text-zinc-500 dark:text-zinc-400">{{ t('smartAccessPeople.list.sign_ins') }}</dt>
+                                            <dd class="break-words text-right font-medium tabular-nums text-zinc-900 dark:text-white">{{ person.loginCount ?? 0 }}</dd>
+                                        </div>
+                                        <div class="flex items-baseline justify-between gap-3">
+                                            <dt class="text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.cols.activeSessions') }}</dt>
+                                            <dd class="break-words text-right font-medium tabular-nums text-zinc-900 dark:text-white">{{ person.activeSessionCount ?? 0 }}</dd>
+                                        </div>
+                                        @if (person.createdAt) {
+                                            <div class="flex items-baseline justify-between gap-3">
+                                                <dt class="text-zinc-500 dark:text-zinc-400">{{ t('smartAccessPeople.list.first_seen') }}</dt>
+                                                <dd class="break-words text-right font-medium tabular-nums text-zinc-900 dark:text-white">{{ exact(person.createdAt) }}</dd>
+                                            </div>
+                                        }
+                                        @if (person.externalUserId) {
+                                            <div class="flex items-baseline justify-between gap-3">
+                                                <dt class="text-zinc-500 dark:text-zinc-400">{{ t('smartAccessPeople.list.external_id') }}</dt>
+                                                <dd class="break-words text-right font-medium tabular-nums text-zinc-900 dark:text-white">{{ person.externalUserId }}</dd>
+                                            </div>
+                                        }
+                                    </dl>
+
+                                    <div class="mt-4 grid grid-cols-2 gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800/80">
+                                        <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" (click)="viewUserSessions(person)">
+                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">devices</mat-icon>
+                                            {{ t('smartAccessProjects.users.actions.sessions') }}
+                                        </button>
+                                        <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" (click)="viewUserPasskeys(person)">
+                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">key</mat-icon>
+                                            {{ t('smartAccessProjects.users.tabs.passkeys') }}
+                                        </button>
+                                        @if (person.mfaEnabled) {
+                                            <button type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" [disabled]="busyUserId() === person._id" (click)="resetUserMfa(person)">
+                                                <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">restart_alt</mat-icon>
+                                                {{ t('smartAccessProjects.users.actions.resetMfa') }}
+                                            </button>
+                                        }
+                                        <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" [disabled]="busyUserId() === person._id" (click)="toggleBlockUser(person)">
+                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">{{ person.status === 'blocked' ? 'lock_open' : 'block' }}</mat-icon>
+                                            {{ t(person.status === 'blocked' ? 'smartAccessProjects.users.actions.unblock' : 'smartAccessProjects.users.actions.block') }}
+                                        </button>
+                                        <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-rose-700 transition-colors hover:border-rose-300 hover:bg-rose-50/60 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-rose-400 dark:hover:border-rose-800 dark:hover:bg-rose-950/30" [disabled]="busyUserId() === person._id" (click)="requestEraseUser(person)">
+                                            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">delete_outline</mat-icon>
+                                            {{ t('smartAccessProjects.users.actions.erase') }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </aside>
+                        }
+                    </div>
                 }
 
                 <!-- SESSIONS TAB -->
                 @if (activeTab() === 'sessions') {
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-3">
-                            <mat-form-field appearance="outline" class="w-full sm:w-52" subscriptSizing="dynamic">
-                                <mat-label>{{ t('smartAccessProjects.filterStatus') }}</mat-label>
-                                <mat-select [value]="sessionStatusFilter()" (selectionChange)="onSessionStatusChange($event.value)">
-                                    @for (opt of sessionStatusOptions; track opt) {
-                                        <mat-option [value]="opt">{{ t('smartAccessProjects.users.sessionStatus.' + opt) }}</mat-option>
-                                    }
-                                </mat-select>
-                            </mat-form-field>
+                        <div role="group" [attr.aria-label]="t('smartAccessProjects.filterStatus')" class="flex flex-wrap items-center gap-1.5">
+                            @for (opt of sessionStatusOptions; track opt) {
+                                <button
+                                    type="button"
+                                    [attr.aria-pressed]="sessionStatusFilter() === opt"
+                                    (click)="onSessionStatusChange(opt)"
+                                    class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors"
+                                    [ngClass]="
+                                        sessionStatusFilter() === opt
+                                            ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                                            : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                                    "
+                                >
+                                    {{ t('smartAccessProjects.users.sessionStatus.' + opt) }}
+                                </button>
+                            }
+                        </div>
 
                             @if (selectedUserFilter(); as u) {
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200">
-                                    {{ userDisplayLabel(u) }}
+                                    {{ label(u) }}
                                     <button type="button" (click)="clearUserFilter()" class="inline-flex items-center hover:opacity-75" [attr.aria-label]="t('smartAccessProjects.clearFilters')">
-                                        <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                        <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 !text-[14px] !leading-none">close</mat-icon>
                                     </button>
                                 </span>
                             }
@@ -264,38 +478,39 @@
                     </div>
 
                     @if (sessionsLoading()) {
-                        <div class="flex justify-center py-16">
-                            <mat-spinner diameter="40"></mat-spinner>
-                        </div>
+                        <ng-container *ngTemplateOutlet="skeleton"></ng-container>
                     } @else if (sessions().length === 0) {
                         <div class="rounded-2xl border border-zinc-200/85 bg-white p-10 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                             <p class="text-base font-medium text-zinc-900 dark:text-zinc-100">{{ t('smartAccessProjects.users.emptySessionsTitle') }}</p>
-                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.emptySessionsBody') }}</p>
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.emptySessionsBody') }}</p>
                         </div>
                     } @else {
                         <div class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
-                            <div class="overflow-x-auto">
-                                <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-800">
-                                    <thead class="bg-zinc-50/90 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+                            <div class="records-table-wrap">
+                                <table class="records-table">
+                                    <thead>
                                         <tr>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.user') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.factors') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.deviceIp') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.expiresAt') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.status') }}</th>
-                                            <th class="px-4 py-3 text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.user') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.factors') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.deviceIp') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.expiresAt') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.status') }}</th>
+                                            <th scope="col" class="text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                                    <tbody>
                                         @for (s of sessions(); track s._id) {
-                                            <tr class="hover:bg-stone-50/70 dark:hover:bg-gray-900/60">
-                                                <td class="px-4 py-3 font-medium text-stone-900 dark:text-white">
-                                                    {{ userDisplayLabel(s.authUser) }}
+                                            <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/35">
+                                                <td class="records-enrollee-cell">
+                                                    <div class="flex min-w-0 items-center gap-3">
+                                                        <ng-container *ngTemplateOutlet="avatar; context: { $implicit: s.authUser, size: 'h-9 w-9 text-xs', dot: false }"></ng-container>
+                                                        <span class="max-w-[240px] truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ label(s.authUser) }}</span>
+                                                    </div>
                                                 </td>
-                                                <td class="px-4 py-3">
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.factors')">
                                                     <div class="flex flex-wrap items-center gap-1">
                                                         @for (factor of s.amr || []; track factor) {
-                                                            <span class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                            <span class="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                                                                 {{ factor }}
                                                             </span>
                                                         }
@@ -306,29 +521,27 @@
                                                         }
                                                     </div>
                                                 </td>
-                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
-                                                    <div>{{ deviceLabel(s) }}</div>
-                                                    @if (s.ipAddress) {
-                                                        <div class="font-mono text-[11px] text-stone-400">{{ s.ipAddress }}</div>
-                                                    }
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.deviceIp')" class="text-xs text-zinc-600 dark:text-zinc-300">
+                                                    <div>
+                                                        <div>{{ deviceLabel(s) }}</div>
+                                                        @if (s.ipAddress) {
+                                                            <div class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">{{ s.ipAddress }}</div>
+                                                        }
+                                                    </div>
                                                 </td>
-                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
-                                                    <div>{{ s.createdAt | date:'short' }}</div>
-                                                    <div class="text-stone-400">→ {{ s.expiresAt | date:'short' }}</div>
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.expiresAt')" class="text-xs text-zinc-600 dark:text-zinc-300">
+                                                    <div>
+                                                        <div>{{ s.createdAt | date:'short' }}</div>
+                                                        <div class="text-zinc-500 dark:text-zinc-400">→ {{ s.expiresAt | date:'short' }}</div>
+                                                    </div>
                                                 </td>
-                                                <td class="px-4 py-3">
-                                                    <span
-                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                                        [ngClass]="s.status === 'active'
-                                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                                            : s.status === 'revoked'
-                                                                ? 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
-                                                                : 'bg-zinc-100 text-zinc-700 border border-zinc-200/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'"
-                                                    >
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.status')">
+                                                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200/90 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="s.status === 'active' ? 'bg-emerald-500' : s.status === 'expired' ? 'bg-zinc-400' : 'bg-rose-500'" aria-hidden="true"></span>
                                                         {{ t('smartAccessProjects.users.sessionStatus.' + s.status) }}
                                                     </span>
                                                 </td>
-                                                <td class="px-4 py-3 text-right">
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.actions')" class="text-right">
                                                     @if (s.status === 'active') {
                                                         <button
                                                             mat-stroked-button
@@ -341,7 +554,7 @@
                                                             {{ t('smartAccessProjects.users.actions.revoke') }}
                                                         </button>
                                                     } @else {
-                                                        <span class="text-xs text-stone-400">{{ s.revokedReason || '—' }}</span>
+                                                        <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ s.revokedReason || '—' }}</span>
                                                     }
                                                 </td>
                                             </tr>
@@ -349,13 +562,11 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <mat-paginator
-                                [length]="sessionsTotal()"
-                                [pageSize]="sessionsPageSize"
-                                [pageIndex]="sessionsPageIndex"
-                                [pageSizeOptions]="pageSizeOptions"
-                                (page)="onSessionsPageChange($event)"
-                            ></mat-paginator>
+                        </div>
+                        <div class="mt-4">
+                            <ng-container
+                                *ngTemplateOutlet="pager; context: { index: sessionsPageIndex, size: sessionsPageSize, total: sessionsTotal(), go: goSessions }"
+                            ></ng-container>
                         </div>
                     }
                 }
@@ -363,62 +574,74 @@
                 <!-- PASSKEYS TAB -->
                 @if (activeTab() === 'passkeys') {
                     <div class="mb-4 flex flex-wrap items-center gap-3">
-                        <mat-form-field appearance="outline" class="w-full sm:w-52" subscriptSizing="dynamic">
-                            <mat-label>{{ t('smartAccessProjects.filterStatus') }}</mat-label>
-                            <mat-select [value]="passkeyStatusFilter()" (selectionChange)="onPasskeyStatusChange($event.value)">
-                                @for (opt of passkeyStatusOptions; track opt) {
-                                    <mat-option [value]="opt">{{ t('smartAccessProjects.users.passkeyStatus.' + opt) }}</mat-option>
-                                }
-                            </mat-select>
-                        </mat-form-field>
+                        <div role="group" [attr.aria-label]="t('smartAccessProjects.filterStatus')" class="flex flex-wrap items-center gap-1.5">
+                            @for (opt of passkeyStatusOptions; track opt) {
+                                <button
+                                    type="button"
+                                    [attr.aria-pressed]="passkeyStatusFilter() === opt"
+                                    (click)="onPasskeyStatusChange(opt)"
+                                    class="inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors"
+                                    [ngClass]="
+                                        passkeyStatusFilter() === opt
+                                            ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                                            : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                                    "
+                                >
+                                    {{ t('smartAccessProjects.users.passkeyStatus.' + opt) }}
+                                </button>
+                            }
+                        </div>
 
                         @if (selectedUserFilter(); as u) {
                             <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200">
-                                {{ userDisplayLabel(u) }}
+                                {{ label(u) }}
                                 <button type="button" (click)="clearUserFilter()" class="inline-flex items-center hover:opacity-75" [attr.aria-label]="t('smartAccessProjects.clearFilters')">
-                                    <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">close</mat-icon>
+                                    <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 !text-[14px] !leading-none">close</mat-icon>
                                 </button>
                             </span>
                         }
                     </div>
 
                     @if (passkeysLoading()) {
-                        <div class="flex justify-center py-16">
-                            <mat-spinner diameter="40"></mat-spinner>
-                        </div>
+                        <ng-container *ngTemplateOutlet="skeleton"></ng-container>
                     } @else if (passkeys().length === 0) {
                         <div class="rounded-2xl border border-zinc-200/85 bg-white p-10 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
                             <p class="text-base font-medium text-zinc-900 dark:text-zinc-100">{{ t('smartAccessProjects.users.emptyPasskeysTitle') }}</p>
-                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.emptyPasskeysBody') }}</p>
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-500 dark:text-zinc-400">{{ t('smartAccessProjects.users.emptyPasskeysBody') }}</p>
                         </div>
                     } @else {
                         <div class="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
-                            <div class="overflow-x-auto">
-                                <table class="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-800">
-                                    <thead class="bg-zinc-50/90 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+                            <div class="records-table-wrap">
+                                <table class="records-table">
+                                    <thead>
                                         <tr>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.user') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.device') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.syncBackup') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.lastUsed') }}</th>
-                                            <th class="px-4 py-3">{{ t('smartAccessProjects.users.cols.status') }}</th>
-                                            <th class="px-4 py-3 text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.user') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.device') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.syncBackup') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.lastUsed') }}</th>
+                                            <th scope="col">{{ t('smartAccessProjects.users.cols.status') }}</th>
+                                            <th scope="col" class="text-right">{{ t('smartAccessProjects.users.cols.actions') }}</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-stone-100 dark:divide-gray-800">
+                                    <tbody>
                                         @for (pk of passkeys(); track pk._id) {
-                                            <tr class="hover:bg-stone-50/70 dark:hover:bg-gray-900/60">
-                                                <td class="px-4 py-3 font-medium text-stone-900 dark:text-white">
-                                                    {{ userDisplayLabel(pk.authUser) }}
+                                            <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/35">
+                                                <td class="records-enrollee-cell">
+                                                    <div class="flex min-w-0 items-center gap-3">
+                                                        <ng-container *ngTemplateOutlet="avatar; context: { $implicit: pk.authUser, size: 'h-9 w-9 text-xs', dot: false }"></ng-container>
+                                                        <span class="max-w-[240px] truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ label(pk.authUser) }}</span>
+                                                    </div>
                                                 </td>
-                                                <td class="px-4 py-3 text-xs text-stone-700 dark:text-stone-200">
-                                                    <div class="font-medium">{{ pk.deviceName || 'Passkey' }}</div>
-                                                    <div class="font-mono text-[11px] text-stone-400">{{ pk.rpId || '—' }}</div>
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.device')" class="text-xs text-zinc-700 dark:text-zinc-200">
+                                                    <div>
+                                                        <div class="font-medium">{{ pk.deviceName || 'Passkey' }}</div>
+                                                        <div class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">{{ pk.rpId || '—' }}</div>
+                                                    </div>
                                                 </td>
-                                                <td class="px-4 py-3">
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.syncBackup')">
                                                     <div class="flex flex-wrap items-center gap-1">
                                                         @if (pk.deviceType) {
-                                                            <span class="rounded-full border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200">
+                                                            <span class="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                                                                 {{ pk.deviceType === 'multiDevice' ? t('smartAccessProjects.users.synced') : t('smartAccessProjects.users.singleDevice') }}
                                                             </span>
                                                         }
@@ -429,20 +652,16 @@
                                                         }
                                                     </div>
                                                 </td>
-                                                <td class="px-4 py-3 text-xs text-stone-600 dark:text-stone-300">
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.lastUsed')" class="text-xs text-zinc-600 dark:text-zinc-300">
                                                     {{ pk.lastUsedAt ? (pk.lastUsedAt | date:'short') : '—' }}
                                                 </td>
-                                                <td class="px-4 py-3">
-                                                    <span
-                                                        class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                                        [ngClass]="pk.status === 'active'
-                                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                                            : 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'"
-                                                    >
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.status')">
+                                                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200/90 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                                                        <span class="h-1.5 w-1.5 rounded-full" [ngClass]="pk.status === 'active' ? 'bg-emerald-500' : pk.status === 'expired' ? 'bg-zinc-400' : 'bg-rose-500'" aria-hidden="true"></span>
                                                         {{ t('smartAccessProjects.users.passkeyStatus.' + pk.status) }}
                                                     </span>
                                                 </td>
-                                                <td class="px-4 py-3 text-right">
+                                                <td [attr.data-label]="t('smartAccessProjects.users.cols.actions')" class="text-right">
                                                     @if (pk.status === 'active') {
                                                         <button
                                                             mat-stroked-button
@@ -455,7 +674,7 @@
                                                             {{ t('smartAccessProjects.users.actions.revoke') }}
                                                         </button>
                                                     } @else {
-                                                        <span class="text-xs text-stone-400">—</span>
+                                                        <span class="text-xs text-zinc-500 dark:text-zinc-400">—</span>
                                                     }
                                                 </td>
                                             </tr>
@@ -463,17 +682,138 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <mat-paginator
-                                [length]="passkeysTotal()"
-                                [pageSize]="passkeysPageSize"
-                                [pageIndex]="passkeysPageIndex"
-                                [pageSizeOptions]="pageSizeOptions"
-                                (page)="onPasskeysPageChange($event)"
-                            ></mat-paginator>
+                        </div>
+                        <div class="mt-4">
+                            <ng-container
+                                *ngTemplateOutlet="pager; context: { index: passkeysPageIndex, size: passkeysPageSize, total: passkeysTotal(), go: goPasskeys }"
+                            ></ng-container>
                         </div>
                     }
                 }
             </div>
         </main>
     </div>
+
+    <mat-menu #personMenu="matMenu" xPosition="before">
+        <ng-template matMenuContent let-user="user">
+            <button mat-menu-item type="button" (click)="viewUserSessions(user)">
+                <mat-icon>devices</mat-icon>
+                <span>{{ t('smartAccessProjects.users.actions.sessions') }}</span>
+            </button>
+            <button mat-menu-item type="button" (click)="viewUserPasskeys(user)">
+                <mat-icon>key</mat-icon>
+                <span>{{ t('smartAccessProjects.users.tabs.passkeys') }}</span>
+            </button>
+            @if (user.mfaEnabled) {
+                <button mat-menu-item type="button" (click)="resetUserMfa(user)">
+                    <mat-icon>restart_alt</mat-icon>
+                    <span>{{ t('smartAccessProjects.users.actions.resetMfa') }}</span>
+                </button>
+            }
+            <button mat-menu-item type="button" (click)="toggleBlockUser(user)">
+                <mat-icon>{{ user.status === 'blocked' ? 'lock_open' : 'block' }}</mat-icon>
+                <span>{{ t(user.status === 'blocked' ? 'smartAccessProjects.users.actions.unblock' : 'smartAccessProjects.users.actions.block') }}</span>
+            </button>
+            <button mat-menu-item type="button" (click)="requestEraseUser(user)">
+                <mat-icon class="!text-rose-600 dark:!text-rose-400">delete_outline</mat-icon>
+                <span class="text-rose-700 dark:text-rose-400">{{ t('smartAccessProjects.users.actions.erase') }}</span>
+            </button>
+        </ng-template>
+    </mat-menu>
+
+    <dialog #confirmDialog class="records-dialog" aria-labelledby="person-confirm-title" (close)="confirming.set(null)">
+        @if (confirming(); as asked) {
+            <div class="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+                <h2 id="person-confirm-title" class="break-words text-base font-semibold text-zinc-900 dark:text-white">
+                    {{ t('smartAccessPeople.list.' + asked.action + '_title', { name: label(asked.user) }) }}
+                </h2>
+                <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    {{ t('smartAccessPeople.list.' + asked.action + '_body') }}
+                    @if (sharedWithOthers()) {
+                        {{ t('smartAccessPeople.list.all_projects', { count: directory()!.projectCount }) }}
+                    }
+                </p>
+                <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" autofocus class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" (click)="cancelConfirm()">{{ t('cancel') }}</button>
+                    <button type="button" data-testid="confirm" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-500" (click)="acceptConfirm()">
+                        @if (asked.action === 'block') {
+                            {{ t('smartAccessPeople.users.confirm_block') }}
+                        } @else {
+                            {{ t(sharedWithOthers() ? 'smartAccessPeople.users.confirm_erase' : 'smartAccessProjects.users.actions.confirmErase') }}
+                        }
+                    </button>
+                </div>
+            </div>
+        }
+    </dialog>
+
+    <ng-template #avatar let-user let-size="size" let-dot="dot">
+        <span class="relative inline-flex shrink-0" aria-hidden="true">
+            <span
+                class="flex items-center justify-center rounded-full bg-gradient-to-br from-zinc-100 to-zinc-200/80 font-bold tracking-wide text-zinc-600 ring-1 ring-inset ring-zinc-200/90 dark:from-zinc-800 dark:to-zinc-700 dark:text-zinc-200 dark:ring-zinc-700"
+                [ngClass]="size"
+            >
+                @if (initials(user); as letters) {
+                    {{ letters }}
+                } @else {
+                    <mat-icon class="!h-5 !min-h-0 !w-5 !min-w-0 !text-[20px] !leading-none">person</mat-icon>
+                }
+            </span>
+            @if (dot) {
+                <span
+                    class="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-zinc-900"
+                    [ngClass]="user.status === 'active' ? 'bg-emerald-500' : 'bg-rose-500'"
+                ></span>
+            }
+        </span>
+    </ng-template>
+
+    <ng-template #methodChip let-way>
+        <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-200/90 bg-zinc-100/90 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+            <mat-icon class="!h-3.5 !min-h-0 !w-3.5 !min-w-0 shrink-0 !text-[14px] !leading-none" aria-hidden="true">{{ way.icon }}</mat-icon>
+            {{ way.labelKey ? t(way.labelKey) : way.name }}
+        </span>
+    </ng-template>
+
+    <ng-template #skeleton>
+        <div class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 flex flex-col gap-5 p-5" aria-busy="true">
+            @for (line of [1, 2, 3, 4]; track line) {
+                <div class="flex items-center gap-3">
+                    <span class="records-skeleton h-10 w-10 shrink-0 rounded-full"></span>
+                    <span class="flex flex-1 flex-col gap-2">
+                        <span class="records-skeleton h-3 w-40 rounded"></span>
+                        <span class="records-skeleton h-3 w-56 max-w-full rounded"></span>
+                    </span>
+                </div>
+            }
+        </div>
+    </ng-template>
+
+    <ng-template #pager let-index="index" let-size="size" let-total="total" let-go="go">
+        <div class="rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-zinc-500 dark:text-zinc-400">
+                <span class="tabular-nums">{{ t('smartEnrollProjects.records.showingRange', { start: index * size + 1, end: min((index + 1) * size, total), total: total }) }}</span>
+                <label class="inline-flex items-center gap-2">
+                    {{ t('smartEnrollProjects.records.rowsPerPage') }}
+                    <span class="relative">
+                        <select
+                            [ngModel]="size"
+                            (ngModelChange)="go(0, +$event)"
+                            class="records-select rounded-lg border border-zinc-200 bg-zinc-50 py-1 pl-2.5 pr-7 text-xs font-semibold text-zinc-800 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        >
+                            @for (option of pageSizeOptions; track option) {
+                                <option [ngValue]="option">{{ option }}</option>
+                            }
+                        </select>
+                        <mat-icon class="records-select-chevron pointer-events-none absolute right-1.5 top-1/2 !h-3.5 !min-h-0 !w-3.5 !min-w-0 -translate-y-1/2 !text-[14px] !leading-none" aria-hidden="true">expand_more</mat-icon>
+                    </span>
+                </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" [disabled]="index === 0" (click)="go(index - 1, size)">{{ t('smartEnrollProjects.records.prev') }}</button>
+                <span class="px-2 font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">{{ index + 1 }} / {{ pageCount(total, size) }}</span>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white" [disabled]="index + 1 >= pageCount(total, size)" (click)="go(index + 1, size)">{{ t('smartEnrollProjects.records.next') }}</button>
+            </div>
+        </div>
+    </ng-template>
 </ng-container>

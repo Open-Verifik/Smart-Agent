@@ -85,12 +85,6 @@ export class ProfileSettingsComponent implements OnChanges, OnDestroy {
         return getBusinessUserClientId(this.user);
     }
 
-    onBusinessAccountLinked(account: unknown): void {
-        this.user = account;
-        this.userChange.emit(account);
-        this._loadProfileData();
-    }
-
     ngOnDestroy(): void {
         this._destroy$.next();
         this._destroy$.complete();

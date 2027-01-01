@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { CedulaBarcodeValidation } from '../../../projects/barcode-validation-panel.component';
+import { mrzVerdictOf, type MrzValidation } from '../../../projects/mrz-validation.util';
 import {
     buildForensicPipelines,
     type ForensicPipelineKey,
@@ -33,10 +34,12 @@ export type ScanOutcome =
     | 'edited'
     | 'notReal'
     | 'barcodeMismatch'
+    | 'mrzMismatch'
     | 'review'
     | 'expired'
     | 'notFound'
     // The document was read
+    | 'checkUnloaded'
     | 'unchecked'
     | 'uncheckable'
     | 'almost'
@@ -72,7 +75,7 @@ const OUTCOME_OF_CHECK: Readonly<Record<ForensicPipelineKey, ScanOutcome>> = {
 };
 
 export interface ScanSeal {
-    key: 'document' | 'real' | 'barcode' | 'registry';
+    key: 'document' | 'real' | 'barcode' | 'mrz' | 'registry';
     ok: boolean;
 }
 
@@ -82,6 +85,8 @@ export interface ScanEvidence {
     registry: SmartCheckResult | null;
     /** The photo is stored and it opened. */
     hasPhoto: boolean;
+    /** The scan has a check, but its result couldn't be loaded. */
+    checkUnloaded?: boolean;
 }
 
 export const classificationOf = (scan: DocumentValidation): DocumentClassification | null =>
@@ -90,6 +95,16 @@ export const classificationOf = (scan: DocumentValidation): DocumentClassificati
 
 export const barcodeOf = (scan: DocumentValidation): CedulaBarcodeValidation | null =>
     (scan.OCRExtraction as { barcodeValidation?: CedulaBarcodeValidation } | undefined)?.barcodeValidation ?? null;
+
+/** The front compared with the machine-readable lines of the back, on the IDs that carry them. */
+export const mrzOf = (scan: DocumentValidation): MrzValidation | null => {
+    const validation = (scan.OCRExtraction as { mrzValidation?: MrzValidation } | undefined)?.mrzValidation;
+    return validation && typeof validation === 'object' ? validation : null;
+};
+
+/** Scans made before the server kept every back photo: the back was read, and only the front is saved. */
+export const isBackNotSaved = (scan: DocumentValidation): boolean =>
+    Boolean(scan.url) && !scan.backUrl && !isPurged(scan.retention) && Boolean(mrzOf(scan) || barcodeOf(scan));
 
 /** A classifier that could not run answers "no match" with confidence 0. That says nothing. */
 const isOtherDocument = (scan: DocumentValidation): boolean => {
@@ -109,7 +124,7 @@ const fakeOutcome = (liveness: DocumentLivenessResult): ScanOutcome => {
 
 const reasonOf = (scan: DocumentValidation): string => (scan.failedReason ?? '').trim().replace(/^\d{3}:/, '');
 
-export const outcomeOf = ({ scan, liveness, registry, hasPhoto }: ScanEvidence): ScanOutcome => {
+export const outcomeOf = ({ scan, liveness, registry, hasPhoto, checkUnloaded }: ScanEvidence): ScanOutcome => {
     const status = (scan.status ?? '').toUpperCase();
     const reason = reasonOf(scan);
 
@@ -126,9 +141,11 @@ export const outcomeOf = ({ scan, liveness, registry, hasPhoto }: ScanEvidence):
     if (liveness && liveness.isLive === false) return fakeOutcome(liveness);
     if (isOtherDocument(scan)) return otherDocumentOutcome(scan);
     if (barcodeOf(scan)?.verdict === 'mismatch') return 'barcodeMismatch';
+    if (mrzOf(scan)?.verdict === 'mismatch') return 'mrzMismatch';
     if (status === 'NEEDS_MANUAL_VERIFICATION') return 'review';
     if (status === 'EXPIRED') return 'expired';
     if (status === 'NOT_FOUND') return 'notFound';
+    if (!liveness && checkUnloaded) return 'checkUnloaded';
     if (!liveness) return hasPhoto ? 'unchecked' : 'uncheckable';
     return sealsOf({ scan, liveness, registry, hasPhoto }).every((seal) => seal.ok) ? 'passed' : 'almost';
 };
@@ -141,6 +158,8 @@ export const sealsOf = ({ scan, liveness, registry }: ScanEvidence): ScanSeal[] 
     ];
     const barcode = barcodeOf(scan);
     if (barcode?.verdict) seals.push({ key: 'barcode', ok: barcode.verdict === 'confirmed' });
+    const mrz = mrzVerdictOf(mrzOf(scan));
+    if (mrz) seals.push({ key: 'mrz', ok: mrz === 'confirmed' });
     if (registry && registry.status !== 'skipped') seals.push({ key: 'registry', ok: registry.status === 'completed' });
     return seals;
 };
@@ -158,6 +177,8 @@ export interface ScanField {
     value: string;
     /** What the barcode says, when it isn't the same. */
     barcode: string | null;
+    /** The name the template gives it. */
+    source: string;
 }
 
 /** Field names come from each template, in English or in Spanish: "Full Name", "fullName", "nombres". */
@@ -179,7 +200,14 @@ const KNOWN_FIELDS: ReadonlyArray<readonly [labelKey: string, names: readonly st
 ];
 
 /** Not data of the document: the type is on the page already, the rest is about the reading. */
-const HIDDEN_FIELDS = new Set(['documentclassification', 'barcodevalidation', 'documenttype', 'category', 'description']);
+const HIDDEN_FIELDS = new Set([
+    'documentclassification',
+    'barcodevalidation',
+    'mrzvalidation',
+    'documenttype',
+    'category',
+    'description',
+]);
 
 const BARCODE_FIELDS: Readonly<Record<string, string>> = {
     documentNumber: 'number',
@@ -222,16 +250,24 @@ const readable = (value: unknown, lang: string): string => {
     return text;
 };
 
+/** A demo project saves "123|9CQNUQA4", so that the same ID can sign up again. Only "123" is on the document. */
+export const cleanNumber = (value: unknown): string => String(value ?? '').split('|')[0].trim();
+
+const labelKeyOf = (key: string): string | null => KNOWN_FIELDS.find(([, names]) => names.includes(plain(key)))?.[0] ?? null;
+
+const readField = (key: string, raw: unknown, lang: string): string =>
+    labelKeyOf(key) === 'number' ? cleanNumber(readable(raw, lang)) : readable(raw, lang);
+
 export const fieldsOf = (scan: DocumentValidation, lang: string): ScanField[] => {
     const found = new Map<string, ScanField>();
     for (const [key, raw] of Object.entries(scan.OCRExtraction ?? {})) {
         const name = plain(key);
         if (key.startsWith('_') || HIDDEN_FIELDS.has(name)) continue;
-        const value = readable(raw, lang);
+        const value = readField(key, raw, lang);
         if (!value) continue;
-        const labelKey = KNOWN_FIELDS.find(([, names]) => names.includes(name))?.[0] ?? null;
+        const labelKey = labelKeyOf(key);
         const id = labelKey ?? key;
-        if (!found.has(id)) found.set(id, { key: id, labelKey, label: humanName(key), value, barcode: null });
+        if (!found.has(id)) found.set(id, { key: id, labelKey, label: humanName(key), value, barcode: null, source: key });
     }
 
     const first = found.get('firstName');
@@ -259,6 +295,45 @@ export const fieldsOf = (scan: DocumentValidation, lang: string): ScanField[] =>
     return [...found.values()].sort((left, right) => place(left) - place(right));
 };
 
+/** Fields the document should have that came back empty, or that the template asks for and nobody read. */
+export const unreadFieldsOf = (scan: DocumentValidation, lang: string): ScanField[] => {
+    const read = fieldsOf(scan, lang);
+    const seen = new Set(read.flatMap(({ key, source }) => [key, source]));
+    if (seen.has('name')) ['firstName', 'lastName'].forEach((part) => seen.add(part));
+
+    const extraction = (scan.OCRExtraction ?? {}) as Record<string, unknown>;
+    const { front, back } = scan.fieldMapping ?? {};
+    const unread: ScanField[] = [];
+    for (const key of new Set([...Object.keys(extraction), ...Object.keys(front ?? {}), ...Object.keys(back ?? {})])) {
+        const name = plain(key);
+        if (key.startsWith('_') || HIDDEN_FIELDS.has(name) || readField(key, extraction[key], lang)) continue;
+        // A picture that was read has no text to show, and that isn't a field nobody read.
+        if (typeof extraction[key] === 'string' && (extraction[key] as string).startsWith('data:')) continue;
+        const labelKey = labelKeyOf(key);
+        const id = labelKey ?? key;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        unread.push({ key: id, labelKey, label: humanName(key), value: '', barcode: null, source: key });
+    }
+    return unread;
+};
+
+export interface FieldGroup {
+    side: 'front' | 'back' | 'other' | null;
+    fields: ScanField[];
+}
+
+/** The data under the side it comes from, when the template tells the sides apart. */
+export const fieldGroupsOf = (scan: DocumentValidation, fields: ScanField[]): FieldGroup[] => {
+    const front = scan.fieldMapping?.front ?? {};
+    const back = scan.fieldMapping?.back ?? {};
+    if (!Object.keys(front).length || !Object.keys(back).length) return fields.length ? [{ side: null, fields }] : [];
+    const sideOf = ({ source }: ScanField) => (source in front ? 'front' : source in back ? 'back' : 'other');
+    return (['front', 'back', 'other'] as const)
+        .map((side) => ({ side, fields: fields.filter((field) => sideOf(field) === side) }))
+        .filter((group) => group.fields.length);
+};
+
 /** Document types of the reports, for the ones a scan names in another way. A license has the ID's number. */
 const REPORT_TYPES: Readonly<Record<string, string>> = { DRCC: 'CC', DRCC_FULL: 'CC', RUT_CO: 'NIT' };
 /** The number of a vehicle's ownership card is the card's, not the owner's. */
@@ -274,7 +349,7 @@ export interface ReportSubject {
 /** Whom a report on this document would be about. Papers that aren't of a person or a company give none. */
 export const reportSubjectOf = (scan: DocumentValidation): ReportSubject | null => {
     const fields = fieldsOf(scan, 'en');
-    const number = scan.documentNumber || fields.find((field) => field.labelKey === 'number')?.value;
+    const number = cleanNumber(scan.documentNumber) || fields.find((field) => field.labelKey === 'number')?.value;
     if (!number) return null;
     const documentType = REPORT_TYPES[scan.documentType] ?? scan.documentType;
     const company = (scan.documentCategory ?? '').toLowerCase() === 'tax_document';
@@ -282,7 +357,7 @@ export const reportSubjectOf = (scan: DocumentValidation): ReportSubject | null 
     return {
         kind: company ? 'company' : 'citizen',
         documentType,
-        documentNumber: String(number),
+        documentNumber: number,
         fullName: fields.find((field) => field.labelKey === 'name')?.value ?? '',
     };
 };

@@ -522,6 +522,7 @@
                 <app-onboarding-quests
                     [onboarding]="onboarding() ?? null"
                     [faceStorage]="faceStorage()"
+                    [rewards]="questRewards()"
                     (openExplanation)="openTaskExplanation($event)"
                     (startKyc)="startKycVerification()"
                 ></app-onboarding-quests>
@@ -583,10 +584,17 @@
                         </p>
                         <button
                             type="button"
-                            (click)="openAuthModal()"
+                            (click)="openSignIn()"
                             class="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-zinc-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                         >
                             {{ 'home.stats.signIn' | transloco }}
+                        </button>
+                        <button
+                            type="button"
+                            (click)="openWallet()"
+                            class="mx-auto mt-2 block min-h-[40px] px-3 text-sm font-medium text-zinc-600 underline underline-offset-4 dark:text-zinc-300"
+                        >
+                            {{ 'userMenu.connectWallet' | transloco }}
                         </button>
                     </div>
                 }

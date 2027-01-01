@@ -102,7 +102,7 @@ describe('StatusCheckComponent', () => {
                     provide: SessionService,
                     useValue: {
                         isTokenValid: vi.fn(() => true),
-                        openAuthModal: vi.fn(),
+                        openSignIn: vi.fn(),
                     },
                 },
                 {
@@ -271,7 +271,7 @@ describe('StatusCheckComponent', () => {
     it('renders publicly for unauthenticated visitors without calling incident subscriptions and opens sign-in on subscribe click', () => {
         const sessionMock = {
             isTokenValid: vi.fn(() => false),
-            openAuthModal: vi.fn(),
+            openSignIn: vi.fn(),
         };
 
         TestBed.resetTestingModule();
@@ -300,6 +300,6 @@ describe('StatusCheckComponent', () => {
         expect(statusServiceMock.getIncidentsSubscriptions).not.toHaveBeenCalled();
 
         publicComponent.openDialog(publicComponent.dataSource[0]);
-        expect(sessionMock.openAuthModal).toHaveBeenCalledTimes(1);
+        expect(sessionMock.openSignIn).toHaveBeenCalledTimes(1);
     });
 });

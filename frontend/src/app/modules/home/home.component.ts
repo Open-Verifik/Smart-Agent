@@ -13,7 +13,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService } from 'app/core/permissions';
 import { environment } from 'environments/environment';
 import { AppNotificationsService } from 'app/core/notifications/app-notifications.service';
-import { Onboarding, OnboardingService } from 'app/core/services/onboarding.service';
+import { Onboarding, OnboardingService, QuestRewards } from 'app/core/services/onboarding.service';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { AccountEnvironmentService } from '../../core/account/account-environment.service';
@@ -35,7 +35,8 @@ import {
 import { HomeGetStartedComponent } from './get-started/get-started.component';
 import { HomeNotificationBannersComponent } from './home-notification-banners/home-notification-banners.component';
 import { DashboardData, HomeService, type UsageTotals } from './home.service';
-import { HomeOverviewComponent, type HomeNews, type HomeOffer } from './overview/home-overview.component';
+import { HomeOffersComponent } from './offers/home-offers.component';
+import { HomeOverviewComponent } from './overview/home-overview.component';
 import { OnboardingQuestsComponent } from './onboarding-quests/onboarding-quests.component';
 import {
     type OnboardingExplanationData,
@@ -53,6 +54,7 @@ import {
     resolveServiceDistributionItems,
     ServiceDistributionItem,
 } from './home-dashboard.util';
+import { VerifikNewYearGreetingComponent } from 'app/shared/components/new-year-greeting/new-year-greeting.component';
 import { SeasonalThemeService } from 'app/core/appearance/seasonal-theme.service';
 
 type ShortcutAccent = 'blue' | 'sky' | 'emerald' | 'indigo' | 'zinc' | 'rose';
@@ -187,6 +189,7 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
         MatProgressSpinnerModule,
         NgApexchartsModule,
         NgTemplateOutlet,
+        HomeOffersComponent,
         HomeOverviewComponent,
         RouterLink,
         TranslocoModule,
@@ -196,6 +199,7 @@ const SMART_ACCESS_PROMO_DISMISSED_KEY = 'verifik_home_smart_access_promo_dismis
         UsageGlobeComponent,
         HumanIdSpotlightComponent,
         SmartAccessPromoComponent,
+        VerifikNewYearGreetingComponent,
     ],
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
@@ -259,6 +263,8 @@ export class HomeComponent implements OnInit {
     showCompanyVerificationCard = computed(
         () =>
             this.isAuthenticated() &&
+            // The strip on top already shows the same steps.
+            !this.accountEnv.showAccessStrip() &&
             this.canRecharge() === false &&
             this.approvalRequestStatus() !== 'approved'
     );
@@ -287,6 +293,7 @@ export class HomeComponent implements OnInit {
     onboarding = signal<Onboarding | null | undefined>(undefined);
     /** Whether the demos that store faces run on this account. */
     faceStorage = signal(true);
+    questRewards = signal<QuestRewards | undefined>(undefined);
 
     /** This month's figures: `undefined` while they load, `null` when they can't be loaded. */
     stats = computed<UsageTotals | null | undefined>(() => {
@@ -307,34 +314,11 @@ export class HomeComponent implements OnInit {
     /** Session-driven bring-back win-back offer. */
     bringBackOffer = signal<BringBackOffer | undefined>(undefined);
 
-    showBringBackPromoBanner = computed(() => Boolean(this.bringBackOffer()?.eligible));
+    showBringBackPromoBanner = computed(() => !this.accountEnv.purchasesOnHold() && Boolean(this.bringBackOffer()?.eligible));
 
     showWeekOneUsd50PromoBanner = computed(
-        () => Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
+        () => !this.accountEnv.purchasesOnHold() && Boolean(this.weekOneUsd50Promotion()?.eligible) && !this.showBringBackPromoBanner()
     );
-
-    /** The recharge offer of today's banners, as one line. */
-    overviewOffer = computed<HomeOffer | null>(() => {
-        const bringBack = this.bringBackOffer();
-        if (bringBack && this.showBringBackPromoBanner()) {
-            return {
-                titleKey: 'addCredits.promo.bringBack.title',
-                multiplier: bringBack.multiplier || 2,
-                expiresAt: bringBack.expiresAt,
-            };
-        }
-        const weekOne = this.weekOneUsd50Promotion();
-        return weekOne && this.showWeekOneUsd50PromoBanner()
-            ? { titleKey: 'addCredits.promo.weekOneUsd50.title', expiresAt: weekOne.expiresAt }
-            : null;
-    });
-
-    /** One piece of news at a time: closing it brings the next one. */
-    overviewNews = computed<HomeNews | null>(() => {
-        if (this.showSmartAccessPromo()) return 'smartAccess';
-        if (this.showHumanIdSpotlight()) return 'humanId';
-        return this.showWhatsNewBillingCard() ? 'billing' : null;
-    });
 
     /** Combined podium: dashboard.topCodes.overall enriched with `failed` and monthly `top-sales` fallback */
     podium = computed<PodiumEntry[]>(() => {
@@ -565,8 +549,9 @@ export class HomeComponent implements OnInit {
                     })
                 )
                 .subscribe({
-                    next: ({ data, faceStorage }) => {
+                    next: ({ data, faceStorage, rewards }) => {
                         this.faceStorage.set(faceStorage ?? true);
+                        this.questRewards.set(rewards);
                         this.onboarding.set(data ?? null);
                     },
                     error: (err) => {
@@ -763,8 +748,14 @@ export class HomeComponent implements OnInit {
         return n.toFixed(2);
     }
 
-    openAuthModal(): void {
+    openSignIn(): void {
+        this._sessionService.openSignIn();
+    }
+
+    openWallet(): void {
         this._matDialog.open(AuthModalComponent, {
+            data: { startWithWallet: true },
+            maxWidth: '100vw',
             panelClass: 'auth-modal-dialog',
             width: '400px',
         });

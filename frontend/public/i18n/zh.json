@@ -1,4 +1,28 @@
 {
+    "backgroundStyle": {
+        "stageTitle": "步骤旁的背景",
+        "stageSubtitle": "在电脑上位于左侧，在手机上位于顶部。",
+        "scene": "该设计的图案",
+        "scene_detail": "专为所选设计绘制",
+        "picture": "您的图片",
+        "picture_detail": "您自己的照片或图片",
+        "plain": "纯色",
+        "plain_detail": "仅使用按钮颜色",
+        "title": "页面背景",
+        "subtitle": "每种背景都由您的按钮颜色生成，上面的文字始终清晰易读。",
+        "solid": "纯色",
+        "solid_detail": "仅使用您的颜色",
+        "frost": "磨砂玻璃",
+        "frost_detail": "明亮，柔和的玻璃",
+        "night": "夜色玻璃",
+        "night_detail": "深色，发光的玻璃",
+        "crystal": "水晶",
+        "crystal_detail": "棱纹玻璃后的品牌色",
+        "aurora": "极光",
+        "aurora_detail": "白底，淡淡的光幕",
+        "silk": "丝绸",
+        "silk_detail": "刷痕般的彩色条带"
+    },
     "appFooter": {
         "apiDocumentation": "API 文档",
         "privacyPolicy": "隐私政策",
@@ -324,6 +348,32 @@
         "updatedLabel": "更新于",
         "presetsSectionTitle": "即用模板",
         "presetsSectionDesc": "一键预览并克隆的预配置流程。"
+    },
+    "failedSources": {
+        "titleOne": "1 个数据源没有响应",
+        "title": "{{count}} 个数据源没有响应",
+        "body": "报告缺少这些信息。系统不会自动重新查询，您可以随时重试。",
+        "missingTitleOne": "报告缺少 1 个数据源",
+        "missingTitle": "报告缺少 {{count}} 个数据源",
+        "missingBody": "用相同数据再次查询会得到相同结果。",
+        "reason": {
+            "noCredits": "未查询：积分不足",
+            "notAsked": "未查询：缺少信息",
+            "noRecord": "已响应：没有记录"
+        },
+        "ask": "重试",
+        "askOne": "重试 {{source}}",
+        "askAll": "重试全部 {{count}} 个",
+        "asking": "正在重新查询…",
+        "cost": "只对有响应的数据源收费。",
+        "sandbox": "沙盒模式：不收费。",
+        "last": {
+            "done": "已于 {{time}} 重试。此列表中的数据源仍没有信息。",
+            "stillRunning": "所需时间比平时长。查询会在后台继续，请几分钟后再来查看。",
+            "error": "{{time}} 未能重新查询，请再试一次。"
+        },
+        "fixedTitle": "所有数据源均已响应",
+        "fixedBody": "缺少的信息现已加入报告。"
     },
     "visitaGuide": {
         "progress": "第 {{current}} 步，共 {{total}} 步",
@@ -1377,6 +1427,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "在后台运行。关闭此标签页后，批次仍会继续处理。",
         "runModeSyncHint": "此标签页会调用每个接口。关闭后批次会停止。",
+        "runModeOnlyThisTab": "此查询通过车牌获取车主证件，仅在此标签页打开时有效。",
         "saving": "正在保存...",
         "next": "下一步",
         "selectEndpoints": "选择端点",
@@ -2261,7 +2312,7 @@
         },
         "onboarding": {
             "title": "探索并获取积分",
-            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $23.00 USD）。奖励将记入您的账户余额中。",
+            "subtitle": "完成这些任务以验证您的集成、测试我们的 API 并获得奖励。每完成一项任务可赚取 $1.00 USD（总计高达 $23.00 USD）。购买积分或付费套餐后，奖励将计入您的账户余额。",
             "progressBar": "清单进度：已完成 {{completed}} / {{total}} 项任务",
             "verify": "验证",
             "verifying": "正在检查...",
@@ -2340,14 +2391,15 @@
             "quests": {
                 "nextUp": "接下来",
                 "activeQuest": "进行中的任务",
-                "questsRemaining": "还差 {{count}} 个任务即可解锁奖励",
+                "questsRemaining": "剩余任务：{{count}}。每完成一个可获得 $1.00 USD。",
                 "moreQuests": "之后还有 {{count}} 个任务",
                 "completedCount": "已完成 ({{count}})",
                 "milestoneReached": "{{value}}% 里程碑",
                 "allDoneTitle": "全部任务已完成",
-                "allDoneBody": "您已完成整个清单，奖励即将发放。",
+                "rewardLocked": "购买积分或付费套餐后计入余额",
                 "rewardPending": "待批准",
                 "rewardActive": "已计入余额",
+                "rewardExpiry": "未使用的奖励在计入余额 15 天后过期",
                 "showFewer": "收起部分任务",
                 "needsStorage": "此演示使用已保存的人脸，需要开启人脸存储（每 GB 每月 $10）。",
                 "turnOnStorage": "开启"
@@ -3222,9 +3274,9 @@
             "reason2_title": "安全记录",
             "reason2_desc": "在我们的系统中妥善保存活体检测和证件记录，以备日后参考。",
             "reason3_title": "生产环境访问",
-            "reason3_desc": "解锁生产模式，开始执行真实的实时 API 验证请求。",
+            "reason3_desc": "取消真实请求的每小时和每日限制。",
             "reason4_title": "额度与充值",
-            "reason4_desc": "首次积分充值或付费套餐会解锁免费积分，此流程与身份验证相互独立。",
+            "reason4_desc": "完成首次购买或身份验证即可解锁欢迎积分。",
             "reason5_title": "欺诈预防",
             "reason5_desc": "确保环境安全，防止未经授权或欺诈性的使用行为。",
             "cta": "验证身份",
@@ -3244,6 +3296,57 @@
         "errors": {
             "updateFailed": "无法更新环境模式，请稍后重试。",
             "verifyFailed": "无法打开验证流程，请重试或使用「添加积分」。"
+        },
+        "access": {
+            "test": {
+                "title": "您正在使用沙盒模式",
+                "text": "结果为模拟数据，免费使用。切换到正式环境可获取真实结果。"
+            },
+            "noCredits": {
+                "title": "充值后即可开始",
+                "text": "正式环境使用真实额度，您的余额为零。"
+            },
+            "verifyToBuyCta": "验证身份后购买",
+            "pendingRequired": {
+                "title": "我们正在审核您的验证",
+                "text": "完成后会发邮件通知您。在此之前，付款和真实请求将保持暂停。"
+            },
+            "limited": {
+                "title": "您正在使用正式环境",
+                "text": "所有服务均已开放。完成身份验证即可取消限制。"
+            },
+            "hourUsed": {
+                "title": "本小时的请求已用完",
+                "text": "{{time}} 恢复，或完成身份验证立即继续。"
+            },
+            "dayUsed": {
+                "title": "今天的请求已用完",
+                "text": "{{time}} 恢复，或完成身份验证立即继续。"
+            },
+            "required": {
+                "title": "请先验证身份",
+                "text": "付款和真实请求已暂停。出于安全考虑，我们需要确认账户所有者的身份。"
+            },
+            "pending": {
+                "title": "我们正在审核您的验证",
+                "text": "完成后会发邮件通知您，在此之前限制保持不变。"
+            },
+            "steps": {
+                "test": "沙盒",
+                "testText": "模拟结果",
+                "live": "正式环境",
+                "liveText": "每小时 {{hourLimit}} 次，每天 {{dayLimit}} 次",
+                "full": "无限制",
+                "fullText": "完成身份验证后"
+            },
+            "usage": "本小时 {{hourUsed}}/{{hourLimit}} · 今天 {{dayUsed}}/{{dayLimit}}",
+            "verifyCta": "验证身份",
+            "goLiveCta": "切换到正式环境",
+            "refused": {
+                "limit": "您目前的真实请求已用完。完成身份验证即可取消限制。",
+                "verification_required": "进行真实请求前请先验证身份。"
+            },
+            "stepsAria": "账户步骤"
         }
     },
     "network": {
@@ -3437,7 +3540,9 @@
             "test_success_message": "成功",
             "test_failed_message": "失败",
             "description1": "描述",
-            "description_required": "必须填写描述"
+            "description_required": "必须填写描述",
+            "description_optional": "描述（可选）",
+            "description_too_long": "描述过长"
         },
         "details": {
             "all": "全部",
@@ -3782,8 +3887,8 @@
                 "sectionHelp": "把每个依赖映射到字段键，或者把这一步留成仅扫描。",
                 "explainTitle": "扫描时会发生什么",
                 "explainHelp": "SmartCheck 在提取文字之后运行。",
-                "noteOptional": "可以不选接口就完成。扫描仍会提取字段。",
-                "noteMap": "每个必填依赖都需要你字段里的一个映射键。",
+                "noteOptional": "可以不选核验就完成。扫描仍会读取字段。",
+                "noteMap": "核验需要用于查询的数据。由你选择证件上的哪个字段提供。",
                 "noteSkip": "扫描时如果缺少必填值，SmartCheck 会被跳过，扫描仍然成功。"
             },
             "steps": {
@@ -4122,7 +4227,12 @@
         "collectionBadgeDemo": "演示",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "其他",
-        "imageSearchDisabledHint": "图像搜索仅在 SmartEnroll（入门）视图中可用。"
+        "imageSearchDisabledHint": "图像搜索仅在 SmartEnroll（入门）视图中可用。",
+        "zeroFace": {
+            "title": "人脸零存储模式已启用（HumanID）",
+            "text": "默认从不保存人脸模板。SmartEnroll 使用 HumanID 和不留存数据的 1:1 比对，没有存储费用。需要 1:N 人脸搜索或保存人员档案？可随时在数据保留设置中启用（$10/GB/月）。",
+            "link": "数据保留设置"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "旧版人员管理已弃用",
@@ -4254,11 +4364,6 @@
         "totalRequests": "{{count}} 个请求",
         "noRequests": "暂无生物识别 API 请求"
     },
-    "designSwitch": {
-        "label": "此页面的设计",
-        "today": "当前",
-        "new": "新设计"
-    },
     "smartEnrollProjects": {
         "title": "项目",
         "subtitle": "查看 Smart Enroll 项目并打开注册记录。",
@@ -4314,7 +4419,8 @@
             "form": "表单",
             "end": "已完成流程",
             "skipKYC": "已跳过 KYC",
-            "stepNumber": "第 {{number}} 步"
+            "stepNumber": "第 {{number}} 步",
+            "adminOverride": "由团队决定"
         },
         "status": {
             "all": "全部状态",
@@ -4736,6 +4842,34 @@
             "backScan": "背面",
             "documentFace": "证件人像",
             "documentLiveness": "证件活体",
+            "mrz": {
+                "title": "正面与背面对比",
+                "verdict": {
+                    "confirmed": "一致",
+                    "mismatch": "不一致",
+                    "unreadable": "背面未读取"
+                },
+                "says": {
+                    "confirmed": "背面机读区（MRZ）的姓名和出生日期与正面相同。",
+                    "mismatch": "背面机读区（MRZ）的姓名或出生日期与正面不同。这是两份不同的证件，或者正面被篡改过。",
+                    "unreadable": "未能完整读取背面的机读区（MRZ），因此无法与正面对比。请重新拍摄一张更清晰的背面照片。"
+                },
+                "front": "正面",
+                "back": "背面",
+                "same": "相同",
+                "different": "不同",
+                "onlyOnBack": "背面机读区的其他信息",
+                "male": "男",
+                "female": "女",
+                "field": {
+                    "fullName": "姓名",
+                    "dateOfBirth": "出生日期",
+                    "sex": "性别",
+                    "dateOfExpiry": "有效期至",
+                    "documentNumber": "证件号码",
+                    "nationality": "国籍"
+                }
+            },
             "barcode": {
                 "title": "背面条形码",
                 "attempts": "读取尝试 {{count}} 次",
@@ -6102,6 +6236,34 @@
                 "fullKycDesc": "证件采集 + 生物活体检测，并可选签发零知识 HumanID。",
                 "biometricOnlyTitle": "HumanID 仅生物识别（无证件）",
                 "biometricOnlyDesc": "隐私优先的生物识别 HumanID 流程，跳过证件采集并签发零存储 HumanID。"
+            },
+            "cost": {
+                "title": "每次注册费用",
+                "titleFinal": "准备就绪。每次注册的费用如下",
+                "intro": "在 {{plan}} 下，每次完成注册从统一额度中使用的金额。配置流程时会实时更新。",
+                "perEnrollment": "每次注册",
+                "sandbox": "沙盒模式下为 $0.00",
+                "minimum": "跳过可选步骤时低至 {{price}}",
+                "optional": "可选",
+                "carrierRate": "运营商费率",
+                "carrierHint": "按目的地国家的运营商费率计费，因此不计入总额。",
+                "empty": "尚无计费步骤。添加证件扫描或活体检测即可查看费用。",
+                "zeroStorage": "HumanID 不保存人脸图像或模板",
+                "asLowAs": "订阅套餐后低至 {{price}}",
+                "plans": "套餐与价格",
+                "item": {
+                    "emailOtp": "邮箱验证码",
+                    "phoneOtp": "SMS / WhatsApp 验证码",
+                    "documentScan": "证件扫描",
+                    "documentLiveness": "证件真实性检测",
+                    "liveness": "HumanID 活体检测",
+                    "faceMatch": "人脸比对（自拍与证件）",
+                    "identityLookup": "官方身份查询",
+                    "backgroundCheck": "背景调查",
+                    "humanId": "签发 HumanID",
+                    "humanIdSession": "HumanID 会话（含自拍）",
+                    "humanIdActiveUser": "HumanID 活跃用户（每月）"
+                }
             }
         },
         "retentionPurgedTooltip": "根据数据保留策略，图像已被清除",
@@ -6235,6 +6397,7 @@
                 "faceMismatch": "人脸不匹配",
                 "lowLiveness": "活体偏低",
                 "docIssue": "证件异常",
+                "nameMismatch": "姓名不匹配",
                 "backgroundHit": "背景命中",
                 "manualReview": "人工审核",
                 "redFlags": "{{count}} 项标记"
@@ -6249,7 +6412,7 @@
             "approvedHere": "您已批准此注册",
             "declinedHere": "您已拒绝此注册",
             "sent": "{{when}}提交",
-            "sealsCount": "{{total}} 个印章中已盖 {{done}} 个。",
+            "sealsCount": "{{total}} 项检查中有 {{done}} 项通过",
             "faceMatches": "人脸与证件照片一致（{{score}}%）。",
             "seeBackground": "查看各来源的结果",
             "onlyOne": "只有这一项需要查看，其余均已通过。",
@@ -6467,18 +6630,21 @@
         "signIn": {
             "title_1": "欢迎",
             "title_2": "登录",
-            "no_account": "还没有账号？",
-            "register_here": "在此注册",
+            "no_account": "还没有账户？",
+            "register_here": "立即创建",
             "email_label": "邮箱",
             "phone_label": "手机",
             "country_code": "区号",
-            "send_email": "发送邮件",
+            "send_email": "发送电子邮件",
             "sms": "短信",
             "whatsapp": "WhatsApp",
-            "or_continue": "或使用以下方式继续",
-            "use_biometrics": "人脸验证",
+            "or_continue": "或继续使用",
+            "use_biometrics": "继续使用人脸生物识别",
             "use_passkey": "使用通行密钥登录",
             "no_methods": "请至少启用一种登录方式以预览登录界面。",
+            "use_human_id": "继续使用HumanID",
+            "passkey_helper": "使用 Face ID / Touch ID — 无需输入验证码",
+            "secured_by": "由 Verifik 保护",
             "send_magic_link": "发送免密登录链接"
         },
         "staff": {
@@ -6535,6 +6701,19 @@
             "channelsSubtitle": "用户可用于登录的身份验证方式。",
             "integrationsTitle": "登录后",
             "integrationsSubtitle": "登录成功后用户将被重定向到的地址。",
+            "notInThisAccount": "当前登录的账户无法打开此项目。它可能属于其他账户，或已被删除。请切换账户后重试。",
+            "noSignInSettings": "未做任何更改。此项目还没有登录设置。请先完成项目设置。",
+            "redirectSave": {
+                "saved": "已保存。用户登录后将前往此地址。",
+                "cleared": "已保存。用户登录后将停留在确认页面。",
+                "failed": "未保存。请检查网络连接后重试。",
+                "noSettings": "未保存。此项目还没有登录设置。请先完成项目设置，再添加地址。"
+            },
+            "oldRedirect": {
+                "title": "此项目只有一个以前保存的地址",
+                "body": "请确认它仍属于您：用户登录后可能会带着登录令牌前往该地址。使用即表示确认，也可以编辑并设置其他地址。",
+                "use": "使用此地址"
+            },
             "securityTitle": "连接数据库",
             "securitySubtitle": "Smart Access 在授予访问前如何核验用户身份。",
             "previewTitle": "登录预览",
@@ -7107,7 +7286,6 @@
                 "manageWebhook": "编辑或轮换密钥",
                 "connectWebhookCta": "连接 Webhook",
                 "connectedToast": "Webhook 已连接到项目",
-                "redirectSavedToast": "重定向 URL 已更新",
                 "saveRedirect": "保存 URL",
                 "wizardSubtitle": "在下方直接粘贴 HTTPS 回调地址，或从账号中选择已有 Webhook。",
                 "pickOne": "请选择一个 Webhook 进行绑定。",
@@ -7908,7 +8086,29 @@
                 "special_case": "特殊情况"
             },
             "products": {
-                "allRecords": "全部记录"
+                "allRecords": "全部记录",
+                "smartlink_session": "创建 SmartLink",
+                "smartlink_face_check": "SmartLink 人脸核验",
+                "smartlink_dispatch_email": "通过邮件发送 SmartLink",
+                "smartlink_dispatch_sms": "通过 SMS 发送 SmartLink",
+                "smartlink_dispatch_whatsapp": "通过 WhatsApp 发送 SmartLink",
+                "co_person_basic": "个人报告 · 基础版 (哥伦比亚)",
+                "co_person_standard": "个人报告 · 标准版 (哥伦比亚)",
+                "co_person_full": "个人报告 · 完整版 (哥伦比亚)",
+                "co_vehicle_basic": "车辆报告 · 基础版 (哥伦比亚)",
+                "co_vehicle_standard": "车辆报告 · 标准版 (哥伦比亚)",
+                "co_vehicle_full": "车辆报告 · 完整版 (哥伦比亚)",
+                "co_company_basic": "企业报告 · 基础版 (哥伦比亚)",
+                "co_company_standard": "企业报告 · 标准版 (哥伦比亚)",
+                "co_company_full": "企业报告 · 完整版 (哥伦比亚)",
+                "pe_person_basic": "个人报告 · 基础版 (秘鲁)",
+                "pe_person_standard": "个人报告 · 标准版 (秘鲁)",
+                "pe_person_full": "个人报告 · 完整版 (秘鲁)",
+                "pe_vehicle_basic": "车辆报告 · 基础版 (秘鲁)",
+                "pe_vehicle_standard": "车辆报告 · 标准版 (秘鲁)",
+                "pe_vehicle_full": "车辆报告 · 完整版 (秘鲁)",
+                "co_vehicle_moto_express": "摩托车快速报告（哥伦比亚）",
+                "global_person_watchlists": "全球名单查询"
             }
         },
         "dataRetention": {
@@ -8806,8 +9006,8 @@
         "subtitle": "管理您的积分和支付方式",
         "availableCredits": "可用积分",
         "pendingWelcome": {
-            "title": "{{amount}} 欢迎积分已锁定",
-            "body": "购买积分（添加卡片并充值）或订阅付费套餐后即可解锁。"
+            "title": "{{amount}} 免费积分已锁定",
+            "body": "购买积分或付费套餐即可全部解锁。身份验证仅解锁欢迎积分，不包括任务奖励。这些免费积分在计入余额 15 天后过期。"
         },
         "purchaseCredits": "购买积分",
         "addCard": "添加卡片",
@@ -8941,7 +9141,8 @@
                 "boldUnavailable": "Bold 支付目前不可用。请重试或使用已保存的卡支付。",
                 "boldWholeAmount": "Bold 仅接受整美元金额。请去掉小数后重试。",
                 "boldFxUnavailable": "无法获取今日美元兑比索汇率，因此暂不支持比索支付。您仍可使用银行卡以美元支付。",
-                "firstPurchaseRequiresPse": "首次购买需通过 PSE 银行转账支付。付款通过后即可使用银行卡支付。"
+                "firstPurchaseRequiresPse": "首次购买需通过 PSE 银行转账支付。付款通过后即可使用银行卡支付。",
+                "firstPurchaseOverLimit": "首次购买最多 50 美元。请选择较小金额，或完成身份验证后购买更多。"
             },
             "kyc": {
                 "title": "需要KYC",
@@ -8969,7 +9170,7 @@
             "subtitle": "积分可用于 SmartCheck、SmartEnroll、API 请求以及 Verifik 平台上的身份验证流程。"
         },
         "breadcrumbBilling": "账单",
-        "validityBadge": "12 个月内有效"
+        "validityBadge": "购买的积分 12 个月内有效"
     },
     "paymentReturn": {
         "title": "付款状态",
@@ -9142,7 +9343,8 @@
                 "documents": "身份证件",
                 "humanId": "HumanID",
                 "vehicles": "车辆",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "所有查询"
             },
             "product": "产品",
             "noPlan": "无套餐",
@@ -9157,7 +9359,14 @@
             "access": {
                 "body": "所有套餐每月都有 {{people}} 人免费登录。",
                 "link": "超出部分的价格"
-            }
+            },
+            "budget": "或您每月想花费的金额",
+            "budgetPlan": "{{amount}} 使用 {{plan}} 最多可查询 {{checks}} 次。",
+            "budgetNoPlan": "{{amount}} 不用套餐可查询 {{checks}} 次。",
+            "useMine": "使用我每月的 {{checks}} 次",
+            "each": "每次 {{price}}",
+            "payNow": "您现在支付的费用",
+            "clear": "清除"
         },
         "badge": "订阅计划",
         "title": "选择您的计划",
@@ -9299,6 +9508,24 @@
             "title": "需要账单详情",
             "message": "我们需要您的账单信息以开具发票和发送与付款相关的电子邮件。请先完成您的账单详情再订阅。",
             "cta": "前往账单详情"
+        },
+        "wallet": {
+            "badge": "您的额度",
+            "title": "额度如何使用",
+            "balance": "可用余额：",
+            "manage": "管理自动充值和充值",
+            "topUp": "充值或开启自动充值",
+            "planTitle": "套餐额度",
+            "planBody": "您为套餐支付的全部金额都会以额度返还。优先使用，并在每个计费周期更新。",
+            "extraTitle": "额外额度（12 个月）",
+            "extraBody": "额外额度有效期为 12 个月，可用于 SmartCheck、SmartEnroll、SmartAccess、HumanID 和 SmartBusiness。",
+            "autoTitle": "自动充值",
+            "autoBody": "余额不足时，您的查询和 API 调用不会中断。",
+            "autoLink": "在钱包中设置",
+            "sandboxTitle": "沙盒模式",
+            "sandboxBody": "沙盒模式始终为 $0.00：在使用额度之前，可试用所有 API、注册和生物识别检查。",
+            "on": "已开启",
+            "off": "已关闭"
         }
     },
     "smartenroll": {
@@ -9559,7 +9786,7 @@
             "assets": "车辆与驾驶员",
             "watchRules": "规则",
             "alerts": "告警",
-            "overview": "Overview",
+            "overview": "概览",
             "liveDemo": "实时演示",
             "openAlertsCount": "{{count}} 条未处理告警"
         },
@@ -9660,15 +9887,15 @@
             "snapshotTitle": "调度就绪度",
             "snapshotHint": "实时掌握受监控车辆、驾驶员及调度拦截闸口的合规状态。",
             "managePlan": "套餐与价格",
-            "expandPlan": "Add slots",
+            "expandPlan": "增加名额",
             "weekTitle": "优先风险分诊",
             "weekHint": "需要立即调度拦截或续保处理的单元。",
-            "weekDue": "Expiring within 7 days or already expired",
-            "weekExpired": "{{count}} already expired",
-            "weekNoRules": "Active vehicles with no rule",
+            "weekDue": "7 天内到期或已过期",
+            "weekExpired": "{{count}} 项已过期",
+            "weekNoRules": "没有规则的启用车辆",
             "weekCreditsOk": "OK",
-            "weekCreditsShort": "Credits missing for next month ({{credits}} estimated)",
-            "weekCreditsEnough": "Your balance covers next month ({{credits}} credits estimated)",
+            "weekCreditsShort": "下月尚缺积分（预计需 {{credits}}）",
+            "weekCreditsEnough": "余额足够下月使用（预计 {{credits}} 积分）",
             "readinessTitle": "调度就绪率评分",
             "readinessSubtitle": "已核验可正常派单的活跃车辆与驾驶员占比",
             "readinessScore": "{{percent}}% 就绪",
@@ -9765,125 +9992,125 @@
             "notes": "备注",
             "updated": "车辆已更新",
             "checkCompleted": "刚刚已核验（{{count}} 种核验类型）。报告已更新。",
-            "formIntro": "Identify the vehicle. At the bottom you'll see whether SOAT, the mechanical inspection, and the rest are ready to run.",
-            "nextStep": "Step 2. Choose what to watch on these vehicles: SOAT, mechanical inspection, or another alert.",
-            "nextStepAction": "Create rule",
-            "editRules": "Edit rules",
-            "generateReport": "Generate report",
-            "reportPickTemplate": "Choose the template you want to use to generate the PDF",
-            "reportTemplatesSystem": "System reports",
-            "reportTemplatesMine": "My reports",
-            "reportPreview": "Preview",
-            "reportEditTemplate": "Edit template",
-            "bulkReports": "Bulk reports",
-            "bulkPick": "Choose the template. Only vehicles that template can look up are included. You can uncheck the ones you do not want.",
-            "bulkApplies": "This template applies to:",
-            "bulkNeedPlate": "plate",
-            "bulkNeedDocument": "plate and document",
+            "formIntro": "请填写车辆标识信息。在底部可以看到 SOAT、技术年检等项目是否可以查询。",
+            "nextStep": "第 2 步：选择要对这些车辆监控的内容：SOAT、技术年检或其他告警。",
+            "nextStepAction": "创建规则",
+            "editRules": "编辑规则",
+            "generateReport": "生成报告",
+            "reportPickTemplate": "选择用于生成 PDF 的模板",
+            "reportTemplatesSystem": "系统报告",
+            "reportTemplatesMine": "我的报告",
+            "reportPreview": "预览",
+            "reportEditTemplate": "编辑模板",
+            "bulkReports": "批量报告",
+            "bulkPick": "选择模板。仅包含该模板可以查询的车辆，您可以取消勾选不需要的车辆。",
+            "bulkApplies": "此模板适用于：",
+            "bulkNeedPlate": "车牌",
+            "bulkNeedDocument": "车牌和证件",
             "bulkNeedVin": "VIN",
-            "bulkSelectAll": "Select compatible",
-            "bulkClear": "Clear selection",
-            "bulkSkipped": "{{count}} vehicles do not apply and stay out",
-            "bulkAlreadyReported": "{{count}} vehicles already have a report: they are not generated or charged again. View them with the PDF icon.",
-            "bulkEmpty": "No vehicle is compatible with this template.",
-            "bulkGenerate": "Generate reports",
-            "bulkPrepared": "The reports are ready. Download them from the list.",
-            "bulkStage_prepare": "Preparing the batch…",
-            "bulkStage_consult": "Looking up vehicles…",
-            "bulkStage_pdf": "Building the PDFs…",
-            "bulkStage_save": "Saving to each vehicle…",
-            "bulkProgressCount": "{{done}} of {{total}}",
-            "bulkLockedHint": "The list stays locked until it finishes.",
-            "coverage": "Coverage",
-            "coverageUnknown": "Not checked",
-            "coverageExpired": "expired",
-            "coverageDays": "{{days}} days",
-            "filterAllGroups": "All groups",
-            "filterAllIdentifiers": "Any identifier",
-            "filterAllCoverage": "Any coverage",
-            "filterCoverageExpired": "Expired",
-            "filterCoverageDue": "Expiring (30 days)",
-            "filterCoverageValid": "Valid",
-            "filterCoverageUnknown": "Not checked",
-            "filterAllStatus": "Active and paused",
-            "filterWithAlerts": "With alerts",
-            "filterClear": "Clear filters",
-            "filterEmpty": "No vehicle matches these filters.",
-            "reportTemplateEmpty": "There are no templates for this report yet.",
-            "createTemplate": "Create a template from scratch",
-            "reportWorking": "Generating the report…",
-            "reportEstimateTitle": "Report cost",
-            "reportEstimateLoading": "Calculating lookup cost…",
-            "reportEstimateConsultOnly": "Only data lookup endpoints are billed. Building and saving the PDF costs nothing extra. Each lookup credit equals 1 USD of list price.",
-            "reportEstimateCreditsLabel": "credits",
-            "reportEstimateOneVehicle": "1 vehicle · {{credits}} credits ({{usd}} USD) in lookups",
-            "reportEstimateBulk": "{{count}} vehicles · {{perVehicle}} credits each ({{perVehicleUsd}}) · {{total}} credits ({{totalUsd}} USD) total",
-            "reportEstimateAvailable": "You have {{credits}} credits available ({{usd}} USD)",
-            "reportEstimateShortfall": "You need {{credits}} more credits ({{usd}} USD) for this run",
-            "reportEstimateConfirm": "Generate report",
-            "reportEstimateBreakdownHint": "Breakdown by endpoint (total lookup cost for the batch)",
-            "reportProgressTitle": "Generating report",
-            "reportProgressBulkTitle": "{{count}} vehicles",
-            "reportProgressLoadTemplate": "Loading the report template…",
-            "reportProgressLoadBatch": "Loading the batch configuration…",
-            "reportProgressCreateBatch": "Creating the lookup batch…",
-            "reportProgressCheckCredits": "Checking available credits…",
-            "reportProgressStartConsult": "Starting lookups…",
-            "reportProgressRunSync": "Sync mode: lookups run in this browser tab.",
-            "reportProgressRunAsync": "Async mode: the batch is processed on the server.",
-            "reportProgressSyncInTab": "This tab is calling each endpoint…",
-            "reportProgressAsyncQueue": "Queuing the batch on the server…",
-            "reportProgressAsyncRows": "Processing in the background ({{done}}/{{total}} vehicles){{detail}}…",
-            "reportProgressAsyncConsulting": "querying {{endpoint}}",
-            "reportProgressAsyncEndpoint": "Server querying {{endpoint}}…",
-            "reportProgressAsyncEndpointRow": "Server · vehicle {{vehicle}}: querying {{endpoint}}…",
-            "reportProgressConsultEndpoint": "Querying {{endpoint}}…",
-            "reportProgressConsultEndpointRow": "Vehicle {{vehicle}}: querying {{endpoint}}…",
-            "reportProgressBuildReport": "Building the report from the retrieved data…",
-            "reportProgressSaveFleet": "Saving the report to Smart Fleet…",
-            "reportProgressSaveVehicle": "Saving report to vehicle {{label}} ({{current}}/{{total}})…",
-            "reportProgressDone": "All done.",
-            "reportProgressClose": "Close",
-            "reportReady": "Report downloaded",
-            "reportPrepared": "The report is ready. Download it from the list.",
-            "reportDownload": "Download PDF",
-            "reportOpenNewTab": "Open in new tab",
-            "reportZoomIn": "Zoom in",
-            "reportZoomOut": "Zoom out",
-            "reportZoomFit": "Fit to width",
-            "reportRegenerate": "Regenerate PDF",
-            "reportResetReady": "The saved report was cleared. Pick a template to generate it again.",
-            "reportActions": "PDF report",
-            "reportView": "View report",
-            "reportPreviewFailed": "The saved report could not be opened",
-            "reportFailed": "The report could not be generated",
-            "reportNeedsBatch": "This template is not linked to a Smart Batch.",
-            "reportNeedsCredits": "There are not enough credits for this lookup.",
-            "reportNoData": "The lookup did not return data for the report.",
-            "reportStillRunning": "The lookup is still running. Check the batch later.",
-            "addToGroup": "Add to group",
-            "removeFromGroup": "Remove from group",
-            "noGroupsYet": "There are no groups yet",
-            "groupAssigned": "Vehicle added to the group",
-            "noGroup": "No group",
-            "groupFromList": "Pick a group from the list below. That group's alert applies to this vehicle.",
-            "groupEmpty": "There are no groups yet. Create one in the list below, then choose it here.",
-            "modePlateDocsHint": "Plate plus ID or another document",
-            "modePlateOnly": "Plate only",
-            "modePlateOnlyHint": "The plate number is enough",
-            "modeVinHint": "The chassis code",
+            "bulkSelectAll": "选择兼容车辆",
+            "bulkClear": "清除选择",
+            "bulkSkipped": "{{count}} 辆车不适用，已排除",
+            "bulkAlreadyReported": "{{count}} 辆车已有报告：不会重新生成，也不会再次收费。点击 PDF 图标即可查看。",
+            "bulkEmpty": "没有与此模板兼容的车辆。",
+            "bulkGenerate": "生成报告",
+            "bulkPrepared": "报告已生成，请从列表中下载。",
+            "bulkStage_prepare": "正在准备批次…",
+            "bulkStage_consult": "正在查询车辆…",
+            "bulkStage_pdf": "正在生成 PDF…",
+            "bulkStage_save": "正在保存到各车辆…",
+            "bulkProgressCount": "{{done}} / {{total}}",
+            "bulkLockedHint": "完成之前列表将保持锁定。",
+            "coverage": "有效状态",
+            "coverageUnknown": "未核验",
+            "coverageExpired": "已过期",
+            "coverageDays": "{{days}} 天",
+            "filterAllGroups": "全部分组",
+            "filterAllIdentifiers": "任意标识",
+            "filterAllCoverage": "任意有效状态",
+            "filterCoverageExpired": "已过期",
+            "filterCoverageDue": "即将到期（30 天）",
+            "filterCoverageValid": "有效",
+            "filterCoverageUnknown": "未核验",
+            "filterAllStatus": "启用和已暂停",
+            "filterWithAlerts": "有告警",
+            "filterClear": "清除筛选",
+            "filterEmpty": "没有符合筛选条件的车辆。",
+            "reportTemplateEmpty": "此报告还没有模板。",
+            "createTemplate": "从头创建模板",
+            "reportWorking": "正在生成报告…",
+            "reportEstimateTitle": "报告费用",
+            "reportEstimateLoading": "正在计算查询费用…",
+            "reportEstimateConsultOnly": "仅对数据查询端点收费。生成和保存 PDF 不另收费。每个查询积分相当于标价 1 USD。",
+            "reportEstimateCreditsLabel": "积分",
+            "reportEstimateOneVehicle": "1 辆车 · 查询 {{credits}} 积分（{{usd}} USD）",
+            "reportEstimateBulk": "{{count}} 辆车 · 每辆 {{perVehicle}} 积分（{{perVehicleUsd}}）· 共 {{total}} 积分（{{totalUsd}} USD）",
+            "reportEstimateAvailable": "您有 {{credits}} 可用积分（{{usd}} USD）",
+            "reportEstimateShortfall": "本次运行还需要 {{credits}} 积分（{{usd}} USD）",
+            "reportEstimateConfirm": "生成报告",
+            "reportEstimateBreakdownHint": "按端点明细（批次查询总费用）",
+            "reportProgressTitle": "正在生成报告",
+            "reportProgressBulkTitle": "{{count}} 辆车",
+            "reportProgressLoadTemplate": "正在加载报告模板…",
+            "reportProgressLoadBatch": "正在加载批次配置…",
+            "reportProgressCreateBatch": "正在创建查询批次…",
+            "reportProgressCheckCredits": "正在检查可用积分…",
+            "reportProgressStartConsult": "正在开始查询…",
+            "reportProgressRunSync": "同步模式：查询在此浏览器标签页中运行。",
+            "reportProgressRunAsync": "异步模式：批次在服务器上处理。",
+            "reportProgressSyncInTab": "此标签页正在调用各个端点…",
+            "reportProgressAsyncQueue": "正在将批次加入服务器队列…",
+            "reportProgressAsyncRows": "正在后台处理（{{done}}/{{total}} 辆车）{{detail}}…",
+            "reportProgressAsyncConsulting": "正在查询 {{endpoint}}",
+            "reportProgressAsyncEndpoint": "服务器正在查询 {{endpoint}}…",
+            "reportProgressAsyncEndpointRow": "服务器 · 车辆 {{vehicle}}：正在查询 {{endpoint}}…",
+            "reportProgressConsultEndpoint": "正在查询 {{endpoint}}…",
+            "reportProgressConsultEndpointRow": "车辆 {{vehicle}}：正在查询 {{endpoint}}…",
+            "reportProgressBuildReport": "正在根据查询结果生成报告…",
+            "reportProgressSaveFleet": "正在将报告保存到 Smart Fleet…",
+            "reportProgressSaveVehicle": "正在保存车辆 {{label}} 的报告（{{current}}/{{total}}）…",
+            "reportProgressDone": "全部完成。",
+            "reportProgressClose": "关闭",
+            "reportReady": "报告已下载",
+            "reportPrepared": "报告已生成，请从列表中下载。",
+            "reportDownload": "下载 PDF",
+            "reportOpenNewTab": "在新标签页中打开",
+            "reportZoomIn": "放大",
+            "reportZoomOut": "缩小",
+            "reportZoomFit": "适合宽度",
+            "reportRegenerate": "重新生成 PDF",
+            "reportResetReady": "已清除保存的报告。请选择模板重新生成。",
+            "reportActions": "PDF 报告",
+            "reportView": "查看报告",
+            "reportPreviewFailed": "无法打开已保存的报告",
+            "reportFailed": "无法生成报告",
+            "reportNeedsBatch": "此模板未关联 Smart Batch。",
+            "reportNeedsCredits": "积分不足，无法进行此查询。",
+            "reportNoData": "查询未返回报告所需的数据。",
+            "reportStillRunning": "查询仍在进行中，请稍后查看批次。",
+            "addToGroup": "添加到分组",
+            "removeFromGroup": "从分组中移除",
+            "noGroupsYet": "还没有分组",
+            "groupAssigned": "车辆已添加到分组",
+            "noGroup": "未分组",
+            "groupFromList": "从下方列表中选择分组。该分组的告警将适用于此车辆。",
+            "groupEmpty": "还没有分组。请先在下方列表中创建，然后在此处选择。",
+            "modePlateDocsHint": "车牌加身份证或其他证件",
+            "modePlateOnly": "仅车牌",
+            "modePlateOnlyHint": "只需车牌号",
+            "modeVinHint": "车架号",
             "docType": {
-                "CC": "CC · Citizenship ID",
-                "NIT": "NIT · Tax ID",
-                "CE": "CE · Foreigner ID",
-                "TI": "TI · Identity card",
-                "PA": "PA · Passport",
-                "RC": "RC · Civil registry"
+                "CC": "CC · 公民身份证",
+                "NIT": "NIT · 税号",
+                "CE": "CE · 外国人身份证",
+                "TI": "TI · 未成年人身份证",
+                "PA": "PA · 护照",
+                "RC": "RC · 民事登记"
             },
-            "reportCredits": "{{credits}} credits used by the template's endpoints",
-            "limitReached": "You've reached your plan's vehicle limit",
+            "reportCredits": "模板端点使用 {{credits}} 积分",
+            "limitReached": "您已达到套餐的车辆上限",
             "limitReachedAction": "查看套餐",
-            "viewPlans": "View plans",
+            "viewPlans": "查看套餐",
             "filterDriverDoc": "驾驶员证件",
             "finesChip": "{{count}} 项罚款",
             "finesClearChip": "无违章",
@@ -9927,10 +10154,10 @@
             "inspectSubtitle": "原始快照、fingerprint、lastKnownState 与 featureCode",
             "copyInspect": "复制 JSON",
             "inspectCopied": "已复制检查载荷",
-            "pdfsTitle": "Generated PDFs",
-            "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
-            "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report",
+            "pdfsTitle": "已生成的 PDF",
+            "pdfsSubtitle": "该车辆的最新报告，包括单个和批量生成的报告。",
+            "pdfsEmpty": "还没有 PDF，请从车辆列表中生成。",
+            "pdfsNoTemplate": "报告",
             "assignedDrivers": "已分配驾驶员"
         },
         "rules": {
@@ -9958,6 +10185,7 @@
             "apiRequestParams": "查询参数",
             "apiRequestParamsFromAsset": "（来自每辆车）",
             "apiRequestShared": "与 {{checks}} 使用同一 API - 一次请求即可覆盖。",
+            "requiresApproval": "此检查需要付费套餐并经 Verifik 批准。您可以保存规则，但在您的账户获得权限之前不会有结果。",
             "conditionTitle": "监控内容",
             "conditionWatches": "监视",
             "conditionOkStatus": "正常状态",
@@ -10010,74 +10238,75 @@
             "updated": "规则已更新",
             "webhookHint": "必须匹配账户中的有效 webhook。",
             "webhookDocs": "Webhook 文档",
-            "pickTitle": "Who is this rule for?",
-            "pickHint": "First choose who it applies to. Then add the check, how often, and how to notify.",
-            "pickAssetHint": "Just that plate or VIN",
-            "pickGroupHint": "Every vehicle in the group",
-            "pickFleetHint": "Every vehicle ({{count}})",
-            "pickLibraryCard": "Unassigned",
-            "pickLibraryCardHint": "Save it and assign it later",
-            "pickGroupEmpty": "Create a group under Vehicles",
-            "pickAssetEmpty": "Add a vehicle first",
-            "changeTarget": "Choose who",
-            "pickLibraryTitle": "Create a rule with no vehicle",
-            "pickLibraryHint": "It is saved on its own. Assign it later to a vehicle that has the data that check needs. A plate alone cannot run checks that require a document.",
-            "createUnassigned": "Create rule",
-            "scopeUnassigned": "Unassigned",
-            "assignVehicle": "Assign to a vehicle",
-            "assignVehicleHint": "Only vehicles that can run this check are listed. You can leave it unassigned.",
-            "assignNone": "Leave unassigned",
-            "assignEmpty": "No vehicle has the data this check needs. Document-and-plate checks cannot be assigned to plate-only vehicles.",
-            "assigned": "Rule assigned to the vehicle",
-            "assignFailed": "Could not assign the rule",
-            "boardLibraryTitle": "Unassigned rules",
-            "boardLibrarySubtitle": "Save them now. On each one you can pick a compatible vehicle, or leave it to assign later.",
-            "notReadyPlateOnly": "This check needs document type, document number, and plate. A plate-only vehicle cannot use it.",
-            "stepWho": "1. Who it applies to",
-            "stepWhat": "2. What to watch",
-            "stepWhen": "3. How often, and who gets told",
-            "boardTitle": "Rules for {{plate}}",
-            "boardGroupTitle": "Rules for group {{group}}",
-            "boardFleetTitle": "Rules for the whole fleet",
-            "boardGroupSubtitle": "The same alert applies to every vehicle in this group, including ones you add later.",
-            "coversTitle": "Covers {{count}} vehicles",
-            "coversEmpty": "This group has no vehicles yet. As soon as you add one, this alert applies to it too.",
-            "inheritedTitle": "Alerts from group {{group}} already apply",
-            "inheritedHint": "You do not need to repeat them on this vehicle. They come from the group rules.",
-            "boardFleetSubtitle": "These endpoints run on every vehicle.",
-            "scopeGroupNamed": "Group {{name}}",
-            "boardSubtitle": "Add the checks. On each one, set how often and how to notify.",
-            "availableTitle": "What do you want to watch?",
-            "monitoredTitle": "This is the alert",
-            "dragHint": "Tap Add. You can add more than one.",
-            "dropHint": "On each check, choose the cycle and the channel.",
-            "addCheck": "Add",
-            "allAdded": "You already added every check.",
-            "emptyMonitored": "No checks yet. Add one from the list above.",
-            "notReady": "This vehicle needs a plate plus owner document, or a VIN, for this endpoint",
-            "period": "Cycle",
-            "notifyVia": "Notify via",
-            "removeEndpoint": "Remove",
-            "saveBoard": "Save rules",
-            "test": "Test",
-            "testHint": "Saves this rule and queries one vehicle now",
-            "testOn": "Test on",
-            "testNeedVehicle": "Add a vehicle before testing this rule.",
-            "testOk": "The endpoint responded for {{plate}}.",
-            "testRecent": "Not queried again. The latest result for {{plate}} is still in effect.",
-            "testFailed": "The endpoint did not respond.",
-            "boardSaved": "Monitoring rules saved",
-            "boardFailed": "The rules could not be saved",
-            "boardLoading": "Loading endpoints",
-            "smsRecipients": "SMS numbers",
-            "smsHint": "Include the country code, separated by commas. Example: +573001112233. If empty, the account phone is used.",
-            "whatsappRecipients": "WhatsApp numbers",
-            "whatsappHint": "Include the country code, separated by commas. Example: +573001112233.",
+            "pickTitle": "此规则适用于谁？",
+            "pickHint": "先选择适用对象，然后添加查询项、频率和通知方式。",
+            "pickAssetHint": "仅该车牌或 VIN",
+            "pickGroupHint": "该分组的所有车辆",
+            "pickFleetHint": "所有车辆（{{count}}）",
+            "pickLibraryCard": "未分配",
+            "pickLibraryCardHint": "先保存，稍后分配",
+            "pickGroupEmpty": "请在“车辆”中创建分组",
+            "pickAssetEmpty": "请先添加车辆",
+            "changeTarget": "选择对象",
+            "pickLibraryTitle": "创建不指定车辆的规则",
+            "pickLibraryHint": "规则将单独保存。稍后可分配给具备所需数据的车辆。仅有车牌无法运行需要证件的查询。",
+            "createUnassigned": "创建规则",
+            "scopeUnassigned": "未分配",
+            "assignVehicle": "分配给车辆",
+            "assignVehicleHint": "仅列出可运行此查询的车辆。您也可以保持未分配。",
+            "assignNone": "保持未分配",
+            "assignEmpty": "没有车辆具备此查询所需的数据。需要证件和车牌的查询不能分配给仅有车牌的车辆。",
+            "assigned": "规则已分配给车辆",
+            "assignFailed": "无法分配规则",
+            "boardLibraryTitle": "未分配的规则",
+            "boardLibrarySubtitle": "现在即可保存。您可以为每条规则选择兼容车辆，也可以稍后分配。",
+            "notReadyPlateOnly": "此查询需要证件类型、证件号码和车牌。仅有车牌的车辆无法使用。",
+            "stepWho": "1. 适用对象",
+            "stepWhat": "2. 监控内容",
+            "stepWhen": "3. 频率和通知对象",
+            "boardTitle": "{{plate}} 的规则",
+            "boardGroupTitle": "分组“{{group}}”的规则",
+            "boardFleetTitle": "全部车辆的规则",
+            "boardGroupSubtitle": "同一告警适用于该分组的所有车辆，包括以后添加的车辆。",
+            "coversTitle": "覆盖 {{count}} 辆车",
+            "coversEmpty": "该分组还没有车辆。添加车辆后，此告警会立即对其生效。",
+            "inheritedTitle": "分组“{{group}}”的告警已生效",
+            "inheritedHint": "无需在此车辆上重复设置，它们来自分组规则。",
+            "boardFleetSubtitle": "这些端点会对所有车辆进行查询。",
+            "scopeGroupNamed": "分组“{{name}}”",
+            "boardSubtitle": "添加查询项，并为每一项设置频率和通知方式。",
+            "availableTitle": "您想监控什么？",
+            "monitoredTitle": "告警设置如下",
+            "dragHint": "点按“添加”，可以添加多项。",
+            "dropHint": "为每个查询项选择频率和渠道。",
+            "addCheck": "添加",
+            "allAdded": "您已添加所有查询项。",
+            "emptyMonitored": "还没有查询项，请从上方列表中添加。",
+            "notReady": "此端点要求车辆提供车牌加所有人证件，或 VIN",
+            "period": "频率",
+            "notifyVia": "通知方式",
+            "removeEndpoint": "移除",
+            "saveBoard": "保存规则",
+            "test": "测试",
+            "testHint": "保存此规则并立即查询一辆车",
+            "testOn": "测试对象",
+            "testNeedVehicle": "测试此规则前请先添加车辆。",
+            "testOk": "端点已返回 {{plate}} 的结果。",
+            "testRecent": "未重新查询。{{plate}} 的最新结果仍然有效。",
+            "testFailed": "端点没有响应。",
+            "boardSaved": "监控规则已保存",
+            "boardFailed": "无法保存规则",
+            "boardLoading": "正在加载端点",
+            "smsRecipients": "短信号码",
+            "smsHint": "请包含国家/地区代码，并以逗号分隔。例如：+573001112233。留空则使用账户电话。",
+            "whatsappRecipients": "WhatsApp 号码",
+            "whatsappHint": "请包含国家/地区代码，并以逗号分隔。例如：+573001112233。",
             "blueprintsTitle": "合规策略模板",
             "blueprintsSubtitle": "一键将经过验证的合规监控方案部署到整个车队。",
             "blueprintsApply": "应用模板",
             "blueprintsApplied": "策略模板已应用",
             "blueprintsActive": "已启用",
+            "blueprintsCustom": "您已在监控的检查会保留您自己的频率和提前提醒天数。",
             "blueprintsRideHailingTitle": "网约车与客运车队",
             "blueprintsRideHailingBody": "每周核验 SOAT、技术年检 (RTM) 及驾驶证到期提醒（提前 30 天预警）。",
             "blueprintsLastMileTitle": "末端配送与城市物流",
@@ -10115,12 +10344,12 @@
             "empty": "这里没有告警",
             "loadFailed": "无法加载告警",
             "paginationRange": "共 {{total}} 条告警中的 {{start}}-{{end}} 条",
-            "checkFailed": "The check failed",
+            "checkFailed": "查询失败",
             "delivery": {
-                "sent": "Sent",
-                "failed": "Failed",
-                "pending": "Pending",
-                "skipped": "Skipped"
+                "sent": "已发送",
+                "failed": "失败",
+                "pending": "待发送",
+                "skipped": "已跳过"
             },
             "kpisOpenTotal": "未处理告警",
             "kpisCritical": "严重 / 拦截",
@@ -10147,84 +10376,87 @@
             "type_license_expired": "驾驶证已过期",
             "type_new_driver_fine": "新增驾驶员罚款",
             "type_driver_fine_amount_changed": "驾驶员罚款金额变化",
+            "type_check_failed": "监控查询失败",
+            "type_custom": "监控项已变更",
             "filterSeverity": "严重级别",
             "emptyHint": "当监控规则检测到证件即将到期、新增交通罚款或合规状态变化时，警报将自动显示在此处。",
             "emptyConfigureRules": "配置监控规则",
             "emptyAddAsset": "添加车辆或驾驶员"
         },
         "flow": {
-            "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
-            "step1Title": "Add the vehicles",
-            "step1Body": "One plate or a whole fleet. Use a group to watch several at once.",
-            "step2Title": "Choose what to watch",
-            "step2Body": "SOAT, mechanical inspection, or any other alert, for one vehicle, a group, or the whole fleet.",
-            "step3Title": "Review the alerts",
-            "step3Body": "Expirations and changes arrive on the schedule of each rule."
+            "caption": "三个步骤：添加车辆，选择监控内容，然后查看告警。",
+            "step1Title": "添加车辆",
+            "step1Body": "可以添加一个车牌，也可以添加整个车队。使用分组可同时监控多辆车。",
+            "step2Title": "选择监控内容",
+            "step2Body": "SOAT、技术年检或其他告警，可用于单个车辆、某个分组或全部车辆。",
+            "step3Title": "查看告警",
+            "step3Body": "到期和变更会按每条规则的频率送达。"
         },
         "groups": {
-            "title": "Groups",
-            "subtitle": "A group gathers vehicles so the same alert applies to all of them.",
-            "create": "Create group",
-            "promptTitle": "Create group",
-            "promptLabel": "Enter the group name",
-            "pickColor": "Group color",
-            "pickIcon": "Vehicle type",
-            "viewList": "List view",
-            "viewIcons": "Icon view",
+            "title": "分组",
+            "subtitle": "分组将车辆归在一起，使同一告警适用于组内所有车辆。",
+            "create": "创建分组",
+            "promptTitle": "创建分组",
+            "promptLabel": "请输入分组名称",
+            "pickColor": "分组颜色",
+            "pickIcon": "车辆类型",
+            "viewList": "列表视图",
+            "viewIcons": "图标视图",
             "icon": {
-                "car": "Car",
-                "pickup": "Pickup",
-                "minivan": "Minivan",
-                "van": "Van",
-                "bus": "Bus",
-                "truck": "Truck",
-                "tractocamion": "Semi-truck",
-                "tractomula": "Tractor-trailer",
-                "tractor": "Tractor",
-                "motorcycle": "Motorcycle",
-                "motocarro": "Cargo trike"
+                "car": "轿车",
+                "pickup": "皮卡",
+                "minivan": "小型客车",
+                "van": "厢式货车",
+                "bus": "客车",
+                "truck": "卡车",
+                "tractocamion": "牵引车",
+                "tractomula": "半挂卡车",
+                "tractor": "拖拉机",
+                "motorcycle": "摩托车",
+                "motocarro": "货运三轮车"
             },
-            "namePlaceholder": "Group name",
-            "emptyList": "There are no groups yet. Create the first one.",
-            "back": "Back to groups",
-            "membersTitle": "Vehicles in the group",
-            "addVehiclesTitle": "Add vehicles",
-            "addSeveral": "Add several at once",
-            "addSeveralHint": "Tap a type to add every vehicle checked that way. Only vehicles that are not in a group yet are included.",
-            "pickOne": "Or pick one",
-            "searchVehicles": "Search by plate, VIN, or nickname",
-            "availableCount": "{{count}} available",
-            "noSearchMatch": "No vehicle matches that search.",
-            "addByKindHint": "Add every vehicle checked the same way. Only vehicles that are not in a group yet are included.",
+            "namePlaceholder": "分组名称",
+            "emptyList": "还没有分组，创建第一个吧。",
+            "back": "返回分组",
+            "membersTitle": "分组内车辆",
+            "addVehiclesTitle": "添加车辆",
+            "addSeveral": "批量添加",
+            "addSeveralHint": "点按一种类型，即可添加所有以该方式查询的车辆。仅包含尚未分组的车辆。",
+            "pickOne": "或选择一辆",
+            "searchVehicles": "按车牌、VIN 或别名搜索",
+            "availableCount": "{{count}} 辆可添加",
+            "noSearchMatch": "没有符合搜索条件的车辆。",
+            "addByKindHint": "添加所有以相同方式查询的车辆。仅包含尚未分组的车辆。",
             "addAll": {
-                "plateOnly": "Add all by plate ({{count}})",
-                "plate": "Add all by ID and document ({{count}})",
-                "vin": "Add all by VIN ({{count}})"
+                "plateOnly": "添加全部仅车牌车辆（{{count}}）",
+                "plate": "添加全部车牌加证件车辆（{{count}}）",
+                "vin": "添加全部 VIN 车辆（{{count}}）"
             },
             "kind": {
-                "plateOnly": "Plate only",
-                "plate": "Plate and document",
+                "plateOnly": "仅车牌",
+                "plate": "车牌和证件",
                 "vin": "VIN"
             },
-            "addVehicle": "Add",
-            "removeVehicle": "Remove",
-            "noMembers": "This group has no vehicles yet.",
-            "noUngrouped": "There are no ungrouped vehicles to add.",
-            "ungrouped": "No group",
-            "empty": "Drop vehicles here",
-            "rules": "Group rules",
-            "vehicleRules": "Rules",
-            "viewVehicles": "See every vehicle in this group",
-            "editName": "Edit name",
-            "editNameTitle": "Edit group name",
-            "editNameLabel": "Group name",
-            "save": "Save",
-            "delete": "Delete group",
-            "deleteTitle": "Delete group",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
-            "fleetRules": "Rule for the whole fleet",
-            "moveFailed": "The vehicle could not be moved",
-            "duplicate": "A group with that name already exists"
+            "addVehicle": "添加",
+            "removeVehicle": "移除",
+            "noMembers": "该分组还没有车辆。",
+            "noUngrouped": "没有可添加的未分组车辆。",
+            "ungrouped": "未分组",
+            "empty": "将车辆拖到此处",
+            "rules": "分组规则",
+            "vehicleRules": "规则",
+            "viewVehicles": "查看该分组的全部车辆",
+            "editName": "编辑名称",
+            "editNameTitle": "编辑分组名称",
+            "editNameLabel": "分组名称",
+            "save": "保存",
+            "delete": "删除分组",
+            "deleteTitle": "删除分组",
+            "deleteConfirmation": "要删除分组“{{name}}”吗？其中的车辆和驾驶员会保留，但不再属于任何分组。该分组的规则将停止，并移至未分配的规则。",
+            "deleteRulesCount": "现在将停止的规则：{{count}} 条。",
+            "fleetRules": "适用于全部车辆的规则",
+            "moveFailed": "无法移动该车辆",
+            "duplicate": "已存在同名分组"
         },
         "sandbox": {
             "labTitle": "沙盒出行实验室",
@@ -10406,6 +10638,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "联系方式",
+                "document": "证件",
+                "selfie": "人脸",
+                "done": "完成"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",
@@ -13047,8 +13285,8 @@
         "retryStep": "重试",
         "retrying": "正在重试...",
         "retryAllFailed": "重试全部失败 ({{count}})",
-        "retryAllFailedTooltip": "清除每个失败行的结果、将其恢复为待处理，并仅对这些行从第一步重新运行批次。",
-        "retryThisFailedRow": "从第一步重试此行",
+        "retryAllFailedTooltip": "只重新查询失败的数据源，已有结果会保留。",
+        "retryThisFailedRow": "只重新查询此行中失败的数据源",
         "retryFailedBlocked": "请等待当前运行结束后再重试。",
         "retryAllFailedError": "无法开始重试。请再试一次。",
         "retryRowFailedError": "无法重试此行。请再试一次。",
@@ -13596,7 +13834,9 @@
             "required": "必填",
             "optional": "选填",
             "updated": "更新时间",
-            "continueSetup": "继续设置"
+            "continueSetup": "继续设置",
+            "demo": "演示",
+            "demoNote": "供您体验的虚构示例公司。可随意批准或拒绝：这里的数据均非真实，也不会发送消息或产生费用。"
         },
         "list": {
             "badge": "SmartBusiness • 企业认证 (KYB)",
@@ -13776,11 +14016,40 @@
             "copyInviteTitle": "复制直接核身链接",
             "loadError": "加载企业档案失败",
             "inviteResent": "已向 {{name}} 重新发送核身链接",
-            "inviteSentFallback": "链接已通过 WhatsApp / 邮件发送至 {{email}}",
+            "loadErrorBody": "无法加载此公司。请检查网络连接后重试。",
+            "retry": "重试",
+            "notChecked": "未核查",
+            "notAssessed": "风险未评估",
+            "registryActive": "有效",
+            "registryMismatch": "数据不一致",
+            "registryFailed": "未通过",
+            "matchesFound": "匹配：{{count}}",
+            "reasonWatchlist": "可能与制裁名单匹配",
+            "reasonRegistry": "官方登记未能确认公司数据",
+            "reasonRegistryNotChecked": "未核查官方登记",
+            "reasonSanctionsNotChecked": "未核查制裁名单",
+            "reasonChecksPassed": "官方登记和制裁名单核查已通过",
+            "actionFailed": "无法保存您的决定，未作任何更改。请重试。",
+            "inviteFailed": "无法发送链接。请稍后重试。",
+            "inviteLinkUnavailable": "尚无可复制的链接。请先重新发送邀请。",
+            "approveByHandTitle": "手动批准此公司？",
+            "approveByHandBody": "登记或制裁核查未进行或未通过。请说明您如何核实该公司。理由会保存在审核记录中。",
+            "approveReasonLabel": "理由",
+            "approveReasonRequired": "请填写批准此公司的理由。",
             "inviteLinkCopied": "直接 KYC 核身链接已复制到剪贴板",
             "approvedSuccess": "企业 KYB 档案已成功审批通过",
             "rejectedSuccess": "档案已标记为已驳回",
-            "resubmissionSuccess": "重新提交请求已发送至企业"
+            "resubmissionSuccess": "重新提交请求已发送至企业",
+            "noAnswer": "未响应的核验：{{count}}",
+            "askAgainHint": "只会重新查询这些，且只对有响应的收费。",
+            "askAgain": "重新查询",
+            "asking": "正在查询…",
+            "allAnswered": "所有核验现已有结果。",
+            "stillNoAnswer": "部分核验仍未响应，请稍后再试。",
+            "askAgainFailed": "无法重新查询，请稍后再试。",
+            "papersAsked": "已通过邮件向公司索要。",
+            "papersAskedNoEmail": "请求已记入档案，但邮件未发出。请自行通知公司。",
+            "papersNotAsked": "未能索要文件，公司没有收到任何内容。请重试。"
         },
         "setup": {
             "newProjectBreadcrumb": "新建 KYB 项目",
@@ -13789,7 +14058,9 @@
             "loadError": "加载 SmartBusiness 项目失败",
             "demoLoaded": "已成功加载 KYB 演示数据",
             "savedSuccess": "SmartBusiness 项目保存成功",
-            "savedSandbox": "SmartBusiness 项目已保存在本地沙盒模式",
+            "saveFailed": "项目未能保存，没有任何更改。请重试。",
+            "saveNeedsDocument": "尚未保存。请至少为其中一个国家选择一份文件，然后重新保存。",
+            "saveNameTaken": "尚未保存。已有同名项目。请更改名称后重新保存。",
             "stepXof6": "第 {{step}} / 6 步",
             "steps": {
                 "basic_setup": "基础设置",
@@ -14117,6 +14388,33 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "自动核验公司",
+                    "description": "查询下方所选的官方登记和名单，并消耗您的积分。全部通过的公司无需审核员即可获批。",
+                    "noRegistry": "无法按税号查询登记：由审核员核对",
+                    "total": "{{amount}} 积分",
+                    "note": "您的套餐可能改变这些价格。未响应的来源不收费。如果公司查询其他税号，该查询也会收费，最多五个。",
+                    "byReviewer": "非自动：由审核员核对",
+                    "off": "已关闭。审核员核对每家公司。",
+                    "on": "已开启。审核员只需查看未全部通过的公司。",
+                    "most": "一家公司的最高费用（标价）",
+                    "people": "公司人数",
+                    "fewer": "减少一人",
+                    "more": "增加一人",
+                    "registryLine": "登记",
+                    "companyLine": "公司名单查询",
+                    "peopleLine": "每人名单查询",
+                    "lists": "名单：{{count}}",
+                    "oneRegistry": "如果选择多个登记来源，只对第一个响应的来源收费。",
+                    "showAll": "显示全部 {{count}} 个名单",
+                    "showChosen": "只显示已选名单",
+                    "for": {
+                        "company": "每家公司",
+                        "person": "每人",
+                        "both": "每家公司和每人"
+                    },
+                    "peopleNext": "每个人的证件与人脸核验价格见下一步。"
                 }
             },
             "reps": {
@@ -14143,7 +14441,38 @@
                 "notificationChannelDesc": "当法定代表人不在现场时，用于向其发送远程验证链接的渠道。",
                 "whatsappDirect": "WhatsApp 直发",
                 "emailChannel": "电子邮件",
-                "whatsappAndEmailRecommended": "WhatsApp 与电子邮件（推荐）"
+                "whatsappAndEmailRecommended": "WhatsApp 与电子邮件（推荐）",
+                "person": {
+                    "title": "每个人的费用",
+                    "text": "您开启的每项核验，每次有人进行时都会使用您的积分，价格与 SmartEnroll 相同。只开启您需要的即可。",
+                    "tab": "证件与人脸",
+                    "each": "每位一次通过的人员",
+                    "perPerson": "每人",
+                    "credits": "{{amount}} 积分",
+                    "people": "公司人数",
+                    "fewer": "减少一人",
+                    "more": "增加一人",
+                    "together": "{{count}} 人：{{amount}} 积分",
+                    "plan": "您的套餐价格：{{plan}}",
+                    "note": "即使未通过，核验也会收费；重做会再次收费。我们未能完成的核验不收费。",
+                    "compared": "我们还会免费将证件上的姓名和号码与公司提供的进行比对。如不一致，由审核人员决定。",
+                    "scan": {
+                        "title": "读取证件",
+                        "text": "读取证件内容，并检查证件来自哪个国家。"
+                    },
+                    "fakes": {
+                        "title": "查找伪造证件",
+                        "text": "查找翻拍屏幕、打印件、被替换的头像或经过编辑的图片。"
+                    },
+                    "face": {
+                        "title": "人脸核验",
+                        "text": "确认镜头前是真人。"
+                    },
+                    "match": {
+                        "title": "将人脸与证件比对",
+                        "plus": "与证件比对另加 {{amount}}。"
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "第 4 步：系统集成、Webhook 与跳转链接",
@@ -14227,6 +14556,439 @@
                 "finishAndSubmitBtn": "完成并提交 KYB 企业档案",
                 "continueBtn": "继续",
                 "windowTitle": "KYB 实时预览"
+            }
+        },
+        "review": {
+            "back": "所有公司",
+            "noName": "尚未填写名称的公司",
+            "state": {
+                "filling": "填写中",
+                "waiting": "等待您决定",
+                "asked": "等待公司回复",
+                "approved": "已批准",
+                "declined": "未批准"
+            },
+            "summary": {
+                "filling": "公司尚未提交档案。以下是目前的内容。",
+                "asked": "您已向公司索要文件。不等文件也可以做决定。",
+                "clean": "我们检查的各项均无问题，只差您的决定。",
+                "one": "决定之前，有一件事需要您查看。",
+                "many": "决定之前，有 {{count}} 件事需要您查看。",
+                "approved": "该公司已获批准。证据保留在此。",
+                "declined": "该公司未获批准。证据保留在此。"
+            },
+            "facts": {
+                "type": "类型",
+                "place": "所在地"
+            },
+            "lookTitle": "请先查看这些",
+            "lookedTitle": "曾需查看的事项",
+            "passedTitle": "已通过的项目",
+            "lookAt": "查看",
+            "askAgain": "重新查询",
+            "asking": "查询中…",
+            "askAgainHint": "只重新查询没有答复的项目，且仅在得到答复时收费。",
+            "find": {
+                "nothingAsked": {
+                    "title": "尚未查询登记处和制裁名单",
+                    "text": "这并不代表没有问题。批准前请自行核实该公司。"
+                },
+                "registryNotAsked": {
+                    "title": "尚未查询官方登记处",
+                    "text": "批准前请确认该公司确实存在。"
+                },
+                "registryNotCovered": {
+                    "title": "我们无法查询该国的登记处",
+                    "text": "批准前请确认该公司确实存在。"
+                },
+                "registrySilent": {
+                    "title": "官方登记处没有答复",
+                    "text": "目前还不知道该公司是否在册。"
+                },
+                "registryUnknown": {
+                    "title": "官方登记处查无此公司",
+                    "text": "税号可能有误，或者公司刚成立。"
+                },
+                "registryInactive": {
+                    "title": "登记处显示该公司并非存续状态",
+                    "text": "已找到该公司，但它并未经营。"
+                },
+                "registryName": {
+                    "title": "登记处的名称不同",
+                    "text": "该税号属于另一个名称的公司。"
+                },
+                "listHit": {
+                    "title": "{{name}} 可能在制裁名单上",
+                    "text": "可能是同名者，请核对详细信息。"
+                },
+                "listHitUnnamed": {
+                    "title": "制裁名单上可能有匹配项",
+                    "text": "可能是同名者，请核对详细信息。"
+                },
+                "listsNotAsked": {
+                    "title": "尚未查询制裁名单",
+                    "text": "这并不代表没有问题。请自行核查这些姓名。"
+                },
+                "listsSilent": {
+                    "title": "部分制裁名单没有答复",
+                    "text": "对 {{names}} 而言，这并不代表没有问题。"
+                },
+                "saysShare": {
+                    "title": "{{name}} 表示其持股为 {{stated}}%",
+                    "text": "公司填写的是 {{share}}%。"
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} 表示自己不是所有者",
+                    "text": "请向公司确认谁是所有者。"
+                },
+                "saysStranger": {
+                    "title": "发给 {{name}} 的链接被其他人收到了",
+                    "text": "公司提供的邮箱或电话可能有误。"
+                },
+                "saysFraud": {
+                    "title": "{{name}} 表示不认识该公司",
+                    "text": "对方举报这可能是欺诈。决定前请先与其沟通。"
+                },
+                "personFailed": {
+                    "title": "{{name}} 未通过证件和人脸核验",
+                    "text": "打开核验记录查看原因。"
+                },
+                "idAnother": {
+                    "title": "{{name}} 使用的证件内容不一致"
+                },
+                "personToReview": {
+                    "title": "{{name}} 的身份核验需要人工查看",
+                    "text": "请将照片与证件比对。"
+                },
+                "peoplePending": {
+                    "title": "并非所有人都已完成",
+                    "text": "尚未完成证件和人脸核验：{{names}}。"
+                },
+                "signer": {
+                    "title": "{{name}} 未被列为签字人",
+                    "text": "登记处或文件中写的是其他人。"
+                },
+                "address": {
+                    "title": "地址不一致"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}已被拒绝",
+                    "text": "请向公司索要另一份。"
+                },
+                "paperWithout": {
+                    "title": "公司表示没有：{{paper}}",
+                    "text": "理由：{{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "公司表示没有：{{paper}}",
+                    "text": "未说明原因。"
+                },
+                "noPapers": {
+                    "title": "公司未提交任何文件",
+                    "text": "没有可与其填写内容对照的资料。"
+                },
+                "paperAnother": {
+                    "title": "{{paper}}属于另一家公司"
+                },
+                "paperUnread": {
+                    "title": "无法读取：{{paper}}",
+                    "text": "请打开文件，确认它属于这家公司。"
+                }
+            },
+            "compare": {
+                "title": "各来源的说法",
+                "text": "差异会标出，绝不隐藏。",
+                "fact": "项目",
+                "registry": "登记处",
+                "paper": "文件",
+                "company": "公司",
+                "result": "结果",
+                "name": "法定名称",
+                "taxNumber": "税号",
+                "address": "地址",
+                "founded": "成立日期",
+                "signs": "签字人",
+                "nothing": "无内容",
+                "same": "一致",
+                "different": "不同"
+            },
+            "details": {
+                "tradeName": "商业名称",
+                "email": "邮箱",
+                "phone": "电话",
+                "website": "网站",
+                "fileId": "档案编号"
+            },
+            "owners": {
+                "title": "所有者与签字人",
+                "owner": "所有者",
+                "signer": "代表公司签字",
+                "signs": "代表公司签字",
+                "identity": "证件和人脸",
+                "identityIs": {
+                    "ok": "已通过",
+                    "look": "需人工查看",
+                    "bad": "未通过",
+                    "none": "未完成"
+                },
+                "lists": "制裁名单",
+                "listsAre": {
+                    "ok": "无匹配",
+                    "look": "暂无答复",
+                    "bad": "可能匹配",
+                    "none": "未查询"
+                },
+                "failedTries": "此前未通过次数：{{count}}",
+                "confirmed": "已通过本人链接确认持股。",
+                "open": "查看核验",
+                "resend": "重新发送链接",
+                "copy": "复制链接",
+                "none": "公司尚未添加任何人。",
+                "idDiffers": "不一致"
+            },
+            "papers": {
+                "title": "文件",
+                "open": "打开",
+                "read": "从中读取的内容",
+                "rejected": "已拒绝",
+                "none": "公司未提交任何文件。",
+                "replaced": "已被较新的文件替换"
+            },
+            "sources": {
+                "title": "信息来源",
+                "text": "查询时间与答复。",
+                "none": "尚未就该公司查询任何来源。",
+                "source": "来源",
+                "about": "对象",
+                "asked": "查询时间",
+                "answer": "答复",
+                "noDate": "无时间记录",
+                "registry": "官方登记处",
+                "registryIs": {
+                    "ok": "已确认",
+                    "look": "无法确认",
+                    "none": "无答复"
+                },
+                "list": {
+                    "ok": "无匹配",
+                    "bad": "可能匹配",
+                    "none": "无答复"
+                },
+                "said": "名单上的内容"
+            },
+            "history": {
+                "title": "历史记录",
+                "sent": "公司提交了档案",
+                "approved": "已批准",
+                "declined": "未批准",
+                "review": "转入审核",
+                "asked": "已索要文件",
+                "newTry": "有人获得重试机会",
+                "answered": "一位所有者已答复",
+                "removed": "有人被移除",
+                "checks": "自动核查已完成",
+                "paperApproved": "一份文件已批准",
+                "paperRejected": "一份文件已拒绝"
+            },
+            "decide": {
+                "title": {
+                    "choose": "您的决定",
+                    "approve": "批准该公司？",
+                    "ask": "您需要什么？",
+                    "decline": "不批准该公司？"
+                },
+                "decided": {
+                    "approved": "已批准",
+                    "declined": "未获批准"
+                },
+                "back": "返回决定",
+                "changeHint": "如果情况有变，您可以更改决定。",
+                "filling": "公司提交档案后，您才能索要文件。",
+                "askedFor": "公司仍需提交：",
+                "approve": "批准",
+                "approveChecked": "登记处和名单均无问题",
+                "approveByHand": "人工批准，需写明理由",
+                "ask": "索要资料",
+                "askHint": "文件，或更清晰的版本",
+                "decline": "不批准",
+                "declineHint": "理由仅您的团队可见",
+                "approveText": "登记处已确认，名单无匹配。",
+                "byHandText": "登记处或制裁名单核查未进行或未通过。请说明您如何核实该公司。",
+                "declineText": "公司会得知未获批准，但看不到您的理由。",
+                "reasonLabel": "您如何核实",
+                "noteLabel": "理由（选填）",
+                "whyLabel": "请说明原因",
+                "otherLabel": "哪一种？",
+                "companyReads": "公司会在附有档案链接的邮件中看到这段话。",
+                "teamReads": "保存在历史记录中，仅您的团队可见。",
+                "error": {
+                    "reason": "请写明您如何核实该公司。",
+                    "paper": "请至少选择一份文件。",
+                    "other": "请写明您需要哪份文件。",
+                    "why": "请说明原因，以便公司提交正确的文件。"
+                },
+                "saving": "保存中…",
+                "send": {
+                    "approve": "批准",
+                    "decline": "不批准",
+                    "ask": "发送"
+                }
+            },
+            "paper": {
+                "business_document": "公司登记证明",
+                "tax_document": "税务证明",
+                "proof_of_address": "地址证明",
+                "bylaws": "显示所有者的文件",
+                "bank_document": "银行证明",
+                "other": "其他"
+            },
+            "seal": {
+                "company": "公司",
+                "lists": "名单",
+                "owners": "所有者",
+                "signer": "代表人",
+                "papers": "文件"
+            },
+            "proof": {
+                "idSays": "证件内容",
+                "ownerSays": "所有者的说法",
+                "paperSays": "此文件内容",
+                "share": "持股比例",
+                "noPhotos": "本次核验没有照片。"
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} 已通过证件和人脸核验",
+                    "look": "{{name}} 的身份核验需要人工查看",
+                    "bad": "{{name}} 未通过证件和人脸核验",
+                    "none": "{{name}} 尚未完成证件和人脸核验",
+                    "another": "{{name}} 使用的证件内容不一致"
+                },
+                "text": "公司填写的内容与证件内容并排显示。",
+                "notYet": "核验完成后，照片和证件会显示在这里。",
+                "more": "证件上的其他内容",
+                "finished": "核验日期",
+                "field": {
+                    "birthplace": "出生地",
+                    "nationality": "国籍",
+                    "issued": "签发日期",
+                    "expires": "有效期至",
+                    "sex": "性别",
+                    "blood": "血型",
+                    "height": "身高"
+                },
+                "yes": "是"
+            }
+        },
+        "companyPages": {
+            "name": "企业档案",
+            "intro": {
+                "title": "页面外观",
+                "subtitle": "选择设计、背景和颜色。预览显示企业看到的页面。"
+            },
+            "design": {
+                "title": "设计",
+                "subtitle": "企业及其所有人看到的内容。",
+                "file_detail": "一次一个问题。档案逐步填好，每通过一项核验就盖一枚印章。",
+                "new": "新",
+                "looks": "以前的页面",
+                "looks_detail": "分步表单，有六种风格可选。"
+            },
+            "street": "街景",
+            "street_detail": "每盖一枚印章，窗户就亮起一些",
+            "pictureSubtitle": "JPG 或 PNG，最大 2MB。我们会稍微调暗，让文字清晰可读。",
+            "color": {
+                "title": "您的颜色",
+                "subtitle": "背景和邮件中的按钮都来自它。上面的文字始终清晰可读。"
+            },
+            "logoSubtitle": "用于邮件。页面显示您的项目名称。PNG 或 JPG，最大 512KB。",
+            "screens": {
+                "start": "开始",
+                "company": "企业",
+                "papers": "文件",
+                "owners": "所有人",
+                "done": "已批准"
+            },
+            "page": {
+                "address": "地址",
+                "country": "国家",
+                "name": "法定名称",
+                "registered": "注册日期",
+                "representedBy": "法定代表人",
+                "secured": "由 Verifik 保护",
+                "step": "第 {{step}} 步，共 {{total}} 步",
+                "taxNumber": "税号",
+                "aside": {
+                    "start": "打开您的企业档案",
+                    "startSub": "每通过一项核验，档案就更完整。",
+                    "which": "告诉我们是哪家企业",
+                    "whichSub": "其余信息由登记机构补全。",
+                    "open": "您的档案已打开",
+                    "openSub": "每项核验都会增加一枚印章。"
+                },
+                "file": {
+                    "label": "企业档案。4 枚印章中已盖 {{count}} 枚。",
+                    "for": "致 {{project}}",
+                    "record": "登记信息",
+                    "papers": "文件",
+                    "owners": "所有人"
+                },
+                "seal": {
+                    "company": "企业",
+                    "papers": "文件",
+                    "owners": "所有人",
+                    "you": "您"
+                },
+                "start": {
+                    "title": "来核验您的企业",
+                    "sub": "{{project}} 需要先完成核验，再为您开户。",
+                    "number": "企业税号",
+                    "numberSub": "其余信息由登记机构补全",
+                    "papers": "企业文件",
+                    "papersSub": "每份提供 PDF 或照片",
+                    "owners": "企业所有人",
+                    "ownersSub": "他们的邮箱或电话",
+                    "you": "您的证件和面部",
+                    "youSub": "拍一张照片，再看一下镜头",
+                    "go": "开始"
+                },
+                "found": {
+                    "title": "这是您的企业吗？",
+                    "sub": "这是官方登记机构的信息。",
+                    "yes": "是的，就是它",
+                    "wrong": "信息有误"
+                },
+                "papers": {
+                    "title": "添加公司的文件",
+                    "sub": "PDF 或照片都可以。",
+                    "sent": "已收到",
+                    "next": "添加下一份",
+                    "why": {
+                        "deed": "证明公司存在，以及谁可以代表公司签字。",
+                        "tax": "显示公司的税号。",
+                        "address": "显示公司目前的经营地址。",
+                        "bank": "证明账户以公司名义开立。",
+                        "other": "{{project}} 要求提供。"
+                    }
+                },
+                "owners": {
+                    "aside": "即将完成",
+                    "asideSub": "所有人完成验证后，股东印章就会盖上。",
+                    "again": "重新发送",
+                    "me": "现在验证我自己",
+                    "sub": "此页面会自动更新。",
+                    "title": "{{total}} 人中已有 {{count}} 人完成验证",
+                    "done": "已验证",
+                    "invited": "链接已发送",
+                    "you": "您"
+                },
+                "approved": {
+                    "aside": "档案已完成",
+                    "asideSub": "{{project}} 已接受。",
+                    "title": "{{company}} 已获批准",
+                    "sub": "批准日期：{{date}}。",
+                    "leave": "前往 {{project}}"
+                }
             }
         }
     },
@@ -15370,7 +16132,8 @@
             "directEmail": "支持直通邮箱",
             "copy": "复制",
             "copied": "已复制",
-            "openFullCenter": "打开完整支持中心"
+            "openFullCenter": "打开完整支持中心",
+            "guideCount": "{{count}} 篇指南"
         },
         "guideDetail": {
             "readMore": "阅读完整指南",
@@ -15395,6 +16158,8 @@
         }
     },
     "seasonal": {
+        "newYear": "新年快乐！",
+        "celebrate": "庆祝",
         "holidayBadge": "冬季版本 · 节日快乐",
         "snowToggle": "节日雪景",
         "snowOn": "ON",
@@ -15993,6 +16758,8 @@
             "PEP": "特别居留许可 (PEP)",
             "PPT": "临时保护许可 (PPT)"
         },
+        "issueDate": "签发日期（可选）",
+        "issueDateHint": "填写后，报告还会核查警方纠正措施（RNMC）。",
         "oneSource": "1 个来源",
         "sources": "{{count}} 个来源",
         "get": "以 {{price}} 获取报告",
@@ -16005,6 +16772,21 @@
         "sampleFailed": "无法加载示例。请关闭后重试。",
         "close": "关闭",
         "missing": "请填写空白栏以获取报告。",
+        "wrong": {
+            "plate": "车牌不正确。汽车为3个字母加3个数字，摩托车为3个字母、2个数字加1个字母。",
+            "number": "证件号码不正确。请检查后重试。",
+            "dni": "DNI为8位数字。",
+            "residentCard": "外国居民证为9个字符。",
+            "date": "日期不正确。请检查后重试。"
+        },
+        "stopped": {
+            "vehicle": "未找到符合这些信息的车辆，因此没有查询其他来源，也未收费。请检查后重试。",
+            "citizen": "未找到持有该证件的人，因此没有查询其他来源，也未收费。请检查后重试。",
+            "company": "未找到该税号的企业，因此没有查询其他来源，也未收费。请检查后重试。",
+            "owner": "该证件不属于现任车主，因此没有查询其他来源，也未收费。请检查，或选择只需车牌的完整报告。",
+            "source": "官方登记机构没有响应，因此没有查询其他来源，也未收费。请几分钟后重试。",
+            "details": "官方登记机构不接受所填写的信息，因此没有查询其他来源，也未收费。请检查后重试。"
+        },
         "credits": "获取此报告还差 {{amount}} 额度。",
         "addCredits": "充值额度",
         "newPrice": "此报告的价格现为 {{amount}}。如接受，请再次点击按钮。",
@@ -16025,31 +16807,13 @@
             "stopped": "已停止",
             "failed": "失败"
         },
-        "list": {
-            "title": "批量查询：",
-            "text": "上传电子表格，为每一行获取此报告。",
-            "action": "上传名单"
-        },
-        "saved": {
-            "title": "已保存的查询：",
-            "one": "1 组可再次使用的来源。",
-            "text": "{{count}} 组可再次使用的来源。",
-            "action": "查看"
-        },
-        "design": {
-            "title": "报告样式：",
-            "ready": "{{count}} 种现成样式，可选择显示内容。",
-            "logo": "可添加您的徽标。",
-            "logoPrice": "添加徽标每份报告另收 {{price}}。",
-            "action": "查看样式"
-        },
         "about": {
             "co_citizen_basic": "民事登记处的姓名和证件",
             "co_citizen_standard": "用于招聘或租赁：警方、法院、债务和医保",
             "co_citizen_full": "用于合规：增加制裁名单、公职人员和新闻",
             "co_vehicle_basic": "RUNT 官方登记信息",
             "co_vehicle_standard": "罚款、事故、理赔和市场价值",
-            "co_vehicle_full": "标准版全部内容，另加历任车主",
+            "co_vehicle_full": "只需车牌：包含标准的全部内容，另加历任车主",
             "co_company_basic": "DIAN 登记的税号和法定名称",
             "co_company_standard": "用于新供应商：开票情况和国家债务",
             "co_company_full": "用于合规：增加三家监管机构",
@@ -16067,7 +16831,7 @@
             "judicial_disciplinary": "法院和纪律处分记录",
             "financial_risk": "国家债务人",
             "labor_social": "医疗保险",
-            "compliance_local": "监狱记录、新闻和政府合同",
+            "compliance_local": "监狱记录、公职、新闻和政府合同",
             "pep_screening": "公职人员和新闻",
             "politically_exposed": "公职",
             "global_sanctions_core": "制裁名单：OFAC、联合国、欧盟、英国、国际刑警",
@@ -16087,10 +16851,51 @@
             "inspection_capture": "年检和扣押令",
             "background": "背景和官方记录",
             "watchlists_media": "观察名单和新闻",
-            "other": "其他来源"
+            "other": "其他来源",
+            "corrective_measures": "警方纠正措施（RNMC）",
+            "disciplinary": "纪律和财务责任记录",
+            "positions_news_contracts": "公职、新闻和政府合同",
+            "news": "关于此人的新闻"
+        },
+        "ways": {
+            "title": "其他开始方式",
+            "own": "设计您自己的报告",
+            "ownText": "一个或多个国家，人员和车辆一起，并使用您自己的 PDF 设计。",
+            "scratch": "从头创建模板",
+            "scratchText": "用示例数据设计 PDF。不会查询，也不收费。",
+            "sources": "自行选择数据源",
+            "sourcesText": "一个或多个国家的全部数据源。",
+            "list": "上传列表",
+            "listText": "上传电子表格，为每一行生成此报告。",
+            "saved": "已保存的查询和批次",
+            "savedText": "再次运行一组数据源，查看结果并编辑。",
+            "savedOne": "1 组可再次运行的数据源及其结果。",
+            "savedCount": "{{count}} 组可再次运行的数据源及其结果。",
+            "designs": "PDF 模板",
+            "designsText": "查看、修改和创建报告设计。",
+            "designsReady": "{{count}} 个可直接使用。选择要显示的内容。",
+            "logo": "可添加您的徽标。",
+            "logoPrice": "添加徽标每份报告另收 {{price}}。"
+        },
+        "all": "查看全部",
+        "facts": {
+            "title": "整体如何配合",
+            "lookup": {
+                "name": "查询是一组数据源",
+                "text": "只需选择一次数据源，它们就会按顺序一起运行，并保存为配置。"
+            },
+            "template": {
+                "name": "模板就是设计",
+                "text": "决定结果在 PDF 中的样式，可加入您的品牌，适用于任何查询。"
+            },
+            "many": {
+                "name": "一条或数千条记录",
+                "text": "可查询一个人、一辆车或一家公司，也可上传包含多条记录的 CSV 或 Excel 文件。"
+            }
         }
     },
     "scanResult": {
+        "close": "关闭此扫描",
         "failed": {
             "title": "无法打开此扫描",
             "text": "它可能已被删除，或属于其他账户。",
@@ -16114,6 +16919,7 @@
             "face": "证件上的人像疑似被替换",
             "edited": "这张图片疑似被修改",
             "notReal": "这看起来不是证件原件",
+            "mrzMismatch": "正面和背面不一致",
             "barcodeMismatch": "条形码的内容不一致",
             "review": "需要人工查看",
             "expired": "该证件已过期",
@@ -16123,7 +16929,8 @@
             "uncheckable": "证件已读取",
             "almost": "是原件，但还有核验未完成",
             "passed": "该证件通过了全部 {{total}} 项核验",
-            "passedPaper": "该文件通过了全部 {{total}} 项核验"
+            "passedPaper": "该文件通过了全部 {{total}} 项核验",
+            "checkUnloaded": "无法加载检查结果"
         },
         "text": {
             "notChosen": "您选择了“{{document}}”，但照片中没有。",
@@ -16142,16 +16949,20 @@
             "face": "可能有另一张照片覆盖了原照片。",
             "edited": "文字或照片可能被电脑修改过。",
             "notReal": "请要求重新拍摄证件原件。",
+            "mrzMismatch": "背面的姓名或出生日期不同。这是两份不同的证件，或者正面被篡改过。",
             "barcodeMismatch": "正面与条形码的内容应一致。请查看下方标记的项目。",
             "review": "核验结果不足以作出决定。",
             "expired": "请要求提供有效的证件。",
             "notFound": "请将下方号码与照片对比，可能读取有误。",
             "unchecked": "尚未核验。我们会检查是否为翻拍屏幕、打印复印件、替换人像或修改过的图片。",
             "uncheckable": "由于未保存照片，无法核验是否为原件。",
+            "almostMrz": "无法读取背面的机读区，因此未与正面对比。",
             "almostBarcode": "无法读取条形码，因此未与正面对比。",
             "almostRegistry": "官方登记未返回结果。",
             "passed": "是您选择的证件，且为原件。",
-            "passedBarcode": "是证件原件，条形码与正面内容一致。"
+            "passedMrz": "是证件原件，背面与正面内容一致。",
+            "passedBarcode": "是证件原件，条形码与正面内容一致。",
+            "checkUnloaded": "请刷新页面重试。扫描的其他信息在下方。"
         },
         "action": {
             "again": "重新扫描",
@@ -16183,27 +16994,17 @@
             "shine": "避免反光",
             "shineText": "倾斜证件直到能看清全部内容"
         },
-        "looked": {
-            "title": "检查内容",
-            "found": "已发现",
-            "clear": "未发现",
-            "skipped": "未检查",
-            "screen": "屏幕",
-            "copy": "打印复印件",
-            "face": "替换的人像",
-            "edited": "修改过的图片",
-            "screenText": "照片带有屏幕的痕迹，例如像素或边框。",
-            "copyText": "照片带有纸张或油墨的痕迹，而非证件原件。",
-            "faceText": "人像与证件其他部分不协调。",
-            "editedText": "部分文字或区域与图片其他部分不一致。"
-        },
         "data": {
             "title": "证件内容",
             "titlePaper": "文件内容",
             "copy": "全部复制",
             "copied": "已复制",
             "barcode": "条形码显示：{{value}}",
-            "empty": "此扫描没有保存数据。"
+            "empty": "此扫描没有保存数据。",
+            "unread": "未读取",
+            "front": "正面",
+            "back": "背面",
+            "other": "其他读取内容"
         },
         "field": {
             "name": "姓名",
@@ -16226,12 +17027,13 @@
             "real": "原件",
             "realPaper": "原件",
             "barcode": "条形码",
+            "mrz": "正反面一致",
             "registry": "官方登记",
             "passed": "已通过",
             "open": "需要查看"
         },
         "side": {
-            "count": "{{total}} 个印章中已盖 {{done}} 个",
+            "count": "{{total}} 项检查中有 {{done}} 项通过",
             "chosen": "是您选择的证件。",
             "notThere": "数据来自证件，但镜头前没有原件。",
             "doubt": "在看到原件之前，请勿依赖这些数据。",
@@ -16239,6 +17041,7 @@
             "nothing": "未读取任何内容"
         },
         "photo": {
+            "backNotSaved": "已读取背面，但此扫描未保存背面照片。",
             "notSaved": "此扫描未保存照片。",
             "deleted": "照片已于 {{date}} 删除。",
             "noStorage": "您的账户设置为不保存照片。",
@@ -16249,20 +17052,11 @@
         },
         "row": {
             "close": "收起",
-            "data": {
-                "action": "查看数据"
-            },
             "note": {
                 "title": "读取备注"
             },
-            "checks": {
-                "title": "所有核验",
-                "text": "分数、阈值和提示。",
-                "action": "查看详情"
-            },
             "registry": {
-                "title": "官方登记",
-                "text": "来源的答复。"
+                "title": "官方登记"
             },
             "dev": {
                 "title": "开发者",
@@ -16283,7 +17077,37 @@
                 "action": "删除",
                 "photos": "仅删除照片",
                 "all": "删除整个扫描"
+            },
+            "signUp": {
+                "title": "注册",
+                "text": "这张照片来自 SmartEnroll 注册。",
+                "action": "查看注册"
             }
+        },
+        "about": {
+            "title": "关于此次扫描",
+            "chosen": "您选择的证件",
+            "seen": "照片中的证件",
+            "seenAs": "{{document}}（{{percent}}% 确定）",
+            "unknown": "无法识别的证件",
+            "notCompared": "未与您的选择比较",
+            "number": "证件号码",
+            "status": "状态",
+            "registry": "官方登记",
+            "registry_completed": "已答复",
+            "registry_failed": "没有结果",
+            "registry_skipped": "已跳过",
+            "registry_none": "未查询",
+            "photos": "照片",
+            "twoPhotos": "正面和背面",
+            "onePhoto": "一张照片",
+            "backNotSaved": "正面。已读取背面，但未保存其照片",
+            "backMissing": "只有正面，缺少背面",
+            "method": "读取方式",
+            "template": "字段",
+            "yours": "您自己的",
+            "verifik": "Verifik 的",
+            "cost": "费用"
         }
     },
     "templateCatalog": {
@@ -16408,10 +17232,7 @@
             "textOwn": "关闭不需要的内容。您团队使用此证件的扫描和注册都会使用它。",
             "name": "您的版本名称",
             "team": "仅您的团队可见",
-            "preview": "预览",
             "fields": "读取的内容",
-            "backUnused": "扫描仍要求背面，但不会读取其中任何内容。",
-            "onlyFront": "仅要求正面",
             "addField": "添加字段",
             "newField": "证件上的名称是什么？",
             "newFieldHelp": "请按印刷内容填写，以便准确找到。",
@@ -16429,11 +17250,7 @@
             "change": "更改",
             "close": "关闭",
             "pictures": {
-                "title": "图片：",
-                "verifik": "Verifik 的样本。",
-                "yours": "您自己的图片。",
-                "none": "没有样本。",
-                "askBack": "同时要求背面",
+                "heading": "照片",
                 "pick": "选择照片",
                 "help": "您的团队会看到此图片作为示例。请使用不含真实个人信息的图片。"
             },
@@ -16445,20 +17262,42 @@
                 "connect": "连接",
                 "change": "保存并更改"
             },
-            "developers": {
-                "title": "开发人员：",
-                "text": "代码和返回结果中的名称。",
-                "open": "查看"
+            "sidesTitle": "需要拍摄的面",
+            "addFront": "添加正面字段",
+            "addBack": "添加背面字段",
+            "apiName": "API 中的名称",
+            "codeHelp": "扫描和 API 通过代码查找文件。使用与 Verifik 相同的代码时，您团队的扫描会使用您的版本。",
+            "codeNeeded": "请填写代码。",
+            "codeTaken": "您的团队已有使用该代码的文件。",
+            "fieldIncomplete": "此字段需要填写两个名称。",
+            "type": {
+                "string": "文本",
+                "number": "数字",
+                "date": "日期",
+                "boolean": "是或否"
+            },
+            "read": {
+                "go": "从照片中查找字段",
+                "reading": "正在读取照片",
+                "help": "新字段会添加到现有字段中。",
+                "needs": "请先为每一面选择照片。",
+                "found": "找到 {{found}} 个字段，其中 {{added}} 个为新字段。",
+                "none": "未找到字段。请尝试更清晰的照片。",
+                "failed": "无法读取照片。请稍后重试。"
             }
-        }
+        },
+        "view": "文件的显示方式",
+        "viewList": "列表",
+        "viewCards": "卡片",
+        "sideEmpty": "此面不读取任何内容。",
+        "noPicture": "此面暂无样本",
+        "backNotAsked": "扫描此文件时不要求背面。"
     },
     "requestHistory": {
-        "title": "请求历史",
         "sub30": "您的团队过去 30 天的请求内容，以及每次答复的费用。",
         "sub": "您的团队的请求内容，以及每次答复的费用。",
         "figures": {
-            "label": "显示",
-            "all": "所有请求",
+            "all": "请求",
             "success": "已答复",
             "failed": "失败",
             "cost": "费用"
@@ -16477,9 +17316,7 @@
         },
         "from": "从",
         "to": "到",
-        "filters": "筛选",
         "filter": {
-            "status": "结果",
             "service": "服务",
             "country": "国家",
             "costCenter": "成本中心",
@@ -16488,8 +17325,6 @@
             "pending": "未保存答复",
             "clear": "清除筛选"
         },
-        "download": "下载",
-        "downloading": "正在下载",
         "day": {
             "today": "今天",
             "yesterday": "昨天"
@@ -16551,8 +17386,6 @@
         "someTime": "一段时间",
         "asked": "您的请求",
         "cameBack": "返回的内容",
-        "cost": "费用",
-        "credits": "余额",
         "gone": "答复已不再保存。",
         "detailFailed": "无法加载答复。",
         "notCharged": "未收费",
@@ -16562,15 +17395,9 @@
         "tryAgain": "重试",
         "full": "查看完整答复",
         "short": "收起",
-        "onlyFailed": "仅看此服务的失败请求",
-        "api": "API：",
+        "onlyFailed": "仅看其失败请求",
         "copy": "复制",
         "copied": "已复制",
-        "service": {
-            "title": "此服务（{{period}}）",
-            "requests": "请求",
-            "failed": "失败"
-        },
         "records": {
             "none": "无",
             "one": "1 条记录",
@@ -16580,12 +17407,6 @@
         "no": "否",
         "more": "显示更多",
         "services": "最常用的服务",
-        "failedCount": "{{count}} 个失败",
-        "x402": {
-            "title": "使用余额支付。",
-            "text": "使用钱包 (x402) 支付的请求在单独的列表中。",
-            "link": "查看"
-        },
         "loading": "正在加载请求",
         "loadFailed": "无法加载请求",
         "loadFailedText": "请检查网络连接后重试。",
@@ -16614,6 +17435,17 @@
             "city": "城市",
             "status": "状态",
             "photo": "照片"
-        }
+        },
+        "status": {
+            "success": "已答复",
+            "failed": "失败",
+            "pending": "无答复"
+        },
+        "searched": "查询内容",
+        "time": "时间",
+        "requests": "请求",
+        "range": "{{shown}} / {{total}}",
+        "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。",
+        "fullAsked": "完整请求"
     }
 }

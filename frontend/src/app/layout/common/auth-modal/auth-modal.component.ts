@@ -748,16 +748,11 @@ export class AuthModalComponent implements OnDestroy {
     this.setState('WALLET_CONNECT');
   }
 
-  /**
-   * Handle back navigation from wallet connection
-   * If user has Web2 auth, close modal instead of going back to CHOICE
-   */
+  /** Opened just for the wallet, or by someone already signed in, there is nothing behind it to go back to. */
   handleWalletBack() {
-    if (this.hasWeb2Auth()) {
-      // User already has Web2 auth, just close the modal
+    if (this.hasWeb2Auth() || this._dialogData?.startWithWallet) {
       this._dialogRef.close();
     } else {
-      // User doesn't have Web2 auth, go back to choice screen
       this.setState('CHOICE');
     }
   }

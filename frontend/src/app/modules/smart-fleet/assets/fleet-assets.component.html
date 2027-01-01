@@ -36,7 +36,7 @@
                 </div>
 
                 <!-- Right-Aligned Toolbar: Groups toggle, Import, + Add driver, + Add vehicle -->
-                <div class="flex flex-wrap items-center gap-2 py-2">
+                <div class="fleet-phone-actions flex flex-wrap items-center gap-2 py-2">
                     <button
                         type="button"
                         (click)="toggleGroupsView()"
@@ -100,6 +100,7 @@
         <div class="mx-auto flex w-full max-w-[1480px] flex-col gap-4">
             <!-- Shared Slide-Over Add/Edit Drawer -->
             <fleet-asset-drawer
+                class="max-sm:contents"
                 [open]="drawerOpen()"
                 [initialType]="drawerInitialType()"
                 [editingAsset]="drawerEditingAsset()"
@@ -114,6 +115,7 @@
 
             <!-- Dedicated Bulk Import Modal -->
             <fleet-bulk-import-dialog
+                class="max-sm:contents"
                 [open]="importModalOpen()"
                 [initialEntityType]="importModalEntityType()"
                 [countryOptions]="countryOptions()"
@@ -133,7 +135,7 @@
             >
                 <form
                     (submit)="$event.preventDefault(); applySearch()"
-                    class="flex flex-wrap items-center gap-2"
+                    class="fleet-phone-filters flex flex-wrap items-center gap-2"
                 >
                     <!-- Search Input -->
                     <div class="relative min-w-[200px] flex-1">

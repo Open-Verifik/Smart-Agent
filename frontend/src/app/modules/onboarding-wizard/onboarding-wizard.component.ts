@@ -16,7 +16,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FuseConfigService } from '@fuse/services/config';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ResolvedSchemeService } from 'app/core/appearance/resolved-scheme.service';
 import {
     APP_LANG_STORAGE_KEY,
@@ -86,7 +86,7 @@ export const isReportsVerifikHref = (href: string): boolean => {
 @Component({
     selector: 'verifik-onboarding-wizard',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, TranslocoModule],
     templateUrl: './onboarding-wizard.component.html',
     styleUrls: ['./onboarding-wizard.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -471,7 +471,11 @@ export class OnboardingWizardComponent {
 
     openSignInFromHeader(): void {
         this.langMenuOpen.set(false);
-        this._wizardService.openSignInModal(null);
+        this._wizardService.openSignIn();
+    }
+
+    openWallet(): void {
+        this._wizardService.openWallet();
     }
 
     proceedToCreateAccount(): void {
@@ -496,7 +500,7 @@ export class OnboardingWizardComponent {
 
     signInWithSavedDraft(): void {
         const payload = this._buildCurrentPayload();
-        this._wizardService.openSignInModal(payload);
+        this._wizardService.openSignIn(payload);
     }
 
     chooseGoal(id: OnboardingPrimaryGoal): void {

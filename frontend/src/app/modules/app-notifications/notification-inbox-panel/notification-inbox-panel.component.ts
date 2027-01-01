@@ -12,7 +12,6 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -30,7 +29,6 @@ import {
 } from 'app/core/notifications/notification-cta.util';
 import { SessionService } from 'app/core/services/session.service';
 import { FuseScrollbarDirective } from '@fuse/directives/scrollbar';
-import { AuthModalComponent } from 'app/layout/common/auth-modal/auth-modal.component';
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -57,7 +55,6 @@ export class NotificationInboxPanelComponent implements OnDestroy {
     private readonly _router = inject(Router);
     private readonly _quickChat = inject(QuickChatService);
     private readonly _session = inject(SessionService);
-    private readonly _dialog = inject(MatDialog);
     private readonly _sanitizer = inject(DomSanitizer);
     private readonly _unsubscribeAll = new Subject<void>();
 
@@ -97,10 +94,7 @@ export class NotificationInboxPanelComponent implements OnDestroy {
     }
 
     openSignIn(): void {
-        this._dialog.open(AuthModalComponent, {
-            panelClass: 'auth-modal-dialog',
-            width: '400px',
-        });
+        this._session.openSignIn();
     }
 
     isReadItem(item: InboxItem): boolean {

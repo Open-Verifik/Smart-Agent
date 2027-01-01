@@ -1,4 +1,28 @@
 {
+    "backgroundStyle": {
+        "stageTitle": "Fundo ao lado das etapas",
+        "stageSubtitle": "No computador fica à esquerda, e no celular fica em cima.",
+        "scene": "O desenho do estilo",
+        "scene_detail": "Feito para o estilo que você escolheu",
+        "picture": "Sua imagem",
+        "picture_detail": "Uma foto ou imagem sua",
+        "plain": "Cor lisa",
+        "plain_detail": "Só a cor do seu botão",
+        "title": "Fundo da página",
+        "subtitle": "Cada um é calculado a partir da cor do seu botão. O texto sobre ele sempre fica legível.",
+        "solid": "Liso",
+        "solid_detail": "Sua cor, sem efeitos",
+        "frost": "Vidro fosco",
+        "frost_detail": "Claro, com vidro suave",
+        "night": "Vidro noturno",
+        "night_detail": "Escuro, com vidro brilhante",
+        "crystal": "Cristal",
+        "crystal_detail": "Sua cor atrás de um vidro canelado",
+        "aurora": "Aurora",
+        "aurora_detail": "Branco, com cortinas de luz suave",
+        "silk": "Seda",
+        "silk_detail": "Faixas de cor escovadas"
+    },
     "appFooter": {
         "apiDocumentation": "Documentação da API",
         "privacyPolicy": "Políticas de privacidade",
@@ -324,6 +348,32 @@
         "updatedLabel": "Atualizada",
         "presetsSectionTitle": "Modelos prontos para usar",
         "presetsSectionDesc": "Fluxos pré-configurados que você pode visualizar e clonar com um clique."
+    },
+    "failedSources": {
+        "titleOne": "1 fonte não respondeu",
+        "title": "{{count}} fontes não responderam",
+        "body": "As informações delas faltam no relatório. Nada é consultado de novo automaticamente: tente quando quiser.",
+        "missingTitleOne": "Falta 1 fonte no relatório",
+        "missingTitle": "Faltam {{count}} fontes no relatório",
+        "missingBody": "Consultar de novo com os mesmos dados daria a mesma resposta.",
+        "reason": {
+            "noCredits": "Não consultada: créditos insuficientes",
+            "notAsked": "Não consultada: faltam informações",
+            "noRecord": "Respondeu: nenhum registro encontrado"
+        },
+        "ask": "Tentar de novo",
+        "askOne": "Tentar {{source}} de novo",
+        "askAll": "Tentar as {{count}} de novo",
+        "asking": "Consultando de novo…",
+        "cost": "Você só paga pelas fontes que responderem.",
+        "sandbox": "Modo Sandbox: nada é cobrado.",
+        "last": {
+            "done": "Tentamos de novo às {{time}}. As fontes desta lista continuam sem informação.",
+            "stillRunning": "Está demorando mais que o normal. Continua em segundo plano: volte em alguns minutos.",
+            "error": "Não foi possível consultar de novo às {{time}}. Tente outra vez."
+        },
+        "fixedTitle": "Todas as fontes responderam",
+        "fixedBody": "A informação que faltava já está no relatório."
     },
     "visitaGuide": {
         "progress": "Passo {{current}} de {{total}}",
@@ -1377,6 +1427,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "Roda em segundo plano. Você pode fechar esta aba; o lote continua.",
         "runModeSyncHint": "Esta aba chama cada endpoint. Fechá-la interrompe o lote.",
+        "runModeOnlyThisTab": "Esta consulta obtém o documento do dono a partir da placa, o que só funciona com esta aba aberta.",
         "saving": "Salvando...",
         "next": "Avançar",
         "selectEndpoints": "Selecionar endpoints",
@@ -2261,7 +2312,7 @@
         },
         "onboarding": {
             "title": "Explore e obtenha créditos",
-            "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $23.00 USD no total). As recompensas serão creditadas no saldo da sua conta.",
+            "subtitle": "Conclua estas tarefas para verificar sua integração, testar nossas APIs e obter recompensas. Ganhe $1.00 USD por cada tarefa concluída (até $23.00 USD no total). As recompensas são adicionadas ao saldo da sua conta quando comprar créditos ou um plano pago.",
             "progressBar": "Progresso da Lista: {{completed}} / {{total}} tarefas concluídas",
             "verify": "Verificar",
             "verifying": "Verificando...",
@@ -2340,14 +2391,15 @@
             "quests": {
                 "nextUp": "A seguir",
                 "activeQuest": "Missão ativa",
-                "questsRemaining": "Faltam {{count}} missões para desbloquear suas recompensas",
+                "questsRemaining": "Missões restantes: {{count}}. Cada uma rende $1.00 USD.",
                 "moreQuests": "+{{count}} missões depois destas",
                 "completedCount": "Concluídas ({{count}})",
                 "milestoneReached": "Marco de {{value}}%",
                 "allDoneTitle": "Todas as missões concluídas",
-                "allDoneBody": "Você terminou a lista inteira. Suas recompensas estão a caminho.",
+                "rewardLocked": "Vai para o seu saldo quando comprar créditos ou um plano pago",
                 "rewardPending": "Aguardando aprovação",
-                "rewardActive": "Ativo no seu saldo",
+                "rewardActive": "Adicionado ao seu saldo",
+                "rewardExpiry": "As recompensas não usadas expiram 15 dias depois de chegarem ao seu saldo",
                 "showFewer": "Mostrar menos missões",
                 "needsStorage": "Precisa do armazenamento de rostos (US$ 10 por GB ao mês), porque esta demo usa rostos salvos.",
                 "turnOnStorage": "Ativar"
@@ -3222,9 +3274,9 @@
             "reason2_title": "Registros de segurança",
             "reason2_desc": "Manter registros seguros de liveness e de documentos em nosso sistema para referência futura.",
             "reason3_title": "Acesso à produção",
-            "reason3_desc": "Desbloqueie o modo Produção para começar a fazer solicitações de verificação de API reais e ao vivo.",
+            "reason3_desc": "Remova os limites das consultas reais: sem teto por hora nem por dia.",
             "reason4_title": "Créditos e recarga",
-            "reason4_desc": "A primeira recarga ou um plano pago desbloqueia os créditos grátis, independentemente da verificação de identidade.",
+            "reason4_desc": "A primeira compra ou a verificação de identidade desbloqueia os seus créditos de boas-vindas.",
             "reason5_title": "Prevenção de fraude",
             "reason5_desc": "Garantir um ambiente seguro e evitar o uso não autorizado ou fraudulento.",
             "cta": "Verificar identidade",
@@ -3244,6 +3296,57 @@
         "errors": {
             "updateFailed": "Não foi possível atualizar o modo de ambiente. Tente novamente.",
             "verifyFailed": "Não foi possível abrir a verificação. Tente novamente ou use Adicionar créditos."
+        },
+        "access": {
+            "test": {
+                "title": "Está em modo Sandbox",
+                "text": "Os resultados são simulados e gratuitos. Passe para produção para obter resultados reais."
+            },
+            "noCredits": {
+                "title": "Adicione créditos para começar",
+                "text": "A produção usa créditos reais e o seu saldo está vazio."
+            },
+            "verifyToBuyCta": "Verificar identidade para comprar",
+            "pendingRequired": {
+                "title": "Estamos a rever a sua verificação",
+                "text": "Enviaremos um e-mail quando terminar. Até lá, os pagamentos e as consultas reais continuam suspensos."
+            },
+            "limited": {
+                "title": "Está em produção",
+                "text": "Todos os serviços estão abertos. Verifique a sua identidade para remover os limites."
+            },
+            "hourUsed": {
+                "title": "Usou as consultas desta hora",
+                "text": "Terá mais às {{time}}, ou verifique a sua identidade para continuar agora."
+            },
+            "dayUsed": {
+                "title": "Usou as consultas de hoje",
+                "text": "Terá mais às {{time}}, ou verifique a sua identidade para continuar agora."
+            },
+            "required": {
+                "title": "Verifique a sua identidade para continuar",
+                "text": "Os pagamentos e as consultas reais estão suspensos. Por segurança, precisamos de confirmar quem é o titular da conta."
+            },
+            "pending": {
+                "title": "Estamos a rever a sua verificação",
+                "text": "Enviaremos um e-mail quando terminar. Até lá, os limites mantêm-se."
+            },
+            "steps": {
+                "test": "Sandbox",
+                "testText": "Resultados simulados",
+                "live": "Produção",
+                "liveText": "{{hourLimit}} consultas por hora, {{dayLimit}} por dia",
+                "full": "Sem limites",
+                "fullText": "Após verificar a identidade"
+            },
+            "usage": "{{hourUsed}} de {{hourLimit}} nesta hora · {{dayUsed}} de {{dayLimit}} hoje",
+            "verifyCta": "Verificar identidade",
+            "goLiveCta": "Passar para produção",
+            "refused": {
+                "limit": "Já usou as suas consultas reais por agora. Verifique a sua identidade para remover os limites.",
+                "verification_required": "Verifique a sua identidade para fazer consultas reais."
+            },
+            "stepsAria": "Passos da conta"
         }
     },
     "network": {
@@ -3437,7 +3540,9 @@
             "test_success_message": "Sucesso",
             "test_failed_message": "Falha",
             "description1": "Descrição",
-            "description_required": "A descrição é obrigatória"
+            "description_required": "A descrição é obrigatória",
+            "description_optional": "Descrição (opcional)",
+            "description_too_long": "A descrição é muito longa"
         },
         "details": {
             "all": "Todos",
@@ -3782,8 +3887,8 @@
                 "sectionHelp": "Mapeie cada dependência para uma chave, ou deixe este passo só como leitura.",
                 "explainTitle": "O que acontece numa leitura",
                 "explainHelp": "O SmartCheck roda depois que o texto é extraído.",
-                "noteOptional": "Você pode terminar sem um endpoint. A leitura ainda extrai os campos.",
-                "noteMap": "Cada dependência obrigatória precisa de uma chave dos seus campos.",
+                "noteOptional": "Você pode terminar sem uma verificação. A leitura ainda lê os campos.",
+                "noteMap": "A verificação precisa de dados para buscar. Você escolhe qual campo do documento os fornece.",
                 "noteSkip": "Se um valor obrigatório faltar na leitura, o SmartCheck é ignorado e a leitura ainda conclui."
             },
             "steps": {
@@ -4122,7 +4227,12 @@
         "collectionBadgeDemo": "Demo",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "Outra",
-        "imageSearchDisabledHint": "A pesquisa por imagem só está disponível na vista SmartEnroll (Onboarding)."
+        "imageSearchDisabledHint": "A pesquisa por imagem só está disponível na vista SmartEnroll (Onboarding).",
+        "zeroFace": {
+            "title": "Modo sem armazenamento de rostos ativo (HumanID)",
+            "text": "Por padrão, modelos de rosto nunca são guardados. O SmartEnroll usa HumanID e uma comparação 1:1 que não guarda dados, sem custo de armazenamento. Precisa de busca facial 1:N ou perfis guardados? Ative quando quiser ($10/GB/mês) em Retenção de dados.",
+            "link": "Retenção de dados"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "Gestão de pessoas legada descontinuada",
@@ -4254,11 +4364,6 @@
         "totalRequests": "{{count}} pedidos",
         "noRequests": "Ainda não há pedidos de biometria"
     },
-    "designSwitch": {
-        "label": "Design desta página",
-        "today": "Atual",
-        "new": "Novo design"
-    },
     "smartEnrollProjects": {
         "title": "Projetos",
         "subtitle": "Veja os seus projetos Smart Enroll e abra os registos de inscrição.",
@@ -4314,7 +4419,8 @@
             "form": "Formulário",
             "end": "Concluiu o fluxo",
             "skipKYC": "KYC ignorado",
-            "stepNumber": "Etapa {{number}}"
+            "stepNumber": "Etapa {{number}}",
+            "adminOverride": "Decidido pela sua equipe"
         },
         "status": {
             "all": "Todos os status",
@@ -4736,6 +4842,34 @@
             "backScan": "Verso",
             "documentFace": "Retrato do documento",
             "documentLiveness": "Vivacidade do documento",
+            "mrz": {
+                "title": "Frente e verso comparados",
+                "verdict": {
+                    "confirmed": "Combinam",
+                    "mismatch": "Não combinam",
+                    "unreadable": "Verso não lido"
+                },
+                "says": {
+                    "confirmed": "As linhas de leitura automática (MRZ) do verso têm o mesmo nome e a mesma data de nascimento da frente.",
+                    "mismatch": "As linhas de leitura automática (MRZ) do verso têm outro nome ou outra data de nascimento. São dois documentos, ou a frente foi alterada.",
+                    "unreadable": "Não foi possível ler por completo as linhas de leitura automática (MRZ) do verso, então não há com o que comparar a frente. Tente uma foto mais nítida do verso."
+                },
+                "front": "Frente",
+                "back": "Verso",
+                "same": "Igual",
+                "different": "Diferente",
+                "onlyOnBack": "Também nas linhas do verso",
+                "male": "Homem",
+                "female": "Mulher",
+                "field": {
+                    "fullName": "Nome",
+                    "dateOfBirth": "Data de nascimento",
+                    "sex": "Sexo",
+                    "dateOfExpiry": "Validade",
+                    "documentNumber": "Número do documento",
+                    "nationality": "Nacionalidade"
+                }
+            },
             "barcode": {
                 "title": "Código de barras do verso",
                 "attempts": "{{count}} tentativas de leitura",
@@ -6102,6 +6236,34 @@
                 "fullKycDesc": "Captura de documento + prova de vida biométrica com emissão opcional de HumanID.",
                 "biometricOnlyTitle": "HumanID Apenas Biométrico (Sem Documento)",
                 "biometricOnlyDesc": "Fluxo biométrico HumanID com foco em privacidade sem captura de documento."
+            },
+            "cost": {
+                "title": "Custo por cadastro",
+                "titleFinal": "Tudo pronto. Este é o custo de cada cadastro",
+                "intro": "O que cada cadastro concluído usa dos seus créditos unificados no plano {{plan}}. Atualiza conforme você configura o fluxo.",
+                "perEnrollment": "por cadastro",
+                "sandbox": "$0.00 no modo Sandbox",
+                "minimum": "a partir de {{price}} se as etapas opcionais forem puladas",
+                "optional": "opcional",
+                "carrierRate": "tarifa da operadora",
+                "carrierHint": "Cobrado pela tarifa da operadora do país de destino, por isso não faz parte do total.",
+                "empty": "Ainda não há etapas cobradas. Adicione a leitura do documento ou a prova de vida para ver o custo.",
+                "zeroStorage": "O HumanID não guarda imagem nem modelo do rosto",
+                "asLowAs": "A partir de {{price}} com um plano",
+                "plans": "Planos e preços",
+                "item": {
+                    "emailOtp": "Código de verificação por e-mail",
+                    "phoneOtp": "Código de verificação por SMS / WhatsApp",
+                    "documentScan": "Leitura do documento",
+                    "documentLiveness": "Autenticidade do documento",
+                    "liveness": "Prova de vida HumanID",
+                    "faceMatch": "Comparação facial (selfie e documento)",
+                    "identityLookup": "Consulta oficial de identidade",
+                    "backgroundCheck": "Verificação de antecedentes",
+                    "humanId": "HumanID emitido",
+                    "humanIdSession": "Sessão HumanID (selfie incluída)",
+                    "humanIdActiveUser": "Usuário ativo do HumanID (mensal)"
+                }
             }
         },
         "retentionPurgedTooltip": "Imagem eliminada pela política de retenção de dados",
@@ -6235,6 +6397,7 @@
                 "faceMismatch": "Face divergente",
                 "lowLiveness": "Vida baixa",
                 "docIssue": "Alerta documento",
+                "nameMismatch": "Nomes divergentes",
                 "backgroundHit": "Alerta antecedentes",
                 "manualReview": "Revisão manual",
                 "redFlags": "{{count}} alerta(s)"
@@ -6249,7 +6412,7 @@
             "approvedHere": "Você aprovou este cadastro",
             "declinedHere": "Você recusou este cadastro",
             "sent": "Enviado {{when}}",
-            "sealsCount": "{{done}} de {{total}} selos estão no lugar.",
+            "sealsCount": "{{done}} de {{total}} verificações aprovadas",
             "faceMatches": "O rosto corresponde à foto do documento ({{score}}%).",
             "seeBackground": "Ver o que cada fonte respondeu",
             "onlyOne": "Só isto precisa de atenção. Todo o resto passou.",
@@ -6466,9 +6629,9 @@
         },
         "signIn": {
             "title_1": "Bem-vindo",
-            "title_2": "Iniciar sessão",
-            "no_account": "Ainda não tem conta?",
-            "register_here": "Registe-se aqui",
+            "title_2": "Entrar",
+            "no_account": "Ainda não tem uma conta?",
+            "register_here": "Criar uma",
             "email_label": "E-mail",
             "phone_label": "Telefone",
             "country_code": "Indicativo",
@@ -6476,9 +6639,12 @@
             "sms": "SMS",
             "whatsapp": "WhatsApp",
             "or_continue": "Ou continue com",
-            "use_biometrics": "Verificação facial",
-            "use_passkey": "Iniciar sessão com chave de acesso",
+            "use_biometrics": "Continuar com biometria facial",
+            "use_passkey": "Entrar com uma passkey",
             "no_methods": "Ative pelo menos um método de início de sessão para ver a pré-visualização.",
+            "use_human_id": "Continuar com HumanID",
+            "passkey_helper": "Use Face ID / Touch ID — sem códigos para digitar",
+            "secured_by": "Protegido pela Verifik",
             "send_magic_link": "Enviar link mágico"
         },
         "staff": {
@@ -6535,6 +6701,19 @@
             "channelsSubtitle": "Métodos de autenticação que os utilizadores podem usar para iniciar sessão.",
             "integrationsTitle": "Após o início de sessão",
             "integrationsSubtitle": "Para onde os utilizadores são redirecionados depois de um início de sessão bem-sucedido.",
+            "notInThisAccount": "Não é possível abrir este projeto a partir da conta em que você entrou. Ele pode ser de outra conta ou ter sido excluído. Troque de conta e tente novamente.",
+            "noSignInSettings": "Nada foi alterado. Este projeto ainda não tem configurações de login. Conclua primeiro a configuração.",
+            "redirectSave": {
+                "saved": "Salvo. As pessoas vão para este endereço depois de entrar.",
+                "cleared": "Salvo. Agora as pessoas ficam na página de confirmação depois de entrar.",
+                "failed": "Não foi salvo. Verifique sua conexão e tente novamente.",
+                "noSettings": "Não foi salvo. Este projeto ainda não tem configurações de login. Conclua primeiro a configuração e depois adicione o endereço."
+            },
+            "oldRedirect": {
+                "title": "Este projeto só tem um endereço antigo salvo",
+                "body": "Confirme que ele ainda é seu: as pessoas podem ir para lá depois de entrar, junto com o token de login. Use-o para confirmar ou edite para definir outro.",
+                "use": "Usar este endereço"
+            },
             "securityTitle": "Ligar base de dados",
             "securitySubtitle": "Como o Smart Access verifica a identidade do utilizador antes de conceder acesso.",
             "previewTitle": "Pré-visualização do início de sessão",
@@ -7107,7 +7286,6 @@
                 "manageWebhook": "Editar ou rotacionar segredo",
                 "connectWebhookCta": "Conectar webhook",
                 "connectedToast": "Webhook conectado ao projeto",
-                "redirectSavedToast": "URL de redirecionamento atualizada",
                 "saveRedirect": "Salvar URL",
                 "wizardSubtitle": "Cole sua URL HTTPS diretamente abaixo ou selecione um webhook existente da conta.",
                 "pickOne": "Selecione um webhook.",
@@ -7908,7 +8086,29 @@
                 "special_case": "Caso especial"
             },
             "products": {
-                "allRecords": "Todos os registros"
+                "allRecords": "Todos os registros",
+                "smartlink_session": "SmartLink criado",
+                "smartlink_face_check": "Verificação facial do SmartLink",
+                "smartlink_dispatch_email": "SmartLink enviado por e-mail",
+                "smartlink_dispatch_sms": "SmartLink enviado por SMS",
+                "smartlink_dispatch_whatsapp": "SmartLink enviado por WhatsApp",
+                "co_person_basic": "Relatório de pessoa · Básico (Colômbia)",
+                "co_person_standard": "Relatório de pessoa · Padrão (Colômbia)",
+                "co_person_full": "Relatório de pessoa · Completo (Colômbia)",
+                "co_vehicle_basic": "Relatório de veículo · Básico (Colômbia)",
+                "co_vehicle_standard": "Relatório de veículo · Padrão (Colômbia)",
+                "co_vehicle_full": "Relatório de veículo · Completo (Colômbia)",
+                "co_company_basic": "Relatório de empresa · Básico (Colômbia)",
+                "co_company_standard": "Relatório de empresa · Padrão (Colômbia)",
+                "co_company_full": "Relatório de empresa · Completo (Colômbia)",
+                "pe_person_basic": "Relatório de pessoa · Básico (Peru)",
+                "pe_person_standard": "Relatório de pessoa · Padrão (Peru)",
+                "pe_person_full": "Relatório de pessoa · Completo (Peru)",
+                "pe_vehicle_basic": "Relatório de veículo · Básico (Peru)",
+                "pe_vehicle_standard": "Relatório de veículo · Padrão (Peru)",
+                "pe_vehicle_full": "Relatório de veículo · Completo (Peru)",
+                "co_vehicle_moto_express": "Relatório expresso de moto (Colômbia)",
+                "global_person_watchlists": "Consulta de listas mundiais"
             }
         },
         "dataRetention": {
@@ -8806,8 +9006,8 @@
         "subtitle": "Gerencie seus créditos e métodos de pagamento",
         "availableCredits": "Créditos disponíveis",
         "pendingWelcome": {
-            "title": "{{amount}} créditos de boas-vindas bloqueados",
-            "body": "Compre créditos (adicione um cartão e recarregue) ou assine um plano pago para desbloqueá-los."
+            "title": "{{amount}} créditos grátis bloqueados",
+            "body": "Compre créditos ou um plano pago para desbloquear todos. Verificar a sua identidade desbloqueia apenas os créditos de boas-vindas, não as recompensas das missões. Estes créditos grátis expiram 15 dias depois de chegarem ao seu saldo."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Adicionar Cartão",
@@ -8941,7 +9141,8 @@
                 "boldUnavailable": "O checkout da Bold está indisponível agora. Tente novamente ou pague com um cartão salvo.",
                 "boldWholeAmount": "A Bold aceita apenas valores em dólares inteiros. Remova os centavos e tente novamente.",
                 "boldFxUnavailable": "Não conseguimos obter a taxa USD/COP de hoje, então o pagamento em pesos está indisponível. Você ainda pode pagar em dólares com cartão.",
-                "firstPurchaseRequiresPse": "Sua primeira compra precisa ser paga por transferência PSE. Depois de aprovada, você poderá pagar com cartão."
+                "firstPurchaseRequiresPse": "Sua primeira compra precisa ser paga por transferência PSE. Depois de aprovada, você poderá pagar com cartão.",
+                "firstPurchaseOverLimit": "A primeira compra pode ser de até $50. Escolha um valor menor ou verifique a sua identidade para comprar mais."
             },
             "kyc": {
                 "title": "KYC Necessário",
@@ -8969,7 +9170,7 @@
             "subtitle": "Use créditos no SmartCheck, SmartEnroll, solicitações de API e fluxos de verificação de identidade na plataforma Verifik."
         },
         "breadcrumbBilling": "Faturamento",
-        "validityBadge": "Válidos por 12 meses"
+        "validityBadge": "Créditos comprados válidos por 12 meses"
     },
     "paymentReturn": {
         "title": "Status do pagamento",
@@ -9142,7 +9343,8 @@
                 "documents": "Documentos de identidade",
                 "humanId": "HumanID",
                 "vehicles": "Veículos",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "Todas as consultas"
             },
             "product": "Produto",
             "noPlan": "Sem plano",
@@ -9157,7 +9359,14 @@
             "access": {
                 "body": "{{people}} pessoas entram grátis todo mês, em todos os planos.",
                 "link": "Preços acima disso"
-            }
+            },
+            "budget": "Ou quanto você quer gastar por mês",
+            "budgetPlan": "{{amount}} cobrem até {{checks}} consultas com {{plan}}.",
+            "budgetNoPlan": "{{amount}} cobrem {{checks}} consultas sem plano.",
+            "useMine": "Usar minhas {{checks}} consultas por mês",
+            "each": "{{price}} cada",
+            "payNow": "O que você paga hoje",
+            "clear": "Limpar"
         },
         "badge": "Planos de Assinatura",
         "title": "Escolha seu plano",
@@ -9299,6 +9508,24 @@
             "title": "Detalhes de faturamento obrigatórios",
             "message": "Precisamos das suas informações de faturamento para emitir faturas e enviar e-mails relacionados a pagamentos. Por favor, complete seus detalhes de faturamento antes de assinar.",
             "cta": "Ir para Detalhes de Faturamento"
+        },
+        "wallet": {
+            "badge": "Seus créditos",
+            "title": "Como funcionam seus créditos",
+            "balance": "Saldo disponível:",
+            "manage": "Gerenciar recarga automática e recargas",
+            "topUp": "Recarregar ou ativar a recarga automática",
+            "planTitle": "Créditos do seu plano",
+            "planBody": "Tudo o que você paga pelo plano volta como créditos. Eles são usados primeiro e renovados a cada período de cobrança.",
+            "extraTitle": "Créditos extras (12 meses)",
+            "extraBody": "Os créditos extras duram 12 meses e valem em SmartCheck, SmartEnroll, SmartAccess, HumanID e SmartBusiness.",
+            "autoTitle": "Recarga automática",
+            "autoBody": "Suas consultas e chamadas de API continuam quando o saldo fica baixo.",
+            "autoLink": "Configure na sua carteira",
+            "sandboxTitle": "Modo sandbox",
+            "sandboxBody": "O modo sandbox sempre custa $0.00: teste cada API, cadastro e verificação biométrica antes de gastar créditos.",
+            "on": "Ativa",
+            "off": "Inativa"
         }
     },
     "smartenroll": {
@@ -9559,7 +9786,7 @@
             "assets": "Veículos e motoristas",
             "watchRules": "Regras",
             "alerts": "Alertas",
-            "overview": "Overview",
+            "overview": "Visão geral",
             "liveDemo": "Demo ao vivo",
             "openAlertsCount": "{{count}} alertas abertos"
         },
@@ -9660,15 +9887,15 @@
             "snapshotTitle": "Prontidão de Despacho",
             "snapshotHint": "Postura de conformidade em tempo real para veículos, motoristas e bloqueios de despacho.",
             "managePlan": "Planos e preços",
-            "expandPlan": "Add slots",
+            "expandPlan": "Ampliar vagas",
             "weekTitle": "Triagem Prioritária de Riscos",
             "weekHint": "Unidades que exigem ação imediata de despacho ou renovação de cobertura.",
-            "weekDue": "Expiring within 7 days or already expired",
-            "weekExpired": "{{count}} already expired",
-            "weekNoRules": "Active vehicles with no rule",
+            "weekDue": "Vencem em até 7 dias ou já venceram",
+            "weekExpired": "{{count}} já vencidos",
+            "weekNoRules": "Veículos ativos sem regra",
             "weekCreditsOk": "OK",
-            "weekCreditsShort": "Credits missing for next month ({{credits}} estimated)",
-            "weekCreditsEnough": "Your balance covers next month ({{credits}} credits estimated)",
+            "weekCreditsShort": "Créditos que faltam para o próximo mês ({{credits}} estimados)",
+            "weekCreditsEnough": "Seu saldo cobre o próximo mês ({{credits}} créditos estimados)",
             "readinessTitle": "Índice de Prontidão de Despacho",
             "readinessSubtitle": "Proporção de veículos e motoristas ativos verificados para operar",
             "readinessScore": "{{percent}}% pronto",
@@ -9765,125 +9992,125 @@
             "notes": "Notas",
             "updated": "Veículo atualizado",
             "checkCompleted": "Consultado agora ({{count}} tipos de consulta). Relatório atualizado.",
-            "formIntro": "Identify the vehicle. At the bottom you'll see whether SOAT, the mechanical inspection, and the rest are ready to run.",
-            "nextStep": "Step 2. Choose what to watch on these vehicles: SOAT, mechanical inspection, or another alert.",
-            "nextStepAction": "Create rule",
-            "editRules": "Edit rules",
-            "generateReport": "Generate report",
-            "reportPickTemplate": "Choose the template you want to use to generate the PDF",
-            "reportTemplatesSystem": "System reports",
-            "reportTemplatesMine": "My reports",
-            "reportPreview": "Preview",
-            "reportEditTemplate": "Edit template",
-            "bulkReports": "Bulk reports",
-            "bulkPick": "Choose the template. Only vehicles that template can look up are included. You can uncheck the ones you do not want.",
-            "bulkApplies": "This template applies to:",
-            "bulkNeedPlate": "plate",
-            "bulkNeedDocument": "plate and document",
+            "formIntro": "Identifique o veículo. No final você verá se o SOAT, a inspeção técnica e o restante estão prontos para consulta.",
+            "nextStep": "Passo 2. Escolha o que monitorar nestes veículos: SOAT, inspeção técnica ou outro alerta.",
+            "nextStepAction": "Criar regra",
+            "editRules": "Editar regras",
+            "generateReport": "Gerar relatório",
+            "reportPickTemplate": "Escolha o modelo que deseja usar para gerar o PDF",
+            "reportTemplatesSystem": "Relatórios do sistema",
+            "reportTemplatesMine": "Meus relatórios",
+            "reportPreview": "Pré-visualizar",
+            "reportEditTemplate": "Editar modelo",
+            "bulkReports": "Relatórios em lote",
+            "bulkPick": "Escolha o modelo. Só entram os veículos que esse modelo consegue consultar. Você pode desmarcar os que não quiser.",
+            "bulkApplies": "Este modelo se aplica a:",
+            "bulkNeedPlate": "placa",
+            "bulkNeedDocument": "placa e documento",
             "bulkNeedVin": "VIN",
-            "bulkSelectAll": "Select compatible",
-            "bulkClear": "Clear selection",
-            "bulkSkipped": "{{count}} vehicles do not apply and stay out",
-            "bulkAlreadyReported": "{{count}} vehicles already have a report: they are not generated or charged again. View them with the PDF icon.",
-            "bulkEmpty": "No vehicle is compatible with this template.",
-            "bulkGenerate": "Generate reports",
-            "bulkPrepared": "The reports are ready. Download them from the list.",
-            "bulkStage_prepare": "Preparing the batch…",
-            "bulkStage_consult": "Looking up vehicles…",
-            "bulkStage_pdf": "Building the PDFs…",
-            "bulkStage_save": "Saving to each vehicle…",
-            "bulkProgressCount": "{{done}} of {{total}}",
-            "bulkLockedHint": "The list stays locked until it finishes.",
-            "coverage": "Coverage",
-            "coverageUnknown": "Not checked",
-            "coverageExpired": "expired",
-            "coverageDays": "{{days}} days",
-            "filterAllGroups": "All groups",
-            "filterAllIdentifiers": "Any identifier",
-            "filterAllCoverage": "Any coverage",
-            "filterCoverageExpired": "Expired",
-            "filterCoverageDue": "Expiring (30 days)",
-            "filterCoverageValid": "Valid",
-            "filterCoverageUnknown": "Not checked",
-            "filterAllStatus": "Active and paused",
-            "filterWithAlerts": "With alerts",
-            "filterClear": "Clear filters",
-            "filterEmpty": "No vehicle matches these filters.",
-            "reportTemplateEmpty": "There are no templates for this report yet.",
-            "createTemplate": "Create a template from scratch",
-            "reportWorking": "Generating the report…",
-            "reportEstimateTitle": "Report cost",
-            "reportEstimateLoading": "Calculating lookup cost…",
-            "reportEstimateConsultOnly": "Only data lookup endpoints are billed. Building and saving the PDF costs nothing extra. Each lookup credit equals 1 USD of list price.",
-            "reportEstimateCreditsLabel": "credits",
-            "reportEstimateOneVehicle": "1 vehicle · {{credits}} credits ({{usd}} USD) in lookups",
-            "reportEstimateBulk": "{{count}} vehicles · {{perVehicle}} credits each ({{perVehicleUsd}}) · {{total}} credits ({{totalUsd}} USD) total",
-            "reportEstimateAvailable": "You have {{credits}} credits available ({{usd}} USD)",
-            "reportEstimateShortfall": "You need {{credits}} more credits ({{usd}} USD) for this run",
-            "reportEstimateConfirm": "Generate report",
-            "reportEstimateBreakdownHint": "Breakdown by endpoint (total lookup cost for the batch)",
-            "reportProgressTitle": "Generating report",
-            "reportProgressBulkTitle": "{{count}} vehicles",
-            "reportProgressLoadTemplate": "Loading the report template…",
-            "reportProgressLoadBatch": "Loading the batch configuration…",
-            "reportProgressCreateBatch": "Creating the lookup batch…",
-            "reportProgressCheckCredits": "Checking available credits…",
-            "reportProgressStartConsult": "Starting lookups…",
-            "reportProgressRunSync": "Sync mode: lookups run in this browser tab.",
-            "reportProgressRunAsync": "Async mode: the batch is processed on the server.",
-            "reportProgressSyncInTab": "This tab is calling each endpoint…",
-            "reportProgressAsyncQueue": "Queuing the batch on the server…",
-            "reportProgressAsyncRows": "Processing in the background ({{done}}/{{total}} vehicles){{detail}}…",
-            "reportProgressAsyncConsulting": "querying {{endpoint}}",
-            "reportProgressAsyncEndpoint": "Server querying {{endpoint}}…",
-            "reportProgressAsyncEndpointRow": "Server · vehicle {{vehicle}}: querying {{endpoint}}…",
-            "reportProgressConsultEndpoint": "Querying {{endpoint}}…",
-            "reportProgressConsultEndpointRow": "Vehicle {{vehicle}}: querying {{endpoint}}…",
-            "reportProgressBuildReport": "Building the report from the retrieved data…",
-            "reportProgressSaveFleet": "Saving the report to Smart Fleet…",
-            "reportProgressSaveVehicle": "Saving report to vehicle {{label}} ({{current}}/{{total}})…",
-            "reportProgressDone": "All done.",
-            "reportProgressClose": "Close",
-            "reportReady": "Report downloaded",
-            "reportPrepared": "The report is ready. Download it from the list.",
-            "reportDownload": "Download PDF",
-            "reportOpenNewTab": "Open in new tab",
-            "reportZoomIn": "Zoom in",
-            "reportZoomOut": "Zoom out",
-            "reportZoomFit": "Fit to width",
-            "reportRegenerate": "Regenerate PDF",
-            "reportResetReady": "The saved report was cleared. Pick a template to generate it again.",
-            "reportActions": "PDF report",
-            "reportView": "View report",
-            "reportPreviewFailed": "The saved report could not be opened",
-            "reportFailed": "The report could not be generated",
-            "reportNeedsBatch": "This template is not linked to a Smart Batch.",
-            "reportNeedsCredits": "There are not enough credits for this lookup.",
-            "reportNoData": "The lookup did not return data for the report.",
-            "reportStillRunning": "The lookup is still running. Check the batch later.",
-            "addToGroup": "Add to group",
-            "removeFromGroup": "Remove from group",
-            "noGroupsYet": "There are no groups yet",
-            "groupAssigned": "Vehicle added to the group",
-            "noGroup": "No group",
-            "groupFromList": "Pick a group from the list below. That group's alert applies to this vehicle.",
-            "groupEmpty": "There are no groups yet. Create one in the list below, then choose it here.",
-            "modePlateDocsHint": "Plate plus ID or another document",
-            "modePlateOnly": "Plate only",
-            "modePlateOnlyHint": "The plate number is enough",
-            "modeVinHint": "The chassis code",
+            "bulkSelectAll": "Selecionar compatíveis",
+            "bulkClear": "Limpar seleção",
+            "bulkSkipped": "{{count}} veículos não se aplicam e ficam de fora",
+            "bulkAlreadyReported": "{{count}} veículos já têm relatório: ele não é gerado nem cobrado de novo. Veja pelo ícone de PDF.",
+            "bulkEmpty": "Nenhum veículo é compatível com este modelo.",
+            "bulkGenerate": "Gerar relatórios",
+            "bulkPrepared": "Os relatórios estão prontos. Baixe-os na lista.",
+            "bulkStage_prepare": "Preparando o lote…",
+            "bulkStage_consult": "Consultando veículos…",
+            "bulkStage_pdf": "Montando os PDFs…",
+            "bulkStage_save": "Salvando em cada veículo…",
+            "bulkProgressCount": "{{done}} de {{total}}",
+            "bulkLockedHint": "A lista fica bloqueada até terminar.",
+            "coverage": "Vigência",
+            "coverageUnknown": "Sem verificação",
+            "coverageExpired": "vencido",
+            "coverageDays": "{{days}} dias",
+            "filterAllGroups": "Todos os grupos",
+            "filterAllIdentifiers": "Qualquer identificador",
+            "filterAllCoverage": "Qualquer vigência",
+            "filterCoverageExpired": "Vencido",
+            "filterCoverageDue": "Vencendo (30 dias)",
+            "filterCoverageValid": "Vigente",
+            "filterCoverageUnknown": "Sem verificação",
+            "filterAllStatus": "Ativos e pausados",
+            "filterWithAlerts": "Com alertas",
+            "filterClear": "Limpar filtros",
+            "filterEmpty": "Nenhum veículo corresponde a esses filtros.",
+            "reportTemplateEmpty": "Ainda não há modelos para este relatório.",
+            "createTemplate": "Criar um modelo do zero",
+            "reportWorking": "Gerando o relatório…",
+            "reportEstimateTitle": "Custo do relatório",
+            "reportEstimateLoading": "Calculando o custo das consultas…",
+            "reportEstimateConsultOnly": "Só são cobrados os endpoints de consulta de dados. Montar e salvar o PDF não tem custo extra. Cada crédito de consulta equivale a 1 USD do preço de tabela.",
+            "reportEstimateCreditsLabel": "créditos",
+            "reportEstimateOneVehicle": "1 veículo · {{credits}} créditos ({{usd}} USD) em consultas",
+            "reportEstimateBulk": "{{count}} veículos · {{perVehicle}} créditos cada ({{perVehicleUsd}}) · {{total}} créditos ({{totalUsd}} USD) no total",
+            "reportEstimateAvailable": "Você tem {{credits}} créditos disponíveis ({{usd}} USD)",
+            "reportEstimateShortfall": "Faltam {{credits}} créditos ({{usd}} USD) para esta execução",
+            "reportEstimateConfirm": "Gerar relatório",
+            "reportEstimateBreakdownHint": "Detalhe por endpoint (custo total das consultas do lote)",
+            "reportProgressTitle": "Gerando relatório",
+            "reportProgressBulkTitle": "{{count}} veículos",
+            "reportProgressLoadTemplate": "Carregando o modelo do relatório…",
+            "reportProgressLoadBatch": "Carregando a configuração do lote…",
+            "reportProgressCreateBatch": "Criando o lote de consultas…",
+            "reportProgressCheckCredits": "Verificando os créditos disponíveis…",
+            "reportProgressStartConsult": "Iniciando as consultas…",
+            "reportProgressRunSync": "Modo síncrono: as consultas rodam nesta aba do navegador.",
+            "reportProgressRunAsync": "Modo assíncrono: o lote é processado no servidor.",
+            "reportProgressSyncInTab": "Esta aba está chamando cada endpoint…",
+            "reportProgressAsyncQueue": "Colocando o lote na fila do servidor…",
+            "reportProgressAsyncRows": "Processando em segundo plano ({{done}}/{{total}} veículos){{detail}}…",
+            "reportProgressAsyncConsulting": "consultando {{endpoint}}",
+            "reportProgressAsyncEndpoint": "Servidor consultando {{endpoint}}…",
+            "reportProgressAsyncEndpointRow": "Servidor · veículo {{vehicle}}: consultando {{endpoint}}…",
+            "reportProgressConsultEndpoint": "Consultando {{endpoint}}…",
+            "reportProgressConsultEndpointRow": "Veículo {{vehicle}}: consultando {{endpoint}}…",
+            "reportProgressBuildReport": "Montando o relatório com os dados obtidos…",
+            "reportProgressSaveFleet": "Salvando o relatório no Smart Fleet…",
+            "reportProgressSaveVehicle": "Salvando o relatório do veículo {{label}} ({{current}}/{{total}})…",
+            "reportProgressDone": "Tudo pronto.",
+            "reportProgressClose": "Fechar",
+            "reportReady": "Relatório baixado",
+            "reportPrepared": "O relatório está pronto. Baixe-o na lista.",
+            "reportDownload": "Baixar PDF",
+            "reportOpenNewTab": "Abrir em nova aba",
+            "reportZoomIn": "Aumentar zoom",
+            "reportZoomOut": "Diminuir zoom",
+            "reportZoomFit": "Ajustar à largura",
+            "reportRegenerate": "Gerar PDF novamente",
+            "reportResetReady": "O relatório salvo foi removido. Escolha um modelo para gerá-lo novamente.",
+            "reportActions": "Relatório em PDF",
+            "reportView": "Ver relatório",
+            "reportPreviewFailed": "Não foi possível abrir o relatório salvo",
+            "reportFailed": "Não foi possível gerar o relatório",
+            "reportNeedsBatch": "Este modelo não está vinculado a um Smart Batch.",
+            "reportNeedsCredits": "Não há créditos suficientes para esta consulta.",
+            "reportNoData": "A consulta não retornou dados para o relatório.",
+            "reportStillRunning": "A consulta ainda está em andamento. Confira o lote mais tarde.",
+            "addToGroup": "Adicionar a um grupo",
+            "removeFromGroup": "Remover do grupo",
+            "noGroupsYet": "Ainda não há grupos",
+            "groupAssigned": "Veículo adicionado ao grupo",
+            "noGroup": "Sem grupo",
+            "groupFromList": "Escolha um grupo na lista abaixo. O alerta desse grupo vale para este veículo.",
+            "groupEmpty": "Ainda não há grupos. Crie um na lista abaixo e depois escolha-o aqui.",
+            "modePlateDocsHint": "Placa e documento de identidade ou outro documento",
+            "modePlateOnly": "Somente placa",
+            "modePlateOnlyHint": "Basta o número da placa",
+            "modeVinHint": "O código do chassi",
             "docType": {
-                "CC": "CC · Citizenship ID",
-                "NIT": "NIT · Tax ID",
-                "CE": "CE · Foreigner ID",
-                "TI": "TI · Identity card",
-                "PA": "PA · Passport",
-                "RC": "RC · Civil registry"
+                "CC": "CC · Cédula de cidadania",
+                "NIT": "NIT · Identificação fiscal",
+                "CE": "CE · Cédula de estrangeiro",
+                "TI": "TI · Carteira de identidade de menor",
+                "PA": "PA · Passaporte",
+                "RC": "RC · Registro civil"
             },
-            "reportCredits": "{{credits}} credits used by the template's endpoints",
-            "limitReached": "You've reached your plan's vehicle limit",
+            "reportCredits": "{{credits}} créditos usados pelos endpoints do modelo",
+            "limitReached": "Você atingiu o limite de veículos do seu plano",
             "limitReachedAction": "Ver planos",
-            "viewPlans": "View plans",
+            "viewPlans": "Ver planos",
             "filterDriverDoc": "Documento do motorista",
             "finesChip": "{{count}} multas",
             "finesClearChip": "Sem multas",
@@ -9927,10 +10154,10 @@
             "inspectSubtitle": "Snapshots brutos, fingerprints, lastKnownState e featureCodes",
             "copyInspect": "Copiar JSON",
             "inspectCopied": "Payload de inspeção copiado",
-            "pdfsTitle": "Generated PDFs",
-            "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
-            "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report",
+            "pdfsTitle": "PDFs gerados",
+            "pdfsSubtitle": "Os últimos relatórios deste veículo, individuais ou em lote.",
+            "pdfsEmpty": "Ainda não há PDFs. Gere-os na lista de veículos.",
+            "pdfsNoTemplate": "Relatório",
             "assignedDrivers": "Motorista(s) atribuído(s)"
         },
         "rules": {
@@ -9958,6 +10185,7 @@
             "apiRequestParams": "Parâmetros",
             "apiRequestParamsFromAsset": "(de cada veículo)",
             "apiRequestShared": "Mesma API que {{checks}} - uma solicitação cobre ambos.",
+            "requiresApproval": "Esta consulta precisa de um plano pago e da aprovação da Verifik. Você pode salvar a regra, mas ela não dará resultados até que sua conta tenha acesso.",
             "conditionTitle": "O que monitoramos",
             "conditionWatches": "Observa",
             "conditionOkStatus": "Status OK",
@@ -10010,74 +10238,75 @@
             "updated": "Regra atualizada",
             "webhookHint": "Deve corresponder a um webhook ativo da sua conta.",
             "webhookDocs": "Docs de webhook",
-            "pickTitle": "Who is this rule for?",
-            "pickHint": "First choose who it applies to. Then add the check, how often, and how to notify.",
-            "pickAssetHint": "Just that plate or VIN",
-            "pickGroupHint": "Every vehicle in the group",
-            "pickFleetHint": "Every vehicle ({{count}})",
-            "pickLibraryCard": "Unassigned",
-            "pickLibraryCardHint": "Save it and assign it later",
-            "pickGroupEmpty": "Create a group under Vehicles",
-            "pickAssetEmpty": "Add a vehicle first",
-            "changeTarget": "Choose who",
-            "pickLibraryTitle": "Create a rule with no vehicle",
-            "pickLibraryHint": "It is saved on its own. Assign it later to a vehicle that has the data that check needs. A plate alone cannot run checks that require a document.",
-            "createUnassigned": "Create rule",
-            "scopeUnassigned": "Unassigned",
-            "assignVehicle": "Assign to a vehicle",
-            "assignVehicleHint": "Only vehicles that can run this check are listed. You can leave it unassigned.",
-            "assignNone": "Leave unassigned",
-            "assignEmpty": "No vehicle has the data this check needs. Document-and-plate checks cannot be assigned to plate-only vehicles.",
-            "assigned": "Rule assigned to the vehicle",
-            "assignFailed": "Could not assign the rule",
-            "boardLibraryTitle": "Unassigned rules",
-            "boardLibrarySubtitle": "Save them now. On each one you can pick a compatible vehicle, or leave it to assign later.",
-            "notReadyPlateOnly": "This check needs document type, document number, and plate. A plate-only vehicle cannot use it.",
-            "stepWho": "1. Who it applies to",
-            "stepWhat": "2. What to watch",
-            "stepWhen": "3. How often, and who gets told",
-            "boardTitle": "Rules for {{plate}}",
-            "boardGroupTitle": "Rules for group {{group}}",
-            "boardFleetTitle": "Rules for the whole fleet",
-            "boardGroupSubtitle": "The same alert applies to every vehicle in this group, including ones you add later.",
-            "coversTitle": "Covers {{count}} vehicles",
-            "coversEmpty": "This group has no vehicles yet. As soon as you add one, this alert applies to it too.",
-            "inheritedTitle": "Alerts from group {{group}} already apply",
-            "inheritedHint": "You do not need to repeat them on this vehicle. They come from the group rules.",
-            "boardFleetSubtitle": "These endpoints run on every vehicle.",
-            "scopeGroupNamed": "Group {{name}}",
-            "boardSubtitle": "Add the checks. On each one, set how often and how to notify.",
-            "availableTitle": "What do you want to watch?",
-            "monitoredTitle": "This is the alert",
-            "dragHint": "Tap Add. You can add more than one.",
-            "dropHint": "On each check, choose the cycle and the channel.",
-            "addCheck": "Add",
-            "allAdded": "You already added every check.",
-            "emptyMonitored": "No checks yet. Add one from the list above.",
-            "notReady": "This vehicle needs a plate plus owner document, or a VIN, for this endpoint",
-            "period": "Cycle",
-            "notifyVia": "Notify via",
-            "removeEndpoint": "Remove",
-            "saveBoard": "Save rules",
-            "test": "Test",
-            "testHint": "Saves this rule and queries one vehicle now",
-            "testOn": "Test on",
-            "testNeedVehicle": "Add a vehicle before testing this rule.",
-            "testOk": "The endpoint responded for {{plate}}.",
-            "testRecent": "Not queried again. The latest result for {{plate}} is still in effect.",
-            "testFailed": "The endpoint did not respond.",
-            "boardSaved": "Monitoring rules saved",
-            "boardFailed": "The rules could not be saved",
-            "boardLoading": "Loading endpoints",
-            "smsRecipients": "SMS numbers",
-            "smsHint": "Include the country code, separated by commas. Example: +573001112233. If empty, the account phone is used.",
-            "whatsappRecipients": "WhatsApp numbers",
-            "whatsappHint": "Include the country code, separated by commas. Example: +573001112233.",
+            "pickTitle": "Para quem é esta regra?",
+            "pickHint": "Primeiro escolha a quem ela se aplica. Depois adicione a consulta, a frequência e como avisar.",
+            "pickAssetHint": "Somente essa placa ou VIN",
+            "pickGroupHint": "Todos os veículos do grupo",
+            "pickFleetHint": "Todos os veículos ({{count}})",
+            "pickLibraryCard": "Sem atribuição",
+            "pickLibraryCardHint": "Salve e atribua depois",
+            "pickGroupEmpty": "Crie um grupo em Veículos",
+            "pickAssetEmpty": "Adicione um veículo primeiro",
+            "changeTarget": "Escolher a quem",
+            "pickLibraryTitle": "Criar uma regra sem veículo",
+            "pickLibraryHint": "Ela é salva sozinha. Atribua depois a um veículo que tenha os dados que a consulta exige. Só com a placa não é possível fazer consultas que exigem documento.",
+            "createUnassigned": "Criar regra",
+            "scopeUnassigned": "Sem atribuição",
+            "assignVehicle": "Atribuir a um veículo",
+            "assignVehicleHint": "Só aparecem veículos que podem fazer esta consulta. Você pode deixar sem atribuição.",
+            "assignNone": "Deixar sem atribuição",
+            "assignEmpty": "Nenhum veículo tem os dados que esta consulta exige. Consultas com documento e placa não podem ser atribuídas a veículos só com placa.",
+            "assigned": "Regra atribuída ao veículo",
+            "assignFailed": "Não foi possível atribuir a regra",
+            "boardLibraryTitle": "Regras sem atribuição",
+            "boardLibrarySubtitle": "Salve agora. Em cada uma você pode escolher um veículo compatível ou deixar para atribuir depois.",
+            "notReadyPlateOnly": "Esta consulta exige tipo e número de documento e placa. Um veículo só com placa não pode usá-la.",
+            "stepWho": "1. A quem se aplica",
+            "stepWhat": "2. O que monitorar",
+            "stepWhen": "3. Com que frequência e quem avisar",
+            "boardTitle": "Regras de {{plate}}",
+            "boardGroupTitle": "Regras do grupo {{group}}",
+            "boardFleetTitle": "Regras para toda a frota",
+            "boardGroupSubtitle": "O mesmo alerta vale para todos os veículos deste grupo, inclusive os que você adicionar depois.",
+            "coversTitle": "Cobre {{count}} veículos",
+            "coversEmpty": "Este grupo ainda não tem veículos. Assim que você adicionar um, este alerta também valerá para ele.",
+            "inheritedTitle": "Os alertas do grupo {{group}} já se aplicam",
+            "inheritedHint": "Não é preciso repeti-los neste veículo. Eles vêm das regras do grupo.",
+            "boardFleetSubtitle": "Estes endpoints são consultados em todos os veículos.",
+            "scopeGroupNamed": "Grupo {{name}}",
+            "boardSubtitle": "Adicione as consultas. Em cada uma, defina a frequência e como avisar.",
+            "availableTitle": "O que você quer monitorar?",
+            "monitoredTitle": "Assim fica o alerta",
+            "dragHint": "Toque em Adicionar. Você pode adicionar mais de uma.",
+            "dropHint": "Em cada consulta, escolha a frequência e o canal.",
+            "addCheck": "Adicionar",
+            "allAdded": "Você já adicionou todas as consultas.",
+            "emptyMonitored": "Ainda não há consultas. Adicione uma da lista acima.",
+            "notReady": "Para este endpoint, o veículo precisa de placa com documento do proprietário, ou de um VIN",
+            "period": "Frequência",
+            "notifyVia": "Avisar por",
+            "removeEndpoint": "Remover",
+            "saveBoard": "Salvar regras",
+            "test": "Testar",
+            "testHint": "Salva esta regra e consulta um veículo agora",
+            "testOn": "Testar em",
+            "testNeedVehicle": "Adicione um veículo antes de testar esta regra.",
+            "testOk": "O endpoint respondeu para {{plate}}.",
+            "testRecent": "Não foi consultado de novo. O último resultado de {{plate}} continua válido.",
+            "testFailed": "O endpoint não respondeu.",
+            "boardSaved": "Regras de monitoramento salvas",
+            "boardFailed": "Não foi possível salvar as regras",
+            "boardLoading": "Carregando endpoints",
+            "smsRecipients": "Números de SMS",
+            "smsHint": "Inclua o código do país, separados por vírgula. Exemplo: +573001112233. Se ficar vazio, usa-se o telefone da conta.",
+            "whatsappRecipients": "Números de WhatsApp",
+            "whatsappHint": "Inclua o código do país, separados por vírgula. Exemplo: +573001112233.",
             "blueprintsTitle": "Modelos de Política de Conformidade",
             "blueprintsSubtitle": "Aplique configurações testadas de monitoramento em toda a sua frota com um clique.",
             "blueprintsApply": "Aplicar modelo",
             "blueprintsApplied": "Política aplicada",
             "blueprintsActive": "Ativa",
+            "blueprintsCustom": "As verificações que você já monitora mantêm a sua frequência e os seus dias de aviso.",
             "blueprintsRideHailingTitle": "Transporte por Aplicativo e Passageiros",
             "blueprintsRideHailingBody": "Monitoramento semanal de SOAT, RTM e vencimento da carteira de motorista (alerta de 30 dias).",
             "blueprintsLastMileTitle": "Última Milha e Entregas Urbanas",
@@ -10115,12 +10344,12 @@
             "empty": "Nenhum alerta aqui",
             "loadFailed": "Não foi possível carregar os alertas",
             "paginationRange": "{{start}}-{{end}} de {{total}} alertas",
-            "checkFailed": "The check failed",
+            "checkFailed": "A consulta falhou",
             "delivery": {
-                "sent": "Sent",
-                "failed": "Failed",
-                "pending": "Pending",
-                "skipped": "Skipped"
+                "sent": "Enviado",
+                "failed": "Falhou",
+                "pending": "Pendente",
+                "skipped": "Ignorado"
             },
             "kpisOpenTotal": "Alertas abertos",
             "kpisCritical": "Críticos / Bloqueados",
@@ -10147,84 +10376,87 @@
             "type_license_expired": "Carteira vencida",
             "type_new_driver_fine": "Nova multa de motorista",
             "type_driver_fine_amount_changed": "Saldo de multa do motorista alterado",
+            "type_check_failed": "Falha em uma consulta de monitoramento",
+            "type_custom": "Um dado monitorado mudou",
             "filterSeverity": "Severidade",
             "emptyHint": "Os alertas aparecem aqui automaticamente quando as regras detectam documentos a vencer, novas multas ou mudanças de conformidade.",
             "emptyConfigureRules": "Configurar regras",
             "emptyAddAsset": "Adicionar veículo ou motorista"
         },
         "flow": {
-            "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
-            "step1Title": "Add the vehicles",
-            "step1Body": "One plate or a whole fleet. Use a group to watch several at once.",
-            "step2Title": "Choose what to watch",
-            "step2Body": "SOAT, mechanical inspection, or any other alert, for one vehicle, a group, or the whole fleet.",
-            "step3Title": "Review the alerts",
-            "step3Body": "Expirations and changes arrive on the schedule of each rule."
+            "caption": "Três passos: adicione veículos, escolha o que monitorar e depois revise os alertas.",
+            "step1Title": "Adicione os veículos",
+            "step1Body": "Uma placa ou uma frota inteira. Use um grupo para monitorar vários de uma vez.",
+            "step2Title": "Escolha o que monitorar",
+            "step2Body": "SOAT, inspeção técnica ou qualquer outro alerta, para um veículo, um grupo ou toda a frota.",
+            "step3Title": "Revise os alertas",
+            "step3Body": "Vencimentos e mudanças chegam na frequência de cada regra."
         },
         "groups": {
-            "title": "Groups",
-            "subtitle": "A group gathers vehicles so the same alert applies to all of them.",
-            "create": "Create group",
-            "promptTitle": "Create group",
-            "promptLabel": "Enter the group name",
-            "pickColor": "Group color",
-            "pickIcon": "Vehicle type",
-            "viewList": "List view",
-            "viewIcons": "Icon view",
+            "title": "Grupos",
+            "subtitle": "Um grupo reúne veículos para que o mesmo alerta valha para todos.",
+            "create": "Criar grupo",
+            "promptTitle": "Criar grupo",
+            "promptLabel": "Digite o nome do grupo",
+            "pickColor": "Cor do grupo",
+            "pickIcon": "Tipo de veículo",
+            "viewList": "Visualização em lista",
+            "viewIcons": "Visualização em ícones",
             "icon": {
-                "car": "Car",
-                "pickup": "Pickup",
+                "car": "Carro",
+                "pickup": "Picape",
                 "minivan": "Minivan",
                 "van": "Van",
-                "bus": "Bus",
-                "truck": "Truck",
-                "tractocamion": "Semi-truck",
-                "tractomula": "Tractor-trailer",
-                "tractor": "Tractor",
-                "motorcycle": "Motorcycle",
-                "motocarro": "Cargo trike"
+                "bus": "Ônibus",
+                "truck": "Caminhão",
+                "tractocamion": "Cavalo mecânico",
+                "tractomula": "Carreta",
+                "tractor": "Trator",
+                "motorcycle": "Moto",
+                "motocarro": "Triciclo de carga"
             },
-            "namePlaceholder": "Group name",
-            "emptyList": "There are no groups yet. Create the first one.",
-            "back": "Back to groups",
-            "membersTitle": "Vehicles in the group",
-            "addVehiclesTitle": "Add vehicles",
-            "addSeveral": "Add several at once",
-            "addSeveralHint": "Tap a type to add every vehicle checked that way. Only vehicles that are not in a group yet are included.",
-            "pickOne": "Or pick one",
-            "searchVehicles": "Search by plate, VIN, or nickname",
-            "availableCount": "{{count}} available",
-            "noSearchMatch": "No vehicle matches that search.",
-            "addByKindHint": "Add every vehicle checked the same way. Only vehicles that are not in a group yet are included.",
+            "namePlaceholder": "Nome do grupo",
+            "emptyList": "Ainda não há grupos. Crie o primeiro.",
+            "back": "Voltar aos grupos",
+            "membersTitle": "Veículos do grupo",
+            "addVehiclesTitle": "Adicionar veículos",
+            "addSeveral": "Adicionar vários de uma vez",
+            "addSeveralHint": "Toque em um tipo para adicionar todos os veículos consultados dessa forma. Só entram os que ainda não têm grupo.",
+            "pickOne": "Ou escolha um",
+            "searchVehicles": "Buscar por placa, VIN ou apelido",
+            "availableCount": "{{count}} disponíveis",
+            "noSearchMatch": "Nenhum veículo corresponde a essa busca.",
+            "addByKindHint": "Adicione todos os veículos consultados da mesma forma. Só entram os que ainda não têm grupo.",
             "addAll": {
-                "plateOnly": "Add all by plate ({{count}})",
-                "plate": "Add all by ID and document ({{count}})",
-                "vin": "Add all by VIN ({{count}})"
+                "plateOnly": "Adicionar todos por placa ({{count}})",
+                "plate": "Adicionar todos por placa e documento ({{count}})",
+                "vin": "Adicionar todos por VIN ({{count}})"
             },
             "kind": {
-                "plateOnly": "Plate only",
-                "plate": "Plate and document",
+                "plateOnly": "Somente placa",
+                "plate": "Placa e documento",
                 "vin": "VIN"
             },
-            "addVehicle": "Add",
-            "removeVehicle": "Remove",
-            "noMembers": "This group has no vehicles yet.",
-            "noUngrouped": "There are no ungrouped vehicles to add.",
-            "ungrouped": "No group",
-            "empty": "Drop vehicles here",
-            "rules": "Group rules",
-            "vehicleRules": "Rules",
-            "viewVehicles": "See every vehicle in this group",
-            "editName": "Edit name",
-            "editNameTitle": "Edit group name",
-            "editNameLabel": "Group name",
-            "save": "Save",
-            "delete": "Delete group",
-            "deleteTitle": "Delete group",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
-            "fleetRules": "Rule for the whole fleet",
-            "moveFailed": "The vehicle could not be moved",
-            "duplicate": "A group with that name already exists"
+            "addVehicle": "Adicionar",
+            "removeVehicle": "Remover",
+            "noMembers": "Este grupo ainda não tem veículos.",
+            "noUngrouped": "Não há veículos sem grupo para adicionar.",
+            "ungrouped": "Sem grupo",
+            "empty": "Arraste veículos para cá",
+            "rules": "Regras do grupo",
+            "vehicleRules": "Regras",
+            "viewVehicles": "Ver todos os veículos deste grupo",
+            "editName": "Editar nome",
+            "editNameTitle": "Editar nome do grupo",
+            "editNameLabel": "Nome do grupo",
+            "save": "Salvar",
+            "delete": "Excluir grupo",
+            "deleteTitle": "Excluir grupo",
+            "deleteConfirmation": "Excluir o grupo {{name}}? Os veículos e motoristas são mantidos, sem grupo. As regras deste grupo param e passam para as suas regras sem atribuição.",
+            "deleteRulesCount": "Regras que vão parar agora: {{count}}.",
+            "fleetRules": "Regra para toda a frota",
+            "moveFailed": "Não foi possível mover o veículo",
+            "duplicate": "Já existe um grupo com esse nome"
         },
         "sandbox": {
             "labTitle": "Laboratório de Mobilidade Sandbox",
@@ -10406,6 +10638,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "Contato",
+                "document": "Documento",
+                "selfie": "Seu rosto",
+                "done": "Pronto"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",
@@ -13047,8 +13285,8 @@
         "retryStep": "Tentar novamente",
         "retrying": "Tentando novamente...",
         "retryAllFailed": "Repetir todas as falhas ({{count}})",
-        "retryAllFailedTooltip": "Limpa os resultados de cada linha com falha, volta a colocá-las como pendentes e executa o lote de novo desde o primeiro passo apenas para essas linhas.",
-        "retryThisFailedRow": "Repetir esta linha desde o primeiro passo",
+        "retryAllFailedTooltip": "Consulta de novo só as fontes que falharam. O que já respondeu é mantido.",
+        "retryThisFailedRow": "Consultar de novo só as fontes que falharam nesta linha",
         "retryFailedBlocked": "Aguarde o fim da execução atual antes de repetir.",
         "retryAllFailedError": "Não foi possível enfileirar as repetições. Tente novamente.",
         "retryRowFailedError": "Não foi possível repetir esta linha. Tente novamente.",
@@ -13596,7 +13834,9 @@
             "required": "Obrigatório",
             "optional": "Opcional",
             "updated": "Atualizado",
-            "continueSetup": "Continuar Configuração"
+            "continueSetup": "Continuar Configuração",
+            "demo": "Demo",
+            "demoNote": "Empresas de exemplo para explorar. Aprove ou rejeite à vontade: nada aqui é real, enviado ou cobrado."
         },
         "list": {
             "badge": "SmartBusiness • KYB Corporativo",
@@ -13776,11 +14016,40 @@
             "copyInviteTitle": "Copiar link direto de verificação",
             "loadError": "Falha ao carregar o dossiê da empresa",
             "inviteResent": "Link de verificação reenviado para {{name}}",
-            "inviteSentFallback": "Link enviado para {{email}} via WhatsApp / E-mail",
+            "loadErrorBody": "Não foi possível carregar esta empresa. Verifique sua conexão e tente novamente.",
+            "retry": "Tentar novamente",
+            "notChecked": "Não verificado",
+            "notAssessed": "Risco não avaliado",
+            "registryActive": "Ativo",
+            "registryMismatch": "Os dados não coincidem",
+            "registryFailed": "Não aprovado",
+            "matchesFound": "Correspondências: {{count}}",
+            "reasonWatchlist": "Possível correspondência em uma lista de sanções",
+            "reasonRegistry": "O registro oficial não confirma os dados da empresa",
+            "reasonRegistryNotChecked": "O registro oficial não foi consultado",
+            "reasonSanctionsNotChecked": "As listas de sanções não foram consultadas",
+            "reasonChecksPassed": "Registro oficial e listas de sanções verificados",
+            "actionFailed": "Não foi possível salvar sua decisão, então nada mudou. Tente novamente.",
+            "inviteFailed": "Não foi possível enviar o link. Tente novamente em instantes.",
+            "inviteLinkUnavailable": "Ainda não há link para copiar. Reenvie o convite primeiro.",
+            "approveByHandTitle": "Aprovar esta empresa manualmente?",
+            "approveByHandBody": "A consulta ao registro ou às listas de sanções não foi feita ou não foi aprovada. Explique como você verificou a empresa. O motivo fica no histórico de análise.",
+            "approveReasonLabel": "Motivo",
+            "approveReasonRequired": "Escreva um motivo para aprovar esta empresa.",
             "inviteLinkCopied": "Link direto de verificação KYC copiado para a área de transferência",
             "approvedSuccess": "Dossiê KYB aprovado com sucesso",
             "rejectedSuccess": "Dossiê marcado como Rejeitado",
-            "resubmissionSuccess": "Solicitação de reenvio enviada para a empresa"
+            "resubmissionSuccess": "Solicitação de reenvio enviada para a empresa",
+            "noAnswer": "Consultas sem resposta: {{count}}",
+            "askAgainHint": "Só estas são repetidas, e só as que responderem são cobradas.",
+            "askAgain": "Consultar de novo",
+            "asking": "Consultando…",
+            "allAnswered": "Todas as consultas já têm resposta.",
+            "stillNoAnswer": "Algumas consultas continuam sem resposta. Tente mais tarde.",
+            "askAgainFailed": "Não foi possível consultar de novo. Tente em instantes.",
+            "papersAsked": "Pedimos à empresa por e-mail.",
+            "papersAskedNoEmail": "O pedido está no dossiê, mas o e-mail não saiu. Avise a empresa você mesmo.",
+            "papersNotAsked": "Não conseguimos pedir os documentos, então a empresa não recebeu nada. Tente de novo."
         },
         "setup": {
             "newProjectBreadcrumb": "Novo Projeto KYB",
@@ -13789,7 +14058,9 @@
             "loadError": "Erro ao carregar projeto SmartBusiness",
             "demoLoaded": "Valores de demonstração KYB carregados com sucesso",
             "savedSuccess": "Projeto SmartBusiness salvo com sucesso",
-            "savedSandbox": "Projeto SmartBusiness salvo em modo sandbox local",
+            "saveFailed": "Não foi possível salvar o projeto e nada mudou. Tente de novo.",
+            "saveNeedsDocument": "Ainda não foi salvo. Escolha pelo menos um documento para um dos países e salve de novo.",
+            "saveNameTaken": "Ainda não foi salvo. Outro projeto já tem este nome. Mude-o e salve de novo.",
             "stepXof6": "Passo {{step}} de 6",
             "steps": {
                 "basic_setup": "Configuração",
@@ -14117,6 +14388,33 @@
                             "source": "Source · Global LEI registry"
                         }
                     }
+                },
+                "live": {
+                    "title": "Verificar empresas automaticamente",
+                    "description": "Consulta os registros oficiais e as listas escolhidas abaixo e usa seus créditos. Uma empresa que passa em tudo é aprovada sem revisor.",
+                    "noRegistry": "Sem consulta ao registro por número fiscal: um revisor verifica",
+                    "total": "{{amount}} créditos",
+                    "note": "Seu plano pode mudar estes preços. Uma fonte que não responde não é cobrada. Se a empresa consultar outro número fiscal, essa consulta também é cobrada, até cinco.",
+                    "byReviewer": "Não é automática: um revisor verifica",
+                    "off": "Desativado. Um revisor verifica cada empresa.",
+                    "on": "Ativado. Um revisor só vê as empresas que não passam em tudo.",
+                    "most": "O máximo que custa uma empresa, a preço de tabela",
+                    "people": "Pessoas na empresa",
+                    "fewer": "Uma pessoa a menos",
+                    "more": "Uma pessoa a mais",
+                    "registryLine": "Registro",
+                    "companyLine": "Listas para a empresa",
+                    "peopleLine": "Listas para cada pessoa",
+                    "lists": "Listas: {{count}}",
+                    "oneRegistry": "Se você escolher vários registros, só o primeiro que responder é cobrado.",
+                    "showAll": "Mostrar as {{count}} listas",
+                    "showChosen": "Mostrar só as listas escolhidas",
+                    "for": {
+                        "company": "por empresa",
+                        "person": "por pessoa",
+                        "both": "por empresa e por pessoa"
+                    },
+                    "peopleNext": "O preço da verificação do documento e do rosto de cada pessoa está na próxima etapa."
                 }
             },
             "reps": {
@@ -14143,7 +14441,38 @@
                 "notificationChannelDesc": "Canal utilizado para enviar o link de verificação quando o representante não está presente.",
                 "whatsappDirect": "WhatsApp Direto",
                 "emailChannel": "E-mail",
-                "whatsappAndEmailRecommended": "WhatsApp e E-mail (Recomendado)"
+                "whatsappAndEmailRecommended": "WhatsApp e E-mail (Recomendado)",
+                "person": {
+                    "title": "Quanto custa cada pessoa",
+                    "text": "Cada verificação ativada usa seus créditos toda vez que alguém a faz, ao mesmo preço do SmartEnroll. Ative só as que você precisa.",
+                    "tab": "Documento e rosto",
+                    "each": "Por pessoa que passa na primeira tentativa",
+                    "perPerson": "por pessoa",
+                    "credits": "{{amount}} créditos",
+                    "people": "Pessoas na empresa",
+                    "fewer": "Uma pessoa a menos",
+                    "more": "Uma pessoa a mais",
+                    "together": "{{count}} pessoas: {{amount}} créditos",
+                    "plan": "Preços do seu plano: {{plan}}",
+                    "note": "Uma verificação é cobrada mesmo que a pessoa não passe, e de novo se ela repetir. Se não conseguimos fazê-la, não é cobrada.",
+                    "compared": "Também comparamos, sem custo, o nome e o número do documento com os que a empresa informou. Se forem diferentes, um revisor decide.",
+                    "scan": {
+                        "title": "Ler o documento",
+                        "text": "Lê o que o documento diz e verifica de que país ele é."
+                    },
+                    "fakes": {
+                        "title": "Procurar documentos falsos",
+                        "text": "Procura a foto de uma tela, uma cópia impressa, um retrato trocado ou uma imagem editada."
+                    },
+                    "face": {
+                        "title": "Verificação do rosto",
+                        "text": "Confirma que há uma pessoa real diante da câmera."
+                    },
+                    "match": {
+                        "title": "Comparar o rosto com o documento",
+                        "plus": "Mais {{amount}} para compará-lo com o documento."
+                    }
+                }
             },
             "integrations": {
                 "bannerTitle": "Passo 4: Integrações, Webhooks e Redirecionamentos",
@@ -14227,6 +14556,439 @@
                 "finishAndSubmitBtn": "Finalizar e Enviar Dossiê KYB",
                 "continueBtn": "Continuar",
                 "windowTitle": "Pré-visualização KYB"
+            }
+        },
+        "review": {
+            "back": "Todas as empresas",
+            "noName": "Empresa ainda sem nome",
+            "state": {
+                "filling": "Em preenchimento",
+                "waiting": "Aguardando sua decisão",
+                "asked": "Aguardando a empresa",
+                "approved": "Aprovada",
+                "declined": "Não aprovada"
+            },
+            "summary": {
+                "filling": "A empresa ainda não enviou o dossiê. Isto é o que há até agora.",
+                "asked": "Você pediu documentos à empresa. Ainda pode decidir sem eles.",
+                "clean": "Tudo o que verificamos está certo. Só falta sua decisão.",
+                "one": "Uma coisa precisa da sua atenção antes de decidir.",
+                "many": "{{count}} coisas precisam da sua atenção antes de decidir.",
+                "approved": "Esta empresa está aprovada. As evidências ficam aqui.",
+                "declined": "Esta empresa não foi aprovada. As evidências ficam aqui."
+            },
+            "facts": {
+                "type": "Tipo",
+                "place": "Localização"
+            },
+            "lookTitle": "Veja isto primeiro",
+            "lookedTitle": "O que precisava de atenção",
+            "passedTitle": "O que está certo",
+            "lookAt": "Ver",
+            "askAgain": "Perguntar de novo",
+            "asking": "Perguntando…",
+            "askAgainHint": "Só se pergunta de novo o que não tem resposta, e só uma resposta é cobrada.",
+            "find": {
+                "nothingAsked": {
+                    "title": "Ninguém consultou o registro nem as listas de sanções",
+                    "text": "Isto não é um resultado limpo. Verifique a empresa você mesmo antes de aprovar."
+                },
+                "registryNotAsked": {
+                    "title": "Ninguém consultou o registro oficial",
+                    "text": "Confirme que a empresa existe antes de aprovar."
+                },
+                "registryNotCovered": {
+                    "title": "Não podemos consultar o registro deste país",
+                    "text": "Confirme que a empresa existe antes de aprovar."
+                },
+                "registrySilent": {
+                    "title": "O registro oficial não respondeu",
+                    "text": "Ainda não sabemos se a empresa consta lá."
+                },
+                "registryUnknown": {
+                    "title": "O registro oficial não conhece esta empresa",
+                    "text": "O número fiscal pode ter um erro, ou a empresa pode ser nova."
+                },
+                "registryInactive": {
+                    "title": "O registro diz que esta empresa não está ativa",
+                    "text": "Foi encontrada, mas não está operando."
+                },
+                "registryName": {
+                    "title": "O registro tem outro nome",
+                    "text": "O número fiscal é de uma empresa com outro nome."
+                },
+                "listHit": {
+                    "title": "{{name}} pode estar em uma lista de sanções",
+                    "text": "Pode ser alguém com o mesmo nome. Compare os dados."
+                },
+                "listHitUnnamed": {
+                    "title": "Possível correspondência em uma lista de sanções",
+                    "text": "Pode ser alguém com o mesmo nome. Compare os dados."
+                },
+                "listsNotAsked": {
+                    "title": "Ninguém consultou as listas de sanções",
+                    "text": "Isto não é um resultado limpo. Verifique os nomes você mesmo."
+                },
+                "listsSilent": {
+                    "title": "Algumas listas de sanções não responderam",
+                    "text": "Isto não é um resultado limpo para {{names}}."
+                },
+                "saysShare": {
+                    "title": "{{name}} diz que tem {{stated}}%",
+                    "text": "A empresa informou {{share}}%."
+                },
+                "saysNotOwner": {
+                    "title": "{{name}} diz que não é proprietário da empresa",
+                    "text": "Pergunte à empresa quem é o proprietário."
+                },
+                "saysStranger": {
+                    "title": "O link de {{name}} chegou a outra pessoa",
+                    "text": "O e-mail ou telefone que a empresa deu pode estar errado."
+                },
+                "saysFraud": {
+                    "title": "{{name}} não reconhece esta empresa",
+                    "text": "Foi denunciado como possível fraude. Fale com essa pessoa antes de decidir."
+                },
+                "personFailed": {
+                    "title": "{{name}} não passou na verificação de documento e rosto",
+                    "text": "Abra a verificação para ver o que aconteceu."
+                },
+                "idAnother": {
+                    "title": "O documento usado por {{name}} diz outra coisa"
+                },
+                "personToReview": {
+                    "title": "A verificação de identidade de {{name}} precisa de uma pessoa",
+                    "text": "Compare a foto com o documento."
+                },
+                "peoplePending": {
+                    "title": "Nem todos terminaram",
+                    "text": "Falta a verificação de documento e rosto de: {{names}}."
+                },
+                "signer": {
+                    "title": "{{name}} não aparece como representante",
+                    "text": "O registro ou um documento indica outra pessoa."
+                },
+                "address": {
+                    "title": "Os endereços não coincidem"
+                },
+                "paperRejected": {
+                    "title": "{{paper}}: rejeitado",
+                    "text": "Peça outro à empresa."
+                },
+                "paperWithout": {
+                    "title": "A empresa diz que não tem: {{paper}}",
+                    "text": "Motivo: {{reason}}"
+                },
+                "paperWithoutReason": {
+                    "title": "A empresa diz que não tem: {{paper}}",
+                    "text": "Não disse por quê."
+                },
+                "noPapers": {
+                    "title": "A empresa não enviou documentos",
+                    "text": "Não há com o que comparar o que foi preenchido."
+                },
+                "paperAnother": {
+                    "title": "{{paper}}: é de outra empresa"
+                },
+                "paperUnread": {
+                    "title": "Não conseguimos ler: {{paper}}",
+                    "text": "Abra e confira se é desta empresa."
+                }
+            },
+            "compare": {
+                "title": "O que cada fonte diz",
+                "text": "As diferenças são marcadas, nunca escondidas.",
+                "fact": "Dado",
+                "registry": "O registro",
+                "paper": "Os documentos",
+                "company": "A empresa",
+                "result": "Resultado",
+                "name": "Razão social",
+                "taxNumber": "Número fiscal",
+                "address": "Endereço",
+                "founded": "Fundação",
+                "signs": "Pode assinar",
+                "nothing": "Não diz",
+                "same": "Coincide",
+                "different": "Diferente"
+            },
+            "details": {
+                "tradeName": "Nome fantasia",
+                "email": "E-mail",
+                "phone": "Telefone",
+                "website": "Site",
+                "fileId": "Número do dossiê"
+            },
+            "owners": {
+                "title": "Proprietários e signatários",
+                "owner": "Tem parte da empresa",
+                "signer": "Assina pela empresa",
+                "signs": "assina pela empresa",
+                "identity": "Documento e rosto",
+                "identityIs": {
+                    "ok": "Passou",
+                    "look": "Precisa de revisão",
+                    "bad": "Não passou",
+                    "none": "Não terminou"
+                },
+                "lists": "Listas de sanções",
+                "listsAre": {
+                    "ok": "Sem correspondências",
+                    "look": "Sem resposta",
+                    "bad": "Possível correspondência",
+                    "none": "Não consultado"
+                },
+                "failedTries": "Tentativas anteriores que não passaram: {{count}}",
+                "confirmed": "Confirmou sua parte pelo próprio link.",
+                "open": "Ver a verificação",
+                "resend": "Reenviar o link",
+                "copy": "Copiar o link",
+                "none": "A empresa ainda não adicionou ninguém.",
+                "idDiffers": "Não corresponde"
+            },
+            "papers": {
+                "title": "Documentos",
+                "open": "Abrir",
+                "read": "O que lemos nele",
+                "rejected": "Rejeitado",
+                "none": "A empresa não enviou documentos.",
+                "replaced": "Substituído por um mais novo"
+            },
+            "sources": {
+                "title": "Fontes",
+                "text": "Quando perguntamos e o que responderam.",
+                "none": "Nenhuma fonte foi consultada sobre esta empresa.",
+                "source": "Fonte",
+                "about": "Sobre",
+                "asked": "Consultado",
+                "answer": "Resposta",
+                "noDate": "Sem data",
+                "registry": "Registro oficial",
+                "registryIs": {
+                    "ok": "Confirmada",
+                    "look": "Não confirma",
+                    "none": "Sem resposta"
+                },
+                "list": {
+                    "ok": "Sem correspondências",
+                    "bad": "Possível correspondência",
+                    "none": "Sem resposta"
+                },
+                "said": "O que as listas disseram"
+            },
+            "history": {
+                "title": "Histórico",
+                "sent": "A empresa enviou o dossiê",
+                "approved": "Aprovada",
+                "declined": "Não aprovada",
+                "review": "Enviada para revisão",
+                "asked": "Documentos solicitados",
+                "newTry": "Alguém recebeu nova tentativa",
+                "answered": "Um proprietário respondeu",
+                "removed": "Alguém foi removido",
+                "checks": "As consultas automáticas terminaram",
+                "paperApproved": "Um documento foi aprovado",
+                "paperRejected": "Um documento foi rejeitado"
+            },
+            "decide": {
+                "title": {
+                    "choose": "Sua decisão",
+                    "approve": "Aprovar esta empresa?",
+                    "ask": "Do que você precisa?",
+                    "decline": "Não aprovar esta empresa?"
+                },
+                "decided": {
+                    "approved": "Já está aprovada",
+                    "declined": "Não foi aprovada"
+                },
+                "back": "Voltar à decisão",
+                "changeHint": "Se algo mudou, você pode mudar a decisão.",
+                "filling": "Você poderá pedir documentos quando a empresa enviar o dossiê.",
+                "askedFor": "A empresa ainda precisa enviar:",
+                "approve": "Aprovar",
+                "approveChecked": "O registro e as listas estão em ordem",
+                "approveByHand": "Manualmente, com seu motivo",
+                "ask": "Pedir algo",
+                "askHint": "Um documento, ou um melhor",
+                "decline": "Não aprovar",
+                "declineHint": "Só sua equipe lê o motivo",
+                "approveText": "O registro confirma e as listas não têm correspondências.",
+                "byHandText": "A consulta ao registro ou às listas não foi feita ou não passou. Diga como você verificou a empresa.",
+                "declineText": "A empresa saberá que não foi aprovada, sem o seu motivo.",
+                "reasonLabel": "Como você verificou",
+                "noteLabel": "Seu motivo (opcional)",
+                "whyLabel": "Por quê, com suas palavras",
+                "otherLabel": "Qual?",
+                "companyReads": "A empresa lê isto em um e-mail com o link do dossiê.",
+                "teamReads": "Só sua equipe lê, no histórico.",
+                "error": {
+                    "reason": "Escreva como você verificou a empresa.",
+                    "paper": "Escolha pelo menos um documento.",
+                    "other": "Escreva de qual documento você precisa.",
+                    "why": "Diga à empresa por quê, para que envie o certo."
+                },
+                "saving": "Salvando…",
+                "send": {
+                    "approve": "Aprovar",
+                    "decline": "Não aprovar",
+                    "ask": "Enviar"
+                }
+            },
+            "paper": {
+                "business_document": "Certidão de registro da empresa",
+                "tax_document": "Comprovante fiscal",
+                "proof_of_address": "Comprovante de endereço",
+                "bylaws": "Documento que mostre os proprietários",
+                "bank_document": "Comprovante bancário",
+                "other": "Outra coisa"
+            },
+            "seal": {
+                "company": "Empresa",
+                "lists": "Listas",
+                "owners": "Proprietários",
+                "signer": "Representante",
+                "papers": "Documentos"
+            },
+            "proof": {
+                "idSays": "O documento diz",
+                "ownerSays": "O proprietário diz",
+                "paperSays": "Este documento diz",
+                "share": "Participação",
+                "noPhotos": "Não há fotos desta verificação."
+            },
+            "person": {
+                "title": {
+                    "ok": "{{name}} passou na verificação de documento e rosto",
+                    "look": "A verificação de identidade de {{name}} precisa de uma pessoa",
+                    "bad": "{{name}} não passou na verificação de documento e rosto",
+                    "none": "{{name}} não terminou a verificação de documento e rosto",
+                    "another": "O documento usado por {{name}} diz outra coisa"
+                },
+                "text": "O que a empresa escreveu ao lado do que o documento diz.",
+                "notYet": "As fotos e o documento aparecem aqui quando a verificação terminar.",
+                "more": "O que mais o documento diz",
+                "finished": "Data da verificação",
+                "field": {
+                    "birthplace": "Local de nascimento",
+                    "nationality": "Nacionalidade",
+                    "issued": "Emissão",
+                    "expires": "Validade",
+                    "sex": "Sexo",
+                    "blood": "Tipo sanguíneo",
+                    "height": "Altura"
+                },
+                "yes": "Sim"
+            }
+        },
+        "companyPages": {
+            "name": "Pasta da empresa",
+            "intro": {
+                "title": "Como ficam as suas páginas",
+                "subtitle": "Escolha o design, o que fica atrás e a sua cor. A prévia mostra as páginas como a empresa as vê."
+            },
+            "design": {
+                "title": "Design",
+                "subtitle": "O que a empresa e os sócios veem.",
+                "file_detail": "Uma pergunta por vez. A pasta se completa e recebe um selo a cada verificação.",
+                "new": "Novo",
+                "looks": "Páginas anteriores",
+                "looks_detail": "O formulário em etapas, em um de seis estilos."
+            },
+            "street": "Uma rua",
+            "street_detail": "As janelas se acendem a cada selo",
+            "pictureSubtitle": "JPG ou PNG, até 2MB. Escurecemos um pouco para que o texto possa ser lido.",
+            "color": {
+                "title": "Sua cor",
+                "subtitle": "Dela saem o fundo e os botões dos e-mails. O texto sobre ela sempre pode ser lido."
+            },
+            "logoSubtitle": "Vai nos e-mails. As páginas mostram o nome do seu projeto. PNG ou JPG, até 512KB.",
+            "screens": {
+                "start": "Início",
+                "company": "Empresa",
+                "papers": "Documentos",
+                "owners": "Sócios",
+                "done": "Aprovada"
+            },
+            "page": {
+                "address": "Endereço",
+                "country": "País",
+                "name": "Razão social",
+                "registered": "Registrada em",
+                "representedBy": "Representada por",
+                "secured": "Protegido pela Verifik",
+                "step": "Etapa {{step}} de {{total}}",
+                "taxNumber": "Número fiscal",
+                "aside": {
+                    "start": "Abra a pasta da sua empresa",
+                    "startSub": "Ela se completa a cada verificação.",
+                    "which": "Diga qual é a empresa",
+                    "whichSub": "O registro preenche o resto.",
+                    "open": "Sua pasta está aberta",
+                    "openSub": "Cada verificação soma um selo."
+                },
+                "file": {
+                    "label": "A pasta da empresa. {{count}} de 4 selos no lugar.",
+                    "for": "Para {{project}}",
+                    "record": "Dados do registro",
+                    "papers": "Documentos",
+                    "owners": "Sócios"
+                },
+                "seal": {
+                    "company": "Empresa",
+                    "papers": "Papéis",
+                    "owners": "Sócios",
+                    "you": "Você"
+                },
+                "start": {
+                    "title": "Vamos verificar sua empresa",
+                    "sub": "{{project}} pede isso antes de abrir sua conta.",
+                    "number": "O número fiscal",
+                    "numberSub": "O registro preenche o resto",
+                    "papers": "Os documentos",
+                    "papersSub": "Um PDF ou uma foto de cada um",
+                    "owners": "Os sócios",
+                    "ownersSub": "O e-mail ou o telefone deles",
+                    "you": "Seu documento e seu rosto",
+                    "youSub": "Uma foto e um olhar rápido para a câmera",
+                    "go": "Começar"
+                },
+                "found": {
+                    "title": "Esta é a sua empresa?",
+                    "sub": "É isto que diz o registro oficial.",
+                    "yes": "Sim, é esta",
+                    "wrong": "Algo está errado"
+                },
+                "papers": {
+                    "title": "Adicione os documentos da empresa",
+                    "sub": "Em PDF ou em fotos, como você tiver.",
+                    "sent": "Recebido",
+                    "next": "Adicionar o próximo",
+                    "why": {
+                        "deed": "Mostra que a empresa existe e quem pode assinar por ela.",
+                        "tax": "Mostra o número fiscal da empresa.",
+                        "address": "Mostra onde a empresa funciona hoje.",
+                        "bank": "Mostra que a conta está em nome da empresa.",
+                        "other": "{{project}} pede este documento."
+                    }
+                },
+                "owners": {
+                    "aside": "Quase completo",
+                    "asideSub": "O selo dos donos chega quando todos se verificam.",
+                    "again": "Enviar de novo",
+                    "me": "Me verificar agora",
+                    "sub": "Atualiza sozinho.",
+                    "title": "{{count}} de {{total}} verificados",
+                    "done": "Verificação pronta",
+                    "invited": "Link enviado",
+                    "you": "Você"
+                },
+                "approved": {
+                    "aside": "O cadastro está completo",
+                    "asideSub": "{{project}} aceitou.",
+                    "title": "{{company}} foi aprovada",
+                    "sub": "Desde {{date}}.",
+                    "leave": "Ir para {{project}}"
+                }
             }
         }
     },
@@ -15370,7 +16132,8 @@
             "directEmail": "E-mail direto de suporte",
             "copy": "Copiar",
             "copied": "Copiado",
-            "openFullCenter": "Abrir Central de Suporte completa"
+            "openFullCenter": "Abrir Central de Suporte completa",
+            "guideCount": "{{count}} guias"
         },
         "guideDetail": {
             "readMore": "Ler guia completo",
@@ -15395,6 +16158,8 @@
         }
     },
     "seasonal": {
+        "newYear": "Feliz Ano Novo!",
+        "celebrate": "Comemorar",
         "holidayBadge": "Edição de Inverno · Boas Festas",
         "snowToggle": "Neve festiva",
         "snowOn": "ON",
@@ -15993,6 +16758,8 @@
             "PEP": "Permissão especial de permanência (PEP)",
             "PPT": "Permissão de proteção temporária (PPT)"
         },
+        "issueDate": "Data de emissão (opcional)",
+        "issueDateHint": "Com ela, o relatório também verifica as medidas corretivas da polícia (RNMC).",
         "oneSource": "1 fonte",
         "sources": "{{count}} fontes",
         "get": "Obter o relatório por {{price}}",
@@ -16005,6 +16772,21 @@
         "sampleFailed": "Não foi possível carregar o exemplo. Feche e tente de novo.",
         "close": "Fechar",
         "missing": "Preencha o campo vazio para obter o relatório.",
+        "wrong": {
+            "plate": "Essa placa não está certa. Um carro tem 3 letras e 3 números, e uma moto 3 letras, 2 números e uma letra.",
+            "number": "Esse número de documento não está certo. Verifique e tente de novo.",
+            "dni": "O DNI tem 8 dígitos.",
+            "residentCard": "O cartão de residente estrangeiro tem 9 caracteres.",
+            "date": "Essa data não está certa. Verifique e tente de novo."
+        },
+        "stopped": {
+            "vehicle": "Nenhum veículo foi encontrado com esses dados, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "citizen": "Ninguém foi encontrado com esse documento, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "company": "Nenhuma empresa foi encontrada com essa identificação fiscal, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "owner": "Esse documento não é do dono atual, por isso as outras fontes não foram consultadas nem cobradas. Verifique, ou peça o relatório Completo, que só precisa da placa.",
+            "source": "O registro oficial não está respondendo, por isso as outras fontes não foram consultadas nem cobradas. Tente de novo em alguns minutos.",
+            "details": "O registro oficial não aceita esses dados como estão escritos, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo."
+        },
         "credits": "Faltam {{amount}} em créditos para este relatório.",
         "addCredits": "Adicionar créditos",
         "newPrice": "O preço deste relatório agora é {{amount}}. Aperte o botão de novo para aceitar.",
@@ -16025,31 +16807,13 @@
             "stopped": "Interrompido",
             "failed": "Falhou"
         },
-        "list": {
-            "title": "Muitos de uma vez:",
-            "text": "envie uma planilha e receba este relatório para cada linha.",
-            "action": "Enviar uma lista"
-        },
-        "saved": {
-            "title": "Consultas salvas:",
-            "one": "1 conjunto de fontes que você pode usar de novo.",
-            "text": "{{count}} conjuntos de fontes que você pode usar de novo.",
-            "action": "Ver"
-        },
-        "design": {
-            "title": "Design do relatório:",
-            "ready": "{{count}} prontos para usar. Escolha o que ele mostra.",
-            "logo": "Você pode adicionar seu logo.",
-            "logoPrice": "Seu logo custa {{price}} a mais por relatório.",
-            "action": "Ver os designs"
-        },
         "about": {
             "co_citizen_basic": "Nome e cédula no registro civil",
             "co_citizen_standard": "Para contratar ou alugar: polícia, tribunais, dívidas e saúde",
             "co_citizen_full": "Para compliance: soma listas de sanções, cargos públicos e notícias",
             "co_vehicle_basic": "O registro oficial do RUNT",
             "co_vehicle_standard": "Multas, acidentes, sinistros e valor de mercado",
-            "co_vehicle_full": "Tudo do Padrão, mais os donos anteriores",
+            "co_vehicle_full": "Só com a placa: tudo do Padrão, mais os donos anteriores",
             "co_company_basic": "NIT e razão social na DIAN",
             "co_company_standard": "Para fornecedores novos: faturamento e dívidas com o Estado",
             "co_company_full": "Para compliance: soma três órgãos de supervisão",
@@ -16067,7 +16831,7 @@
             "judicial_disciplinary": "Processos judiciais e disciplinares",
             "financial_risk": "Devedores do Estado",
             "labor_social": "Plano de saúde público",
-            "compliance_local": "Prisão, notícias e contratos públicos",
+            "compliance_local": "Prisão, cargos públicos, notícias e contratos com o Estado",
             "pep_screening": "Cargos públicos e notícias",
             "politically_exposed": "Cargos públicos",
             "global_sanctions_core": "Listas de sanções: OFAC, ONU, UE, Reino Unido, Interpol",
@@ -16087,10 +16851,51 @@
             "inspection_capture": "Inspeção e ordens de apreensão",
             "background": "Antecedentes e registros oficiais",
             "watchlists_media": "Listas de controle e notícias",
-            "other": "Outras fontes"
+            "other": "Outras fontes",
+            "corrective_measures": "Medidas corretivas da polícia (RNMC)",
+            "disciplinary": "Antecedentes disciplinares e fiscais",
+            "positions_news_contracts": "Cargos públicos, notícias e contratos com o Estado",
+            "news": "Notícias sobre a pessoa"
+        },
+        "ways": {
+            "title": "Outras formas de começar",
+            "own": "Crie seu próprio relatório",
+            "ownText": "Um ou mais países, pessoas e veículos juntos, e o seu próprio design de PDF.",
+            "scratch": "Criar um modelo do zero",
+            "scratchText": "Desenhe o PDF com dados de exemplo. Não consulta nada e não custa nada.",
+            "sources": "Escolher as fontes",
+            "sourcesText": "Todas as fontes que temos, em um ou mais países.",
+            "list": "Enviar uma lista",
+            "listText": "Uma planilha, e este relatório para cada uma de suas linhas.",
+            "saved": "Consultas salvas e lotes",
+            "savedText": "Repita um grupo de fontes, veja seus resultados e edite-o.",
+            "savedOne": "1 grupo de fontes para repetir, com seus resultados.",
+            "savedCount": "{{count}} grupos de fontes para repetir, com seus resultados.",
+            "designs": "Modelos PDF",
+            "designsText": "Veja, altere e crie designs de relatório.",
+            "designsReady": "{{count}} prontos para usar. Escolha o que mostram.",
+            "logo": "Você pode adicionar seu logo.",
+            "logoPrice": "Seu logo custa {{price}} a mais por relatório."
+        },
+        "all": "Ver todos",
+        "facts": {
+            "title": "Como tudo funciona junto",
+            "lookup": {
+                "name": "Uma consulta é um grupo de fontes",
+                "text": "Você escolhe as fontes uma vez e elas são consultadas juntas, em ordem. Fica salva como configuração."
+            },
+            "template": {
+                "name": "Um modelo é o design",
+                "text": "Define como as respostas aparecem no PDF, com a sua marca. Serve para qualquer consulta."
+            },
+            "many": {
+                "name": "Um registro ou milhares",
+                "text": "Consulte uma pessoa, um veículo ou uma empresa, ou envie um arquivo CSV ou Excel com muitos."
+            }
         }
     },
     "scanResult": {
+        "close": "Fechar este escaneamento",
         "failed": {
             "title": "Não foi possível abrir este escaneamento",
             "text": "Ele pode ter sido apagado ou ser de outra conta.",
@@ -16114,6 +16919,7 @@
             "face": "O rosto do documento parece trocado",
             "edited": "Esta imagem parece editada",
             "notReal": "Este não parece ser o documento original",
+            "mrzMismatch": "A frente e o verso não combinam",
             "barcodeMismatch": "O código de barras diz outra coisa",
             "review": "Alguém precisa olhar este documento",
             "expired": "Este documento está vencido",
@@ -16123,7 +16929,8 @@
             "uncheckable": "O documento foi lido",
             "almost": "É o original, mas falta uma verificação",
             "passed": "Este documento passou nas {{total}} verificações",
-            "passedPaper": "Este documento passou nas {{total}} verificações"
+            "passedPaper": "Este documento passou nas {{total}} verificações",
+            "checkUnloaded": "Não foi possível carregar o resultado da verificação"
         },
         "text": {
             "notChosen": "Você escolheu “{{document}}”, e a foto não mostra esse documento.",
@@ -16142,16 +16949,20 @@
             "face": "Podem ter colocado outra foto sobre a original.",
             "edited": "O texto ou a foto podem ter sido alterados no computador.",
             "notReal": "Peça uma nova foto do documento original.",
+            "mrzMismatch": "As linhas do verso têm outro nome ou outra data de nascimento. São dois documentos, ou a frente foi alterada.",
             "barcodeMismatch": "A frente e o código de barras deveriam dizer o mesmo. Veja os dados marcados abaixo.",
             "review": "As verificações não bastaram para decidir.",
             "expired": "Peça um que ainda seja válido.",
             "notFound": "Compare o número abaixo com a foto. Ele pode ter sido lido errado.",
             "unchecked": "Isso ainda não foi verificado. Procuramos fotos de telas, cópias impressas, rostos trocados e imagens editadas.",
             "uncheckable": "Não podemos verificar se é o original, porque a foto não está salva.",
+            "almostMrz": "Não foi possível ler as linhas do verso, então elas não foram comparadas com a frente.",
             "almostBarcode": "Não foi possível ler o código de barras, então ele não foi comparado com a frente.",
             "almostRegistry": "O registro oficial não deu um resultado.",
             "passed": "É o documento que você escolheu, e é o original.",
-            "passedBarcode": "É o documento original, e o código de barras diz o mesmo que a frente."
+            "passedMrz": "É o documento original, e o verso diz o mesmo que a frente.",
+            "passedBarcode": "É o documento original, e o código de barras diz o mesmo que a frente.",
+            "checkUnloaded": "Recarregue a página para tentar de novo. O resto da digitalização está abaixo."
         },
         "action": {
             "again": "Escanear de novo",
@@ -16183,27 +16994,17 @@
             "shine": "Sem brilho",
             "shineText": "Incline até conseguir ler tudo"
         },
-        "looked": {
-            "title": "O que procuramos",
-            "found": "Encontrado",
-            "clear": "Não encontrado",
-            "skipped": "Não verificado",
-            "screen": "Uma tela",
-            "copy": "Uma cópia impressa",
-            "face": "Um rosto trocado",
-            "edited": "Uma imagem editada",
-            "screenText": "A foto tem marcas de uma tela, como os pixels ou a borda.",
-            "copyText": "A foto tem marcas de papel ou tinta, não de um documento original.",
-            "faceText": "A foto da pessoa não combina com o resto do documento.",
-            "editedText": "Algumas letras ou áreas não combinam com o resto da imagem."
-        },
         "data": {
             "title": "O que o documento diz",
             "titlePaper": "O que o documento diz",
             "copy": "Copiar tudo",
             "copied": "Copiado",
             "barcode": "O código de barras diz {{value}}",
-            "empty": "Este escaneamento não tem dados salvos."
+            "empty": "Este escaneamento não tem dados salvos.",
+            "unread": "Não foi lido",
+            "front": "Na frente",
+            "back": "No verso",
+            "other": "Também foi lido"
         },
         "field": {
             "name": "Nome",
@@ -16226,12 +17027,13 @@
             "real": "Original",
             "realPaper": "Original",
             "barcode": "Código de barras",
+            "mrz": "Frente e verso combinam",
             "registry": "Registro oficial",
             "passed": "Passou",
             "open": "Precisa de atenção"
         },
         "side": {
-            "count": "{{done}} de {{total}} selos no lugar",
+            "count": "{{done}} de {{total}} verificações aprovadas",
             "chosen": "É o documento que você escolheu.",
             "notThere": "Os dados vêm de um documento, mas o original não estava lá.",
             "doubt": "Não confie nestes dados até ver o original.",
@@ -16239,6 +17041,7 @@
             "nothing": "Nada foi lido"
         },
         "photo": {
+            "backNotSaved": "O verso foi lido, mas a foto dele não foi salva com este escaneamento.",
             "notSaved": "A foto não foi salva com este escaneamento.",
             "deleted": "A foto foi apagada em {{date}}.",
             "noStorage": "Sua conta não guarda fotos.",
@@ -16249,20 +17052,11 @@
         },
         "row": {
             "close": "Ocultar",
-            "data": {
-                "action": "Ver os dados"
-            },
             "note": {
                 "title": "O que o leitor anotou"
             },
-            "checks": {
-                "title": "Todas as verificações",
-                "text": "pontuações, limites e avisos.",
-                "action": "Ver o detalhe"
-            },
             "registry": {
-                "title": "Registro oficial",
-                "text": "o que a fonte respondeu."
+                "title": "Registro oficial"
             },
             "dev": {
                 "title": "Para desenvolvedores",
@@ -16283,7 +17077,37 @@
                 "action": "Apagar",
                 "photos": "Apagar só as fotos",
                 "all": "Apagar todo o escaneamento"
+            },
+            "signUp": {
+                "title": "Cadastro",
+                "text": "esta foto vem de um cadastro do SmartEnroll.",
+                "action": "Ver o cadastro"
             }
+        },
+        "about": {
+            "title": "Sobre esta digitalização",
+            "chosen": "Você escolheu",
+            "seen": "A foto mostra",
+            "seenAs": "{{document}} ({{percent}}% de certeza)",
+            "unknown": "Um documento que não reconhecemos",
+            "notCompared": "Não foi comparado com a sua escolha",
+            "number": "Número do documento",
+            "status": "Status",
+            "registry": "Registro oficial",
+            "registry_completed": "Respondeu",
+            "registry_failed": "Não deu resultado",
+            "registry_skipped": "Ignorado",
+            "registry_none": "Não consultado",
+            "photos": "Fotos",
+            "twoPhotos": "Frente e verso",
+            "onePhoto": "Uma foto",
+            "backNotSaved": "Frente. O verso foi lido, mas a foto não foi salva",
+            "backMissing": "Só a frente, falta o verso",
+            "method": "Lido com",
+            "template": "Campos",
+            "yours": "Os seus",
+            "verifik": "Os da Verifik",
+            "cost": "Custo"
         }
     },
     "templateCatalog": {
@@ -16408,10 +17232,7 @@
             "textOwn": "Desligue o que você não precisa. Os escaneamentos e cadastros da sua equipe com este documento vão usá-lo.",
             "name": "Nome da sua versão",
             "team": "Só sua equipe vê",
-            "preview": "Prévia",
             "fields": "O que é lido",
-            "backUnused": "O escaneamento ainda pede o verso, e nada dele é lido.",
-            "onlyFront": "Pedir só a frente",
             "addField": "Adicionar um campo",
             "newField": "Como aparece no documento?",
             "newFieldHelp": "Escreva como está impresso, para ser fácil de encontrar.",
@@ -16429,11 +17250,7 @@
             "change": "Mudar",
             "close": "Fechar",
             "pictures": {
-                "title": "Fotos:",
-                "verifik": "a amostra da Verifik.",
-                "yours": "as suas.",
-                "none": "não há amostra.",
-                "askBack": "Pedir também o verso",
+                "heading": "Fotos",
                 "pick": "Escolher uma foto",
                 "help": "Sua equipe vê esta foto como exemplo. Use uma sem dados de uma pessoa real."
             },
@@ -16445,20 +17262,42 @@
                 "connect": "Conectar",
                 "change": "Salvar e mudar"
             },
-            "developers": {
-                "title": "Para desenvolvedores:",
-                "text": "o código e os nomes na resposta.",
-                "open": "Ver"
+            "sidesTitle": "Quais lados são fotografados",
+            "addFront": "Adicionar um campo da frente",
+            "addBack": "Adicionar um campo do verso",
+            "apiName": "Nome na API",
+            "codeHelp": "Os escaneamentos e a API encontram o documento pelo código. Com o mesmo código da Verifik, os escaneamentos da sua equipe usam a sua versão.",
+            "codeNeeded": "Dê um código à sua versão.",
+            "codeTaken": "Sua equipe já tem um documento com esse código.",
+            "fieldIncomplete": "Este campo precisa dos dois nomes.",
+            "type": {
+                "string": "Texto",
+                "number": "Número",
+                "date": "Data",
+                "boolean": "Sim ou não"
+            },
+            "read": {
+                "go": "Encontrar os campos nas fotos",
+                "reading": "Lendo as fotos",
+                "help": "Os campos novos são somados aos que você já tem.",
+                "needs": "Escolha primeiro uma foto de cada lado.",
+                "found": "{{found}} campos encontrados, {{added}} novos.",
+                "none": "Nenhum campo encontrado. Tente uma foto mais nítida.",
+                "failed": "Não foi possível ler as fotos. Tente de novo em instantes."
             }
-        }
+        },
+        "view": "Como os documentos aparecem",
+        "viewList": "Lista",
+        "viewCards": "Cartões",
+        "sideEmpty": "Nada é lido neste lado.",
+        "noPicture": "Ainda não há exemplo deste lado",
+        "backNotAsked": "Os escaneamentos deste documento não pedem o verso."
     },
     "requestHistory": {
-        "title": "Histórico de consultas",
         "sub30": "O que sua equipe consultou nos últimos 30 dias e quanto custou cada resposta.",
         "sub": "O que sua equipe consultou e quanto custou cada resposta.",
         "figures": {
-            "label": "Mostrar",
-            "all": "Todas",
+            "all": "Consultas",
             "success": "Com resposta",
             "failed": "Com falha",
             "cost": "Custo"
@@ -16477,19 +17316,15 @@
         },
         "from": "De",
         "to": "Até",
-        "filters": "Filtros",
         "filter": {
-            "status": "Resultado",
             "service": "Serviço",
             "country": "País",
             "costCenter": "Centro de custo",
             "team": "Equipe",
-            "any": "Todos",
+            "any": "Todas",
             "pending": "Sem resposta salva",
             "clear": "Limpar filtros"
         },
-        "download": "Baixar",
-        "downloading": "Baixando",
         "day": {
             "today": "Hoje",
             "yesterday": "Ontem"
@@ -16551,8 +17386,6 @@
         "someTime": "um tempo",
         "asked": "O que você consultou",
         "cameBack": "O que voltou",
-        "cost": "Quanto custou",
-        "credits": "Créditos",
         "gone": "A resposta não está mais salva.",
         "detailFailed": "Não foi possível carregar a resposta.",
         "notCharged": "Não cobrada",
@@ -16560,17 +17393,11 @@
         "exampleText": "Um exemplo do modo Sandbox. Nenhum crédito foi usado.",
         "again": "Consultar de novo",
         "tryAgain": "Tentar de novo",
-        "full": "Ver a resposta completa",
+        "full": "Resposta completa",
         "short": "Ver menos",
-        "onlyFailed": "Só as que falharam neste serviço",
-        "api": "Para a API:",
+        "onlyFailed": "Só as falhas dele",
         "copy": "Copiar",
         "copied": "Copiado",
-        "service": {
-            "title": "Este serviço ({{period}})",
-            "requests": "Consultas",
-            "failed": "Com falha"
-        },
         "records": {
             "none": "Nenhum",
             "one": "1 registro",
@@ -16580,12 +17407,6 @@
         "no": "Não",
         "more": "Ver mais",
         "services": "Serviços mais usados",
-        "failedCount": "{{count}} com falha",
-        "x402": {
-            "title": "Pagas com créditos.",
-            "text": "As consultas pagas com uma carteira (x402) ficam em uma lista própria.",
-            "link": "Ver"
-        },
         "loading": "Buscando as consultas",
         "loadFailed": "Não foi possível carregar as consultas",
         "loadFailedText": "Verifique sua conexão e tente de novo.",
@@ -16614,6 +17435,17 @@
             "city": "Cidade",
             "status": "Situação",
             "photo": "Foto"
-        }
+        },
+        "status": {
+            "success": "Respondida",
+            "failed": "Falhou",
+            "pending": "Sem resposta"
+        },
+        "searched": "Buscado",
+        "time": "Hora",
+        "requests": "Consultas",
+        "range": "{{shown}} de {{total}}",
+        "serviceFails": "Este serviço falhou {{failed}} de {{requests}} vezes neste período.",
+        "fullAsked": "Solicitação completa"
     }
 }

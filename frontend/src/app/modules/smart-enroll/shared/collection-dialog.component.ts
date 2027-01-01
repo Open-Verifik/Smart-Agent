@@ -22,6 +22,8 @@ export const COLLECTION_DIALOG_PANEL_CLASS = 'collection-dialog-panel';
 
 export interface CollectionDialogData {
     collection?: Collection;
+    /** What the person typed in an attempt that failed, to fill a new "create" dialog with. */
+    draft?: Partial<Collection>;
     mode?: 'create' | 'edit';
 }
 
@@ -102,7 +104,7 @@ export class CollectionDialogComponent implements OnInit {
     }
 
     private _buildForm(): void {
-        const collection = this.data?.collection;
+        const collection = this.data?.collection ?? this.data?.draft;
         this.createForm = this._fb.group({
             name: [collection?.name || '', [Validators.required]],
             description: [collection?.description || ''],

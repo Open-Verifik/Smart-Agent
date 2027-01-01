@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,6 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { formatCatalogPrice } from 'app/modules/postman/postman-docs-params.util';
 import type { AppFeatureOption } from '../smart-scan.types';
+import { CheckPickerComponent } from './check-picker.component';
+import { checkName, fieldWords } from './check-picker.util';
 import { endpointDocsUrl, postmanUrlForFeature } from './endpoint-docs-url';
 import { DOCUMENT_TYPE_WIZARD } from './document-type-wizard.token';
 
@@ -15,6 +17,7 @@ import { DOCUMENT_TYPE_WIZARD } from './document-type-wizard.token';
     selector: 'document-type-wizard-smart-check',
     standalone: true,
     imports: [
+        CheckPickerComponent,
         FormsModule,
         MatButtonModule,
         MatFormFieldModule,
@@ -33,14 +36,19 @@ export class DocumentTypeWizardSmartCheckComponent {
     readonly copyKey = 'smartCheckStep';
     readonly notes = ['noteOptional', 'noteMap', 'noteSkip'];
     browsingEndpoints = false;
+    readonly words = fieldWords;
+    private readonly _top = viewChild<ElementRef<HTMLElement>>('top');
 
     get showAllEndpoints(): boolean {
         return !this.wizard.selectedFeature || this.browsingEndpoints;
     }
 
     pickFeature(featureId: string): void {
-        this.wizard.onFeatureChange(featureId);
+        // Picking the same one again keeps the values already set for it.
+        if (featureId !== this.wizard.selectedFeatureId) this.wizard.onFeatureChange(featureId);
         this.browsingEndpoints = false;
+        // The long list gives way to the chosen check, which would be left above the screen.
+        if (featureId) requestAnimationFrame(() => this._top()?.nativeElement.scrollIntoView({ block: 'start' }));
     }
 
     openEndpointList(event: Event): void {
@@ -52,6 +60,10 @@ export class DocumentTypeWizardSmartCheckComponent {
         event.stopPropagation();
         this.wizard.onFeatureChange('');
         this.browsingEndpoints = false;
+    }
+
+    nameOf(feature: AppFeatureOption): string {
+        return checkName(feature, this._transloco.getActiveLang()) || feature.name;
     }
 
     featureCost(feature: AppFeatureOption): string {

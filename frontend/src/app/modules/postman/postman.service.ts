@@ -1377,7 +1377,7 @@ export class PostmanService {
 
         const isX402 = this.paymentMethod() === 'x402';
         if (!isX402 && !this._sessionService.isTokenValid()) {
-            this._sessionService.openAuthModal();
+            this._sessionService.openSignIn();
             return;
         }
 
@@ -1490,7 +1490,7 @@ export class PostmanService {
             catchError((err) => {
                 this.isLoading.set(false);
                 if (!isX402 && err?.status === 401) {
-                    this._sessionService.openAuthModal();
+                    this._sessionService.openSignIn();
                     return of(null);
                 }
                 this.error.set(err);

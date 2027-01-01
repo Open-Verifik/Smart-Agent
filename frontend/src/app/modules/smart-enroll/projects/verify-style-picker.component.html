@@ -45,8 +45,9 @@
                 [attr.aria-checked]="selected() === style.id"
                 (click)="choose(style.id)"
             >
-                <span class="swatch" [style.background]="style.page">
-                    <span class="mini" [style.background]="style.card" [style.border]="style.id === 'f' ? '1px solid #000' : '0'">
+                <span class="swatch" [style.background]="style.card">
+                    <verify-scene class="scene" hero="welcome" aria-hidden="true" [look]="style.id"></verify-scene>
+                    <span class="mini" [style.borderLeft]="style.id === 'f' ? '2px solid #000' : '0'">
                         <span
                             class="sample-title"
                             [style.color]="style.ink"

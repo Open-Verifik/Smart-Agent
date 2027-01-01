@@ -41,6 +41,7 @@ import {
     resumeStepIndex,
 } from 'app/modules/smart-access/projects/setup/smart-access-setup-draft.util';
 import { SmartEnrollProjectsService } from '../smart-enroll-projects.service';
+import { isScreeningOn } from '../setup/screening-state.util';
 import {
     isActiveUserHumanId,
     pickPrimaryEnrollFlow,
@@ -66,6 +67,7 @@ import type {
     EnrollProjectFlow,
     FunnelBucket,
 } from '../smart-enroll-projects.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 /** Step values with a translated label; the backend can report others, which render raw. */
 const FUNNEL_STEP_LABELS = new Set([
@@ -79,6 +81,7 @@ const FUNNEL_STEP_LABELS = new Set([
     'form',
     'end',
     'skipKYC',
+    'adminOverride',
 ]);
 
 interface BrandingPreview {
@@ -89,6 +92,7 @@ interface BrandingPreview {
     buttonColor: string;
     buttonTextColor: string;
     backgroundColor: string;
+    backgroundStyle?: string;
     imageBackgroundColor: string;
 }
 
@@ -325,10 +329,11 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             const docs = docsV3 ?? {};
             attemptLimit = (docs['attemptLimit'] as number) ?? 3;
             verificationMethods = (docs['verificationMethods'] as string[]) ?? [];
-            screening = !!docs['screening'];
+            screening = isScreeningOn(docs);
             informationVerification = !!docs['informationVerification'];
             criminalHistoryVerification = !!docs['criminalHistoryVerification'];
-            criminalEndpoints = (docs['criminalHistoryVerificationEndpoints'] as string[]) ?? [];
+            // The saved list stays when the check is off, so it is shown only while the check runs.
+            criminalEndpoints = criminalHistoryVerification ? ((docs['criminalHistoryVerificationEndpoints'] as string[]) ?? []) : [];
             
             const documentTypes = (docs['documentTypes'] as Record<string, unknown>[]) ?? [];
             countries = documentTypes.map((dt) => {
@@ -471,6 +476,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             buttonColor: b.buttonColor || '#2563eb',
             buttonTextColor: b.buttonTextColor || b.buttonTxtColor || '#ffffff',
             backgroundColor: b.backgroundColor || b.bgColor || '#ffffff',
+            backgroundStyle: b.backgroundStyle,
             imageBackgroundColor: b.imageBackgroundColor || '#ffffff',
         };
     });
@@ -509,7 +515,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
             next: (p) => {
                 this.project.set(p);
                 this.loading.set(false);
-                if (!p) this.errorKey.set('smartEnrollProjects.projectNotFound');
+                if (!p) this.errorKey.set(PROJECT_NOT_IN_ACCOUNT_KEY);
             },
             error: () => {
                 this.errorKey.set('smartEnrollProjects.loadError');

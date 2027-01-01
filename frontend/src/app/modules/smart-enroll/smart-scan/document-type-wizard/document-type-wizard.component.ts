@@ -9,10 +9,12 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { samplePicture } from '../document-samples.util';
 import { SmartScanService } from '../smart-scan.service';
 import type { AppFeatureOption, DocumentType, DocumentTypeField, PromptTemplate } from '../smart-scan.types';
+import { numberFieldFor } from './check-picker.util';
 import { DocumentTypeWizardDetailsComponent } from './document-type-wizard-details.component';
 import { DocumentTypeWizardFieldsComponent } from './document-type-wizard-fields.component';
 import { DocumentTypeWizardSidesComponent } from './document-type-wizard-sides.component';
 import { DocumentTypeWizardSmartCheckComponent } from './document-type-wizard-smart-check.component';
+import { TEMPLATE_COUNTRIES } from '../template-countries';
 import { DOCUMENT_TYPE_WIZARD } from './document-type-wizard.token';
 
 @Component({
@@ -59,33 +61,7 @@ export class DocumentTypeWizardComponent implements OnInit {
         'proof_of_address',
     ];
     readonly fieldTypes = ['string', 'number', 'date', 'boolean'];
-    readonly availableCountries = [
-        'world',
-        'argentina',
-        'bolivia',
-        'brazil',
-        'canada',
-        'chile',
-        'colombia',
-        'costa_rica',
-        'dominican_republic',
-        'ecuador',
-        'el_salvador',
-        'france',
-        'germany',
-        'guatemala',
-        'honduras',
-        'mexico',
-        'panama',
-        'paraguay',
-        'peru',
-        'portugal',
-        'spain',
-        'united_kingdom',
-        'united_states',
-        'uruguay',
-        'venezuela',
-    ];
+    readonly availableCountries = TEMPLATE_COUNTRIES;
 
     get isBusinessMode(): boolean {
         return this._router.url.startsWith('/smart-business');
@@ -115,6 +91,10 @@ export class DocumentTypeWizardComponent implements OnInit {
 
     country = '';
     stepIndex = 0;
+    /** Opened from a scan only to connect a check. The other steps stay out of the way. */
+    checkOnly = false;
+    /** The code the scan had, which a copy that isn't saved yet doesn't change. */
+    private scanCode = '';
     saving = false;
     loading = false;
     openedAsEdit = false;
@@ -135,6 +115,8 @@ export class DocumentTypeWizardComponent implements OnInit {
     features: AppFeatureOption[] = [];
     featuresLoading = false;
     selectedFeatureId = '';
+    /** The check the document has on the server, so that taking it off is saved too. */
+    private savedFeatureId = '';
     fieldMap: Record<string, string> = {};
     extracting = false;
     extractionAttempted = false;
@@ -146,6 +128,8 @@ export class DocumentTypeWizardComponent implements OnInit {
             this.category = 'business_document';
             this.requiresBackSide = false;
         }
+        const query = this._route.snapshot.queryParamMap;
+        this.checkOnly = query.get('from') === 'scan' && query.get('step') === 'smartCheck';
         const id = this._route.snapshot.paramMap.get('id');
         if (id) {
             this.openedAsEdit = true;
@@ -246,6 +230,31 @@ export class DocumentTypeWizardComponent implements OnInit {
         return translated;
     }
 
+    get titleKey(): string {
+        if (this.checkOnly) return 'smartScan.checkStep.title';
+        return this.openedAsEdit ? 'smartScan.wizard.editTitle' : 'smartScan.wizard.title';
+    }
+
+    get finishKey(): string {
+        if (!this.selectedFeatureId && this.savedFeatureId) return 'smartScan.checkStep.remove';
+        if (this.valueMissing) return 'smartScan.checkStep.mapMissing';
+        if (this.checkOnly) return `smartScan.checkStep.${this.selectedFeatureId ? 'connect' : 'without'}`;
+        return this.selectedFeatureId ? 'smartScan.wizard.finish' : 'smartScan.wizard.skip';
+    }
+
+    /** The server skips a check that doesn't get everything it requires, and nobody would notice. */
+    get valueMissing(): boolean {
+        return (
+            this.checkOnly &&
+            this.featureDependencies(this.selectedFeature).some((dependency) => dependency.required && !this.fieldMap[dependency.field])
+        );
+    }
+
+    /** The name the document gives to a value, next to its key. */
+    fieldName(mapKey: string): string {
+        return this.fields.find((field) => field.mapKey.trim() === mapKey)?.name.trim() || mapKey;
+    }
+
     get identityReady(): boolean {
         return Boolean(this.name.trim() && this.code.trim());
     }
@@ -262,11 +271,11 @@ export class DocumentTypeWizardComponent implements OnInit {
             return !this.requiresBackSide || Boolean(this.backImage);
         }
         if (this.stepIndex === 2) return this.fields.some((field) => field.name.trim() && field.mapKey.trim());
-        return true;
+        return !this.valueMissing;
     }
 
     previousStep() {
-        if (this.stepIndex === 0) {
+        if (this.stepIndex === 0 || this.checkOnly) {
             this.backToScan();
             return;
         }
@@ -295,7 +304,11 @@ export class DocumentTypeWizardComponent implements OnInit {
         }
         const queryParams: Record<string, string> = {};
         if (this.country) queryParams['country'] = this.country;
-        if (this.documentTypeId && this.code.trim()) queryParams['documentType'] = this.code.trim();
+        const code = this.documentTypeId ? this.code.trim() : this.scanCode;
+        if (code) {
+            queryParams['documentType'] = code;
+            if (this.checkOnly) queryParams['step'] = 'review';
+        }
         this._router.navigate([`${this.basePath}/new`], { queryParams });
     }
 
@@ -323,6 +336,7 @@ export class DocumentTypeWizardComponent implements OnInit {
 
     private prefillFromSystem(documentType: DocumentType) {
         this.documentTypeId = '';
+        this.scanCode = documentType.code || '';
         this._scanService.getPromptTemplates(documentType._id).subscribe({
             next: (response) => {
                 const rows = Array.isArray(response.data) ? response.data : [];
@@ -346,7 +360,10 @@ export class DocumentTypeWizardComponent implements OnInit {
                     const editBase = this.isTemplatesCatalogRoute
                         ? [this.templatesBasePath, owned._id]
                         : [`${this.basePath}/document-type`, owned._id];
-                    this._router.navigate(editBase);
+                    this._router.navigate(editBase, {
+                        queryParams: this.checkOnly ? { step: 'smartCheck', from: 'scan' } : {},
+                        replaceUrl: this.checkOnly,
+                    });
                     return;
                 }
                 this.loading = false;
@@ -442,6 +459,10 @@ export class DocumentTypeWizardComponent implements OnInit {
     onFeatureChange(featureId: string) {
         this.selectedFeatureId = featureId;
         this.fieldMap = {};
+        const number = this.featureDependencies(this.selectedFeature).find((dependency) => dependency.field === 'documentNumber');
+        const numberKey =
+            number && !this.mapKeys.includes('documentNumber') ? numberFieldFor(number.description, this.fields) : '';
+        if (numberKey) this.fieldMap['documentNumber'] = numberKey;
         for (const dependency of this.featureDependencies(this.selectedFeature)) {
             const fixed = this.dependencyEnums(dependency);
             if (fixed.length === 1) {
@@ -449,7 +470,13 @@ export class DocumentTypeWizardComponent implements OnInit {
                 continue;
             }
             const match = this.mapKeys.find((key) => key === dependency.field);
-            if (match) this.fieldMap[dependency.field] = match;
+            if (match) {
+                this.fieldMap[dependency.field] = match;
+                continue;
+            }
+            // Of the kinds of document the check takes, the one this document is, or the one its number is.
+            const kind = [this.code.trim(), numberKey.toUpperCase()].find((value) => value && fixed.includes(value));
+            if (kind) this.fieldMap[dependency.field] = `literal:${kind}`;
         }
     }
 
@@ -480,17 +507,7 @@ export class DocumentTypeWizardComponent implements OnInit {
     private createDocumentType(nextIndex: number) {
         this.saving = true;
         this._scanService
-            .createDocumentType({
-                name: this.name.trim(),
-                code: this.code.trim(),
-                category: this.category,
-                country: this.country,
-                version: this.version.trim() || undefined,
-                fields: this.cleanFields(this.fields),
-                frontImage: this.frontImage,
-                backImage: this.requiresBackSide ? this.backImage : '',
-                requiresBackSide: this.requiresBackSide,
-            })
+            .createDocumentType(this.newDocumentBody())
             .subscribe({
                 next: (response) => {
                     this.documentTypeId = response.data?._id || '';
@@ -511,6 +528,20 @@ export class DocumentTypeWizardComponent implements OnInit {
             });
     }
 
+    private newDocumentBody() {
+        return {
+            name: this.name.trim(),
+            code: this.code.trim(),
+            category: this.category,
+            country: this.country,
+            version: this.version.trim() || undefined,
+            fields: this.cleanFields(this.fields),
+            frontImage: this.frontImage,
+            backImage: this.requiresBackSide ? this.backImage : '',
+            requiresBackSide: this.requiresBackSide,
+        };
+    }
+
     private loadFeatures() {
         this.featuresLoading = true;
         this._scanService.getSmartCheckFeatures(this.country).subscribe({
@@ -518,8 +549,7 @@ export class DocumentTypeWizardComponent implements OnInit {
                 const rows = Array.isArray(response.data) ? response.data : [];
                 const country = this.country.trim().toLowerCase();
                 this.features = rows
-                    .filter((feature) => !country || (feature.country || '').trim().toLowerCase() === country)
-                    .sort((left, right) => this.featureRank(left) - this.featureRank(right) || left.name.localeCompare(right.name));
+                    .filter((feature) => !country || (feature.country || '').trim().toLowerCase() === country);
                 this.applyLiteralDefaults();
                 this.featuresLoading = false;
                 this._cdr.markForCheck();
@@ -533,11 +563,32 @@ export class DocumentTypeWizardComponent implements OnInit {
     }
 
     private finish() {
-        if (!this.selectedFeatureId) {
+        if (!this.selectedFeatureId && !this.savedFeatureId) {
             this.backToScan();
             return;
         }
+        if (!this.documentTypeId) {
+            this.createWithCheck();
+            return;
+        }
+        this.saveCheck();
+    }
 
+    /** Verifik's documents are shared, so a check goes on the team's own copy. */
+    private createWithCheck() {
+        this.saving = true;
+        this._scanService.createDocumentType(this.newDocumentBody()).subscribe({
+            next: (response) => {
+                this.documentTypeId = response.data?._id || '';
+                this.defaultTemplateId = response.data?.promptTemplate?._id || '';
+                if (this.documentTypeId) this.saveCheck();
+                else this.fail({});
+            },
+            error: (err) => this.fail(err),
+        });
+    }
+
+    private saveCheck() {
         const smartCheckFieldMap = (this.selectedFeature?.dependencies || [])
             .map((dependency) => this.fieldMapRow(dependency.field))
             .filter((row) => row.mapKey || row.literal);
@@ -545,8 +596,8 @@ export class DocumentTypeWizardComponent implements OnInit {
         this.saving = true;
         this._scanService
             .updateDocumentType(this.documentTypeId, {
-                appFeature: this.selectedFeatureId,
-                smartCheckFieldMap,
+                appFeature: this.selectedFeatureId || null,
+                smartCheckFieldMap: this.selectedFeatureId ? smartCheckFieldMap : [],
             })
             .subscribe({
                 next: () => this.backToScan(),
@@ -607,6 +658,7 @@ export class DocumentTypeWizardComponent implements OnInit {
         this.requiresBackSide = template?.requiresBackSide ?? Boolean(documentType.backImage);
         this.fields = this.copyFields(documentType.fields);
         this.selectedFeatureId = this.featureId(documentType.appFeature);
+        this.savedFeatureId = this.selectedFeatureId;
         this.fieldMap = {};
         for (const row of documentType.smartCheckFieldMap || []) {
             if (!row.dependencyField) continue;
@@ -813,7 +865,7 @@ export class DocumentTypeWizardComponent implements OnInit {
     private canOpenStep(index: number): boolean {
         if (index < 0 || index >= this.steps.length) return false;
         if (this._route.snapshot.paramMap.get('id') || this.documentTypeId) return true;
-        return index === 0;
+        return index === 0 || (this.checkOnly && this.steps[index] === 'smartCheck');
     }
 
     private stepFromLocation(): string | null {
@@ -892,20 +944,5 @@ export class DocumentTypeWizardComponent implements OnInit {
             return { dependencyField: field, mapKey: '', literal: chosen.slice('literal:'.length) };
         }
         return { dependencyField: field, mapKey: chosen, literal: '' };
-    }
-
-    /**
-     * Identity checks and endpoints that already name this document code come first.
-     * Every other endpoint for the country stays in the list.
-     */
-    private featureRank(feature: AppFeatureOption): number {
-        const code = this.code.trim().toUpperCase();
-        const dependencies = this.featureDependencies(feature);
-        const enums = dependencies.flatMap((dependency) => this.dependencyEnums(dependency).map((value) => value.toUpperCase()));
-        if (code && enums.includes(code)) return 0;
-        const identity =
-            feature.baseCategory === 'identity' ||
-            dependencies.some((dependency) => dependency.field === 'documentNumber' || dependency.field === 'documentType');
-        return identity ? 1 : 2;
     }
 }

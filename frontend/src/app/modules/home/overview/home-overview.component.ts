@@ -1,39 +1,33 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
-    effect,
+    ElementRef,
     inject,
+    Injector,
     input,
     signal,
     type TemplateRef,
-    untracked,
+    viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { SEAL_PATH } from 'app/modules/smart-enroll/projects/record-review/seal-path';
 import { catchError, map, of, switchMap } from 'rxjs';
 import type { UsageTotals } from '../home.service';
 import { HomeOverviewService } from './home-overview.service';
 import { isRecentAccount, lastTouched, waitedFor, type RecentItem } from './home-overview.util';
 
-export type HomeNews = 'smartAccess' | 'humanId' | 'billing';
-
-export interface HomeOffer {
-    titleKey: string;
-    multiplier?: number;
-    expiresAt: string;
-}
-
 /** What the top of the page says. `plain` is only a greeting: nobody waits, or it isn't known. */
 export type HomeMoment = 'loading' | 'waiting' | 'clear' | 'first' | 'plain';
 
-type Panel = 'charts' | 'tools' | 'news';
+type Panel = 'charts' | 'tools';
+
+const CLOSED_KEY = 'verifik_home_closed';
 
 const LOW_CREDITS = 25;
-const FREE_SIGN_INS = 50_000;
 
 const signedInUserId = (): string => {
     try {
@@ -43,19 +37,29 @@ const signedInUserId = (): string => {
     }
 };
 
+const savedClosed = (): ReadonlySet<Panel> => {
+    try {
+        const saved: unknown = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]');
+        return new Set(Array.isArray(saved) ? saved : []);
+    } catch {
+        return new Set();
+    }
+};
+
 /** Home of a signed-in account: who is waiting, how much you used, what you were doing and the quests. */
 @Component({
     selector: 'home-overview',
     standalone: true,
     imports: [DecimalPipe, NgTemplateOutlet, RouterLink, TranslocoPipe],
     templateUrl: './home-overview.component.html',
-    styleUrls: ['./home-overview.component.scss'],
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './home-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeOverviewComponent {
     private readonly _overview = inject(HomeOverviewService);
     private readonly _router = inject(Router);
     private readonly _transloco = inject(TranslocoService);
+    private readonly _injector = inject(Injector);
 
     readonly name = input('');
     readonly credits = input<number | null>(null);
@@ -63,10 +67,10 @@ export class HomeOverviewComponent {
     readonly stats = input<UsageTotals | null | undefined>(undefined);
     readonly accountCreatedAt = input<string | null>(null);
     readonly openTickets = input(0);
-    readonly offer = input<HomeOffer | null>(null);
-    readonly news = input<HomeNews | null>(null);
 
-    /** Bigger parts of the page. Charts, tools and news open in place when they are asked for. */
+    /** Bigger parts of the page. */
+    readonly focusPanel = input<TemplateRef<unknown> | null>(null);
+    readonly offersPanel = input<TemplateRef<unknown> | null>(null);
     readonly verificationPanel = input<TemplateRef<unknown> | null>(null);
     readonly questsPanel = input<TemplateRef<unknown> | null>(null);
     readonly chartsPanel = input.required<TemplateRef<unknown>>();
@@ -89,9 +93,6 @@ export class HomeOverviewComponent {
     /** `undefined` while a call is on its way. */
     readonly waiting = toSignal(this._overview.waiting());
     readonly recent = toSignal(this._overview.recent(signedInUserId()));
-
-    readonly sealPath = SEAL_PATH;
-    readonly freeSignIns = FREE_SIGN_INS;
 
     readonly moment = computed<HomeMoment>(() => {
         const waiting = this.waiting();
@@ -128,37 +129,36 @@ export class HomeOverviewComponent {
     );
     readonly lowCredits = computed(() => (this.credits() ?? LOW_CREDITS) < LOW_CREDITS);
 
-    readonly offerEnds = computed(() => {
-        const ends = Date.parse(this.offer()?.expiresAt ?? '');
-        return Number.isNaN(ends)
-            ? ''
-            : new Intl.DateTimeFormat(this.lang(), { dateStyle: 'medium' }).format(ends);
-    });
-
-    private readonly _open = signal<ReadonlySet<Panel>>(new Set());
-
-    constructor() {
-        // Closing a piece of news brings the next one: as a line, not opened up.
-        effect(() => {
-            this.news();
-            untracked(() => this._close('news'));
-        });
-    }
+    /** The charts and the tools are on the page until someone hides them, and stay as they were left. */
+    private readonly _closed = signal<ReadonlySet<Panel>>(savedClosed());
+    private readonly _charts = viewChild<ElementRef<HTMLElement>>('charts');
 
     isOpen(panel: Panel): boolean {
-        return this._open().has(panel);
+        return !this._closed().has(panel);
     }
 
     toggle(panel: Panel): void {
-        this._open.update((open) => {
-            const next = new Set(open);
+        this._closed.update((closed) => {
+            const next = new Set(closed);
             if (!next.delete(panel)) next.add(panel);
             return next;
         });
+        localStorage.setItem(CLOSED_KEY, JSON.stringify([...this._closed()]));
     }
 
-    private _close(panel: Panel): void {
-        this._open.update((open) => new Set([...open].filter((one) => one !== panel)));
+    /** From the figures, further up: the page goes to the charts, or nothing seems to happen. */
+    showCharts(): void {
+        this.toggle('charts');
+        afterNextRender(
+            () => {
+                const target = this._charts()?.nativeElement;
+                if (!target) return;
+                target.focus({ preventScroll: true });
+                const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+            },
+            { injector: this._injector }
+        );
     }
 
     touched(item: RecentItem): string {

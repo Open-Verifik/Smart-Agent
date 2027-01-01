@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -44,7 +44,6 @@ export type UsageRangeId = 'last_30_days' | 'this_month' | 'last_month' | 'last_
 })
 export class UsageReportComponent implements OnChanges {
     @Input() user: unknown;
-    @Output() userChange = new EventEmitter<unknown>();
 
     private readonly _api = inject(UsageApiService);
     private readonly _rbacApi = inject(StaffRbacApiService);
@@ -107,10 +106,6 @@ export class UsageReportComponent implements OnChanges {
         if (this.permService.can('billingUsage', 'export')) {
             this.loadStatement();
         }
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.userChange.emit(account);
     }
 
     setGroupBy(value: UsageGroupBy): void {

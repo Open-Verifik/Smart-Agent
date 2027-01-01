@@ -453,8 +453,8 @@
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "콜롬비아 — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "콜롬비아 — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "콜롬비아 — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - Agreements",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - Agreements",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry comprehensive data by document service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry comprehensive data by plate service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry traffic violation resolutions service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - Resolutions",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - Fines",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry traffic citations and fines service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - Fines",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "콜롬비아 — Colombia - Traffic infraction registry Subpoena Details",
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - License suspensions",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — 운송 검증",
@@ -625,8 +625,8 @@
             "description": "CC 또는 NIT로 콜롬비아 공직·계약자 SIGEP 정보를 조회합니다."
         },
         "colombia_sisben_api_lookup": {
-            "title": "콜롬비아 — Colombia — the official social benefit classification registry score",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "콜롬비아 — Colombia — Social benefit registry score",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "콜롬비아 - 개인 시민 정보",

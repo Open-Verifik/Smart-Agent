@@ -9,6 +9,7 @@
     "stepSelectHelp": "Comece por um tipo que esta conta já escaneia. O catálogo completo fica abaixo quando você precisar de outro país ou documento.",
     "stepReviewTitle": "Revise o que será lido",
     "stepReviewHelp": "Estes são os campos que o escaneamento vai pedir. Frente e verso ficam separados, então um nome que aparece nos dois lados não parece duplicado.",
+    "stepReviewHelpOne": "Estes são os campos que o escaneamento vai pedir.",
     "stepUploadTitle": "Adicione a foto",
     "stepUploadHelp": "Envie o lado que contém os campos que você acabou de revisar. A segunda foto só é pedida quando o documento tem verso.",
     "stepResultsTitle": "Leia a extração",
@@ -111,6 +112,59 @@
       "editBtn": "Editar",
       "testScanBtn": "Testar Scan",
       "actionsCol": "Ações"
+    },
+    "review": {
+      "onePhoto": "Uma foto: a frente",
+      "onePhotoHelp": "Não é preciso foto do verso.",
+      "twoPhotos": "Duas fotos: frente e verso",
+      "twoPhotosHelp": "Primeiro a frente, depois o verso.",
+      "noSample": "Ainda não há imagem de exemplo",
+      "reads": "O que o escaneamento lê",
+      "noFields": "A lista de campos aparece depois do escaneamento.",
+      "changeFields": "Alterar estes campos",
+      "extras": "Verificações extras",
+      "extrasHelp": "Opcionais. Você pode escanear sem elas.",
+      "checkHelp": "Depois de ler a foto, consulta os dados em uma fonte oficial.",
+      "addCheck": "Escolher uma verificação",
+      "changeCheck": "Alterar a verificação"
+    },
+    "checkStep": {
+      "title": "Adicionar uma verificação oficial",
+      "about": "Depois de ler a foto, o escaneamento consulta os dados na fonte que você escolher aqui.",
+      "copy": "{{code}} é compartilhado por todas as contas, então a sua verificação fica na sua própria cópia, com os mesmos campos.",
+      "pickTitle": "Verificações para {{document}}",
+      "pickHelp": "As que servem para este documento aparecem primeiro.",
+      "mapTitle": "O que a verificação recebe",
+      "mapHelp": "Escolha qual dado do documento vai em cada um.",
+      "mapMissing": "Escolha um dado",
+      "connect": "Conectar e voltar ao escaneamento",
+      "without": "Voltar sem verificação",
+      "remove": "Remover a verificação"
+    },
+    "picker": {
+      "search": "Busque por nome ou tema",
+      "clear": "Limpar a busca",
+      "found": "{{count}} verificações encontradas",
+      "foundOne": "1 verificação encontrada",
+      "none": "Sem verificação, só ler a foto",
+      "noneHelp": "O escaneamento dá os dados do documento.",
+      "needs": "Também precisa de: {{fields}}",
+      "needsPhoto": "Precisa de uma foto, que o escaneamento não envia a uma verificação.",
+      "nothing": "Nada encontrado para “{{text}}”",
+      "topic": {
+        "best": "As melhores para {{code}}",
+        "identity": "Pessoas e identidade",
+        "records": "Antecedentes, justiça e listas",
+        "work": "Trabalho, saúde e educação",
+        "driving": "Condução e veículos",
+        "company": "Empresas e impostos",
+        "other": "Outras",
+        "photo": "Verificações que precisam de foto"
+      },
+      "lookup": {
+        "driving": "Veículo pela placa",
+        "other": "Consulta de identidade"
+      }
     }
   }
 }

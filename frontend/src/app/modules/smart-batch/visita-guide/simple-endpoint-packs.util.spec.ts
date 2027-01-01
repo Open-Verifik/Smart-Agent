@@ -257,7 +257,7 @@ describe('simple-endpoint-packs.util', () => {
         ]);
     });
 
-    it('resolves Colombia citizen tiers using standard v2/co/cedula, splits RNMC out as optional, and curates Tier-1 Global Sanctions + PEP', () => {
+    it('resolves Colombia citizen tiers using standard v2/co/cedula, splits RNMC out as optional, and has the lists of reports.verifik.co', () => {
         const catalog = buildSimplePackCatalog({
             availableFeatures: CO_CATALOG,
             countries: ['Colombia'],
@@ -276,7 +276,8 @@ describe('simple-endpoint-packs.util', () => {
         expect(standard.features.map((f) => f.code)).not.toContain('colombia_api_police_rnmc_premium');
         expect(standard.features.map((f) => f.code)).not.toContain('colombia_api_police_rnmc');
         expect(standard.features.map((f) => f.code)).not.toContain('world_api_ofac');
-        expect(standard.sourceCount).toBe(8);
+        expect(standard.features.map((f) => f.code)).not.toContain('colombia_api_rama_jepms');
+        expect(standard.sourceCount).toBe(7);
 
         // RNMC Premium is exposed as its own optional add-on block
         const rnmcBlock = catalog.blocks.find((b) => b.id === 'rnmc_premium');
@@ -287,11 +288,11 @@ describe('simple-endpoint-packs.util', () => {
         const fullCodes = full.features.map((f) => f.code);
         expect(fullCodes).toContain('colombia_inpec_lookup');
         expect(fullCodes).toContain('world_api_ofac');
-        expect(fullCodes).toContain('world_api_eu_fsf');
         expect(fullCodes).toContain('world_api_pep');
         expect(fullCodes).toContain('colombia_pep_lookup');
-        // Extended enforcement (FBI) is optional add-on, not forced in Full 360°
-        expect(fullCodes).not.toContain('world_api_fbi');
+        expect(fullCodes).toContain('world_api_fbi');
+        // The other lists are an optional add-on, not forced in Full 360°
+        expect(fullCodes).not.toContain('world_api_eu_fsf');
         // Niche country sanctions are excluded from curated blocks
         expect(fullCodes).not.toContain('world_api_kazakhstan_afm_sanctions');
         expect(fullCodes.filter((c) => c === 'world_api_adverse_media')).toHaveLength(1);
@@ -529,8 +530,8 @@ describe('simple-endpoint-packs.util', () => {
             catalog,
             fullTier.features.map((f) => f._id)
         );
-        expect(fullActiveBlocks).toContain('global_sanctions_core');
-        expect(fullActiveBlocks).toContain('pep_screening');
+        expect(fullActiveBlocks).toContain('compliance_local');
+        expect(fullActiveBlocks).toContain('global_watchlists');
 
         const withFixed = setFixedValue(simpleGraph, 'f-police', 'documentType', 'CC');
         expect(isCustomAdvancedFlowGraph(withFixed)).toBe(true);
@@ -582,23 +583,28 @@ describe('simple-endpoint-packs.util', () => {
                 'colombia_api_vehicle_fines_medellin',
             ]);
             expect(codesOf(catalog, 'full')).toEqual([
-                ...codesOf(catalog, 'standard')!,
                 'colombia_api_runt_owners',
+                ...codesOf(catalog, 'standard')!,
             ]);
             expect(catalog.tiers.find((tier) => tier.id === 'full')!.estimatedUsd).toBe(7.2);
         });
 
-        it('asks only for the plate and the owner document', () => {
+        it("asks only for the plate when a source gives the owner's document", () => {
             const catalog = buildSimplePackCatalog({
                 availableFeatures: CO_VEHICLE,
                 countries: ['Colombia'],
                 entities: ['vehicle'],
             });
-            const features = catalog.tiers.at(-1)!.features;
-            const profiles = Object.fromEntries(features.map((item) => [item._id, chainProfileForFeature(item)]));
-            const graph = autoChainSimpleFlow(features, profiles);
+            const asked = (tierId: string) => {
+                const features = catalog.tiers.find((tier) => tier.id === tierId)!.features;
+                const profiles = Object.fromEntries(features.map((item) => [item._id, chainProfileForFeature(item)]));
+                const graph = autoChainSimpleFlow(features, profiles);
+                expect(isCustomAdvancedFlowGraph(graph)).toBe(false);
+                return [...flowSeedFields(graph, profiles)].sort();
+            };
 
-            expect([...flowSeedFields(graph, profiles)].sort()).toEqual(['documentNumber', 'documentType', 'plate']);
+            expect(asked('standard')).toEqual(['documentNumber', 'documentType', 'plate']);
+            expect(asked('full')).toEqual(['plate']);
         });
 
         it('leaves out sources this account can not run, and the pack that needed them', () => {

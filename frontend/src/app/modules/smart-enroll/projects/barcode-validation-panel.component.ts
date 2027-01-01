@@ -16,6 +16,19 @@ export type CedulaBarcodeValidation = {
     verdict?: string;
 };
 
+/** What the barcode says, in the order the panel shows it. */
+export const barcodeFieldsOf = (validation: CedulaBarcodeValidation | null): Array<{ key: string; value: string }> => {
+    const barcode = validation?.barcode;
+    if (!barcode) return [];
+    return [
+        { key: 'fullName', value: barcode.fullName || '' },
+        { key: 'documentNumber', value: barcode.documentNumber || '' },
+        { key: 'dateOfBirth', value: barcode.dateOfBirth || '' },
+        { key: 'gender', value: barcode.gender || '' },
+        { key: 'bloodType', value: barcode.bloodType || '' },
+    ].filter((field) => field.value);
+};
+
 @Component({
     selector: 'barcode-validation-panel',
     standalone: true,
@@ -24,18 +37,11 @@ export type CedulaBarcodeValidation = {
 })
 export class BarcodeValidationPanelComponent {
     @Input() validation: CedulaBarcodeValidation | null = null;
+    /** Inside a card that has its own margins. */
+    @Input() flush = false;
 
     confirmedFields(): Array<{ key: string; value: string }> {
-        const barcode = this.validation?.barcode;
-        if (!barcode) return [];
-
-        return [
-            { key: 'fullName', value: barcode.fullName || '' },
-            { key: 'documentNumber', value: barcode.documentNumber || '' },
-            { key: 'dateOfBirth', value: barcode.dateOfBirth || '' },
-            { key: 'gender', value: barcode.gender || '' },
-            { key: 'bloodType', value: barcode.bloodType || '' },
-        ].filter((field) => field.value);
+        return barcodeFieldsOf(this.validation);
     }
 
     verdictClass(): string {

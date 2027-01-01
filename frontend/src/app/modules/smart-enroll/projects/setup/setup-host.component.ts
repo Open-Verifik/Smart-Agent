@@ -24,6 +24,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
 import { Observable, Subject, of, takeUntil, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -45,6 +46,7 @@ import { DEFAULT_PHONE_COUNTRY_CODE } from 'app/core/constants/phone-country-cod
 import { CountryService } from 'app/core/services/country.service';
 
 import { SetupBreadcrumbsComponent } from './breadcrumbs/breadcrumbs.component';
+import { FollowWindowDirective } from './preview/follow-window.directive';
 import { SmartEnrollPreviewComponent } from './preview/smart-enroll-preview.component';
 import { SetupFormFactory } from './setup-form.factory';
 import { PreviewView, SetupService } from './setup.service';
@@ -69,6 +71,8 @@ import {
 } from '../unified-billing.util';
 import { UserService } from 'app/core/user/user.service';
 import { FlowCostSummaryComponent } from './flow-cost-summary.component';
+import { isScreeningOn } from './screening-state.util';
+import { PROJECT_NOT_IN_ACCOUNT_KEY, openableProject } from 'app/core/projects/openable-project.util';
 
 /** v3 smartEnrollKYCUpdateFields — signUpForm.* keys only (personal onboarding). */
 const V3_SIGNUP_FORM_KEYS_PERSONAL = [
@@ -130,6 +134,7 @@ const V3_SIGNUP_FORM_KEYS_BUSINESS = [
         SetupLivenessComponent,
         SetupIntegrationsComponent,
         SetupUserInterfaceComponent,
+        FollowWindowDirective,
         SmartEnrollPreviewComponent,
         FlowCostSummaryComponent,
     ],
@@ -236,7 +241,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
         this.loading.set(true);
         this._setup.requestProject(id, { populates: ['projectFlows'] }).subscribe({
             next: (res) => {
-                const project = (res?.data ?? null) as Project | null;
+                const project = openableProject(res?.data);
                 if (project) {
                     const primaryFlow = this._pickEditableProjectFlow(project);
                     project.target =
@@ -245,14 +250,18 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                         '';
                     this._setup.project = project;
                 } else {
-                    this._setup.project = this._setup.getDefaultProject() as Project;
+                    this._leaveUnopened(PROJECT_NOT_IN_ACCOUNT_KEY);
                 }
             },
-            error: () => {
-                this._snack.open(this._t('smartEnrollProjects.setup.api_error'), this._t('close'), { duration: 3000 });
-                this._setup.project = this._setup.getDefaultProject() as Project;
-            },
+            error: () => this._leaveUnopened('smartEnrollProjects.loadError'),
         });
+    }
+
+    /** A blank form here would look like the project and could not be saved to it. */
+    private _leaveUnopened(key: string): void {
+        this._snack.open(this._t(key), this._t('close'), { duration: 8000 });
+        this.form?.markAsPristine();
+        this.returnToProjects();
     }
 
     private _pickEditableProjectFlow(project: Project | null | undefined): any {
@@ -390,6 +399,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
             version: [project?.version ?? 3, [Validators.required]],
             branding: this._formBuilder.group({
                 backgroundColor: [project?.branding?.backgroundColor || defaultBranding.backgroundColor, [Validators.required]],
+                backgroundStyle: [savedBackgroundOf(project?.branding?.backgroundStyle)],
                 buttonColor: [project?.branding?.buttonColor || defaultBranding.buttonColor, [Validators.required]],
                 buttonTextColor: [project?.branding?.buttonTextColor || defaultBranding.buttonTextColor, [Validators.required]],
                 image: [project?.branding?.image || defaultBranding.image],
@@ -454,8 +464,9 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 : rawBizStyle === 'name' || rawBizStyle === 'separate'
                   ? 'name'
                   : 'name_number';
+        // "Full KYC + HumanID" is the template shown as chosen on a new project, and it checks the selfie.
         const defaultLivenessStep =
-            currentData?.steps?.liveness || (flowType === 'humanAuthn' ? 'mandatory' : 'skip');
+            currentData?.steps?.liveness || (flowType === 'humanAuthn' || isNewPersonal ? 'mandatory' : 'skip');
 
         return this._formBuilder.group({
             _id: [currentData?._id || ''],
@@ -477,7 +488,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                     criminalHistoryVerificationEndpoints: [currentData?.business?.criminalHistoryVerificationEndpoints || []],
                     documentTypes: this._factory.createDocumentTypesWithDefaults(currentData?.business?.documentTypes || [], 'business'),
                     informationVerification: [currentData?.business?.informationVerification || false],
-                    screening: [currentData?.business?.screening || false],
+                    screening: [isScreeningOn(currentData?.business)],
                 },
                 { validators: SetupFormFactory.validators.documentsScreening() }
             ),
@@ -490,7 +501,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                     documentLiveness: [currentData?.documents?.documentLiveness || false],
                     documentTypes: this._factory.createDocumentTypesWithDefaults(currentData?.documents?.documentTypes || [], 'personal'),
                     informationVerification: [currentData?.documents?.informationVerification || false],
-                    screening: [currentData?.documents?.screening || false],
+                    screening: [isScreeningOn(currentData?.documents)],
                     verificationMethods: [
                         this._normalizeVerificationMethods(currentData?.documents?.verificationMethods),
                         [Validators.required],
@@ -538,7 +549,7 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                             'personal'
                         ),
                         informationVerification: [currentData?.representatives?.documents?.informationVerification || false],
-                        screening: [currentData?.representatives?.documents?.screening || false],
+                        screening: [isScreeningOn(currentData?.representatives?.documents)],
                         verificationMethods: [
                             this._normalizeVerificationMethods(currentData?.representatives?.documents?.verificationMethods),
                             [Validators.required],
@@ -681,11 +692,12 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
         if (this.stepIndex === 0) {
             formData.dataProtection = dataProtection;
+            // A new project always sends its steps: without them the server saves document and liveness as "skip".
             const presetControlsDirty =
-                Boolean(this.project?._id) &&
-                (Boolean(this.form?.get('projectFlow.steps')?.dirty) ||
-                    Boolean(this.form?.get('projectFlow.humanAuthn')?.dirty) ||
-                    Boolean(this.form?.get('projectFlow.storage')?.dirty));
+                !this.project?._id ||
+                Boolean(this.form?.get('projectFlow.steps')?.dirty) ||
+                Boolean(this.form?.get('projectFlow.humanAuthn')?.dirty) ||
+                Boolean(this.form?.get('projectFlow.storage')?.dirty);
             if (flowType === 'humanAuthn' || humanAuthn?.enabled || steps?.document === 'skip' || presetControlsDirty) {
                 formData.projectFlow = {
                     ...restProjectFlow,

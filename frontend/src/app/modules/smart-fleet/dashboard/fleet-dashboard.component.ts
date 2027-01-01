@@ -18,7 +18,7 @@ import { AccountEnvironmentService } from 'app/core/account/account-environment.
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import { firstValueFrom } from 'rxjs';
-import { assetCoverages } from '../assets/fleet-coverage.util';
+import { dispatchStatusOf } from '../assets/fleet-readiness.util';
 import { FleetNavComponent } from '../fleet-nav.component';
 import {
     FleetAsset,
@@ -564,28 +564,18 @@ export class FleetDashboardComponent implements OnInit {
                 vehiclesActive += 1;
             }
 
-            const chips = assetCoverages(asset);
-            const isGrounded =
-                (asset.alertCounts?.critical ?? 0) > 0 ||
-                chips.some((chip) => chip.tone === 'expired');
-            const isExpiringSoon =
-                (asset.alertCounts?.warning ?? 0) > 0 ||
-                chips.some((chip) => chip.tone === 'due');
-            const hasExtraDelta =
-                asset.type !== 'driver' &&
-                Boolean(
-                    asset.lastKnownState?.['ownership']?.checkedAt ||
-                        asset.lastKnownState?.['claims']?.checkedAt
-                );
-
-            if (!isGrounded && !isExpiringSoon && !hasExtraDelta && chips.every((chip) => chip.tone === 'unknown')) {
-                unchecked += 1;
-            } else if (isGrounded) {
-                grounded += 1;
-            } else if (isExpiringSoon) {
-                expiringSoon += 1;
-            } else {
-                compliant += 1;
+            switch (dispatchStatusOf(asset)) {
+                case 'grounded':
+                    grounded += 1;
+                    break;
+                case 'unchecked':
+                    unchecked += 1;
+                    break;
+                case 'expiring':
+                    expiringSoon += 1;
+                    break;
+                default:
+                    compliant += 1;
             }
         }
 
@@ -605,6 +595,7 @@ export class FleetDashboardComponent implements OnInit {
         };
     }
 
+    /** Expiry dates alone cannot prove an asset is clear, so the rest stay unchecked. */
     private _computeReadinessFromDashboard(
         data: ReturnType<typeof this.dashboard>
     ): FleetReadinessSummary {
@@ -639,23 +630,15 @@ export class FleetDashboardComponent implements OnInit {
 
         const grounded = Math.min(total, groundedIds.size);
         const expiringSoon = Math.min(Math.max(0, total - grounded), expiringIds.size);
-        const remaining = Math.max(0, total - grounded - expiringSoon);
-        const hasAnyChecks =
-            (data?.spend?.totalChecks ?? 0) > 0 ||
-            entries.length > 0 ||
-            (data?.alerts?.openTotal ?? 0) > 0;
-        const compliant = hasAnyChecks ? remaining : 0;
-        const unchecked = hasAnyChecks ? 0 : remaining;
-        const checked = compliant + expiringSoon + grounded;
-        const scorePercent =
-            total > 0 && checked > 0 ? Math.round(((compliant + expiringSoon) / total) * 100) : null;
+        const checked = expiringSoon + grounded;
+        const scorePercent = total > 0 && checked > 0 ? Math.round((expiringSoon / total) * 100) : null;
         const driversActive = Math.min(total, seenDrivers.size);
 
         return {
-            compliant,
+            compliant: 0,
             expiringSoon,
             grounded,
-            unchecked,
+            unchecked: Math.max(0, total - grounded - expiringSoon),
             scorePercent,
             vehiclesActive: Math.max(0, total - driversActive),
             driversActive,

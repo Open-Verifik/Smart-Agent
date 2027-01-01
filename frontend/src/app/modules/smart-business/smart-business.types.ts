@@ -4,6 +4,8 @@ export type VerifyStyleId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 
 export interface BusinessBranding {
     backgroundColor: string;
+    /** What stands behind the hosted pages. */
+    backgroundStyle?: string;
     buttonColor: string;
     buttonTextColor: string;
     image?: string | null;
@@ -24,7 +26,8 @@ export interface BusinessDataProtection {
 }
 
 export interface BusinessOnboardingSettings {
-    enrollmentClient?: 'v2' | 'legacy';
+    /** `v4` is the company file. The rest are the earlier pages, in one of the six looks. */
+    enrollmentClient?: 'v2' | 'v4' | 'legacy';
     verifyStyle?: VerifyStyleId | string;
     flowOrder?: 'consent_first' | 'contact_first' | '';
     requiresSignature?: boolean;
@@ -52,6 +55,8 @@ export interface CorporateDocumentConfig {
 export interface CorporateDocsSettings {
     attemptLimit: number;
     screening: boolean;
+    /** Asks the official registries and lists by itself, and charges for it. */
+    liveChecks?: boolean;
     officialRegistryChecks: {
         dian: boolean;
         rues: boolean;
@@ -67,6 +72,8 @@ export interface RepresentativesPolicySettings {
     uboOwnershipThreshold: number; // e.g. 25
     requireLiveness: boolean;
     requireDocumentScan: boolean;
+    /** Looks for fake IDs, at its own price. */
+    documentLiveness?: boolean;
     notificationChannel: 'whatsapp' | 'email' | 'both';
     livenessMinScore: number;
     compareMinScore: number;
@@ -139,6 +146,8 @@ export interface BusinessProject {
     currentStep?: number;
     lastStep?: number;
     projectFlows?: BusinessProjectFlow[];
+    /** Sample project created by Verifik. It holds made-up companies and takes no applicants. */
+    kybDemo?: boolean;
     team?: string | { _id?: string; name?: string; color?: string } | null;
     visibility?: 'team' | 'workspace';
     createdAt?: string;
@@ -188,6 +197,8 @@ export interface CorporateDocumentRecord {
     status: 'VERIFIED' | 'PENDING' | 'REJECTED';
     ocrData?: CorporateOcrData;
     uploadedAt: string;
+    /** The company sent another one in its place. It stays as evidence. */
+    isReplaced?: boolean;
 }
 
 export interface MemberDocumentClassification {
@@ -238,6 +249,8 @@ export interface MemberDocumentValidationRecord {
     createdAt?: string | null;
 }
 
+export type MemberAnswer = 'confirmed' | 'different_share' | 'not_owner' | 'wrong_person' | 'fraud';
+
 export interface BusinessMemberKYCRecord {
     _id: string;
     firstName: string;
@@ -260,6 +273,12 @@ export interface BusinessMemberKYCRecord {
     kycAppRegistrationId?: string;
     currentStep?: string;
     kycCurrentStep?: string;
+    /** Whoever fills the file in for the company. */
+    isPrimary?: boolean;
+    /** What the person said from their own link. Only a note for the reviewer. */
+    ownAnswer?: { answer: MemberAnswer; statedShare?: number } | null;
+    /** Checks this person did not pass before getting a new link. */
+    failedTries?: number;
     documentUrl?: string;
     documentFrontUrl?: string;
     documentBackUrl?: string;
@@ -269,27 +288,82 @@ export interface BusinessMemberKYCRecord {
     faceCompareScore?: number;
     biometricStatus?: string | null;
     documentValidation?: MemberDocumentValidationRecord | null;
+    /** Whether the ID says the name and number that the company gave. Absent for people who verified before it existed. */
+    idMatch?: { isMismatch: boolean; name: string; number: string } | null;
     verifiedAt?: string;
     inviteSentAt?: string;
     inviteUrl?: string;
 }
 
+/** A check that did not run is NOT_CHECKED, never ACTIVE. */
+export type RegistryCheckStatus = 'ACTIVE' | 'MISMATCH' | 'FAILED' | 'NOT_CHECKED';
+
 export interface OfficialRegistryScreeningResult {
-    dianStatus?: 'ACTIVE' | 'INACTIVE' | 'NOT_FOUND' | null;
-    ruesStatus?: 'ACTIVE' | 'CANCELLED' | 'NOT_FOUND' | null;
+    dianStatus?: RegistryCheckStatus;
+    ruesStatus?: RegistryCheckStatus;
     satStatus?: 'ACTIVE' | 'INACTIVE' | 'NOT_FOUND' | null;
     sanctionsScreening?: {
         ofacMatches: number;
-        pepMatches: number;
+        /** null when no PEP check ran. */
+        pepMatches: number | null;
         interpolMatches: number;
-        status: 'CLEAN' | 'FLAGGED';
+        status: 'CLEAN' | 'FLAGGED' | 'NOT_CHECKED';
     };
-    checkedAt: string;
+    /** null when no check ran. */
+    checkedAt: string | null;
+}
+
+/** One list asked about one name. */
+export interface ListCheck {
+    answer: 'clear' | 'hit' | 'noAnswer';
+    at: string | null;
+    code: string;
+    kind: 'company' | 'person';
+    name: string;
+}
+
+export interface RegistryFacts {
+    address: string;
+    foundedOn: string;
+    name: string;
+    representatives: string[];
+}
+
+export interface RequestedPaper {
+    documentType: string;
+    isOpen: boolean;
+    reason: string;
+}
+
+export interface ReviewLogEntry {
+    action: string;
+    at: string;
+    newStatus: string;
+    note: string;
+}
+
+/** What the server knows about a file beyond its data: who sent it, what each source said and what reviewers did. */
+export interface CompanyReviewData {
+    checks: ListCheck[];
+    /** False while the company is still filling the file in. */
+    isSent: boolean;
+    log: ReviewLogEntry[];
+    /** Papers the company said it doesn't have, with its reason. */
+    missingPapers: { category?: string; documentType: string; reason: string }[];
+    /** Null when the registry gave nothing to compare. */
+    registry: RegistryFacts | null;
+    /** Why the registry didn't confirm the company. Empty when it did, or when nobody asked it. */
+    registryReason: string;
+    registryAt: string | null;
+    requestedPapers: RequestedPaper[];
+    sentAt: string | null;
 }
 
 export interface BusinessRegistrationDossier {
     _id: string;
     projectId: string;
+    /** Made-up company from the demo project. */
+    isDemo?: boolean;
     status: 'COMPLETED' | 'IN_PROGRESS' | 'NEEDS_MANUAL_REVIEW' | 'REJECTED';
     company: {
         legalName: string;
@@ -308,9 +382,15 @@ export interface BusinessRegistrationDossier {
     documents: CorporateDocumentRecord[];
     representatives: BusinessMemberKYCRecord[];
     officialRegistryChecks: OfficialRegistryScreeningResult;
+    /** Live checks whose source didn't answer. 0 when there are none, or live checks are off. */
+    unansweredChecks?: number;
+    review?: CompanyReviewData;
     riskAssessment?: {
-        score: 'LOW' | 'MEDIUM' | 'HIGH';
+        /** null when there is not enough checked to judge the risk. */
+        score: 'LOW' | 'MEDIUM' | 'HIGH' | null;
         reasons?: string[];
+        /** Translation keys, shown before `reasons`. */
+        reasonKeys?: string[];
     };
     notes?: string;
     createdAt: string;
