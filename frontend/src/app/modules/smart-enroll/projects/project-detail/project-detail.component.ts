@@ -81,6 +81,7 @@ const FUNNEL_STEP_LABELS = new Set([
     'form',
     'end',
     'skipKYC',
+    'adminOverride',
 ]);
 
 interface BrandingPreview {

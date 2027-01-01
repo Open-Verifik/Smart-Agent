@@ -322,6 +322,18 @@ describe('SetupFormFactory HumanID presets & SetupLivenessComponent subForm gati
         expect(savedPayload.projectFlow).toBeDefined();
         expect(savedPayload.projectFlow.steps.document).toBe('mandatory');
         expect(savedPayload.projectFlow.humanAuthn.enabled).toBe(false);
+
+        // A new project starts with the template shown as chosen, and sends it when it is created
+        const newFlow = (host as any)._initProjectFlowForm('personal', {});
+        expect(newFlow.get('steps')?.value).toMatchObject({ document: 'mandatory', liveness: 'mandatory' });
+        expect((host as any)._initProjectFlowForm('personal', { _id: 'flow-1' }).get('steps.liveness')?.value).toBe('skip');
+
+        host.project = {} as any;
+        form.markAsPristine();
+        form.get('projectFlow.steps')?.markAsPristine();
+        form.get('projectFlow.humanAuthn')?.markAsPristine();
+        const created = (host as any)._prepareProjectFlowData(form.getRawValue());
+        expect(created.projectFlow.steps).toMatchObject({ document: 'mandatory', liveness: 'mandatory' });
     });
 
     it('routes SmartEnrollProjectsService.updateProjectFlow to /v3/project-flows/:id', () => {

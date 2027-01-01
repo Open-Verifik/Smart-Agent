@@ -15,6 +15,7 @@ import { FormGroup } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { UserService } from 'app/core/user/user.service';
 import { Subscription, startWith } from 'rxjs';
 import {
@@ -35,7 +36,7 @@ const COUNT_UP_MS = 450;
 @Component({
     selector: 'flow-cost-summary',
     standalone: true,
-    imports: [CommonModule, RouterModule, MatIconModule, MatTooltipModule],
+    imports: [CommonModule, RouterModule, MatIconModule, MatTooltipModule, TranslocoModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     styles: [
         `
@@ -90,7 +91,7 @@ const COUNT_UP_MS = 450;
             >
                 <mat-icon class="!h-4 !w-4 !text-[16px] text-indigo-600 dark:text-indigo-300">payments</mat-icon>
                 <span class="cost-total text-sm font-semibold">{{ usd(displayTotal()) }}</span>
-                <span class="opacity-80">per enrollment</span>
+                <span class="opacity-80">{{ 'smartEnrollProjects.setup.cost.perEnrollment' | transloco }}</span>
             </a>
         } @else {
         <section
@@ -113,12 +114,10 @@ const COUNT_UP_MS = 450;
                     </span>
                     <div class="min-w-0">
                         <h2 id="flow-cost-heading" class="m-0 text-sm font-semibold text-indigo-950 dark:text-white">
-                            {{ final ? 'Ready to launch. Here is what each enrollment costs' : 'Cost per enrollment' }}
+                            {{ (final ? 'smartEnrollProjects.setup.cost.titleFinal' : 'smartEnrollProjects.setup.cost.title') | transloco }}
                         </h2>
                         <p class="m-0 mt-0.5 text-xs text-indigo-900/80 dark:text-indigo-100/80">
-                            What each completed enrollment uses from your Unified Credits on
-                            <strong class="font-semibold">{{ planInfo().label }}</strong
-                            >. Updates as you configure the flow.
+                            {{ 'smartEnrollProjects.setup.cost.intro' | transloco: { plan: planLabel() } }}
                         </p>
                     </div>
                 </div>
@@ -132,11 +131,11 @@ const COUNT_UP_MS = 450;
                     </div>
                     <div class="text-[11px] font-medium text-indigo-900/75 dark:text-indigo-100/75">
                         @if (sandboxMode()) {
-                            $0.00 while in Sandbox Mode
+                            {{ 'smartEnrollProjects.setup.cost.sandbox' | transloco }}
                         } @else if (estimate().minimum < estimate().total) {
-                            from {{ usd(estimate().minimum) }} if optional steps are skipped
+                            {{ 'smartEnrollProjects.setup.cost.minimum' | transloco: { price: usd(estimate().minimum) } }}
                         } @else {
-                            per enrollment
+                            {{ 'smartEnrollProjects.setup.cost.perEnrollment' | transloco }}
                         }
                     </div>
                 </div>
@@ -154,7 +153,7 @@ const COUNT_UP_MS = 450;
                                     {{ item.icon }}
                                 </mat-icon>
                                 <span class="truncate">
-                                    {{ item.label }}
+                                    {{ 'smartEnrollProjects.setup.cost.item.' + item.key | transloco }}
                                     @if (item.quantity > 1) {
                                         <span class="opacity-70">× {{ item.quantity }}</span>
                                     }
@@ -163,7 +162,7 @@ const COUNT_UP_MS = 450;
                                     <span
                                         class="shrink-0 rounded-full border border-indigo-200 bg-white/70 px-1.5 py-px text-[10px] font-medium text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200"
                                     >
-                                        optional
+                                        {{ 'smartEnrollProjects.setup.cost.optional' | transloco }}
                                     </span>
                                 }
                             </span>
@@ -171,9 +170,9 @@ const COUNT_UP_MS = 450;
                                 @if (item.unitPrice === null) {
                                     <span
                                         class="font-medium opacity-80"
-                                        matTooltip="Billed at the carrier rate for the destination country, so it is not part of the total."
+                                        [matTooltip]="'smartEnrollProjects.setup.cost.carrierHint' | transloco"
                                     >
-                                        carrier rate
+                                        {{ 'smartEnrollProjects.setup.cost.carrierRate' | transloco }}
                                     </span>
                                 } @else {
                                     {{ usd(item.amount) }}
@@ -184,7 +183,7 @@ const COUNT_UP_MS = 450;
                 </ul>
             } @else {
                 <p class="relative m-0 mt-4 text-xs text-indigo-900/80 dark:text-indigo-100/80">
-                    No billable steps yet. Add a document scan or liveness step to see the cost.
+                    {{ 'smartEnrollProjects.setup.cost.empty' | transloco }}
                 </p>
             }
 
@@ -197,14 +196,12 @@ const COUNT_UP_MS = 450;
                             <mat-icon class="!h-4 !w-4 !text-[16px] text-emerald-600 dark:text-emerald-400">
                                 shield
                             </mat-icon>
-                            HumanID keeps no face image or template
+                            {{ 'smartEnrollProjects.setup.cost.zeroStorage' | transloco }}
                         </span>
                     }
                     @if (!sandboxMode() && estimate().enterpriseTotal < estimate().total) {
                         <span>
-                            As low as
-                            <strong class="font-semibold">{{ usd(estimate().enterpriseTotal) }}</strong>
-                            on a plan
+                            {{ 'smartEnrollProjects.setup.cost.asLowAs' | transloco: { price: usd(estimate().enterpriseTotal) } }}
                         </span>
                     }
                 </div>
@@ -213,7 +210,7 @@ const COUNT_UP_MS = 450;
                     [queryParams]="{ focus: 'smart-enroll' }"
                     class="inline-flex items-center gap-1 font-semibold text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-200"
                 >
-                    Plans &amp; pricing
+                    {{ 'smartEnrollProjects.setup.cost.plans' | transloco }}
                     <mat-icon class="!h-3.5 !w-3.5 !text-[14px] !text-current">arrow_forward</mat-icon>
                 </a>
             </div>
@@ -224,6 +221,7 @@ const COUNT_UP_MS = 450;
 export class FlowCostSummaryComponent implements OnChanges, OnDestroy {
     private _userService = inject(UserService);
     private _destroyRef = inject(DestroyRef);
+    private _transloco = inject(TranslocoService);
     private _formSub?: Subscription;
     private _frame: number | null = null;
 
@@ -273,6 +271,11 @@ export class FlowCostSummaryComponent implements OnChanges, OnDestroy {
     scrollToDetails(event: Event): void {
         event.preventDefault();
         document.getElementById('flow-cost-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    planLabel(): string {
+        const { tier, label } = this.planInfo();
+        return tier === 'payg' ? this._transloco.translate('unifiedCredits.payg') : label;
     }
 
     usd(value: number): string {
