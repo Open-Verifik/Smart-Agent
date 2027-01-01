@@ -17,6 +17,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
 import { SetupService } from '../setup.service';
+import { PhoneStepsComponent } from './phone-steps/phone-steps.component';
 
 /**
  * Step indicator chips on top of the wizard.
@@ -26,7 +27,7 @@ import { SetupService } from '../setup.service';
 @Component({
     selector: 'setup-breadcrumbs',
     standalone: true,
-    imports: [CommonModule, MatIconModule, TranslocoModule],
+    imports: [CommonModule, MatIconModule, TranslocoModule, PhoneStepsComponent],
     templateUrl: './breadcrumbs.component.html',
     styleUrls: ['./breadcrumbs.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +82,10 @@ export class SetupBreadcrumbsComponent implements OnChanges, OnDestroy, AfterVie
         if (target > this.stepIndex) return this.isStepValid?.(this.stepIndex) ?? false;
         return this._areAllPreviousStepsValid(target);
     }
+
+    /** Same rules as `onStepClick`, so the phone control never offers a step that would not open. */
+    canOpenStep = (target: number): boolean =>
+        target >= 0 && target < this.steps.length && this.canNavigate && this._areAllPreviousStepsValid(target);
 
     onStepClick(target: number): void {
         if (!this.canNavigate || target === this.stepIndex) return;

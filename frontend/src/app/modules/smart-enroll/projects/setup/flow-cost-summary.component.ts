@@ -84,7 +84,7 @@ const COUNT_UP_MS = 450;
         @if (compact) {
             <a
                 href="#flow-cost-heading"
-                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-3.5 py-1.5 text-xs font-medium text-indigo-950 shadow-xs transition hover:border-indigo-300 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100"
+                class="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-3.5 py-1.5 text-xs font-medium text-indigo-950 shadow-xs transition hover:border-indigo-300 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100 max-sm:h-10 max-sm:gap-1.5 max-sm:whitespace-nowrap max-sm:rounded-xl max-sm:px-3"
                 aria-live="polite"
                 data-testid="flow-cost-pill"
                 (click)="scrollToDetails($event)"
