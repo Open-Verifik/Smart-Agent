@@ -10696,6 +10696,8 @@
             "type_license_expired": "Licencia de conducción vencida",
             "type_new_driver_fine": "Nuevo comparendo de conductor",
             "type_driver_fine_amount_changed": "Cambio en monto de comparendo de conductor",
+            "type_check_failed": "Falló una consulta de monitoreo",
+            "type_custom": "Cambió un dato monitoreado",
             "filterSeverity": "Severidad",
             "emptyHint": "Las alertas aparecen aquí automáticamente cuando las reglas de monitoreo detectan documentos próximos a vencer, nuevas multas o cambios de cumplimiento.",
             "emptyConfigureRules": "Configurar reglas de monitoreo",
