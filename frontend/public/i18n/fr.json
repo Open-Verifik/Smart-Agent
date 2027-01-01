@@ -6334,6 +6334,7 @@
                 "faceMismatch": "Visage différent",
                 "lowLiveness": "Vivacité faible",
                 "docIssue": "Alerte document",
+                "nameMismatch": "Noms différents",
                 "backgroundHit": "Alerte antécédents",
                 "manualReview": "Revue manuelle",
                 "redFlags": "{{count}} alerte(s)"

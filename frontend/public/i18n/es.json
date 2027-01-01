@@ -6644,6 +6644,7 @@
                 "faceMismatch": "Rostro no coincide",
                 "lowLiveness": "Vida baja",
                 "docIssue": "Alerta documento",
+                "nameMismatch": "Nombres no coinciden",
                 "backgroundHit": "Alerta antecedentes",
                 "manualReview": "Revisión manual",
                 "redFlags": "{{count}} alerta(s)"
