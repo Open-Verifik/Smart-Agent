@@ -12,7 +12,7 @@
                         {{ t('smartAccessProjects.preview.title') }}
                     </p>
                     <p class="m-0 text-xs text-stone-500 dark:text-stone-400">
-                        {{ t('smartAccessProjects.preview.subtitle') }}
+                        {{ t(steps.length > 1 ? 'smartAccessSignIn.preview.nav.hint' : 'smartAccessProjects.preview.subtitle') }}
                     </p>
                 </div>
             </div>
@@ -72,6 +72,38 @@
             </div>
         </div>
 
+        <!-- Above the picture, because the help button floats over the bottom corner of the window -->
+        @if (steps.length > 1) {
+            <nav
+                class="flex flex-shrink-0 items-center justify-between gap-3 border-t border-stone-200 px-4 py-2 dark:border-gray-700"
+                [attr.aria-label]="t('smartAccessSignIn.preview.nav.label')"
+            >
+                <button
+                    type="button"
+                    class="rounded-full px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-40 dark:text-stone-200 dark:hover:bg-gray-800"
+                    [disabled]="stepNumber === 0"
+                    (click)="goTo(stepNumber - 1)"
+                >
+                    {{ t('smartAccessSignIn.preview.nav.back') }}
+                </button>
+                <span class="text-xs tabular-nums text-stone-500 dark:text-stone-400" role="status">
+                    {{
+                        t('smartAccessSignIn.preview.nav.count', {
+                            step: stepNumber + 1,
+                            total: steps.length,
+                        })
+                    }}
+                </span>
+                <button
+                    type="button"
+                    class="rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                    (click)="goTo(stepNumber < steps.length - 1 ? stepNumber + 1 : 0)"
+                >
+                    {{ t(stepNumber < steps.length - 1 ? 'smartAccessSignIn.preview.nav.next' : 'smartAccessSignIn.preview.nav.restart') }}
+                </button>
+            </nav>
+        }
+
         @if (isDoor) {
             <div
                 class="flex min-h-0 flex-1 overflow-auto border-t border-stone-200 dark:border-gray-700"
@@ -82,6 +114,17 @@
                 <access-door-preview
                     [backgroundStyle]="effectiveBranding.backgroundStyle"
                     [app]="appName"
+                    [canSwitch]="canSwitchContact"
+                    [channels]="channels"
+                    [contact]="contact"
+                    [hasTwoGateways]="classicMethods.phone === 'both'"
+                    [showSignUp]="showSignUp"
+                    [step]="step"
+                    [way]="way"
+                    (contactChange)="setContact($event)"
+                    (next)="goTo(stepNumber + 1)"
+                    (pick)="pickWay($event)"
+                    (restart)="goTo(0)"
                     [color]="effectiveBranding.buttonColor"
                     [isWide]="shownDevice === 'desktop'"
                     [logo]="effectiveBranding.logo || ''"
@@ -97,6 +140,11 @@
             >
                 <access-classic-preview
                     [branding]="effectiveBranding"
+                    [contact]="step === 'sent' ? 'email' : tabContact"
+                    [step]="step"
+                    (contactChange)="setContact($event)"
+                    (pick)="pickWay($event)"
+                    (restart)="goTo(0)"
                     [device]="shownDevice"
                     [methods]="classicMethods"
                     [showSignUp]="showSignUp"

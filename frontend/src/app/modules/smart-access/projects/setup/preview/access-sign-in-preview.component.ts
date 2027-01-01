@@ -17,7 +17,18 @@ import { TranslocoModule } from '@jsverse/transloco';
 
 import { SmartAccessSetupService } from '../../smart-access-setup.service';
 import { AccessClassicPreviewComponent, type ClassicPreviewMethods } from './access-classic-preview.component';
-import { AccessDoorPreviewComponent, type DoorPreviewWay } from './access-door-preview.component';
+import { AccessDoorPreviewComponent } from './access-door-preview.component';
+import {
+    canSwitchContact,
+    contactFor,
+    defaultWay,
+    formWay,
+    previewSteps,
+    type PreviewChannels,
+    type PreviewContact,
+    type PreviewStep,
+    type PreviewWay,
+} from './sign-in-steps.util';
 import type { AccessProjectLike } from '../../smart-access-setup.service';
 import {
     VERIFY_FONT_HREF,
@@ -61,6 +72,11 @@ export class AccessSignInPreviewComponent implements OnInit {
 
     deviceType: DeviceType = 'tablet';
     isFullscreen = false;
+
+    private _at = 0;
+    private _contact: PreviewContact = 'email';
+    private _isOnDoor = false;
+    private _way: PreviewWay | null = null;
 
     ngOnInit(): void {
         this._loadStyleFonts();
@@ -110,14 +126,51 @@ export class AccessSignInPreviewComponent implements OnInit {
     }
 
     /** The door asks how to get in, so it lists ways instead of showing a form. */
-    get doorWays(): DoorPreviewWay[] {
-        const ways: Array<[DoorPreviewWay, boolean]> = [
+    get doorWays(): PreviewWay[] {
+        const ways: Array<[PreviewWay, boolean]> = [
             ['face', this.faceLivenessEnabled || this.humanAuthnEnabled],
             ['passkey', this.passkeysEnabled],
             ['code', this.emailEnabled || this.phoneEnabled],
             ['link', this.magicLinkEnabled],
         ];
         return ways.filter(([, isOn]) => isOn).map(([way]) => way);
+    }
+
+    /** The way someone picked on the screen, while the project still has it on. */
+    get way(): PreviewWay | null {
+        const way = this._isPickStillOn ? this._way : defaultWay(this.isDoor, this.doorWays);
+
+        return this.isDoor ? way : formWay(way, this._contact, this.channels);
+    }
+
+    get steps(): PreviewStep[] {
+        return previewSteps(this.isDoor, this.doorWays, this.way);
+    }
+
+    /** Changing the design or turning off the way in starts again from the first screen. */
+    get stepNumber(): number {
+        return this._isPickStillOn ? Math.min(this._at, this.steps.length - 1) : 0;
+    }
+
+    get step(): PreviewStep {
+        return this.steps[this.stepNumber];
+    }
+
+    get channels(): PreviewChannels {
+        return { email: this.emailEnabled, link: this.magicLinkEnabled, phone: this.phoneEnabled };
+    }
+
+    /** The form shows both as tabs, whatever the way in. */
+    get tabContact(): PreviewContact {
+        return this._contact;
+    }
+
+    get canSwitchContact(): boolean {
+        return canSwitchContact(this.way, this.channels);
+    }
+
+    get contact(): PreviewContact {
+        return contactFor(this.way, this._contact, this.channels);
     }
 
     get phoneEnabled(): boolean {
@@ -162,6 +215,24 @@ export class AccessSignInPreviewComponent implements OnInit {
         return Array.isArray(linked) && linked.some((item) => item?.allowSignUpRedirect === true);
     }
 
+    goTo(stepNumber: number, way = this.way): void {
+        this._at = Math.max(0, stepNumber);
+        this._isOnDoor = this.isDoor;
+        this._way = way;
+        this._cdr.markForCheck();
+    }
+
+    pickWay(way: PreviewWay): void {
+        this.goTo(1, way);
+    }
+
+    setContact(contact: PreviewContact): void {
+        this._contact = contact;
+        // The form's tabs go back to the form.
+        if (!this.isDoor) this._at = 0;
+        this._cdr.markForCheck();
+    }
+
     setDeviceType(device: DeviceType): void {
         this.deviceType = device;
         this._cdr.markForCheck();
@@ -178,6 +249,10 @@ export class AccessSignInPreviewComponent implements OnInit {
     onEscapeClose(): void {
         if (!this.isFullscreen) return;
         this.toggleFullscreen();
+    }
+
+    private get _isPickStillOn(): boolean {
+        return !!this._way && this._isOnDoor === this.isDoor && this.doorWays.includes(this._way);
     }
 
     private _loadStyleFonts(): void {

@@ -65,5 +65,13 @@ export const doorPalette = (buttonColor: unknown): Record<string, string> => {
 
     const on = readableOn(field);
 
-    return { '--field': field, '--on': on, '--deep': deep, '--on-deep': readableOn(deep), '--sheet': solidSheet(rgb, on) };
+    return {
+        '--field': field,
+        '--on': on,
+        '--deep': deep,
+        '--on-deep': readableOn(deep),
+        '--btn': on,
+        '--btn-text': on === WHITE ? INK : WHITE,
+        '--sheet': solidSheet(rgb, on),
+    };
 };

@@ -365,3 +365,90 @@ p {
 [data-look='d'] .sign-up span {
     color: #60a5fa;
 }
+
+/* The screens after the form */
+.step-title {
+    margin-bottom: 12px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.sent-to {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+
+    span {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.change {
+    padding: 4px 6px;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.boxes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+
+    span {
+        height: 54px;
+    }
+}
+
+.sent,
+.face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--style-body);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+
+    .step-title,
+    .title {
+        margin: 0;
+        color: var(--style-ink);
+    }
+}
+
+.sent {
+    padding: 20px 16px;
+    border: 1px solid var(--style-line);
+    border-radius: var(--style-radius-input);
+}
+
+.oval {
+    width: 100%;
+    max-width: 210px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    margin: 8px 0;
+    border: 3px solid var(--style-cta);
+    border-radius: 50%;
+    background: #cfd9e6;
+
+    v4-art {
+        display: block;
+        width: 125%;
+        margin: 8% 0 0 -12.5%;
+    }
+}
+
+button:focus-visible {
+    outline: 2px solid var(--style-ink);
+    outline-offset: 2px;
+}

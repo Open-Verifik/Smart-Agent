@@ -1,0 +1,198 @@
+<div
+    *transloco="let t"
+    class="page"
+    data-testid="door-preview"
+    [attr.data-backdrop]="backdrop() === 'solid' ? null : backdrop()"
+    [attr.data-step]="step()"
+    [class.is-camera]="!!faceTexts()"
+    [class.is-wide]="isWide()"
+    [style]="palette()"
+>
+    @let app = this.app() || t('smartAccessSignIn.preview.app');
+    @if (backdrop() !== 'solid') {
+        <page-backdrop [backdrop]="backdrop()" [color]="palette()['--field']" [isDark]="palette()['--on'] === '#ffffff'"></page-backdrop>
+    }
+    <div class="stage">
+        <div class="door" aria-hidden="true">
+            @if (step() === 'open') {
+                <div class="room">
+                    <b>{{ app }}</b>
+                    <i style="width: 62%"></i>
+                    <i style="width: 84%"></i>
+                    <span></span>
+                    <i style="width: 74%"></i>
+                </div>
+                <div class="ajar"><i></i></div>
+                <svg class="seal" viewBox="0 0 48 48">
+                    <path fill="#297a3a" [attr.d]="seal" />
+                    <path d="M15.5 24.5l5.7 5.6L33 18.2" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4" />
+                </svg>
+            } @else {
+                <div class="leaf">
+                    @if (faceTexts()) {
+                        <div class="camera">
+                            <div class="head"><v4-art kind="face"></v4-art></div>
+                            <svg viewBox="0 0 100 100">
+                                <circle class="ring" cx="50" cy="50" r="46" />
+                                <circle class="ring ring--done" cx="50" cy="50" r="46" pathLength="100" />
+                            </svg>
+                        </div>
+                    } @else {
+                        <div class="glass" [class.has-icon]="windowIcon()">
+                            @if (windowIcon()) {
+                                <svg viewBox="0 0 24 24"><path [attr.d]="windowIcon()" /></svg>
+                            }
+                        </div>
+                    }
+                    <div class="sign">
+                        <b>{{ app }}</b>
+                        @if (logo()) {
+                            <img [src]="logo()" alt="" />
+                        }
+                    </div>
+                    <i class="handle"></i>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="text">
+        @switch (step()) {
+            @case ('first') {
+                <p class="title" tabindex="-1">{{ t('smartAccessSignIn.preview.title') }}</p>
+                @if (ways().length) {
+                    <p class="small">
+                        {{ t('smartAccessSignIn.preview.door.first_sub', { app }) }}
+                    </p>
+                    <ul>
+                        @for (way of ways(); track way) {
+                            <li>
+                                <button type="button" (click)="onPick(way)">
+                                    <span class="art" [attr.data-way]="way">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path [attr.d]="icons[way]" />
+                                        </svg>
+                                    </span>
+                                    <span>
+                                        <b>{{ t('smartAccessSignIn.preview.' + way) }}</b>
+                                        <small>{{ t('smartAccessSignIn.preview.door.' + subKey(way)) }}</small>
+                                    </span>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                    <ng-container *ngTemplateOutlet="newHere"></ng-container>
+                } @else {
+                    <p>{{ t('smartAccessProjects.signIn.no_methods') }}</p>
+                }
+            }
+            @case ('contact') {
+                <p class="title" tabindex="-1">
+                    {{ t('smartAccessSignIn.preview.door.' + (isEmail() ? 'email_title' : 'phone_title')) }}
+                </p>
+                <p>{{ t('smartAccessSignIn.preview.door.contact_sub', { app }) }}</p>
+                <div class="form">
+                    <label>
+                        <span>{{ t('smartAccessSignIn.preview.door.' + (isEmail() ? 'email_label' : 'phone_label')) }}</span>
+                        @if (isEmail()) {
+                            <input autocomplete="off" type="text" inputmode="email" value="maria@example.com" (keydown.enter)="onNext($event)" />
+                        } @else {
+                            <span class="phone">
+                                <span class="dial" aria-hidden="true">+57</span>
+                                <input autocomplete="off" type="text" inputmode="tel" value="300 123 4567" (keydown.enter)="onNext($event)" />
+                            </span>
+                        }
+                    </label>
+                    @if (way() === 'code' && !isEmail() && hasTwoGateways()) {
+                        <button class="main" type="button" (click)="onNext()">
+                            {{ t('smartAccessSignIn.preview.door.by_sms') }}
+                        </button>
+                        <button class="main main--other" type="button" (click)="onNext()">
+                            {{ t('smartAccessSignIn.preview.door.by_whatsapp') }}
+                        </button>
+                    } @else {
+                        <button class="main" type="button" (click)="onNext()">
+                            {{ t('smartAccessSignIn.preview.door.go') }}
+                        </button>
+                    }
+                </div>
+                @if (canSwitch()) {
+                    <button class="link" type="button" (click)="onSwitch()">
+                        {{ t('smartAccessSignIn.preview.door.' + (isEmail() ? 'use_phone' : 'use_email')) }}
+                    </button>
+                }
+                <ng-container *ngTemplateOutlet="hasOtherWays() ? otherWay : newHere"></ng-container>
+            }
+            @case ('code') {
+                <p class="title" tabindex="-1">
+                    {{ t('smartAccessSignIn.preview.door.code_title') }}
+                </p>
+                <p>
+                    {{ t('smartAccessSignIn.preview.door.' + (isEmail() ? 'code_sub_email' : 'code_sub_phone')) }}
+                </p>
+                <label class="code">
+                    <input
+                        #code
+                        autocomplete="off"
+                        inputmode="numeric"
+                        maxlength="6"
+                        type="text"
+                        [attr.aria-label]="t('smartAccessSignIn.preview.door.code_label')"
+                        (input)="onCode(code)"
+                    />
+                    @for (box of boxes; track box) {
+                        <span aria-hidden="true" [class.is-next]="box === code.value.length">{{ code.value[box] }}</span>
+                    }
+                </label>
+                <p class="small">
+                    {{ t('smartAccessSignIn.preview.door.resend_in', { time: '0:42' }) }}
+                </p>
+                <ng-container *ngTemplateOutlet="otherWay"></ng-container>
+            }
+            @case ('sent') {
+                <p class="title" tabindex="-1">
+                    {{ t('smartAccessSignIn.preview.door.link_sent_title') }}
+                </p>
+                <p>{{ t('smartAccessSignIn.preview.door.link_sent_sub') }}</p>
+                <p class="small">
+                    {{ t('smartAccessSignIn.preview.door.resend_in', { time: '42 s' }) }}
+                </p>
+                <ng-container *ngTemplateOutlet="otherWay"></ng-container>
+            }
+            @case ('passkey') {
+                <p class="title" tabindex="-1">
+                    {{ t('smartAccessSignIn.preview.door.passkey_title') }}
+                </p>
+                <p>{{ t('smartAccessSignIn.preview.door.passkey_sub') }}</p>
+                @if (hasOtherWays()) {
+                    <ng-container *ngTemplateOutlet="otherWay"></ng-container>
+                }
+            }
+            @case ('open') {
+                <p class="title" tabindex="-1">
+                    {{ t('smartAccessSignIn.preview.door.open_title') }}
+                </p>
+                <p>{{ t('smartAccessSignIn.preview.door.open_sub', { app }) }}</p>
+            }
+            @default {
+                @if (faceTexts(); as face) {
+                    <p class="title" tabindex="-1">
+                        {{ t('smartAccessSignIn.preview.door.' + face.title) }}
+                    </p>
+                    <p>{{ t('smartAccessSignIn.preview.door.' + face.tip) }}</p>
+                }
+            }
+        }
+    </div>
+
+    <ng-template #otherWay>
+        <button class="link" type="button" (click)="onRestart()">
+            {{ t('smartAccessSignIn.preview.door.' + (hasOtherWays() ? 'other' : 'back')) }}
+        </button>
+    </ng-template>
+    <ng-template #newHere>
+        @if (showSignUp()) {
+            <p class="link">{{ t('smartAccessSignIn.preview.door.new_here') }}</p>
+        }
+    </ng-template>
+</div>
