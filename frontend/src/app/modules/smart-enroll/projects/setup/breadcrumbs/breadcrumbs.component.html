@@ -1,5 +1,15 @@
 <ng-container *transloco="let t">
-    <div class="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+    <!-- Phones: one line with the current step, arrows and a list. Wider screens: every step as a chip. -->
+    <phone-steps
+        class="sm:hidden"
+        [steps]="steps"
+        [stepIndex]="stepIndex"
+        [isDone]="isStepValid"
+        [canOpen]="canOpenStep"
+        (stepSelected)="onStepClick($event)"
+    ></phone-steps>
+
+    <div class="flex w-full flex-col gap-3 max-sm:hidden md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div class="flex flex-wrap items-center gap-1 md:flex-1 md:flex-nowrap md:overflow-x-auto">
             @for (step of steps; track step; let i = $index) {
                 <button
