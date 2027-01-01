@@ -18,45 +18,47 @@
             </div>
 
             <div class="flex items-center gap-1">
-                <button
-                    type="button"
-                    class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                    [class.bg-stone-100]="deviceType === 'desktop'"
-                    [class.text-stone-900]="deviceType === 'desktop'"
-                    [class.dark:bg-gray-800]="deviceType === 'desktop'"
-                    [class.dark:text-white]="deviceType === 'desktop'"
-                    [class.text-stone-600]="deviceType !== 'desktop'"
-                    [class.dark:text-stone-300]="deviceType !== 'desktop'"
-                    (click)="setDeviceType('desktop')"
-                >
-                    {{ t('smartAccessProjects.preview.desktop') }}
-                </button>
-                <button
-                    type="button"
-                    class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                    [class.bg-stone-100]="deviceType === 'tablet'"
-                    [class.text-stone-900]="deviceType === 'tablet'"
-                    [class.dark:bg-gray-800]="deviceType === 'tablet'"
-                    [class.dark:text-white]="deviceType === 'tablet'"
-                    [class.text-stone-600]="deviceType !== 'tablet'"
-                    [class.dark:text-stone-300]="deviceType !== 'tablet'"
-                    (click)="setDeviceType('tablet')"
-                >
-                    {{ t('smartAccessProjects.preview.tablet') }}
-                </button>
-                <button
-                    type="button"
-                    class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                    [class.bg-stone-100]="deviceType === 'mobile'"
-                    [class.text-stone-900]="deviceType === 'mobile'"
-                    [class.dark:bg-gray-800]="deviceType === 'mobile'"
-                    [class.dark:text-white]="deviceType === 'mobile'"
-                    [class.text-stone-600]="deviceType !== 'mobile'"
-                    [class.dark:text-stone-300]="deviceType !== 'mobile'"
-                    (click)="setDeviceType('mobile')"
-                >
-                    {{ t('smartAccessProjects.preview.mobile') }}
-                </button>
+                @if (hasDeviceChoice) {
+                    <button
+                        type="button"
+                        class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+                        [class.bg-stone-100]="deviceType === 'desktop'"
+                        [class.text-stone-900]="deviceType === 'desktop'"
+                        [class.dark:bg-gray-800]="deviceType === 'desktop'"
+                        [class.dark:text-white]="deviceType === 'desktop'"
+                        [class.text-stone-600]="deviceType !== 'desktop'"
+                        [class.dark:text-stone-300]="deviceType !== 'desktop'"
+                        (click)="setDeviceType('desktop')"
+                    >
+                        {{ t('smartAccessProjects.preview.desktop') }}
+                    </button>
+                    <button
+                        type="button"
+                        class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+                        [class.bg-stone-100]="deviceType === 'tablet'"
+                        [class.text-stone-900]="deviceType === 'tablet'"
+                        [class.dark:bg-gray-800]="deviceType === 'tablet'"
+                        [class.dark:text-white]="deviceType === 'tablet'"
+                        [class.text-stone-600]="deviceType !== 'tablet'"
+                        [class.dark:text-stone-300]="deviceType !== 'tablet'"
+                        (click)="setDeviceType('tablet')"
+                    >
+                        {{ t('smartAccessProjects.preview.tablet') }}
+                    </button>
+                    <button
+                        type="button"
+                        class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
+                        [class.bg-stone-100]="deviceType === 'mobile'"
+                        [class.text-stone-900]="deviceType === 'mobile'"
+                        [class.dark:bg-gray-800]="deviceType === 'mobile'"
+                        [class.dark:text-white]="deviceType === 'mobile'"
+                        [class.text-stone-600]="deviceType !== 'mobile'"
+                        [class.dark:text-stone-300]="deviceType !== 'mobile'"
+                        (click)="setDeviceType('mobile')"
+                    >
+                        {{ t('smartAccessProjects.preview.mobile') }}
+                    </button>
+                }
                 <button
                     type="button"
                     class="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 transition-colors hover:bg-stone-200 dark:bg-gray-800 dark:hover:bg-gray-700"
@@ -73,15 +75,15 @@
         @if (isDoor) {
             <div
                 class="flex min-h-0 flex-1 overflow-auto border-t border-stone-200 dark:border-gray-700"
-                [class.mx-auto]="deviceType === 'mobile'"
-                [class.w-80]="deviceType === 'mobile'"
-                [class.max-w-full]="deviceType === 'mobile'"
+                [class.mx-auto]="hasDeviceChoice && deviceType === 'mobile'"
+                [class.w-80]="hasDeviceChoice && deviceType === 'mobile'"
+                [class.max-w-full]="hasDeviceChoice && deviceType === 'mobile'"
             >
                 <access-door-preview
                     [backgroundStyle]="effectiveBranding.backgroundStyle"
                     [app]="appName"
                     [color]="effectiveBranding.buttonColor"
-                    [isWide]="deviceType === 'desktop'"
+                    [isWide]="shownDevice === 'desktop'"
                     [logo]="effectiveBranding.logo || ''"
                     [ways]="doorWays"
                 ></access-door-preview>
@@ -89,13 +91,13 @@
         } @else {
             <div
                 class="flex min-h-0 flex-1 overflow-auto border-t border-stone-200 dark:border-gray-700"
-                [class.mx-auto]="deviceType === 'mobile'"
-                [class.w-80]="deviceType === 'mobile'"
-                [class.max-w-full]="deviceType === 'mobile'"
+                [class.mx-auto]="hasDeviceChoice && deviceType === 'mobile'"
+                [class.w-80]="hasDeviceChoice && deviceType === 'mobile'"
+                [class.max-w-full]="hasDeviceChoice && deviceType === 'mobile'"
             >
                 <access-classic-preview
                     [branding]="effectiveBranding"
-                    [device]="deviceType"
+                    [device]="shownDevice"
                     [methods]="classicMethods"
                     [showSignUp]="showSignUp"
                     [styleId]="verifyStyleId"
