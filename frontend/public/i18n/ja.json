@@ -13920,6 +13920,7 @@
             "membersCount": "{{count}} 名",
             "viewDetail": "詳細を表示",
             "colUpdated": "最終更新",
+            "loadError": "企業を読み込めませんでした。",
             "emptyState": "このプロジェクトの企業レコードはまだありません。"
         },
         "dossier": {

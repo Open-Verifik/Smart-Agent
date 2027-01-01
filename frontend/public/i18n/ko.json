@@ -13920,6 +13920,7 @@
             "membersCount": "인원 {{count}}명",
             "viewDetail": "상세 보기",
             "colUpdated": "최종 수정일",
+            "loadError": "회사를 불러오지 못했습니다.",
             "emptyState": "이 프로젝트에 대한 기업 기록이 아직 없습니다."
         },
         "dossier": {

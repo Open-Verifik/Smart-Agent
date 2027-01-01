@@ -35,6 +35,7 @@ export class BusinessProjectRecordsComponent implements OnInit {
     projectId = '';
     records = signal<BusinessRegistrationDossier[]>([]);
     loading = signal(true);
+    failed = signal(false);
     isDemoProject = computed(() => this.records().some((record) => record.isDemo));
 
     sortColumn = signal<DossierSortColumn>('updatedAt');
@@ -81,19 +82,22 @@ export class BusinessProjectRecordsComponent implements OnInit {
         this._route.params.subscribe((params) => {
             this.projectId = params['projectId'] || '';
             if (this.projectId) {
-                this._loadRecords(this.projectId);
+                this.loadRecords();
             }
         });
     }
 
-    private _loadRecords(projId: string): void {
+    loadRecords(): void {
         this.loading.set(true);
-        this._businessService.getCompanyRecords(projId).subscribe({
+        this.failed.set(false);
+        this._businessService.getCompanyRecords(this.projectId).subscribe({
             next: (list) => {
                 this.records.set(list);
                 this.loading.set(false);
             },
             error: () => {
+                this.records.set([]);
+                this.failed.set(true);
                 this.loading.set(false);
             },
         });
