@@ -2702,6 +2702,7 @@
                 "rewardLocked": "Goes to your balance when you buy credits or a paid plan",
                 "rewardPending": "Pending approval",
                 "rewardActive": "Added to your balance",
+                "rewardExpiry": "Unused rewards expire 15 days after they reach your balance",
                 "showFewer": "Show fewer quests",
                 "needsStorage": "Needs Face Storage ($10 per GB a month), because this demo works with saved faces.",
                 "turnOnStorage": "Turn it on"
@@ -9337,7 +9338,7 @@
         "availableCredits": "Available credits",
         "pendingWelcome": {
             "title": "{{amount}} free credits locked",
-            "body": "Buy credits or a paid plan to unlock all of them. Verifying your identity unlocks only your welcome credits, not your quest rewards."
+            "body": "Buy credits or a paid plan to unlock all of them. Verifying your identity unlocks only your welcome credits, not your quest rewards. These free credits expire 15 days after they reach your balance."
         },
         "purchaseCredits": "Purchase Credits",
         "addCard": "Add Card",
@@ -9500,7 +9501,7 @@
             }
         },
         "breadcrumbBilling": "Billing",
-        "validityBadge": "Valid for 12 months"
+        "validityBadge": "Credits you buy last 12 months"
     },
     "paymentReturn": {
         "title": "Payment status",
