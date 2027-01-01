@@ -52,6 +52,9 @@ export class AccessSignInPreviewComponent implements OnInit {
     /** Used when the form has no linked projects of its own. */
     @Input() linkedProjects: Array<{ allowSignUpRedirect?: boolean }> = [];
 
+    /** For a narrow column: always the phone view, until it is opened in full screen. */
+    @Input() isCompact = false;
+
     private _setup = inject(SmartAccessSetupService);
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
@@ -83,6 +86,14 @@ export class AccessSignInPreviewComponent implements OnInit {
             ...(this.branding || {}),
             ...formBranding,
         } as Branding;
+    }
+
+    get hasDeviceChoice(): boolean {
+        return !this.isCompact || this.isFullscreen;
+    }
+
+    get shownDevice(): DeviceType {
+        return this.hasDeviceChoice ? this.deviceType : 'mobile';
     }
 
     /** Live login settings group from the wizard form. */
