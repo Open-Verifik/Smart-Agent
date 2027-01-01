@@ -2399,6 +2399,7 @@
                 "rewardLocked": "クレジットまたは有料プランの購入時に残高へ追加されます",
                 "rewardPending": "承認待ち",
                 "rewardActive": "残高に反映済み",
+                "rewardExpiry": "未使用の報酬は、残高への追加から15日後に失効します",
                 "showFewer": "クエストを減らして表示",
                 "needsStorage": "保存済みの顔を使うデモのため、顔データの保存（1GBあたり月額$10）が必要です。",
                 "turnOnStorage": "有効にする"
@@ -9006,7 +9007,7 @@
         "availableCredits": "利用可能なクレジット",
         "pendingWelcome": {
             "title": "{{amount}} 無料クレジットがロック中",
-            "body": "クレジットまたは有料プランを購入すると、すべて利用できます。本人確認で利用できるのはウェルカムクレジットのみで、クエストの報酬は対象外です。"
+            "body": "クレジットまたは有料プランを購入すると、すべて利用できます。本人確認で利用できるのはウェルカムクレジットのみで、クエストの報酬は対象外です。これらの無料クレジットは、残高への追加から15日後に失効します。"
         },
         "purchaseCredits": "クレジットを購入",
         "addCard": "カードを追加",
@@ -9169,7 +9170,7 @@
             "subtitle": "SmartCheck、SmartEnroll、APIリクエスト、本人確認フローでクレジットを利用できます。"
         },
         "breadcrumbBilling": "請求",
-        "validityBadge": "12か月間有効"
+        "validityBadge": "購入したクレジットは12か月間有効"
     },
     "paymentReturn": {
         "title": "お支払い状況",

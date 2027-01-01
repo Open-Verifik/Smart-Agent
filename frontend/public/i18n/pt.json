@@ -2399,6 +2399,7 @@
                 "rewardLocked": "Vai para o seu saldo quando comprar créditos ou um plano pago",
                 "rewardPending": "Aguardando aprovação",
                 "rewardActive": "Adicionado ao seu saldo",
+                "rewardExpiry": "As recompensas não usadas expiram 15 dias depois de chegarem ao seu saldo",
                 "showFewer": "Mostrar menos missões",
                 "needsStorage": "Precisa do armazenamento de rostos (US$ 10 por GB ao mês), porque esta demo usa rostos salvos.",
                 "turnOnStorage": "Ativar"
@@ -9006,7 +9007,7 @@
         "availableCredits": "Créditos disponíveis",
         "pendingWelcome": {
             "title": "{{amount}} créditos grátis bloqueados",
-            "body": "Compre créditos ou um plano pago para desbloquear todos. Verificar a sua identidade desbloqueia apenas os créditos de boas-vindas, não as recompensas das missões."
+            "body": "Compre créditos ou um plano pago para desbloquear todos. Verificar a sua identidade desbloqueia apenas os créditos de boas-vindas, não as recompensas das missões. Estes créditos grátis expiram 15 dias depois de chegarem ao seu saldo."
         },
         "purchaseCredits": "Comprar Créditos",
         "addCard": "Adicionar Cartão",
@@ -9169,7 +9170,7 @@
             "subtitle": "Use créditos no SmartCheck, SmartEnroll, solicitações de API e fluxos de verificação de identidade na plataforma Verifik."
         },
         "breadcrumbBilling": "Faturamento",
-        "validityBadge": "Válidos por 12 meses"
+        "validityBadge": "Créditos comprados válidos por 12 meses"
     },
     "paymentReturn": {
         "title": "Status do pagamento",
