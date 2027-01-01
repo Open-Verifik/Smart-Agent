@@ -65,6 +65,7 @@ import type { LinkedProjectMeta, SmartAccessLinkedProject, SmartAccessSecurity }
 import type { AccessProjectLike, SmartAccessSetupFlow } from '../smart-access-setup.service';
 import { SmartAccessSetupService } from '../smart-access-setup.service';
 import { savedBackgroundOf } from 'app/shared/backdrop/backdrop';
+import { PhoneStepsComponent } from 'app/shared/phone-steps/phone-steps.component';
 import { doorPalette } from './preview/door-palette.util';
 import { AccessSignInDesignComponent, SIGN_IN_DESIGN_KEYS } from './access-sign-in-design.component';
 import { AccessSignInPreviewComponent } from './preview/access-sign-in-preview.component';
@@ -198,6 +199,7 @@ const DEFAULT_SMART_ACCESS_REDIRECT = '';
         MatProgressSpinnerModule,
         MatSnackBarModule,
         TranslocoModule,
+        PhoneStepsComponent,
         AccessBasicSetupStepComponent,
         AccessLoginMethodsStepComponent,
         AccessWhitelistStepComponent,
@@ -1038,6 +1040,12 @@ export class SmartAccessSetupHostComponent implements OnInit, OnDestroy {
     trackStep(_i: number, titleKey: string): string {
         return titleKey;
     }
+
+    /** Same rules as the step chips. */
+    canOpenStep = (i: number): boolean =>
+        i >= 0 && i < this.stepsLength && this.canNavigate && (i < 2 || !!this.loginFlowShellId);
+
+    isStepDone = (i: number): boolean => this.isFormValidForStep(i) && (i === 0 || !!this.loginFlowShellId);
 
     navigateToStep(i: number): void {
         if (i >= 2 && !this.loginFlowShellId && i > this.stepIndex) return;

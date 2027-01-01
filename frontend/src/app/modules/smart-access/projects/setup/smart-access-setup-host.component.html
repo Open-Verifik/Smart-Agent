@@ -1,12 +1,12 @@
 <ng-container *transloco="let t">
     <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
         <header
-            class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6"
+            class="border-b border-zinc-200/80 bg-white px-5 py-5 max-sm:py-3 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6"
         >
-            <div class="mx-auto flex w-full max-w-5xl flex-col gap-4">
+            <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 max-sm:gap-3">
                 <nav
                     aria-label="Breadcrumb"
-                    class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
+                    class="flex flex-wrap items-center max-sm:hidden text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400"
                 >
                     <a routerLink="/chat" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">Verifik</a>
                     <mat-icon class="icon-size-4 mx-1.5 text-zinc-400" svgIcon="heroicons_solid:chevron-right"></mat-icon>
@@ -21,7 +21,7 @@
                     <span class="cursor-default font-semibold text-zinc-900 dark:text-white">{{ t('smartAccessProjects.setup.title') }}</span>
                 </nav>
 
-                <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3 max-sm:flex-nowrap">
                     <div class="flex min-w-0 items-center gap-3">
                         <button
                             type="button"
@@ -32,7 +32,7 @@
                             <mat-icon class="!h-4.5 !w-4.5 !text-[18px]">arrow_back</mat-icon>
                         </button>
                         <div class="min-w-0">
-                            <h1 class="truncate text-xl font-semibold tracking-tight text-zinc-900 dark:text-white md:text-2xl">
+                            <h1 class="truncate text-xl font-semibold tracking-tight text-zinc-900 dark:text-white max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:text-base max-sm:leading-5 md:text-2xl">
                                 {{ projectId === 'new' ? t('smartAccessProjects.setup.new_project') : form?.value?.['name'] }}
                             </h1>
                             @if (projectId === 'new') {
@@ -46,19 +46,27 @@
                     @if (form?.get('projectFlow.status')?.value === 'active' && projectId !== 'new') {
                         <button
                             type="button"
-                            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 py-2 max-sm:px-3 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
                             [disabled]="!canNavigate"
                             (click)="previewProject()"
                         >
                             <span>{{ t('smartAccessProjects.setup.preview_sign_in') }}</span>
-                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">open_in_new</mat-icon>
+                            <mat-icon class="!h-4 !w-4 !text-[16px] !text-white max-sm:!hidden dark:!text-zinc-900">open_in_new</mat-icon>
                         </button>
                     }
                 </div>
 
                 @if (form) {
                     <!-- Stepper bar aligned with SmartEnroll <setup-breadcrumbs> -->
-                    <nav aria-label="Progress" class="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+                    <phone-steps
+                        class="sm:hidden"
+                        [steps]="stepTitles()"
+                        [stepIndex]="stepIndex"
+                        [isDone]="isStepDone"
+                        [canOpen]="canOpenStep"
+                        (stepSelected)="navigateToStep($event)"
+                    ></phone-steps>
+                    <nav aria-label="Progress" class="flex w-full flex-col gap-3 max-sm:hidden md:flex-row md:flex-wrap md:items-center md:justify-between">
                         <div class="flex flex-wrap items-center gap-1 md:flex-1 md:flex-nowrap md:overflow-x-auto">
                             @for (titleKey of stepTitles(); track titleKey; let i = $index) {
                                 <button
@@ -108,7 +116,7 @@
             </div>
         </header>
 
-        <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
+        <main class="flex flex-auto flex-col px-5 py-8 max-sm:py-5 md:px-8 md:py-10">
             <div class="mx-auto w-full max-w-7xl 2xl:max-w-[1600px]">
                 @if (loading()) {
                     <div class="flex justify-center py-16">
