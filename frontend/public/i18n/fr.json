@@ -2371,6 +2371,7 @@
                 "rewardLocked": "Passera sur votre solde à l'achat de crédits ou d'un forfait payant",
                 "rewardPending": "En attente d'approbation",
                 "rewardActive": "Ajouté à votre solde",
+                "rewardExpiry": "Les récompenses non utilisées expirent 15 jours après leur arrivée sur votre solde",
                 "showFewer": "Afficher moins de quêtes",
                 "needsStorage": "Nécessite le stockage de visages (10 $ par Go et par mois), car cette démo utilise des visages enregistrés.",
                 "turnOnStorage": "L'activer"
@@ -8948,7 +8949,7 @@
         "availableCredits": "Crédits disponibles",
         "pendingWelcome": {
             "title": "{{amount}} crédits gratuits verrouillés",
-            "body": "Achetez des crédits ou un forfait payant pour tous les débloquer. La vérification d'identité débloque uniquement vos crédits de bienvenue, pas les récompenses de vos quêtes."
+            "body": "Achetez des crédits ou un forfait payant pour tous les débloquer. La vérification d'identité débloque uniquement vos crédits de bienvenue, pas les récompenses de vos quêtes. Ces crédits gratuits expirent 15 jours après leur arrivée sur votre solde."
         },
         "purchaseCredits": "Acheter des crédits",
         "addCard": "Ajouter une carte",
@@ -9111,7 +9112,7 @@
             "subtitle": "Utilisez vos crédits avec SmartCheck, SmartEnroll, les requêtes API et les flux de vérification d'identité sur la plateforme Verifik."
         },
         "breadcrumbBilling": "Facturation",
-        "validityBadge": "Valables 12 mois"
+        "validityBadge": "Crédits achetés valables 12 mois"
     },
     "paymentReturn": {
         "title": "Statut du paiement",

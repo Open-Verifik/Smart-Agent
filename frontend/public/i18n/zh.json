@@ -2399,6 +2399,7 @@
                 "rewardLocked": "购买积分或付费套餐后计入余额",
                 "rewardPending": "待批准",
                 "rewardActive": "已计入余额",
+                "rewardExpiry": "未使用的奖励在计入余额 15 天后过期",
                 "showFewer": "收起部分任务",
                 "needsStorage": "此演示使用已保存的人脸，需要开启人脸存储（每 GB 每月 $10）。",
                 "turnOnStorage": "开启"
@@ -8948,7 +8949,7 @@
         "availableCredits": "可用积分",
         "pendingWelcome": {
             "title": "{{amount}} 免费积分已锁定",
-            "body": "购买积分或付费套餐即可全部解锁。身份验证仅解锁欢迎积分，不包括任务奖励。"
+            "body": "购买积分或付费套餐即可全部解锁。身份验证仅解锁欢迎积分，不包括任务奖励。这些免费积分在计入余额 15 天后过期。"
         },
         "purchaseCredits": "购买积分",
         "addCard": "添加卡片",
@@ -9111,7 +9112,7 @@
             "subtitle": "积分可用于 SmartCheck、SmartEnroll、API 请求以及 Verifik 平台上的身份验证流程。"
         },
         "breadcrumbBilling": "账单",
-        "validityBadge": "12 个月内有效"
+        "validityBadge": "购买的积分 12 个月内有效"
     },
     "paymentReturn": {
         "title": "付款状态",
