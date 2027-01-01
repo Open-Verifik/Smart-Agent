@@ -441,6 +441,17 @@
     background: var(--account-menu-well);
 }
 
+.account-menu__language {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 14px 0;
+    padding: 0 10px;
+    border: 1px solid var(--account-menu-well-border);
+    border-radius: 12px;
+    background: var(--account-menu-well);
+}
+
 .account-menu__appearance-head {
     display: flex;
     align-items: center;

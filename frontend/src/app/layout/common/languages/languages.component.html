@@ -1,9 +1,26 @@
 <!-- Button -->
-<button mat-icon-button [matMenuTriggerFor]="languages">
-    <ng-container
-        *ngTemplateOutlet="flagImage; context: { $implicit: activeLang }"
-    ></ng-container>
-</button>
+@if (showName) {
+    <button
+        type="button"
+        class="flex min-h-11 items-center gap-2 text-sm font-semibold"
+        [matMenuTriggerFor]="languages"
+    >
+        <ng-container
+            *ngTemplateOutlet="flagImage; context: { $implicit: activeLang }"
+        ></ng-container>
+        {{ activeLangName }}
+    </button>
+} @else {
+    <button
+        mat-icon-button
+        [class.max-sm:!hidden]="inMenuOnPhone && env.isAuthenticated()"
+        [matMenuTriggerFor]="languages"
+    >
+        <ng-container
+            *ngTemplateOutlet="flagImage; context: { $implicit: activeLang }"
+        ></ng-container>
+    </button>
+}
 
 <!-- Language menu -->
 <mat-menu [xPosition]="'before'" #languages="matMenu">
