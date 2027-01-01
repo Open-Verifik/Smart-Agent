@@ -860,7 +860,7 @@ export class ProjectRecordsComponent implements OnInit, OnDestroy {
 
     stepLabelKey(step?: string): string {
         if (!step) return 'smartEnrollProjects.step.1';
-        return STEP_OPTIONS.includes(step as AppRegistrationStep)
+        return step === 'adminOverride' || STEP_OPTIONS.includes(step as AppRegistrationStep)
             ? `smartEnrollProjects.step.${step}`
             : '';
     }

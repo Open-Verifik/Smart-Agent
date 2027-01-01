@@ -1,5 +1,5 @@
 <div
-    class="group flex items-center gap-3 rounded-xl border px-4 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
+    class="group flex flex-wrap items-center gap-3 rounded-xl sm:flex-nowrap border px-4 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
     [ngClass]="{
         'border-zinc-900 bg-zinc-50/80 ring-1 ring-zinc-900/10 dark:border-zinc-100 dark:bg-zinc-800/60 dark:ring-zinc-100/15':
             isDefault && !isExpired(card.expires_at),
@@ -26,9 +26,9 @@
     </div>
 
     <!-- Card details -->
-    <div class="min-w-0 flex-1">
+    <div class="min-w-36 flex-1 sm:min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-            <span class="truncate font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+            <span class="shrink-0 whitespace-nowrap font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
                 •••• {{ card.lastFour }}
             </span>
             <span
@@ -47,7 +47,7 @@
     </div>
 
     <!-- Actions -->
-    <div class="flex shrink-0 items-center gap-1.5">
+    <div class="ml-auto flex shrink-0 items-center gap-1.5">
         <span
             *ngIf="isDefault && !isExpired(card.expires_at)"
             class="rounded-full border border-emerald-200/90 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"

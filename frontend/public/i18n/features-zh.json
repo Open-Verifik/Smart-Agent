@@ -453,8 +453,8 @@
             "description": "哥伦比亚官方数据核验与身份验证服务：Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "哥伦比亚 — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "哥伦比亚 — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "哥伦比亚 — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "哥伦比亚官方数据核验与身份验证服务：Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - Agreements",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - Agreements",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry comprehensive data by document service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry comprehensive data by plate service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry traffic violation resolutions service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - Resolutions",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - Fines",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry traffic citations and fines service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - Fines",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry Subpoena Details",
             "description": "哥伦比亚官方数据核验与身份验证服务：Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - License suspensions",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — 培训与备案记录",
@@ -625,8 +625,8 @@
             "description": "使用 CC 或 NIT 查询哥伦比亚 SIGEP 公职人员与承包商目录信息。"
         },
         "colombia_sisben_api_lookup": {
-            "title": "哥伦比亚 — Colombia — the official social benefit classification registry score",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "哥伦比亚 — Colombia — Social benefit registry score",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "哥伦比亚 - 私人公民信息",

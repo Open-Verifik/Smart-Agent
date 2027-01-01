@@ -308,7 +308,9 @@ export type AppRegistrationStep =
     | 'liveness'
     | 'form'
     | 'end'
-    | 'skipKYC';
+    | 'skipKYC'
+    /** Someone of the team approved, rejected or corrected the record by hand. */
+    | 'adminOverride';
 
 /** One bar of a funnel breakdown: `label` is a status, a step, or a failure reason. */
 export interface FunnelBucket {

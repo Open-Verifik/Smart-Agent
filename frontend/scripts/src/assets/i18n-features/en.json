@@ -377,11 +377,11 @@
       "description": "Verify a Colombian national ID (CC) with a full profile: you type only the number, and the response includes the issue date as date (DD/MM/YYYY, example 05/09/1989) plus the same rich record as cédula extra. Uses more credits than the basic cédula check."
     },
     "colombia_api_identity_lookup_procuraduria": {
-      "title": "Colombia - Citizen Lookup via the official disciplinary oversight authority",
+      "title": "Colombia - Citizen Lookup via l'autorité disciplinaire",
       "description": "Validate a Colombian document and extract names from the official disciplinary oversight authority only (no disciplinary records)"
     },
     "colombia_api_identity_lookup_registraduria": {
-      "title": "Colombia - Citizen Lookup via the official national civil registry (SCCRC)",
+      "title": "Colombia - Citizen Lookup via le registre national d'état civil (SCCRC)",
       "description": "Lookup Colombian birth civil registry records by document number via the official national civil registry SCCRC only (skips the official disciplinary oversight authority and DIAN)"
     },
     "colombia_api_identity_lookup_vigencia": {
@@ -453,8 +453,8 @@
       "description": "Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
     },
     "colombia_api_registraduria_certificate": {
-      "title": "Colombia — the official national civil registry ID validity certificate (CC)",
-      "description": "Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+      "title": "Colombia — National civil registry ID validity certificate (CC)",
+      "description": "Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
     },
     "colombia_api_registraduria_matrimonio": {
       "title": "Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
       "description": "Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
     },
     "colombia_api_simit_agreements": {
-      "title": "Colombia - the official traffic infraction registry - Agreements",
-      "description": "the official traffic infraction registry payment agreements for traffic violations service"
+      "title": "Colombia - Traffic infraction registry - Agreements",
+      "description": "The official traffic infraction registry payment agreements for traffic violations service"
     },
     "colombia_api_simit_complete": {
-      "title": "Colombia - the official traffic infraction registry - General query by identification document",
-      "description": "the official traffic infraction registry comprehensive data by document service"
+      "title": "Colombia - Traffic infraction registry - General query by identification document",
+      "description": "The official traffic infraction registry comprehensive data by document service"
     },
     "colombia_api_simit_plate": {
-      "title": "Colombia - the official traffic infraction registry - General query by plate number",
-      "description": "the official traffic infraction registry comprehensive data by plate service"
+      "title": "Colombia - Traffic infraction registry - General query by plate number",
+      "description": "The official traffic infraction registry comprehensive data by plate service"
     },
     "colombia_api_simit_resolutions": {
-      "title": "Colombia - the official traffic infraction registry - Resolutions",
-      "description": "the official traffic infraction registry traffic violation resolutions service"
+      "title": "Colombia - Traffic infraction registry - Resolutions",
+      "description": "The official traffic infraction registry traffic violation resolutions service"
     },
     "colombia_api_simit_subpoenas": {
-      "title": "Colombia - the official traffic infraction registry - Fines",
-      "description": "the official traffic infraction registry traffic citations and fines service"
+      "title": "Colombia - Traffic infraction registry - Fines",
+      "description": "The official traffic infraction registry traffic citations and fines service"
     },
     "colombia_api_simit_subpoenas_details": {
-      "title": "Colombia - the official traffic infraction registry Subpoena Details",
+      "title": "Colombia - Traffic infraction registry Subpoena Details",
       "description": "Get detailed information regarding a specific transit subpoena, including infraction type and cost."
     },
     "colombia_api_simit_suspensions": {
-      "title": "Colombia - the official traffic infraction registry - License suspensions",
-      "description": "Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+      "title": "Colombia - Traffic infraction registry - License suspensions",
+      "description": "Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
     },
     "colombia_api_sisconmp": {
       "title": "Colombia - SISCONMP Training Records",
@@ -625,8 +625,8 @@
       "description": "Look up Colombian public officials and government contractors using their ID number (CC or NIT) via SIGEP."
     },
     "colombia_sisben_api_lookup": {
-      "title": "Colombia — the official social benefit classification registry score",
-      "description": "Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+      "title": "Colombia — Social benefit registry score",
+      "description": "Verify du registre des aides sociales (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
     },
     "colombia_special_api_identity_lookup": {
       "title": "Colombia - Private Citizen Information",

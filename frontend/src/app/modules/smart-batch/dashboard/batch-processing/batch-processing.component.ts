@@ -1,8 +1,9 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, OnDestroy, OnInit, signal, untracked, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -138,6 +139,8 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
     private _reportRowIndex: string | null = null;
     /** Guards the one-shot redirect so a late poll cannot navigate twice. */
     private _reportRedirectDone = false;
+    private _runModeDialog: MatDialogRef<unknown> | null = null;
+    private _lastSeenRun: { id?: string; status?: string } = {};
     /** One refetch when GET batch omitted `rows` so the tab runner can start. */
     private _didRefetchRowsForRunner = false;
 
@@ -453,6 +456,22 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         }
     });
 
+    /**
+     * Runs once when a run ends. In Sync mode this tab writes the last row itself, so the
+     * change never shows up in a progress poll: it is read from `batch()`, whoever set it.
+     */
+    private readonly _afterRunEnds = effect(() => {
+        const batch = this.batch();
+        const before = this._lastSeenRun;
+        this._lastSeenRun = { id: batch?._id, status: batch?.status };
+        if (!batch || before.id !== batch._id || before.status !== 'processing' || batch.status === 'processing') return;
+        untracked(() => {
+            this._runModeDialog?.close();
+            this.loadEstimate();
+            if (batch.status === 'completed' || batch.status === 'failed') this._maybeRedirectToReport();
+        });
+    });
+
     /** Row details display: 'readable' (label/value pairs) or 'json' (raw JSON) - applies to Input and Step Results */
     detailsViewMode = signal<'readable' | 'json'>('readable');
 
@@ -518,6 +537,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this._browserRunner.stop();
+        this._runModeDialog?.close();
         this._stopPolling();
         this._clearBatchJsonCopyTimer();
         this._destroy$.next();
@@ -603,6 +623,12 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         });
     }
 
+    /** Sums of prices carry binary noise (47.24800000000001). */
+    roundCredits(value: number | null | undefined, decimals = 3): number {
+        const factor = 10 ** decimals;
+        return Math.round(((value ?? 0) + Number.EPSILON) * factor) / factor;
+    }
+
     /** Pre-flight credit cost for the pending rows. */
     loadEstimate(): void {
         const id = this.batchId();
@@ -658,7 +684,10 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
             const confirmed = await this._askConfirmation({
                 titleKey: 'batchProcessing.insufficientCreditsTitle',
                 messageKey: 'batchProcessing.insufficientCreditsMessage',
-                messageParams: { required: estimate.totalCredits, available: estimate.availableCredits },
+                messageParams: {
+                    required: this.roundCredits(estimate.totalCredits),
+                    available: this.roundCredits(estimate.availableCredits, 2),
+                },
                 confirmKey: 'batchProcessing.startAnyway',
             });
             if (!confirmed) return;
@@ -847,11 +876,6 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
                     this._refreshRows();
                 }
 
-                if (previousStatus === 'processing' && res.data.status !== 'processing') {
-                    this.loadEstimate();
-                    this._maybeRedirectToReport();
-                }
-
                 this._schedulePoll();
             },
             error: () => {
@@ -926,7 +950,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
 
     private _warnRunMode(): void {
         const sync = this.isBrowserSync();
-        this._confirm.open({
+        this._runModeDialog = this._confirm.open({
             title: this._transloco.translate(
                 sync ? 'createBatchConfig.runModeSyncWarningTitle' : 'createBatchConfig.runModeAsyncWarningTitle'
             ),

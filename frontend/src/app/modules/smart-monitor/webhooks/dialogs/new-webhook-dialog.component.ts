@@ -66,7 +66,7 @@ export class NewWebhookDialogComponent implements OnInit {
         this.fieldsForm = this._fb.group({
             name: ['', [Validators.required, Validators.maxLength(40)]],
             url: ['', [Validators.required]],
-            description: ['', [Validators.required, Validators.maxLength(400)]],
+            description: ['', [Validators.maxLength(400)]],
             timeoutMs: [10000, [Validators.min(2000), Validators.max(15000)]],
             isActive: [true],
         });
@@ -132,7 +132,7 @@ export class NewWebhookDialogComponent implements OnInit {
         return {
             name: raw.name,
             url: raw.url,
-            description: raw.description,
+            description: raw.description ?? '',
             isActive: raw.isActive,
             events: this.eventsMode === 'custom' ? [...this.selectedEvents] : [],
             timeoutMs,

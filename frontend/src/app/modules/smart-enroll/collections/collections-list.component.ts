@@ -188,12 +188,12 @@ export class CollectionsListComponent implements OnInit, OnDestroy {
         this._cdr.markForCheck();
     }
 
-    createCollection(people: Person[] = []): void {
+    createCollection(people: Person[] = [], draft?: Partial<Collection>): void {
         const dialogRef = this._dialog.open(CollectionDialogComponent, {
             width: '560px',
             maxWidth: '94vw',
             panelClass: COLLECTION_DIALOG_PANEL_CLASS,
-            data: { mode: 'create' } as CollectionDialogData,
+            data: { mode: 'create', draft } as CollectionDialogData,
         });
 
         dialogRef.afterClosed().subscribe((result) => {
@@ -233,6 +233,7 @@ export class CollectionsListComponent implements OnInit, OnDestroy {
                 error: () => {
                     this._showError('smartEnrollCollections.createError');
                     this.loading.set(false);
+                    this.createCollection(people, result.collection);
                 },
             });
         });

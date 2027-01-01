@@ -366,7 +366,7 @@
     },
     "colombia_api_identity_lookup_by_name": {
       "title": "Colombia - Consulta de Ciudadano por Nombre (SCCRC)",
-      "description": "Busca registros civiles de nacimiento por nombres, sexo y fecha de nacimiento vía SCCRC de la la fuente oficial de registro civil"
+      "description": "Busca registros civiles de nacimiento por nombres, sexo y fecha de nacimiento vía SCCRC de la fuente oficial de registro civil"
     },
     "colombia_api_identity_lookup_extra": {
       "title": "Colombia — Cédula con datos extendidos (CC)",
@@ -382,7 +382,7 @@
     },
     "colombia_api_identity_lookup_registraduria": {
       "title": "Colombia - Consulta de Ciudadano vía la fuente oficial de registro civil (SCCRC)",
-      "description": "Consulta registros civiles de nacimiento por número de documento solo vía SCCRC de la la fuente oficial de registro civil (sin la entidad oficial de control disciplinario ni DIAN)"
+      "description": "Consulta registros civiles de nacimiento por número de documento solo vía SCCRC de la fuente oficial de registro civil (sin la entidad oficial de control disciplinario ni DIAN)"
     },
     "colombia_api_identity_lookup_vigencia": {
       "title": "Colombia — Estado de cédula (CC)",
@@ -454,7 +454,7 @@
     },
     "colombia_api_registraduria_certificate": {
       "title": "Colombia — Certificado de vigencia de cédula (la fuente oficial de registro civil)",
-      "description": "Obtén el certificado oficial de vigencia de la cédula colombiana (CC) con número y fecha de expedición mediante GET /v2/co/la fuente oficial de registro civil/certificado."
+      "description": "Obtén el certificado oficial de vigencia de la cédula colombiana (CC) con número y fecha de expedición."
     },
     "colombia_api_registraduria_matrimonio": {
       "title": "Colombia - Registro Civil de Matrimonio (SCCRC)",
@@ -466,7 +466,7 @@
     },
     "colombia_api_registraduria_voting": {
       "title": "Colombia - Recuperar Información de Votación para Ciudadanos Colombianos",
-      "description": "Recuperar información de votación para ciudadanos colombianos desde la la fuente oficial de registro civil"
+      "description": "Recuperar información de votación para ciudadanos colombianos desde la fuente oficial de registro civil"
     },
     "colombia_api_rethus": {
       "title": "Verificación de Médicos Profesionales de la Salud",
@@ -513,31 +513,31 @@
       "description": "Consulta procesos de insolvencia económica de personas naturales no comerciantes en la fuente oficial, verificando estado del deudor, acuerdos de pago o liquidaciones."
     },
     "colombia_api_simit_agreements": {
-      "title": "Colombia - el registro oficial de infracciones de tránsito - Acuerdos",
-      "description": "Servicio de acuerdos de pago el registro oficial de infracciones de tránsito para violaciones de tráfico"
+      "title": "Colombia - Registro oficial de infracciones de tránsito - Acuerdos",
+      "description": "Servicio de acuerdos de pago del registro oficial de infracciones de tránsito para violaciones de tráfico"
     },
     "colombia_api_simit_complete": {
-      "title": "Colombia - el registro oficial de infracciones de tránsito - Consulta General por Documento de Identificación",
-      "description": "Servicio de datos completos el registro oficial de infracciones de tránsito por documento"
+      "title": "Colombia - Registro oficial de infracciones de tránsito - Consulta General por Documento de Identificación",
+      "description": "Servicio de datos completos del registro oficial de infracciones de tránsito por documento"
     },
     "colombia_api_simit_plate": {
-      "title": "Colombia - el registro oficial de infracciones de tránsito - Consulta General por Número de Placa",
-      "description": "Servicio de datos completos el registro oficial de infracciones de tránsito por placa"
+      "title": "Colombia - Registro oficial de infracciones de tránsito - Consulta General por Número de Placa",
+      "description": "Servicio de datos completos del registro oficial de infracciones de tránsito por placa"
     },
     "colombia_api_simit_resolutions": {
-      "title": "Colombia - el registro oficial de infracciones de tránsito - Resoluciones",
-      "description": "Servicio de resoluciones de violaciones de tráfico el registro oficial de infracciones de tránsito"
+      "title": "Colombia - Registro oficial de infracciones de tránsito - Resoluciones",
+      "description": "Servicio de resoluciones de violaciones de tráfico del registro oficial de infracciones de tránsito"
     },
     "colombia_api_simit_subpoenas": {
-      "title": "Colombia - el registro oficial de infracciones de tránsito - Multas",
-      "description": "Servicio de comparendos y multas el registro oficial de infracciones de tránsito"
+      "title": "Colombia - Registro oficial de infracciones de tránsito - Multas",
+      "description": "Servicio de comparendos y multas del registro oficial de infracciones de tránsito"
     },
     "colombia_api_simit_subpoenas_details": {
-      "title": "Colombia - Detalles de Comparendo el registro oficial de infracciones de tránsito",
+      "title": "Colombia - Detalles de Comparendo del registro oficial de infracciones de tránsito",
       "description": "Obtén información detallada de un comparendo específico, incluyendo tipo de infracción y costo."
     },
     "colombia_api_simit_suspensions": {
-      "title": "Colombia - Suspensiones de Licencia el registro oficial de infracciones de tránsito",
+      "title": "Colombia - Suspensiones de Licencia del registro oficial de infracciones de tránsito",
       "description": "Verifica suspensiones o cancelaciones de licencia de conducción en el registro oficial de infracciones de tránsito."
     },
     "colombia_api_sisconmp": {
@@ -625,8 +625,8 @@
       "description": "Consultar servidores públicos y contratistas en Colombia por tipo y número de documento (SIGEP)."
     },
     "colombia_sisben_api_lookup": {
-      "title": "Colombia — Consulta puntaje el sistema oficial de focalización y bienestar social",
-      "description": "Verificar puntaje y grupo el sistema oficial de focalización y bienestar social (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales)."
+      "title": "Colombia — Consulta puntaje del sistema oficial de focalización y bienestar social",
+      "description": "Verificar puntaje y grupo del sistema oficial de focalización y bienestar social (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales)."
     },
     "colombia_special_api_identity_lookup": {
       "title": "Colombia - Información Privada de Ciudadanos",

@@ -386,7 +386,7 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
 
     formatDate(value?: string): string {
         if (!value) return '';
-        return DateTime.fromISO(value).toFormat('LLL dd, yyyy h:mma');
+        return DateTime.fromISO(value).toLocaleString(DateTime.DATETIME_MED);
     }
 
     /**
