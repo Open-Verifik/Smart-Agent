@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { SmartAccessPromoComponent } from 'app/modules/subscription-plans/smart-access-promo/smart-access-promo.component';
 import { HumanIdSpotlightComponent } from 'app/shared/components/humanid-spotlight/humanid-spotlight.component';
+import { VerifikNewYearGreetingComponent } from 'app/shared/components/new-year-greeting/new-year-greeting.component';
 import { VerifikSnowfallComponent } from 'app/shared/components/snowfall/snowfall.component';
 import { environment } from 'environments/environment';
 import { NgApexchartsModule } from 'ng-apexcharts';
@@ -36,6 +37,7 @@ const LOW_CREDITS = 25;
         HomeGetStartedComponent,
         OnboardingQuestsComponent,
         UsageGlobeComponent,
+        VerifikNewYearGreetingComponent,
         VerifikSnowfallComponent,
         HumanIdSpotlightComponent,
         SmartAccessPromoComponent,
