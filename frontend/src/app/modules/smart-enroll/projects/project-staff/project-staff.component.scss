@@ -67,7 +67,7 @@
 
         tr {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 0.5rem;
             padding: 1rem 1.25rem;
         }
@@ -78,8 +78,31 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
-            padding: 0;
+            padding: 0 !important;
             max-width: none;
+        }
+
+        td[data-label] {
+            min-width: 0;
+            overflow: visible !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            text-align: right;
+        }
+
+        /* The checkbox shares the first line with the name. */
+        tr.invite-row {
+            position: relative;
+        }
+
+        .invite-row > th.staff-row-header {
+            padding-right: 3rem !important;
+        }
+
+        .invite-row > td.staff-checkbox-cell {
+            position: absolute;
+            top: 0.875rem;
+            right: 0.75rem;
         }
 
         th.staff-row-header {
@@ -103,7 +126,7 @@
 
         td.staff-actions-cell {
             justify-content: flex-end;
-            padding-top: 0.25rem;
+            padding-top: 0.25rem !important;
         }
     }
 

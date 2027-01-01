@@ -36,7 +36,7 @@
                     <div role="status" class="sr-status">{{ sortStatusAnnouncement() }}</div>
                     <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900/40">
                         <div class="overflow-x-auto" role="region" aria-labelledby="kyb-records-caption" tabindex="0">
-                            <table class="records-table w-full min-w-[860px] text-left text-xs">
+                            <table class="phone-cards records-table w-full min-w-[860px] text-left text-xs">
                                 <caption id="kyb-records-caption" class="sr-status">
                                     {{ t('smartBusiness.records.title') }}
                                 </caption>
@@ -93,7 +93,7 @@
                                     }
                                     @for (rec of sortedRecords(); track rec._id) {
                                         <tr (click)="openRecord(rec)" class="cursor-pointer transition-colors hover:bg-stone-50 dark:hover:bg-gray-800/40">
-                                            <td class="py-3.5 px-4">
+                                            <td data-phone="title" class="py-3.5 px-4">
                                                 <p class="font-semibold text-stone-900 dark:text-white">
                                                     {{ rec.company?.legalName || t('smartBusiness.common.inProgress') }}
                                                     @if (rec.isDemo) {
@@ -104,27 +104,27 @@
                                                 </p>
                                                 <span class="text-[10px] text-stone-400">{{ rec.company?.email || ('ID: ' + rec._id.slice(-8)) }}</span>
                                             </td>
-                                            <td class="py-3.5 px-4 font-medium text-stone-800 dark:text-stone-200">
+                                            <td [attr.data-label]="t('smartBusiness.records.colTaxId')" class="py-3.5 px-4 font-medium text-stone-800 dark:text-stone-200">
                                                 @if (rec.company?.taxId) {
                                                     {{ rec.company?.checkDigit ? rec.company?.taxId + '-' + rec.company?.checkDigit : rec.company?.taxId }}
                                                 } @else {
                                                     —
                                                 }
                                             </td>
-                                            <td class="py-3.5 px-4 text-stone-600 dark:text-stone-300">
+                                            <td [attr.data-label]="t('smartBusiness.records.colCountryType')" class="py-3.5 px-4 text-stone-600 dark:text-stone-300">
                                                 {{ rec.company?.country || 'CO' }} • {{ rec.company?.entityType || 'SAS' }}
                                             </td>
-                                            <td class="py-3.5 px-4">
+                                            <td [attr.data-label]="t('smartBusiness.records.colDocuments')" class="py-3.5 px-4">
                                                 <span class="rounded bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-700 dark:bg-gray-800 dark:text-stone-300">
                                                     {{ t('smartBusiness.records.docsCount', { count: rec.documents?.length || 0 }) }}
                                                 </span>
                                             </td>
-                                            <td class="py-3.5 px-4">
+                                            <td [attr.data-label]="t('smartBusiness.records.colMembers')" class="py-3.5 px-4">
                                                 <span class="rounded bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-700 dark:bg-gray-800 dark:text-stone-300">
                                                     {{ t('smartBusiness.records.membersCount', { count: rec.representatives?.length || 0 }) }}
                                                 </span>
                                             </td>
-                                            <td class="py-3.5 px-4">
+                                            <td [attr.data-label]="t('smartBusiness.records.colStatus')" class="py-3.5 px-4">
                                                 @if (rec.status === 'COMPLETED') {
                                                     <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                                                         {{ t('smartBusiness.common.verified') }}
@@ -143,7 +143,7 @@
                                                     </span>
                                                 }
                                             </td>
-                                            <td class="py-3.5 px-4">
+                                            <td [attr.data-label]="t('smartBusiness.records.colRisk')" class="py-3.5 px-4">
                                                 <span
                                                     class="font-semibold text-[11px]"
                                                     [ngClass]="{
@@ -155,12 +155,12 @@
                                                     {{ t(rec.riskAssessment?.score ? 'smartBusiness.common.' + rec.riskAssessment!.score!.toLowerCase() : 'smartBusiness.dossier.notAssessed') }}
                                                 </span>
                                             </td>
-                                            <td class="py-3.5 px-4 text-stone-500 dark:text-stone-400">
+                                            <td [attr.data-label]="t('smartBusiness.records.colUpdated') || 'Last Activity'" class="py-3.5 px-4 text-stone-500 dark:text-stone-400">
                                                 <time [attr.datetime]="rec.updatedAt || rec.createdAt">
                                                     {{ (rec.updatedAt || rec.createdAt) | date:'short' }}
                                                 </time>
                                             </td>
-                                            <td class="py-3.5 px-4 text-right">
+                                            <td data-phone="actions" class="py-3.5 px-4 text-right">
                                                 <button mat-button class="!text-xs !text-emerald-600 dark:!text-emerald-400 font-semibold">
                                                     {{ t('smartBusiness.records.viewDetail') }}
                                                 </button>

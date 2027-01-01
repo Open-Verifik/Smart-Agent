@@ -170,7 +170,7 @@
                         <!-- Single-Row Scroll-Snap Accessible Tablist -->
                         <div
                             role="tablist"
-                            class="sa-workspace-tablist"
+                            class="sa-workspace-tablist fleet-scroll-fade"
                             [attr.aria-label]="t('smartAccessProjects.detail.workspace.tablistAria')"
                         >
                             @for (tab of detailTabs; track tab; let idx = $index) {
@@ -355,7 +355,7 @@
                                     <div class="divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200/85 dark:divide-zinc-800 dark:border-zinc-800">
                                         @for (item of ready.essentialItems; track item.id) {
                                             <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-4 dark:bg-zinc-900/60">
-                                                <div class="flex min-w-0 flex-1 items-start gap-3">
+                                                <div class="flex min-w-0 flex-1 items-start gap-3 max-sm:basis-full">
                                                     <mat-icon
                                                         class="mt-0.5 !h-5 !w-5 shrink-0 !text-[20px]"
                                                         [class.text-emerald-600]="item.completed"
@@ -385,7 +385,7 @@
                                                     [attr.data-checklist-id]="item.id"
                                                     mat-stroked-button
                                                     type="button"
-                                                    class="shrink-0 !min-h-[36px] !rounded-lg !px-3.5 !text-xs"
+                                                    class="shrink-0 !min-h-[36px] !rounded-lg !px-3.5 !text-xs max-sm:!ml-8"
                                                     [disabled]="item.id === 'activate' && statusSaving()"
                                                     (click)="handleChecklistAction(item)"
                                                 >
@@ -408,7 +408,7 @@
                                     </div>
                                     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                                         @for (item of ready.recommendedItems; track item.id) {
-                                            <div class="flex items-start justify-between gap-3 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+                                            <div class="flex flex-col items-start justify-between gap-1 rounded-xl border border-zinc-200/85 bg-zinc-50/70 p-3.5 sm:flex-row sm:gap-3 dark:border-zinc-800 dark:bg-zinc-950/50">
                                                 <div class="flex min-w-0 items-start gap-2.5">
                                                     <mat-icon
                                                         class="mt-0.5 !h-4 !w-4 shrink-0 !text-[18px]"
@@ -435,7 +435,7 @@
                                                     mat-button
                                                     color="primary"
                                                     type="button"
-                                                    class="shrink-0 !min-h-[28px] !px-2 !text-xs"
+                                                    class="shrink-0 !min-h-[28px] !px-2 !text-xs max-sm:!ml-4"
                                                     (click)="handleChecklistAction(item)"
                                                 >
                                                     {{ t(item.ctaKey) }}

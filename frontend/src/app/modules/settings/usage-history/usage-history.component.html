@@ -194,7 +194,7 @@
                     (matSortChange)="onSort($event)"
                     [matSortActive]="sortActive()"
                     [matSortDirection]="sortDirection()"
-                    class="usage-history__table w-full"
+                    class="phone-cards usage-history__table w-full"
                 >
                     <!-- Created At -->
                     <ng-container matColumnDef="createdAt">
@@ -206,7 +206,7 @@
                         >
                             {{ t('settings.usageHistory.created_at') }}
                         </th>
-                        <td mat-cell *matCellDef="let element" class="usage-history__td">
+                        <td [attr.data-label]="t('settings.usageHistory.created_at')" mat-cell *matCellDef="let element" class="usage-history__td">
                             {{ formatDate(element.createdAt) }}
                         </td>
                     </ng-container>
@@ -221,7 +221,7 @@
                         >
                             {{ t('settings.usageHistory.product') }}
                         </th>
-                        <td mat-cell *matCellDef="let element" class="usage-history__td">
+                        <td data-phone="title" mat-cell *matCellDef="let element" class="usage-history__td">
                             <div class="flex min-w-0 flex-col gap-0.5">
                                 <span
                                     class="font-medium text-stone-950 dark:text-white"
@@ -246,7 +246,7 @@
                         >
                             {{ t('settings.usageHistory.category') }}
                         </th>
-                        <td mat-cell *matCellDef="let element" class="usage-history__td">
+                        <td [attr.data-label]="t('settings.usageHistory.category')" mat-cell *matCellDef="let element" class="usage-history__td">
                             <span
                                 *ngIf="element.category"
                                 class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-xs font-medium text-stone-700 dark:border-gray-700 dark:bg-gray-800 dark:text-stone-200"
@@ -266,7 +266,7 @@
                         >
                             {{ t('settings.usageHistory.quantity') }}
                         </th>
-                        <td
+                        <td [attr.data-label]="t('settings.usageHistory.quantity')"
                             mat-cell
                             *matCellDef="let element"
                             class="usage-history__td usage-history__td--right font-medium"
@@ -285,7 +285,7 @@
                         >
                             {{ t('settings.usageHistory.unit_price') }}
                         </th>
-                        <td
+                        <td [attr.data-label]="t('settings.usageHistory.unit_price')"
                             mat-cell
                             *matCellDef="let element"
                             class="usage-history__td usage-history__td--right tabular-nums"
@@ -304,7 +304,7 @@
                         >
                             {{ t('settings.usageHistory.total') }}
                         </th>
-                        <td
+                        <td [attr.data-label]="t('settings.usageHistory.total')"
                             mat-cell
                             *matCellDef="let element"
                             class="usage-history__td usage-history__td--right tabular-nums font-semibold text-stone-950 dark:text-white"

@@ -62,19 +62,19 @@
             </div>
 
             <div class="table-wrap" *ngIf="!loading">
-                <table mat-table [dataSource]="rows" class="messages-table" *ngIf="rows.length">
+                <table mat-table [dataSource]="rows" class="phone-cards messages-table" *ngIf="rows.length">
                     <ng-container matColumnDef="phone">
                         <th mat-header-cell *matHeaderCellDef>
                             {{ t('communication_messages.list.columns.phone') }}
                         </th>
-                        <td mat-cell *matCellDef="let row">{{ formatPhone(row) }}</td>
+                        <td data-phone="title" mat-cell *matCellDef="let row">{{ formatPhone(row) }}</td>
                     </ng-container>
 
                     <ng-container matColumnDef="status">
                         <th mat-header-cell *matHeaderCellDef>
                             {{ t('communication_messages.list.columns.status') }}
                         </th>
-                        <td mat-cell *matCellDef="let row">
+                        <td [attr.data-label]="t('communication_messages.list.columns.status')" mat-cell *matCellDef="let row">
                             <span class="status" [attr.data-status]="row.status">{{
                                 row.status
                             }}</span>
@@ -85,7 +85,7 @@
                         <th mat-header-cell *matHeaderCellDef>
                             {{ t('communication_messages.list.columns.source') }}
                         </th>
-                        <td mat-cell *matCellDef="let row">
+                        <td [attr.data-label]="t('communication_messages.list.columns.source')" mat-cell *matCellDef="let row">
                             <span class="badge" [attr.data-source]="resolveSource(row)">
                                 {{
                                     t(
@@ -101,14 +101,14 @@
                         <th mat-header-cell *matHeaderCellDef>
                             {{ t('communication_messages.list.columns.project') }}
                         </th>
-                        <td mat-cell *matCellDef="let row">{{ projectLabel(row) }}</td>
+                        <td [attr.data-label]="t('communication_messages.list.columns.project')" mat-cell *matCellDef="let row">{{ projectLabel(row) }}</td>
                     </ng-container>
 
                     <ng-container matColumnDef="createdAt">
                         <th mat-header-cell *matHeaderCellDef>
                             {{ t('communication_messages.list.columns.created') }}
                         </th>
-                        <td mat-cell *matCellDef="let row">
+                        <td [attr.data-label]="t('communication_messages.list.columns.created')" mat-cell *matCellDef="let row">
                             {{ row.createdAt | date: 'medium' }}
                         </td>
                     </ng-container>

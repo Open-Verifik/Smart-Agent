@@ -170,7 +170,7 @@
                     </div>
                 }
                 <div class="content-card overflow-x-auto">
-                    <table class="w-full text-sm">
+                    <table class="phone-cards w-full text-sm">
                         <thead class="bg-zinc-50/70 dark:bg-zinc-950/60 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                             <tr>
                                 <th class="px-4 py-3 text-left">{{ t('settings.usageReport.group.' + (data.groupBy || 'month')) }}</th>
@@ -184,12 +184,12 @@
                         <tbody class="divide-y divide-zinc-200/80 dark:divide-zinc-800 tabular-nums">
                             @for (group of data.groups; track group.key) {
                                 <tr>
-                                    <td class="px-4 py-2.5 text-zinc-900 dark:text-white max-w-xs truncate" [title]="label(group)">{{ label(group) }}</td>
-                                    <td class="px-4 py-2.5 text-right">{{ group.totalRequests | number }}</td>
-                                    <td class="px-4 py-2.5 text-right">{{ group.ok | number }}</td>
-                                    <td class="px-4 py-2.5 text-right">{{ group.failed | number }}</td>
-                                    <td class="px-4 py-2.5 text-right">{{ group.timedOut | number }}</td>
-                                    <td class="px-4 py-2.5 text-right">{{ group.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+                                    <td data-phone="title" class="px-4 py-2.5 text-zinc-900 dark:text-white max-w-xs truncate" [title]="label(group)">{{ label(group) }}</td>
+                                    <td [attr.data-label]="t('settings.usageReport.total')" class="px-4 py-2.5 text-right">{{ group.totalRequests | number }}</td>
+                                    <td [attr.data-label]="t('settings.usageReport.ok')" class="px-4 py-2.5 text-right">{{ group.ok | number }}</td>
+                                    <td [attr.data-label]="t('settings.usageReport.failed')" class="px-4 py-2.5 text-right">{{ group.failed | number }}</td>
+                                    <td [attr.data-label]="t('settings.usageReport.timedOut')" class="px-4 py-2.5 text-right">{{ group.timedOut | number }}</td>
+                                    <td [attr.data-label]="t('settings.usageReport.cost')" class="px-4 py-2.5 text-right">{{ group.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
                                 </tr>
                             }
                         </tbody>
@@ -265,7 +265,7 @@
                             </div>
                         } @else {
                             <div class="overflow-x-auto">
-                                <table class="w-full text-xs">
+                                <table class="phone-cards w-full text-xs">
                                     <thead class="bg-zinc-50/70 dark:bg-zinc-950/60 text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                                         <tr>
                                             <th class="px-3 py-2 text-left">{{ t('settings.usageReport.costCenter') }}</th>
@@ -278,13 +278,13 @@
                                     <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800 tabular-nums">
                                         @for (row of stmt.rows; track row.costCenterCode + '::' + (row.teamId || 'none')) {
                                             <tr>
-                                                <td class="px-3 py-2 font-medium text-zinc-900 dark:text-white">
+                                                <td data-phone="title" class="px-3 py-2 font-medium text-zinc-900 dark:text-white">
                                                     {{ row.costCenterName }} <span class="text-zinc-400">({{ row.costCenterCode }})</span>
                                                 </td>
-                                                <td class="px-3 py-2 text-zinc-600 dark:text-zinc-300">{{ row.teamName }}</td>
-                                                <td class="px-3 py-2 text-right">{{ row.totalRequests | number }}</td>
-                                                <td class="px-3 py-2 text-right font-semibold">{{ row.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
-                                                <td class="px-3 py-2 text-zinc-500 dark:text-zinc-400">
+                                                <td [attr.data-label]="t('staffRbac.members.subTeamColumn')" class="px-3 py-2 text-zinc-600 dark:text-zinc-300">{{ row.teamName }}</td>
+                                                <td [attr.data-label]="t('settings.usageReport.total')" class="px-3 py-2 text-right">{{ row.totalRequests | number }}</td>
+                                                <td [attr.data-label]="t('settings.usageReport.cost')" class="px-3 py-2 text-right font-semibold">{{ row.costUSD | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+                                                <td [attr.data-label]="t('staffRbac.cecoStatement.topEndpoints')" class="px-3 py-2 text-zinc-500 dark:text-zinc-400">
                                                     @for (ep of row.topEndpoints.slice(0, 3); track ep.endpoint) {
                                                         <span class="inline-block mr-2">{{ ep.endpoint }} ({{ ep.requests }})</span>
                                                     }
