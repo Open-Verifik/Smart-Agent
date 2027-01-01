@@ -502,8 +502,7 @@ export class DocumentVerificationTypeListComponent implements OnInit {
         }
 
         arr.markAsDirty();
-        arr.updateValueAndValidity();
-        configCtrl?.updateValueAndValidity();
+        this._factory.updateConfigurationControlValidation(configCtrl as FormGroup);
         this.documentTypes?.updateValueAndValidity();
         this._cdr.markForCheck();
     }
@@ -532,8 +531,7 @@ export class DocumentVerificationTypeListComponent implements OnInit {
                 if (arr.at(i).get('promptTemplate')?.value) arr.removeAt(i);
             }
             arr.markAsDirty();
-            arr.updateValueAndValidity();
-            configCtrl?.updateValueAndValidity();
+            this._factory.updateConfigurationControlValidation(configCtrl as FormGroup);
             documentGroup?.updateValueAndValidity();
             this.documentTypes?.updateValueAndValidity();
             this._cdr.markForCheck();
