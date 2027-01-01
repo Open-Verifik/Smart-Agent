@@ -2656,7 +2656,7 @@
                 },
                 "test_liveness_demo": {
                     "description": "Realiza una prueba de vida documental o facial para verificar la presencia de un humano real.",
-                    "requirement": "Ve a los demos de Smart Enroll, ejecuta la demo de Liveness, sube una foto o video selfie y verifica el puntaje de confianza."
+                    "requirement": "Ve a los demos de Smart Enroll, ejecuta la demo de Liveness, sube una foto o video selfie y mira si la supera."
                 },
                 "test_humanauthn_creation": {
                     "description": "Vincula datos de identidad y biometría facial a una prueba descentralizada y encriptada de HumanID.",
@@ -5221,8 +5221,7 @@
             "livenessPassed": "Aprobado",
             "livenessFailed": "Rechazado",
             "ocr": "Datos extraídos",
-            "livenessScore": "Puntuación de vivacidad",
-            "livenessMinimum": "Mínimo de vivacidad",
+            "livenessScore": "Prueba de vida",
             "livenessSelfie": "Selfie del registro",
             "compareScore": "Similitud facial",
             "compareMinimum": "Mínimo requerido",
@@ -5282,10 +5281,6 @@
                 "reverify_document_mismatch": "El documento enviado para la reverificación no coincide con el que está en el registro.",
                 "document_type_mismatch": "La foto muestra otro documento, no el que se eligió."
             },
-            "livenessBand": {
-                "nearMiss": "Apenas por debajo del mínimo: una persona real con una captura algo defectuosa, vale la pena reintentar.",
-                "farMiss": "Muy por debajo del mínimo: así puntúa una foto impresa o una pantalla."
-            },
             "livenessAttemptsUsed": "{{used}} de {{limit}} intentos usados",
             "livenessAttemptsRemaining": "Quedaban {{remaining}} disponibles la última vez que se tocó este registro.",
             "livenessAttemptsExhausted": "Se agotaron todos los intentos configurados.",
@@ -5299,12 +5294,12 @@
             "biometricFailedHint": "Esta captura biométrica no superó la validación.",
             "captureRequirements": {
                 "title": "Por qué falla una captura",
-                "subtitle": "El motor de vitalidad rechaza un fotograma que incumpla cualquiera de las reglas siguientes antes de puntuarlo. Por eso una captura puede fallar sin generar puntaje.",
+                "subtitle": "El motor de prueba de vida rechaza un fotograma que incumpla cualquiera de las reglas siguientes antes de evaluarlo. Por eso una captura puede fallar sin que se evalúe si era una persona real.",
                 "tooltip": "¿Por qué falló?",
                 "explainLink": "¿Por qué falló?",
                 "diagnosisTitle": "Este intento reportó",
-                "scoreLine": "Obtuvo {{score}}% frente a un mínimo requerido de {{threshold}}%. El fotograma era utilizable, así que es un rechazo real y no un problema de captura.",
-                "qualityNote": "El fotograma se rechazó antes de puntuarlo, por lo que no se generó ningún puntaje de vitalidad. El usuario puede corregirlo volviendo a capturar.",
+                "livenessFailedNote": "El fotograma era utilizable y la prueba de vida no se superó. Es un rechazo real y no un problema de captura.",
+                "qualityNote": "El fotograma se rechazó antes de la prueba, por lo que no se evaluó si era una persona real. El usuario puede corregirlo volviendo a capturar.",
                 "requirementsTitle": "Requisitos de la captura",
                 "requirement": {
                     "singleFace": "Exactamente un rostro, completamente visible dentro del encuadre. Los rostros pequeños del fondo se ignoran.",
@@ -5398,7 +5393,7 @@
                 "face_too_close": "El rostro estaba muy cerca de la cámara",
                 "face_too_far": "El rostro estaba muy lejos de la cámara",
                 "liveness_error": "No se pudo completar la prueba de vida",
-                "liveness_failed": "Puntaje de prueba de vida por debajo del mínimo requerido",
+                "liveness_failed": "No se superó la prueba de vida",
                 "multiple_faces_detected": "Más de un rostro en la imagen",
                 "no_face_detected": "No se detectó ningún rostro en la captura",
                 "poor_lighting": "Condiciones de iluminación deficientes"
@@ -5483,7 +5478,7 @@
                 "faceCompareFailed": "Comparación facial por debajo del umbral ({{score}}%, requerido {{threshold}}%).",
                 "compareNoDocumentFace": "La comparación facial nunca se ejecutó: no se pudo leer ningún retrato del escaneo del documento.",
                 "compareNotRun": "La comparación facial nunca se ejecutó, aunque el documento y la selfie están en el registro.",
-                "livenessFailed": "Vivacidad por debajo del umbral ({{score}}%, requerido {{threshold}}%).",
+                "livenessFailed": "Prueba de vida no superada.",
                 "namesMismatch": "Baja coincidencia de nombre ({{score}}%; mínimo habitual 80%).",
                 "documentUnverified": "Estado del documento: {{status}}.",
                 "documentCategoryUnknown": "No se pudo determinar la categoría del documento.",
@@ -5641,7 +5636,8 @@
                 "names": "Nombres",
                 "namesMismatch": "No coinciden",
                 "faceMatchScore": "Coincidencia facial {{score}}%",
-                "livenessScore": "Prueba de vida {{score}}%",
+                "livenessPassed": "Prueba de vida superada",
+                "livenessFailed": "Prueba de vida no superada",
                 "humanIdFaceMismatch": "Emitido, el rostro no coincidió",
                 "background": "Verificación de antecedentes",
                 "humanIdNotIssued": "No emitido"
@@ -6705,7 +6701,7 @@
             "reviewDeclinedToast": "Registro rechazado y guardado en auditoría",
             "signal": {
                 "faceMismatch": "Rostro no coincide",
-                "lowLiveness": "Vida baja",
+                "lowLiveness": "Prueba de vida no superada",
                 "docIssue": "Alerta documento",
                 "nameMismatch": "Nombres no coinciden",
                 "backgroundHit": "Alerta antecedentes",
@@ -6794,7 +6790,7 @@
             "reason": {
                 "listHit": "Posible coincidencia por nombre en una lista internacional",
                 "backgroundRecordsFound": "La verificación de antecedentes encontró registros",
-                "livenessFailed": "Prueba de persona real {{score}}%, necesita {{threshold}}%",
+                "livenessFailed": "La prueba de persona real no se superó",
                 "faceCompareFailed": "Coincidencia de cara {{score}}%, necesita {{threshold}}%",
                 "typedNameMismatch": "El nombre del formulario es de otra persona",
                 "nameDiffers": "El nombre del formulario no es igual al del documento",
@@ -12476,9 +12472,8 @@
             "msgBelowSkip": "La similitud facial está por debajo de compare_min_score, así que no se ejecutó la vida.",
             "msgBelowMatch": "La similitud facial está por debajo del umbral de comparación.",
             "msgLivenessSkipped": "Se omitió el paso de vida.",
-            "msgLivenessLow": "La puntuación de vida de la probe está por debajo del mínimo configurado.",
+            "msgLivenessLow": "La imagen de prueba no superó la prueba de vida.",
             "similarityMin": "Similitud (mín. {{score}})",
-            "livenessMin": "Vida (mín. {{score}})",
             "pass": "PASS",
             "fail": "FAIL",
             "skipped": "OMITIDO",
@@ -12596,7 +12591,6 @@
             "errorResultTitle": "Verificación de vida fallida",
             "defaultPass": "El sujeto superó la verificación de vida de Verifik.",
             "defaultFail": "La imagen no superó las comprobaciones anti-spoofing.",
-            "confidence": "Confianza",
             "verdict": "Veredicto",
             "cost": "Costo",
             "pass": "PASS",
@@ -13325,7 +13319,6 @@
             "status": "Estado",
             "passed": "Superado",
             "failed": "Fallido",
-            "livenessScore": "Puntuación de vida",
             "minScore": "Puntuación mín.",
             "searchMode": "Modo de búsqueda",
             "os": "SO",
@@ -13370,7 +13363,6 @@
             "os": "SO",
             "created": "Creado",
             "updated": "Actualizado",
-            "score": "Puntuación",
             "passedField": "Superado"
         }
     },
@@ -15863,7 +15855,7 @@
             "confirmationCodeLabel": "Código de Confirmación",
             "jwtProofTitle": "Token de Prueba Firmado (JWT)",
             "pendingIdentity": "La prueba de identidad aparecerá cuando el usuario complete la verificación.",
-            "livenessScoreLabel": "Puntaje de Liveness",
+            "livenessScoreLabel": "Prueba de vida",
             "documentStatusLabel": "Estado del Documento",
             "noVerificationYet": "Aún no hay registros de biometría o documento vinculados.",
             "noDispatches": "No se han realizado envíos por correo, SMS o WhatsApp para este enlace.",
@@ -15996,7 +15988,7 @@
                 "expiresAt": "Expira el",
                 "outcomeType": "Resultado",
                 "confirmationCode": "Código de confirmación",
-                "livenessScore": "Puntaje de liveness",
+                "livenessScore": "Prueba de vida",
                 "compareScore": "Puntaje de coincidencia",
                 "code": "Motivo",
                 "changedFields": "Campos modificados",
@@ -16327,7 +16319,7 @@
             "faceCompareFailed": "Rostro {{score}}%, requiere {{threshold}}%",
             "compareNoDocumentFace": "El documento no tiene retrato",
             "compareNotRun": "La comparación facial no se ejecutó",
-            "livenessFailed": "Vivacidad {{score}}%, requiere {{threshold}}%",
+            "livenessFailed": "Prueba de vida no superada",
             "namesMismatch": "Coincidencia de nombre de solo {{score}}%",
             "documentUnverified": "El documento necesita revisión",
             "documentCategoryUnknown": "Tipo de documento desconocido",

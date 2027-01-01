@@ -48,7 +48,7 @@ describe('project-records-export.util', () => {
         expect(lines).toHaveLength(3);
         expect(lines[1]).toContain('rec_001,Camila Vargas,camila@demo.verifik.co');
         expect(lines[1]).toContain("'+57 3002100004");
-        expect(lines[1]).toContain('CC,1015883940,Colombia,COMPLETED,end,100%,99%,97%,Yes');
+        expect(lines[1]).toContain('CC,1015883940,Colombia,COMPLETED,end,100%,Passed,97%,Yes');
         expect(lines[2]).toContain('face_mismatch; low_liveness; red_flags');
     });
 

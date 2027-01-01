@@ -590,9 +590,16 @@
                                         {{ claim }}
                                     </span>
                                 }
-                                @if (rec.livenessScore !== null) {
-                                    <span class="rounded bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                        Liveness: {{ (rec.livenessScore * 100) | number: '1.0-0' }}%
+                                @if (rec.liveness; as live) {
+                                    <span
+                                        class="rounded px-2 py-0.5 font-mono text-xs font-semibold"
+                                        [ngClass]="
+                                            live === 'passed'
+                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                                        "
+                                    >
+                                        Liveness: {{ live }}
                                     </span>
                                 }
                             </div>

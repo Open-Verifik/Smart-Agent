@@ -21,6 +21,7 @@ import { manualEraseErrorKey } from 'app/core/data-retention/manual-erase.util';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
+import { LIVENESS_VERDICT_KEYS, type LivenessVerdict } from 'app/core/utils/liveness-verdict.util';
 import { BarcodeValidationPanelComponent, type CedulaBarcodeValidation } from './barcode-validation-panel.component';
 import { WebhookEventsComponent } from '../../smart-monitor/webhooks/webhook-events.component';
 import { ScanDeleteConfirmDialogComponent } from '../smart-scan/scan-delete-confirm-dialog.component';
@@ -71,7 +72,6 @@ import {
     isFacePurged,
     isNameVerificationPerformed,
     livenessAttemptUsage,
-    livenessMinScoreDisplayPercent,
     manualNameReviewDecision,
     nameVerificationSkip,
     normalizeUnitScore,
@@ -81,7 +81,7 @@ import {
     requiresDocumentRescan,
     resolveCompareState,
     resolveCompareStatus,
-    resolveLivenessMinScoreUnit,
+    resolveLivenessVerdict,
     resolveOtpStepState,
     resolveSelfieState,
     scoreToPercent,
@@ -279,6 +279,8 @@ const RESUME_DOCUMENT_OCR_EXCLUDE = new Set<string>([
     styleUrls: ['./project-record-detail.component.scss'],
 })
 export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
+    readonly livenessVerdictKeys = LIVENESS_VERDICT_KEYS;
+
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _projectsService = inject(SmartEnrollProjectsService);
@@ -816,8 +818,6 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     openCaptureRequirements(attempt?: FailedBiometricAttempt | null): void {
         const data: CaptureRequirementsDialogData = {
             reason: attempt?.reasonKey ?? null,
-            scorePercent: attempt?.scorePercent ?? null,
-            thresholdPercent: this.livenessThresholdPercent(),
         };
 
         this._dialog.open(CaptureRequirementsDialogComponent, {
@@ -1578,15 +1578,6 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return livenessAttemptUsage(this.record());
     }
 
-    /**
-     * Configured liveness threshold for the failed-attempt bars. Unlike `livenessMinScorePercent`,
-     * this does not require a successful validation on the record — a record with only failed
-     * attempts still needs the threshold to explain the rejection.
-     */
-    livenessThresholdPercent(): number {
-        return scoreToPercent(normalizeUnitScore(resolveLivenessMinScoreUnit(this.record())));
-    }
-
     failedBiometricSelfieSrc(attempt: FailedBiometricAttempt): SafeUrl | string {
         if (attempt.face?.base64) return this.sanitizeBase64(attempt.face.base64);
         if (attempt.face?.url) return this.trustHttpUrl(attempt.face.url);
@@ -2170,16 +2161,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
         return compareMinScoreDisplayPercent(this.record());
     }
 
-    livenessDisplayPercent(): number {
-        const r = this.record();
-        const fromPerson = (r?.person as { livenessScore?: number } | undefined)?.livenessScore;
-        const fromBio = (r?.biometricValidation as { livenessScore?: number } | undefined)?.livenessScore;
-        const v = fromPerson ?? fromBio;
-        return v != null ? scoreToPercent(normalizeUnitScore(v)) : 0;
-    }
-
-    livenessMinScorePercent(): number | null {
-        return livenessMinScoreDisplayPercent(this.record());
+    liveness(): LivenessVerdict | null {
+        return resolveLivenessVerdict(this.record());
     }
 
     private _initOcr(r: AppRegistrationDetail): void {
@@ -2295,7 +2278,6 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
 
     verdictChecklist(): RecordChecklistItem[] {
         const r = this.record();
-        const livenessPct = this.livenessDisplayPercent();
         const compareStatus = this.compareStatus();
         return buildRecordChecklist(r, {
             consentState: this.stepState('consent'),
@@ -2307,7 +2289,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             nameState: this._nameState(),
             backgroundState: backgroundStepState(this.backgroundCheck(), r?.status),
             background: this.backgroundCheck(),
-            livenessPercent: livenessPct > 0 ? livenessPct : null,
+            liveness: this.liveness(),
             comparePercent: compareStatus === 'passed' || compareStatus === 'failed' ? this.compareScore() : null,
             humanIdIssued: this.isHumanIdIssued(r),
             hasHumanIdFlow: this.hasHumanIdFlow(r),

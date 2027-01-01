@@ -1,3 +1,4 @@
+import { type LivenessVerdict, livenessVerdict } from 'app/core/utils/liveness-verdict.util';
 import type {
     AccessProject,
     AccessProjectFlow,
@@ -218,7 +219,7 @@ export interface EnrichedLoginRecord {
     attackModeActive: boolean;
     triggeredPolicies: AuthRiskTriggeredPolicy[];
     failureReason: string;
-    livenessScore: number | null;
+    liveness: LivenessVerdict | null;
 }
 
 const _extractId = (val: unknown): string => {
@@ -353,10 +354,7 @@ export const buildEnrichedLoginRecord = (
         (statusNorm === 'EXPIRED' ? 'Validation or session expired' : '') ||
         (statusNorm === 'FAILED' ? 'Verification failed' : '');
 
-    const livenessScore =
-        typeof row.biometricValidation?.livenessScore === 'number'
-            ? row.biometricValidation.livenessScore
-            : null;
+    const liveness = livenessVerdict(row.biometricValidation);
 
     return {
         row,
@@ -378,6 +376,6 @@ export const buildEnrichedLoginRecord = (
         attackModeActive,
         triggeredPolicies,
         failureReason,
-        livenessScore,
+        liveness,
     };
 };

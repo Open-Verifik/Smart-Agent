@@ -20,12 +20,9 @@
                 <p class="capture-requirements-dialog__diagnosis-reason">
                     {{ 'smartEnrollProjects.recordDetail.biometricReason.' + data.reason | transloco }}
                 </p>
-                @if (isScoreFailure()) {
+                @if (isLivenessFailure()) {
                     <p class="capture-requirements-dialog__diagnosis-score">
-                        {{
-                            'smartEnrollProjects.recordDetail.captureRequirements.scoreLine'
-                                | transloco: { score: data.scorePercent, threshold: data.thresholdPercent }
-                        }}
+                        {{ 'smartEnrollProjects.recordDetail.captureRequirements.livenessFailedNote' | transloco }}
                     </p>
                 } @else {
                     <p class="capture-requirements-dialog__diagnosis-score">
