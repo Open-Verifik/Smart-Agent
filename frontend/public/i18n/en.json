@@ -6328,6 +6328,7 @@
             "printTitle": "Enrollment record",
             "resendDialogTitle": "Resend enrollment link",
             "resendDialogDescription": "Send the enrollment link to the user by email, or copy it to share it manually.",
+            "resendDialogReopens": "This person skipped KYC. A new link opens their sign-up again so they can finish it, and this time they can't skip. They can't sign in until they finish.",
             "resendDialogIntegratorNote": "This mints a new hosted URL. Do not reuse an expired create token or POST /app-registrations again with the same email.",
             "resumeHelp": {
                 "title": "Resume an incomplete enrollment",

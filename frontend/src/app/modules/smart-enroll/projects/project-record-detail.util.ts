@@ -106,6 +106,17 @@ function mapStepStateToChecklistTone(state: StepState): ChecklistTone {
     }
 }
 
+/**
+ * Whether a new link opens a sign-up that skipped KYC again, so the person can finish it.
+ * A flow that asks for neither an ID nor a selfie has nothing left to do.
+ */
+export function canReopenSkippedKyc(record: AppRegistrationDetail | null | undefined): boolean {
+    if (record?.status !== 'COMPLETED_WITHOUT_KYC') return false;
+    const settings = record.projectFlow?.onboardingSettings as { steps?: Record<string, unknown> } | undefined;
+    const steps = { ...settings?.steps, ...record.projectFlow?.steps };
+    return [steps['document'], steps['liveness']].some((step) => step === 'optional' || step === 'mandatory');
+}
+
 const CHECKLIST_KEY = 'smartEnrollProjects.recordDetail.checklist';
 const NOT_CHECKED_KEY = 'smartEnrollProjects.records.stageState.notChecked';
 

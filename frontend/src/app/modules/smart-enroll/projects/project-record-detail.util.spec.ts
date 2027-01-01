@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AppRegistrationDetail } from './smart-enroll-projects.types';
 import {
     buildRecordChecklist,
+    canReopenSkippedKyc,
     currentReviewerDecision,
     humanizeDocumentFieldValue,
     resolveRecordVerdict,
@@ -18,6 +19,20 @@ describe('project-record-detail.util', () => {
         expect(humanizeDocumentFieldValue('status', 'ACTIVE')).toBe('Active');
         expect(humanizeDocumentFieldValue('documentType', 'cc')).toBe('CC');
         expect(humanizeDocumentFieldValue('country', 'Colombia')).toBe('Colombia');
+    });
+
+    it('offers a new link on a sign-up that skipped KYC only when its flow asks for an ID or a selfie', () => {
+        const record = (status: string, steps?: object, olderSteps?: object) =>
+            ({ status, projectFlow: { steps, onboardingSettings: { steps: olderSteps } } }) as unknown as AppRegistrationDetail;
+        const optional = { document: 'optional', liveness: 'optional' };
+        const skip = { document: 'skip', liveness: 'skip' };
+
+        expect(canReopenSkippedKyc(record('COMPLETED_WITHOUT_KYC', optional))).toBe(true);
+        expect(canReopenSkippedKyc(record('COMPLETED_WITHOUT_KYC', undefined, optional))).toBe(true);
+        expect(canReopenSkippedKyc(record('COMPLETED_WITHOUT_KYC', skip, optional))).toBe(false);
+        expect(canReopenSkippedKyc(record('COMPLETED_WITHOUT_KYC'))).toBe(false);
+        expect(canReopenSkippedKyc(record('COMPLETED', optional))).toBe(false);
+        expect(canReopenSkippedKyc(null)).toBe(false);
     });
 
     const passed: RecordChecklistInputs = {

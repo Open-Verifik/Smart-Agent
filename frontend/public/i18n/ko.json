@@ -5118,6 +5118,7 @@
             "printTitle": "등록 기록",
             "resendDialogTitle": "등록 링크 재전송",
             "resendDialogDescription": "사용자에게 이메일로 등록 링크를 보내거나 복사하여 수동으로 공유하세요.",
+            "resendDialogReopens": "이 사용자는 KYC를 건너뛰었습니다. 새 링크를 만들면 등록이 다시 열리며, 이번에는 건너뛸 수 없습니다. 완료할 때까지 로그인할 수 없습니다.",
             "resendDialogIntegratorNote": "새 호스팅 URL을 발급합니다. 만료된 생성 토큰을 재사용하거나 같은 이메일로 POST /app-registrations를 다시 호출하지 마세요.",
             "resumeHelp": {
                 "title": "미완료 enrollment 이어가기",
