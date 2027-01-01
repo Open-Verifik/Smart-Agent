@@ -14894,6 +14894,14 @@
                     "title": "The company sent no papers",
                     "text": "There is nothing to compare with what it wrote."
                 },
+                "otherPaper": {
+                    "title": "{{paper}} looks like another kind of document",
+                    "text": "Open it and check if it's the paper you asked for."
+                },
+                "oldPaper": {
+                    "title": "{{paper}} looks old: {{date}}",
+                    "text": "We read this date on it, and it was more than 90 days ago. Check it on the paper."
+                },
                 "paperAnother": {
                     "title": "{{paper}} is about another company"
                 },
