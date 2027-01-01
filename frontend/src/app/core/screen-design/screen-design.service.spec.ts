@@ -12,16 +12,12 @@ describe('ScreenDesignService', () => {
         expect(new ScreenDesignService().available).toBe(true);
     });
 
-    it.each([production, staging])('has them only on the staging and sandbox addresses', (built) => {
-        const availableOn = (hostname: string): boolean => {
+    it.each([production, staging])('has the new screens and the company file on every address', (built) => {
+        for (const hostname of ['ai.verifik.co', 'app.verifik.co', 'sandbox.verifik.co', 'staging.verifik.co']) {
             vi.stubGlobal('window', { location: { hostname, origin: `https://${hostname}` } });
-            return built.newScreensAvailable;
-        };
 
-        expect(availableOn('sandbox.verifik.co')).toBe(true);
-        expect(availableOn('staging.verifik.co')).toBe(true);
-        expect(availableOn('ai.verifik.co')).toBe(false);
-        expect(availableOn('app.verifik.co')).toBe(false);
-        expect(availableOn('prod.verifik.co')).toBe(false);
+            expect(built.newScreensAvailable).toBe(true);
+            expect(built.companyFileAvailable).toBe(true);
+        }
     });
 });
