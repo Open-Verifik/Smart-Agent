@@ -42,12 +42,13 @@ export function extractProjectTeam(team: unknown, teams?: readonly TeamDto[]): P
     standalone: true,
     imports: [CommonModule, MatFormFieldModule, MatSelectModule, MatIconModule, TranslocoModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'max-sm:w-full' },
     template: `
         @if (canViewAllTeams() && teams().length > 0) {
             <mat-form-field
                 appearance="outline"
                 subscriptSizing="dynamic"
-                class="team-filter-field min-w-[200px]"
+                class="team-filter-field min-w-[200px] max-sm:w-full"
             >
                 <mat-select
                     [value]="value()"

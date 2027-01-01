@@ -35,6 +35,16 @@
 }
 
 @container (width < 680px) {
+    /* Without this the table grows with its longest value and the cards run off the screen. */
+    table.records-table {
+        display: block;
+        width: 100%;
+    }
+
+    .records-table tbody td > * {
+        min-width: 0;
+    }
+
     :host-context(.dark) .records-table tbody tr {
         border-color: rgb(39 39 42);
         background-color: rgb(24 24 27);

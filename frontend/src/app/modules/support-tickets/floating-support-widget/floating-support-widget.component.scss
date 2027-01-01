@@ -1053,3 +1053,37 @@
         outline-color: #f4f4f5;
     }
 }
+
+/* Phones: a small round button that slides away while the person scrolls down, so it never sits on page controls */
+@media (max-width: 599.98px) {
+    .support-launcher-fab {
+        right: 1rem;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+        width: 2.75rem;
+        padding: 0;
+        justify-content: center;
+
+        &--tucked:not(:focus-visible) {
+            transform: translateY(calc(100% + 2rem));
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    .support-launcher-label {
+        display: none;
+    }
+
+    .support-launcher-badge {
+        position: absolute;
+        top: -0.375rem;
+        right: -0.375rem;
+        background: #4f46e5;
+        color: #ffffff;
+    }
+
+    :host-context(.dark) .support-launcher-badge {
+        background: #6366f1;
+        color: #ffffff;
+    }
+}
