@@ -42,10 +42,10 @@ const KNOWN_ERRORS = [
     template: `
         <section
             *transloco="let t"
-            class="rounded-2xl border border-zinc-200/85 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+            class="rounded-2xl border border-zinc-200/85 bg-white p-4 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-zinc-900/90"
         >
             <div class="flex flex-wrap items-start justify-between gap-4">
-                <div class="min-w-0 max-w-2xl flex-1">
+                <div class="min-w-0 max-w-2xl flex-1 max-sm:basis-full">
                     <h2 class="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">{{ t('smartAccessPeople.card.title') }}</h2>
                     @if (failed()) {
                         <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{{ t('smartAccessPeople.card.load_failed') }}</p>

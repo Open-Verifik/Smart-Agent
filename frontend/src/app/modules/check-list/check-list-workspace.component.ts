@@ -47,7 +47,7 @@ import {
                 </a>
 
                 <header class="mt-6 flex flex-wrap items-end justify-between gap-4">
-                    <div class="min-w-0 flex-1">
+                    <div class="min-w-0 flex-1 max-sm:basis-full">
                         <p class="mb-2 text-sm text-[var(--cl-muted)]">
                             {{ 'checkList.workspaceKicker' | transloco }}
                         </p>
@@ -58,7 +58,7 @@ import {
                             [placeholder]="'checkList.namePlaceholder' | transloco"
                         />
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
                         <div class="check-list-tabs" role="group" [attr.aria-label]="'checkList.status.label' | transloco">
                             <button
                                 type="button"

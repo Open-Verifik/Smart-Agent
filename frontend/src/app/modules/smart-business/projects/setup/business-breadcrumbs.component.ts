@@ -11,11 +11,11 @@ import { BUSINESS_WIZARD_STEPS, BusinessWizardStep } from './business-setup.type
     template: `
         <ng-container *transloco="let t">
             <nav aria-label="Wizard Steps" class="w-full">
-                <ol class="flex items-center justify-between gap-2 overflow-x-auto py-2">
+                <ol class="flex items-center justify-between gap-2 overflow-x-auto py-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-1">
                     @for (step of steps; track step.index) {
                         <li
                             tabindex="0"
-                            class="flex flex-1 min-w-[130px] items-center gap-2 cursor-pointer rounded-lg px-1.5 py-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            class="flex flex-1 min-w-[130px] max-sm:min-w-0 items-center gap-2 cursor-pointer rounded-lg px-1.5 py-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                             (click)="onStepClick(step.index)"
                             (keydown.enter)="onStepClick(step.index)"
                         >

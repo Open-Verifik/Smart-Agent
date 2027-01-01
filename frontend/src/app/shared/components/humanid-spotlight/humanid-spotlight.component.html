@@ -75,28 +75,28 @@
 
         <div class="spotlight-rise spotlight-rise--late">
             <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm">
-                <table class="w-full border-collapse text-left text-sm">
+                <table class="w-full max-sm:table-fixed max-sm:break-words border-collapse text-left text-sm">
                     <caption class="sr-only">
                         {{ 'humanIdSpotlight.tableCaption' | transloco }}
                     </caption>
                     <thead>
-                        <tr class="text-[11px] uppercase tracking-wider text-stone-400">
-                            <th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">{{ 'humanIdSpotlight.tableFeature' | transloco }}</span></th>
-                            <th scope="col" class="spotlight-col px-4 py-3 font-semibold text-blue-200">HumanID</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">{{ 'humanIdSpotlight.tableTypical' | transloco }}</th>
+                        <tr class="text-[11px] uppercase tracking-wider text-stone-400 max-sm:text-[10px] max-sm:tracking-normal">
+                            <th scope="col" class="px-4 py-3 max-sm:px-2 font-semibold"><span class="sr-only">{{ 'humanIdSpotlight.tableFeature' | transloco }}</span></th>
+                            <th scope="col" class="spotlight-col px-4 py-3 max-sm:px-2 font-semibold text-blue-200">HumanID</th>
+                            <th scope="col" class="px-4 py-3 max-sm:px-2 font-semibold">{{ 'humanIdSpotlight.tableTypical' | transloco }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @for (row of rows; track row.id; let i = $index) {
                             <tr class="spotlight-row border-t border-white/10" [style.--row]="i">
-                                <th scope="row" class="px-4 py-3 text-xs font-medium text-stone-300">{{ 'humanIdSpotlight.rows.' + row.id + '.label' | transloco }}</th>
-                                <td class="spotlight-col px-4 py-3 font-semibold text-white">
-                                    <span class="inline-flex items-center gap-1.5">
+                                <th scope="row" class="px-4 py-3 max-sm:px-2 text-xs font-medium text-stone-300">{{ 'humanIdSpotlight.rows.' + row.id + '.label' | transloco }}</th>
+                                <td class="spotlight-col px-4 py-3 max-sm:px-2 max-sm:text-xs font-semibold text-white">
+                                    <span class="inline-flex items-center gap-1.5 max-sm:items-start max-sm:gap-1">
                                         <mat-icon class="!h-4 !w-4 shrink-0 !text-[16px] text-emerald-400">check_circle</mat-icon>
                                         {{ 'humanIdSpotlight.rows.' + row.id + '.humanId' | transloco: row.params }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-stone-400">{{ 'humanIdSpotlight.rows.' + row.id + '.typical' | transloco: row.params }}</td>
+                                <td class="px-4 py-3 max-sm:px-2 max-sm:text-xs text-stone-400">{{ 'humanIdSpotlight.rows.' + row.id + '.typical' | transloco: row.params }}</td>
                             </tr>
                         }
                     </tbody>

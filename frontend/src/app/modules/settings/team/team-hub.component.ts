@@ -53,6 +53,8 @@ export class TeamHubComponent implements OnInit {
     readonly permService = inject(StaffPermissionService);
 
     readonly selectedTabIndex = signal(0);
+    /** On phones the tabs scroll by swipe; the arrows would leave room for only one tab. */
+    readonly swipeTabs = window.innerWidth < 600;
 
     ngOnInit(): void {
         this._route.queryParamMap.subscribe((params) => {

@@ -1,9 +1,9 @@
 <ng-container *transloco="let t">
     <div class="overflow-x-auto rounded-xl border border-stone-200/80 dark:border-gray-800">
-        <table mat-table [dataSource]="dataSource" matSort class="w-full bg-transparent" multiTemplateDataRows>
+        <table mat-table [dataSource]="dataSource" matSort class="phone-cards w-full bg-transparent" multiTemplateDataRows>
             <ng-container matColumnDef="expand">
                 <th mat-header-cell *matHeaderCellDef class="max-w-12 !border-b !border-stone-200/80 !bg-stone-50/80 !px-4 !py-3 dark:!border-gray-800 dark:!bg-gray-950/50"></th>
-                <td mat-cell *matCellDef="let element" class="max-w-12 !px-4">
+                <td data-phone="corner" mat-cell *matCellDef="let element" class="max-w-12 !px-4">
                     <mat-icon
                         class="text-stone-400 transition-transform"
                         [ngClass]="{
@@ -19,7 +19,7 @@
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="!border-b !border-stone-200/80 !bg-stone-50/80 !px-4 !py-3 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500 dark:!border-gray-800 dark:!bg-gray-950/50 dark:text-stone-400">
                     {{ t('smartEnrollCollections.nameCode') }}
                 </th>
-                <td mat-cell *matCellDef="let element" class="!px-4 !py-4">
+                <td data-phone="title" mat-cell *matCellDef="let element" class="!px-4 !py-4">
                     <div class="flex flex-col gap-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-semibold text-stone-950 dark:text-white">{{ element.name }}</span>
@@ -36,7 +36,7 @@
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="!border-b !border-stone-200/80 !bg-stone-50/80 !px-4 !py-3 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500 dark:!border-gray-800 dark:!bg-gray-950/50 dark:text-stone-400">
                     {{ t('smartEnrollCollections.description') }}
                 </th>
-                <td mat-cell *matCellDef="let element" class="!px-4 !py-4 text-sm text-stone-600 dark:text-stone-300">
+                <td [attr.data-label]="t('smartEnrollCollections.description')" mat-cell *matCellDef="let element" class="!px-4 !py-4 text-sm text-stone-600 dark:text-stone-300">
                     {{ element.description || '—' }}
                 </td>
             </ng-container>
@@ -45,7 +45,7 @@
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="!border-b !border-stone-200/80 !bg-stone-50/80 !px-4 !py-3 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500 dark:!border-gray-800 dark:!bg-gray-950/50 dark:text-stone-400">
                     {{ t('smartEnrollPeople.lastUpdated') }}
                 </th>
-                <td mat-cell *matCellDef="let element" class="!px-4 !py-4 text-sm text-stone-600 dark:text-stone-300">
+                <td [attr.data-label]="t('smartEnrollPeople.lastUpdated')" mat-cell *matCellDef="let element" class="!px-4 !py-4 text-sm text-stone-600 dark:text-stone-300">
                     {{ element.updatedAt | date: 'short' }}
                 </td>
             </ng-container>
@@ -54,7 +54,7 @@
                 <th mat-header-cell *matHeaderCellDef class="!border-b !border-stone-200/80 !bg-stone-50/80 !px-4 !py-3 text-right text-xs font-semibold uppercase tracking-[0.12em] text-stone-500 dark:!border-gray-800 dark:!bg-gray-950/50 dark:text-stone-400">
                     {{ t('smartEnrollPeople.actions') }}
                 </th>
-                <td mat-cell *matCellDef="let element" class="!px-4 !py-4 text-right">
+                <td data-phone="actions" mat-cell *matCellDef="let element" class="!px-4 !py-4 text-right">
                     <div class="inline-flex items-center gap-1">
                         <button
                             mat-icon-button
