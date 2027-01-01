@@ -25,7 +25,6 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
 import { DateTime } from 'luxon';
 import { firstValueFrom, Observable, of, Subject } from 'rxjs';
@@ -112,7 +111,6 @@ const createSection = (id: HistorySectionId): HistorySectionState => ({
     standalone: true,
     imports: [
         CommonModule,
-        DesignSwitchComponent,
         FormsModule,
         ReactiveFormsModule,
         RouterLink,

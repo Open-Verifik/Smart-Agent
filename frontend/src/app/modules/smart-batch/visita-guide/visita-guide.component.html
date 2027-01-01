@@ -185,7 +185,7 @@
         }
     </ng-template>
     @if (onNewStart()) {
-        <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+        <div class="flex min-h-screen min-w-0 flex-auto flex-col bg-stone-50 dark:bg-gray-950">
             <reports-start
                 [features]="availableFeatures()"
                 [loading]="isLoadingFeatures()"
@@ -194,6 +194,7 @@
                 (run)="runFromStart($event)"
                 (chooseSources)="chooseSourcesFromStart($event)"
                 (retry)="ensureFeaturesLoaded()"
+                (goal)="selectIntent($event)"
             />
         </div>
     }
@@ -330,9 +331,6 @@
 
                     @if (!isReportStudio()) {
                         <div class="ml-auto flex flex-wrap items-center gap-2">
-                            @if (step() === 'intent') {
-                                <design-switch />
-                            }
                             <a
                                 routerLink="/smart-reports/templates"
                                 class="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
@@ -1114,7 +1112,9 @@
                                         [class.text-slate-600]="executor() !== 'queue'"
                                         [class.hover:text-slate-900]="executor() !== 'queue'"
                                         [class.dark:text-slate-300]="executor() !== 'queue'"
-                                        [matTooltip]="t('createBatchConfig.runModeAsyncHint')"
+                                        [class.opacity-50]="onlyThisTab()"
+                                        [attr.aria-disabled]="onlyThisTab()"
+                                        [matTooltip]="t(onlyThisTab() ? 'createBatchConfig.runModeOnlyThisTab' : 'createBatchConfig.runModeAsyncHint')"
                                         (click)="selectGuideExecutor('queue')"
                                     >
                                         {{ t('createBatchConfig.runModeAsync') }}
@@ -1790,6 +1790,12 @@
                             <p class="text-sm text-stone-500 dark:text-stone-400">
                                 {{ resultsAllHintLabel() }}
                             </p>
+                            <failed-sources-alert
+                                [sources]="failedSources()"
+                                [batchId]="batch()?._id ?? null"
+                                [rowIndex]="resultRowIndex()"
+                                (retry)="retrySources($event)"
+                            />
                         }
                         @for (card of resultCards(); track card.sequence) {
                             <article
@@ -1831,7 +1837,7 @@
                                     <button
                                         type="button"
                                         class="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-stone-200 px-3 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-stone-200 dark:hover:bg-gray-800"
-                                        [disabled]="isRetryingResult(card.sequence)"
+                                        [disabled]="isRetryingAnyResult()"
                                         (click)="retryResultCard(card)"
                                     >
                                         @if (isRetryingResult(card.sequence)) {

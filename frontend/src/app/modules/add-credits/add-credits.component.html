@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
     <billing-required-dialog
-        [isOpen]="showBillingRequiredModal"
+        [isOpen]="billingModalOpen()"
         (goToBilling)="goToBillingDetails()"
     ></billing-required-dialog>
 
@@ -67,9 +67,17 @@
                         <mat-icon
                             class="!h-4 !w-4 !text-[18px] !text-white dark:!text-zinc-900"
                             aria-hidden="true"
-                            >add</mat-icon
+                            >{{ accountEnv.purchasesOnHold() ? 'verified_user' : 'add' }}</mat-icon
                         >
-                        <span>{{ t('addCredits.purchaseCredits') }}</span>
+                        <span>{{
+                            accountEnv.purchasesOnHold()
+                                ? t(
+                                      accountEnv.verifyStripPendingReview()
+                                          ? 'accountEnv.verifyStrip.pendingCta'
+                                          : 'accountEnv.access.verifyToBuyCta'
+                                  )
+                                : t('addCredits.purchaseCredits')
+                        }}</span>
                     </button>
                 </div>
             </div>

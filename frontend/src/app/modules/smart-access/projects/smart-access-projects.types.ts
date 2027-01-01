@@ -33,11 +33,21 @@ export type SmartAccessLoginSettings = {
     humanId?: boolean;
     /** How HumanID sign-ins are charged. Missing means per active user. */
     humanIdBilling?: 'active_user' | 'per_check';
+    /** One sign-in that asks for the passkey and a live HumanID. Needs both methods on. */
+    combinedSignIn?: 'off' | 'passkey_and_humanid';
+    /** With the combined sign-in, a person without a passkey saves their first one after their HumanID. */
+    combinedSignInFirstPasskey?: boolean;
     magicLink?: boolean;
     magicLinkTtlSeconds?: number;
     magicLinkSameBrowser?: boolean;
     mfaPolicy?: 'off' | 'optional' | 'required';
     mfaIssuer?: string;
+    /** How the hosted sign-in looks. Missing means classic. */
+    signInDesign?: 'classic' | 'door';
+    /** The door greets a person who signed in before on that browser. Missing means yes. */
+    rememberLastSignIn?: boolean;
+    /** The hosted page gives everyone the same answer. Missing means off. */
+    neutralSignInMessages?: boolean;
 };
 
 export type SmartAccessSecurity = {
@@ -107,6 +117,30 @@ export interface AuthUserRow {
     loginCount?: number;
     activeSessionCount?: number;
     createdAt?: string;
+}
+
+/** A list of people that several projects share. */
+export interface AuthDirectory {
+    _id: string;
+    name: string;
+    createdAt?: string;
+    /** The projects this account member can see. */
+    projects: { _id: string; name: string; status?: string }[];
+    projectCount: number;
+    peopleCount: number;
+}
+
+export interface AuthDirectoryAddPreview {
+    canAdd: boolean;
+    peopleCount: number;
+    matchCount: number;
+    matches: { _id: string; fullName?: string; email?: string; phone?: string }[];
+}
+
+export interface AuthDirectoryRemovePreview {
+    returning: number;
+    returningButUsedElsewhere: number;
+    stayingButUsedHere: number;
 }
 
 export interface AuthSessionRow {
@@ -410,8 +444,11 @@ export interface AccessProjectFlow {
     loginSettings?: SmartAccessLoginSettings;
     sessionSettings?: SmartAccessSessionSettings;
     integrations?: SmartAccessFlowIntegrations;
+    /** Where older projects kept the address. The owner's current choice is `integrations.redirectUrl`. */
+    redirectUrl?: string;
     security?: SmartAccessSecurity;
     linkedProjectsMeta?: LinkedProjectMeta[];
+    onboardingSettings?: { verifyStyle?: string };
     emailTemplates?: Record<string, Record<string, unknown>>;
     emailTemplateDesign?: 'standard' | 'custom' | 'tcc';
     isTccOtpEmailClient?: boolean;

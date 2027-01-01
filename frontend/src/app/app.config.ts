@@ -15,6 +15,7 @@ import { appRoutes } from 'app/app.routes';
 import { provideAuth } from 'app/core/auth/auth.provider';
 import { provideIcons } from 'app/core/icons/icons.provider';
 import { MockApiService } from 'app/mock-api';
+import { Settings } from 'luxon';
 import { firstValueFrom } from 'rxjs';
 import { TranslocoHttpLoader } from './core/transloco/transloco.http-loader';
 import {
@@ -93,6 +94,7 @@ export const appConfig: ApplicationConfig = {
         }),
         provideAppInitializer(() => {
             const translocoService = inject(TranslocoService);
+            const dateAdapter = inject(DateAdapter);
             const initialLang = resolveInitialLanguage(
                 typeof localStorage !== 'undefined' ? localStorage : null,
                 typeof navigator !== 'undefined' ? navigator.languages : null,
@@ -104,6 +106,12 @@ export const appConfig: ApplicationConfig = {
             if (typeof document !== 'undefined' && document.documentElement) {
                 document.documentElement.lang = initialLang;
             }
+
+            // Dates and calendars follow the language chosen in the app, not the browser's
+            translocoService.langChanges$.subscribe((lang) => {
+                Settings.defaultLocale = lang;
+                dateAdapter.setLocale(lang);
+            });
 
             translocoService.setActiveLang(initialLang);
             return firstValueFrom(translocoService.load(initialLang));

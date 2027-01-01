@@ -2,8 +2,8 @@
  * Per-enrollment cost estimate for a SmartEnroll project flow.
  *
  * Unit rates mirror the backend source of truth
- * (`verifik-backend/Repositories/Credit/helpers/unified-pricing.helper.js`, `GLOBAL_TIER_FEATURE_PRICES`)
- * and the Global AML row of `unified-pricing-matrix.data.ts`. Keep the three in sync.
+ * (`verifik-backend/Repositories/Credit/helpers/unified-pricing.helper.js`, `GLOBAL_TIER_FEATURE_PRICES`).
+ * Keep the two in sync.
  */
 
 import { ENROLL_LOOKUP_PRICE } from '../legacy-quota/smart-enroll-usage.util';
@@ -18,14 +18,13 @@ export type FlowCostItemKey =
     | 'faceMatch'
     | 'identityLookup'
     | 'backgroundCheck'
-    | 'amlScreening'
     | 'humanId'
     | 'humanIdSession'
     | 'humanIdActiveUser';
 
 export interface FlowCostItem {
+    /** Also names the text: `smartEnrollProjects.setup.cost.item.<key>`. */
     key: FlowCostItemKey;
-    label: string;
     icon: string;
     /** Units charged per enrollment (e.g. number of background sources). */
     quantity: number;
@@ -101,25 +100,23 @@ export const FLOW_COST_RATES: Record<Exclude<FlowCostItemKey, 'phoneOtp'>, TierR
     // Inside a sign-up these two cost the same on every plan.
     identityLookup: flatRate(ENROLL_LOOKUP_PRICE),
     backgroundCheck: flatRate(ENROLL_LOOKUP_PRICE),
-    amlScreening: rates(0.12, 0.1, 0.08, 0.06, 0.04),
     humanId: rates(0.08, 0.07, 0.07, 0.07, 0.07),
     humanIdSession: rates(0.1, 0.095, 0.085, 0.075, 0.07),
     humanIdActiveUser: rates(0.2, 0.19, 0.17, 0.15, 0.14),
 };
 
-const ITEM_META: Record<FlowCostItemKey, { label: string; icon: string }> = {
-    emailOtp: { label: 'Email verification code', icon: 'mail' },
-    phoneOtp: { label: 'SMS / WhatsApp verification code', icon: 'sms' },
-    documentScan: { label: 'ID document scan', icon: 'badge' },
-    documentLiveness: { label: 'Document liveness', icon: 'document_scanner' },
-    liveness: { label: 'HumanID liveness', icon: 'face' },
-    faceMatch: { label: 'Face match (selfie vs. ID)', icon: 'compare' },
-    identityLookup: { label: 'Official identity lookup', icon: 'verified_user' },
-    backgroundCheck: { label: 'Background check', icon: 'gavel' },
-    amlScreening: { label: 'AML / sanctions screening', icon: 'policy' },
-    humanId: { label: 'HumanID issued', icon: 'fingerprint' },
-    humanIdSession: { label: 'HumanID session (selfie included)', icon: 'fingerprint' },
-    humanIdActiveUser: { label: 'HumanID active user (monthly)', icon: 'fingerprint' },
+const ITEM_ICONS: Record<FlowCostItemKey, string> = {
+    emailOtp: 'mail',
+    phoneOtp: 'sms',
+    documentScan: 'badge',
+    documentLiveness: 'document_scanner',
+    liveness: 'face',
+    faceMatch: 'compare',
+    identityLookup: 'verified_user',
+    backgroundCheck: 'gavel',
+    humanId: 'fingerprint',
+    humanIdSession: 'fingerprint',
+    humanIdActiveUser: 'fingerprint',
 };
 
 /** Minimal projectFlow shape read by the estimator (matches `PersonalProjectFlow` raw form value). */
@@ -136,7 +133,6 @@ export interface FlowCostInput {
         informationVerification?: boolean | null;
         criminalHistoryVerification?: boolean | null;
         criminalHistoryVerificationEndpoints?: string[] | null;
-        screening?: boolean | null;
     } | null;
     humanAuthn?: { enabled?: boolean | null; mode?: string | null; livenessAtCreation?: boolean | null } | null;
 }
@@ -195,7 +191,6 @@ export const estimateFlowCost = (
             const { quantity, amount } = backgroundSourcesCost(documents.criminalHistoryVerificationEndpoints);
             if (quantity) add('backgroundCheck', documentOptional, quantity, amount);
         }
-        if (documents?.screening) add('amlScreening', documentOptional);
     }
 
     const humanAuthn = flow?.humanAuthn;
@@ -222,8 +217,7 @@ export const estimateFlowCost = (
         const unitPrice = line.key === 'phoneOtp' ? null : FLOW_COST_RATES[line.key][tier];
         return {
             key: line.key,
-            label: ITEM_META[line.key].label,
-            icon: ITEM_META[line.key].icon,
+            icon: ITEM_ICONS[line.key],
             quantity: line.quantity,
             unitPrice,
             amount: round(lineAmount(line, tier)),

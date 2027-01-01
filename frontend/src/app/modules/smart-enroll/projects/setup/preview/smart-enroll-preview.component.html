@@ -105,6 +105,7 @@
 
             <!-- Preview canvas -->
             <div
+                #canvas
                 class="relative flex flex-1 flex-col items-stretch overflow-auto border-t border-stone-200 dark:border-gray-700"
                 *ngIf="view.length"
                 [style.background-color]="showV4Preview || showVerifyPreview ? null : effectiveBranding.backgroundColor"

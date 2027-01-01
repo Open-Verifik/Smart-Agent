@@ -44,6 +44,9 @@ import { hasColombiaVehicleReportSteps } from '../colombia-vehicle-report/colomb
 import { SmartReportAgentKitComponent } from '../agent-kit/smart-report-agent-kit.component';
 import { SmartReportKitContext } from '../agent-kit/smart-report-kit-builders.util';
 import { extractRequiredFieldsFromConfig } from '../batch-required-fields.util';
+import { FailedSourcesAlertComponent } from '../failed-sources/failed-sources-alert.component';
+import { failedSourcesOf } from '../failed-sources/failed-sources.util';
+import { SourceRetryService } from '../failed-sources/source-retry.service';
 import { ReportBuilderPreviewDataService } from '../report-builder-preview-data.service';
 import { translateResultLabel, translateResultValue } from '../report-result-i18n.util';
 import { SendSampleModalComponent } from '../report-builder/send-sample-modal/send-sample-modal.component';
@@ -118,7 +121,7 @@ const createReportViewerPaginatorIntl = (): MatPaginatorIntl => {
 @Component({
     selector: 'report-viewer',
     standalone: true,
-    providers: [{ provide: MatPaginatorIntl, useFactory: createReportViewerPaginatorIntl }],
+    providers: [{ provide: MatPaginatorIntl, useFactory: createReportViewerPaginatorIntl }, SourceRetryService],
     imports: [
         CommonModule,
         RouterModule,
@@ -138,6 +141,7 @@ const createReportViewerPaginatorIntl = (): MatPaginatorIntl => {
         MatInputModule,
         FormsModule,
         SmartReportAgentKitComponent,
+        FailedSourcesAlertComponent,
     ],
     templateUrl: './report-viewer.component.html',
     styleUrls: ['./report-viewer.component.scss'],
@@ -388,6 +392,25 @@ export class ReportViewerComponent implements OnInit, OnDestroy {
             this._clearGeneratedPdf();
         }
         this.previewPageIndex.set(next);
+    }
+
+    private readonly _sourceRetry = inject(SourceRetryService);
+    readonly isRetryingSources = computed(() => this._sourceRetry.retrying().length > 0);
+    /** The record on screen, whose missing sources the alert names. */
+    readonly shownRowIndex = computed(() => this._currentPreviewRowIndex() ?? 0);
+    readonly failedSources = computed(() =>
+        failedSourcesOf(
+            this.batch()?.rows?.find((row) => row.rowIndex === this.shownRowIndex()),
+            this.stepBlocksOrder().map(({ sequence, label, featureCode }) => ({ sequence, label, code: featureCode }))
+        )
+    );
+
+    async retrySources(sequences: number[]): Promise<void> {
+        const batch = this.batch();
+        const config = this.configuration();
+        if (!batch || !config) return;
+        await this._sourceRetry.retry(batch, config, this.shownRowIndex(), sequences, (next) => this.batch.set(next));
+        this._clearGeneratedPdf();
     }
 
     showHtmlPreview(): void {

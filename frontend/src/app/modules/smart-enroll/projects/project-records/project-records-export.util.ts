@@ -1,4 +1,4 @@
-import type { AppRegistrationRow } from '../smart-enroll-projects.types';
+import type { AppRegistrationRow, ProjectDataRetentionOverride } from '../smart-enroll-projects.types';
 import {
     computeVerificationChecks,
     extractRiskSignals,
@@ -44,11 +44,14 @@ const CSV_HEADERS = [
     'Notes',
 ] as const;
 
-export function buildRecordsCsv(rows: AppRegistrationRow[]): string {
+export function buildRecordsCsv(
+    rows: AppRegistrationRow[],
+    projectRetention?: ProjectDataRetentionOverride | null
+): string {
     const lines: string[] = [CSV_HEADERS.map(sanitizeCsvCell).join(',')];
 
     for (const row of rows) {
-        const checks = computeVerificationChecks(row);
+        const checks = computeVerificationChecks(row, projectRetention);
         const docTag = resolveEnrolleeDocumentTag(row);
         const signals = extractRiskSignals(row, checks)
             .map((s) => s.code)

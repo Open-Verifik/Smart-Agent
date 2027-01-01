@@ -3,10 +3,13 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { DocumentLivenessResult, DocumentValidation } from '../../smart-scan.types';
 import {
+    fieldGroupsOf,
     fieldsOf,
+    isBackNotSaved,
     outcomeOf,
     reportSubjectOf,
     sealsOf,
+    unreadFieldsOf,
     type ScanEvidence,
     type ScanOutcome,
 } from './scan-result.util';
@@ -198,5 +201,69 @@ describe('the texts', () => {
             expect(own.title[outcome], outcome).toBeTruthy();
             if (outcome !== 'almost') expect(own.text[outcome], outcome).toBeTruthy();
         }
+    });
+});
+
+describe('what a scan keeps showing', () => {
+    it('leaves out the code a demo project saves after the number', () => {
+        const demo = scan({ documentNumber: '1000000001|9CQNUQA4', OCRExtraction: { fullName: 'ANA RUIZ', documentNumber: '1.000.000.001|9CQNUQA4' } });
+        expect(fieldsOf(demo, 'en').map(({ value }) => value)).toEqual(['ANA RUIZ', '1.000.000.001']);
+        expect(reportSubjectOf(demo)?.documentNumber).toBe('1000000001');
+        const unread = scan({ OCRExtraction: { documentNumber: '|9CQNUQA4' } });
+        expect(unreadFieldsOf(unread, 'en').map(({ key }) => key)).toEqual(['number']);
+    });
+
+    it('names the fields nobody read, also those only the template asks for', () => {
+        const read = scan({
+            OCRExtraction: { firstName: 'ANA', lastName: 'RUIZ', gender: null, face: 'data:image/png;base64,AA', documentType: 'CC' },
+            fieldMapping: { front: { fullName: true, dateOfBirth: true }, back: {} },
+        } as unknown as Partial<DocumentValidation>);
+        expect(unreadFieldsOf(read, 'en').map(({ key }) => key)).toEqual(['gender', 'born']);
+    });
+
+    it('groups the data by side only when the template tells both sides apart', () => {
+        const both = scan({ fieldMapping: { front: { documentNumber: true }, back: { address: true } } } as Partial<DocumentValidation>);
+        const fields = [...fieldsOf(both, 'en'), ...unreadFieldsOf(both, 'en')];
+        expect(fieldGroupsOf(both, fields).map(({ side, fields: of }) => [side, of.map(({ key }) => key)])).toEqual([
+            ['front', ['number']],
+            ['back', ['address']],
+            ['other', ['name']],
+        ]);
+        expect(fieldGroupsOf(scan(), fieldsOf(scan(), 'en')).map(({ side }) => side)).toEqual([null]);
+    });
+
+    it('does not say that nobody checked the card when the result could not be loaded', () => {
+        expect(outcomeOf(evidence({ checkUnloaded: true }))).toBe('checkUnloaded');
+        expect(outcomeOf(evidence())).toBe('unchecked');
+    });
+});
+
+describe('the machine-readable lines of the back', () => {
+    const withMrz = (verdict: string, changes: Partial<DocumentValidation> = {}) =>
+        scan({
+            url: 'https://cdn.example/front.jpg',
+            OCRExtraction: { fullName: 'ANA RUIZ', mrzValidation: { decoded: verdict !== 'unreadable', verdict, mrz: null, compared: [] } },
+            ...changes,
+        });
+
+    it('are a check of their own and not data of the document', () => {
+        expect(fieldsOf(withMrz('confirmed'), 'en').map((field) => field.key)).toEqual(['name']);
+        expect(unreadFieldsOf(withMrz('confirmed'), 'en')).toEqual([]);
+        expect(sealsOf(evidence({ scan: withMrz('confirmed') }))).toContainEqual({ key: 'mrz', ok: true });
+        expect(sealsOf(evidence({ scan: scan() })).some((seal) => seal.key === 'mrz')).toBe(false);
+    });
+
+    it.each<[string, ScanOutcome]>([
+        ['confirmed', 'passed'],
+        ['unreadable', 'almost'],
+        ['mismatch', 'mrzMismatch'],
+    ])('that are %s give %s on a real card', (verdict, outcome) => {
+        expect(outcomeOf(evidence({ scan: withMrz(verdict), liveness: liveness() }))).toBe(outcome);
+    });
+
+    it('tell that the back was read when its photo was not saved', () => {
+        expect(isBackNotSaved(withMrz('confirmed'))).toBe(true);
+        expect(isBackNotSaved(withMrz('confirmed', { backUrl: 'https://cdn.example/back.jpg' }))).toBe(false);
+        expect(isBackNotSaved(scan({ url: 'https://cdn.example/front.jpg' }))).toBe(false);
     });
 });

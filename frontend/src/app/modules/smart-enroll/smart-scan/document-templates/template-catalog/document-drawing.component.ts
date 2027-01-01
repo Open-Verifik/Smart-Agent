@@ -25,8 +25,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         :host {
             display: grid;
             place-items: center;
-            background: var(--tint, #f1f3ff);
-            color: var(--blue, #2440ff);
+            background: var(--field);
+            color: var(--soft);
         }
 
         svg {
@@ -34,7 +34,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
             height: 100%;
             fill: none;
             stroke: currentColor;
-            stroke-width: 2.6;
+            stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
         }

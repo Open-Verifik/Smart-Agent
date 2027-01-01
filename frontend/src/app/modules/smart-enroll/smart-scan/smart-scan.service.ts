@@ -12,6 +12,7 @@ import {
 import type {
     AppFeatureOption,
     DocumentLivenessResult,
+    DocumentLivenessRunConfig,
     DocumentType,
     DocumentTypeField,
     DocumentValidation,
@@ -23,6 +24,8 @@ import type {
 } from './smart-scan.types';
 
 const SCAN_METHODS = ['SCAN_AGENT', 'SCAN_STUDIO', 'SCAN_PROMPT'];
+/** Some SmartEnroll sign-ups, like those of the demo project, save the photo of the ID with this one. */
+const SIGN_UP_METHODS = ['OCR'];
 
 const SCAN_LIST_COLUMNS =
     '_id url backUrl documentType documentNumber documentCategory status validationMethod country createdAt OCRExtraction retention documentLiveness smartCheck scoreValidation appRegistration project failedReason manualVerificationReason';
@@ -73,6 +76,24 @@ export const BUSINESS_SCAN_CATEGORIES = [
 ] as const;
 
 export type ScanTargetMode = 'personal' | 'business';
+
+/** What the scan list and its counts ask for. Sign-up photos belong to people, so not to the business list. */
+const scanMethodFilter = (target: ScanTargetMode): Record<string, string[]> => ({
+    in_validationMethod: target === 'business' ? SCAN_METHODS : [...SCAN_METHODS, ...SIGN_UP_METHODS],
+});
+
+/**
+ * Personal scans are all that aren't business papers. Many are saved under older category names
+ * (ID, DriverLicense, Unknown) or none, so asking for today's names hides them.
+ */
+const scanCategoryFilter = (target: ScanTargetMode): Record<string, string[]> =>
+    target === 'business'
+        ? { in_documentCategory: [...BUSINESS_SCAN_CATEGORIES] }
+        : { notIn_documentCategory: [...BUSINESS_SCAN_CATEGORIES] };
+
+const belongsToTarget = (category: string | null | undefined, target: ScanTargetMode): boolean =>
+    !category || (BUSINESS_SCAN_CATEGORIES as readonly string[]).includes(category) === (target === 'business');
+
 export type SmartScanOcrEngine = 'SCAN_AGENT' | 'SCAN_STUDIO';
 
 @Injectable({
@@ -88,6 +109,9 @@ export class SmartScanService {
     promptTemplates = signal<PromptTemplate[]>([]);
     selectedDocumentType = signal<DocumentType | null>(null);
     selectedPromptTemplate = signal<PromptTemplate | null>(null);
+    /** What was chosen for the card check, kept while the person connects a government check. */
+    heldLiveness: { code: string; config: DocumentLivenessRunConfig } | null = null;
+
     scanResult = signal<ScanResult | null>(null);
     scanLoading = signal<boolean>(false);
 
@@ -121,13 +145,12 @@ export class SmartScanService {
         }
         this.error.set(null);
 
-        const allowedCategories = this.categoriesForTarget(target);
         const params: Record<string, string | string[]> = {
             page: page.toString(),
             limit: limit.toString(),
             sort: filters?.sort || '-createdAt',
-            in_validationMethod: SCAN_METHODS,
-            in_documentCategory: [...allowedCategories],
+            ...scanMethodFilter(target),
+            ...scanCategoryFilter(target),
             columns: SCAN_LIST_COLUMNS,
             'populates[]': 'documentLiveness',
             populateSelects: JSON.stringify({ documentLiveness: SCAN_LIST_LIVENESS_SELECT }),
@@ -173,12 +196,7 @@ export class SmartScanService {
             .pipe(
                 tap((response) => {
                     const raw = Array.isArray(response.data) ? response.data : [response.data];
-                    const data = raw.filter(
-                        (item) =>
-                            item &&
-                            (!item.documentCategory ||
-                                allowedCategories.includes(item.documentCategory))
-                    );
+                    const data = raw.filter((item) => item && belongsToTarget(item.documentCategory, target));
                     this.scans.set(data);
                     this.total.set(response.total ?? data.length);
                 }),
@@ -203,10 +221,9 @@ export class SmartScanService {
         } = {}
     ) {
         const target = options.target ?? 'personal';
-        const allowedCategories = this.categoriesForTarget(target);
         const params: Record<string, string | string[]> = {
-            in_validationMethod: SCAN_METHODS,
-            in_documentCategory: [...allowedCategories],
+            ...scanMethodFilter(target),
+            ...scanCategoryFilter(target),
         };
         if (options.dateFrom) {
             params['whereGTE_createdAt'] = options.dateFrom;

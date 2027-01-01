@@ -9,22 +9,24 @@ import {
     signal,
     untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { getVerifikDocsTopicUrl } from 'app/core/docs/verifik-docs-urls';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import type { BringBackOffer } from 'app/core/user/user.types';
+import { VerifikDocsLinkComponent } from 'app/shared/components/docs-link/verifik-docs-link.component';
 import {
     DEFAULT_BASE_REQUEST_PRICE,
+    getPlanEffectiveUnitRate,
     getPlanIncludedRequests,
     normalizePlanList,
     type NormalizedPublicPlan,
 } from '../../pricing/pricing-page.util';
 import type { AppFeature, ClientSubscription, SubscriptionPlan } from '../subscription-plan.types';
-import { SMART_ACCESS_FREE_PEOPLE_PER_MONTH } from '../smart-access-promo/smart-access-pricing.util';
 import {
     cheapestPlan,
+    checksForBudget,
     costWithoutPlan,
     coversVolume,
     currentCharge,
@@ -62,6 +64,9 @@ interface PlanColumn {
     shortName: string;
     cost: number;
     checks: number;
+    /** Price of one check, and how much less than without a plan. */
+    each: number;
+    percent: number;
     isBest: boolean;
     isCurrent: boolean;
 }
@@ -70,9 +75,15 @@ interface PlanColumn {
 @Component({
     selector: 'plans-overview',
     standalone: true,
-    imports: [DesignSwitchComponent, RouterLink, TranslocoPipe],
+    imports: [
+        NgTemplateOutlet,
+        PageHeadComponent,
+        RouterLink,
+        TranslocoPipe,
+        VerifikDocsLinkComponent,
+    ],
     templateUrl: './plans-overview.component.html',
-    styleUrls: ['./plans-overview.component.scss'],
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './plans-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlansOverviewComponent {
@@ -93,25 +104,40 @@ export class PlansOverviewComponent {
     readonly checks = input(0);
     readonly maxChecks = input(20000);
     readonly focus = input<string | null>(null);
+    /** Credits that $400 give with the offer. */
+    readonly offerExample = input(0);
 
     readonly intervalChange = output<'month' | 'year'>();
     readonly checksChange = output<number>();
     readonly choosePlan = output<SubscriptionPlan>();
     readonly manageBilling = output<void>();
     readonly retry = output<void>();
+    /** Back to the checks the account runs in a month. */
+    readonly useMine = output<void>();
+    /** Everything about one product: address, code, country and price. */
+    readonly openFeature = output<AppFeature>();
 
-    readonly groups: PriceGroup[] = ['used', 'documents', 'humanId', 'vehicles', 'smartAccess'];
+    readonly groups: PriceGroup[] = [
+        'used',
+        'documents',
+        'humanId',
+        'vehicles',
+        'smartAccess',
+        'all',
+    ];
     readonly unitPrice = DEFAULT_BASE_REQUEST_PRICE;
-    readonly freePeople = SMART_ACCESS_FREE_PEOPLE_PER_MONTH;
 
     readonly lang = toSignal(this._transloco.langChanges$, {
         initialValue: this._transloco.getActiveLang(),
     });
-    readonly docsUrl = computed(() => getVerifikDocsTopicUrl('plansAndPricing', this.lang()));
 
     readonly query = signal('');
     readonly group = signal<PriceGroup>('used');
+    readonly country = signal('');
+    readonly category = signal('');
     readonly shownRows = signal(FIRST_ROWS);
+    /** What someone wants to spend in a month, until the checks are changed in another way. */
+    readonly budget = signal<{ amount: number; checks: number; plan: string } | null>(null);
 
     readonly plans = computed(() => normalizePlanList(this.allPlans(), this.interval()));
     readonly spans = computed(() => planSpans(this.plans(), this.maxChecks()));
@@ -129,6 +155,8 @@ export class PlansOverviewComponent {
                 shortName: this.shortName(plan.displayName),
                 cost: monthlyCost(plan, checks) * (this.interval() === 'year' ? 12 : 1),
                 checks: Math.max(checks, included),
+                each: getPlanEffectiveUnitRate(plan),
+                percent: this._percentOff(plan),
                 isBest: plan._id === this.best()?._id,
                 isCurrent: this._isCurrent(plan),
             };
@@ -195,18 +223,49 @@ export class PlansOverviewComponent {
             credits,
             share,
             renews: subscription.autoRenew,
+            started: subscription.startDate,
             date: subscription.endDate,
         };
     });
 
+    /**
+     * What the account pays today, when the plans on the page don't show it: without a plan, or
+     * with one that isn't sold any more or is billed the other way.
+     */
+    readonly today = computed(() => {
+        if (this.columns().some((column) => column.isCurrent)) return null;
+        const plan = this.subscription()?.subscriptionPlan ?? null;
+        const months = this.interval() === 'year' ? 12 : 1;
+
+        return {
+            plan,
+            name: plan ? this.shortName(plan.name || this.subscription()!.name) : '',
+            cost:
+                months * (plan ? monthlyCost(plan, this.checks()) : costWithoutPlan(this.checks())),
+            each: plan ? getPlanEffectiveUnitRate(plan) : DEFAULT_BASE_REQUEST_PRICE,
+            percent: plan ? this._percentOff(plan) : 0,
+        };
+    });
+
     readonly priced = computed(() => this.features().filter(hasListPrice));
+    readonly countries = computed(() => this._valuesOf('country'));
+    /** Only those with something in the chosen country. */
+    readonly categories = computed(() => this._valuesOf('baseCategory', this.country()));
+    readonly filtering = computed(
+        () => !!this.query().trim() || !!this.country() || !!this.category()
+    );
     readonly found = computed(() => {
         const query = this.query().trim();
         this.lang();
 
-        return query
-            ? searchFeatures(this.priced(), query, (feature) => this.nameOf(feature))
-            : featuresOfGroup(this.priced(), this.group(), this.usedCodes());
+        if (!this.filtering())
+            return featuresOfGroup(this.priced(), this.group(), this.usedCodes());
+        const wanted = this.priced().filter(
+            (feature) =>
+                (!this.country() || feature.country?.trim() === this.country()) &&
+                (!this.category() || feature.baseCategory?.trim() === this.category())
+        );
+        return query ? searchFeatures(wanted, query, (feature) => this.nameOf(feature)) : wanted;
     });
     readonly rows = computed(() => this.found().slice(0, this.shownRows()));
     readonly moreRows = computed(() =>
@@ -230,6 +289,12 @@ export class PlansOverviewComponent {
         effect(() => {
             const focus = this.focus();
             untracked(() => this.group.set(groupFromFocus(focus)));
+        });
+        effect(() => {
+            const checks = this.checks();
+            untracked(() => {
+                if (this.budget() && this.budget()!.checks !== checks) this.budget.set(null);
+            });
         });
     }
 
@@ -268,6 +333,30 @@ export class PlansOverviewComponent {
         field.value = this.number(checks);
     }
 
+    onBudget(event: Event): void {
+        const field = event.target as HTMLInputElement;
+        const digits = field.value.replace(/[^\d.]/g, '');
+        if (!digits) {
+            this.budget.set(null);
+            field.value = '';
+            return;
+        }
+        const amount = Math.round(Number(digits) || 0);
+        const { checks, plan } = checksForBudget(
+            normalizePlanList(this.allPlans(), 'month'),
+            amount,
+            this.maxChecks()
+        );
+        this.budget.set({ amount, checks, plan: plan?.displayName ?? '' });
+        this.checksChange.emit(checks);
+        field.value = this.number(amount);
+    }
+
+    /** A press on the part of a plan goes to the fewest checks that make it the cheapest. */
+    openSpan(from: number): void {
+        this.checksChange.emit(from);
+    }
+
     choose(plan: SubscriptionPlan): void {
         // Smart Starter stops at the checks it includes: the page shows that price, so that is what is bought.
         if (!coversVolume(plan, this.checks()))
@@ -290,7 +379,30 @@ export class PlansOverviewComponent {
     openGroup(group: PriceGroup): void {
         this.query.set('');
         this.group.set(group);
+        this.shownRows.set(group === 'all' ? MORE_ROWS : FIRST_ROWS);
+    }
+
+    filter(by: 'country' | 'category', event: Event): void {
+        this[by].set((event.target as HTMLSelectElement).value);
+        if (!this.categories().includes(this.category())) this.category.set('');
+        this.shownRows.set(MORE_ROWS);
+    }
+
+    clearFilters(): void {
+        this.query.set('');
+        this.country.set('');
+        this.category.set('');
         this.shownRows.set(FIRST_ROWS);
+    }
+
+    countryName(country: string): string {
+        return country.toLowerCase() === 'world' ? 'Global' : country;
+    }
+
+    categoryName(category: string): string {
+        const key = `pricing.categories.${category}`;
+        const name = this._transloco.translate(key);
+        return name && name !== key ? name : category.replace(/_/g, ' ');
     }
 
     showMore(): void {
@@ -304,6 +416,8 @@ export class PlansOverviewComponent {
     }
 
     unit(feature: AppFeature, plan: SubscriptionPlan | null): string {
+        // Plans that aren't sold any more have some products at 0, which isn't a price to show.
+        if (priceForPlan(feature, plan) < 0.001) return '–';
         return this.money(priceForPlan(feature, plan));
     }
 
@@ -345,6 +459,26 @@ export class PlansOverviewComponent {
 
     monthName(date: Date): string {
         return new Intl.DateTimeFormat(this.lang(), { month: 'long' }).format(date);
+    }
+
+    private _percentOff(plan: SubscriptionPlan): number {
+        return Math.max(
+            0,
+            Math.round((1 - getPlanEffectiveUnitRate(plan) / DEFAULT_BASE_REQUEST_PRICE) * 100)
+        );
+    }
+
+    private _valuesOf(key: 'country' | 'baseCategory', country = ''): string[] {
+        this.lang();
+        const name = (value: string) =>
+            key === 'country' ? this.countryName(value) : this.categoryName(value);
+        const values = new Set(
+            this.priced()
+                .filter((feature) => !country || feature.country?.trim() === country)
+                .map((feature) => feature[key]?.trim() ?? '')
+        );
+        values.delete('');
+        return [...values].sort((left, right) => name(left).localeCompare(name(right)));
     }
 
     private _isCurrent(plan: SubscriptionPlan): boolean {

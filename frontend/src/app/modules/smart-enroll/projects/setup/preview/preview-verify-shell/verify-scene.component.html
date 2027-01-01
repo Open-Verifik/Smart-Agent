@@ -1,0 +1,137 @@
+<div class="stage" [ngStyle]="colors" [attr.data-backdrop]="backdrop">
+    <page-backdrop *ngIf="backdrop as chosen" [backdrop]="chosen" [color]="colors['--field']" [isDark]="isDark"></page-backdrop>
+    <div *ngIf="background === 'picture'" class="picture" [style.background-image]="'url(&quot;' + picture + '&quot;)'" [style.background-color]="pictureColor"></div>
+
+    <ng-container *ngIf="background === 'scene'" [ngSwitch]="look">
+        <svg *ngSwitchCase="'a'" class="drawing drawing--rings" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke-width="6">
+            <path *ngFor="let d of rings" [attr.d]="d" />
+        </svg>
+        <p *ngSwitchCase="'b'" class="number">{{ step }}</p>
+        <svg *ngSwitchCase="'c'" class="drawing drawing--sheets" viewBox="0 0 800 800" preserveAspectRatio="none">
+            <path d="M0 250C180 150 300 330 480 240S720 130 800 210V800H0Z" />
+            <path d="M0 450C160 520 300 370 470 460S690 540 800 420V800H0Z" />
+            <path d="M0 640C200 560 330 700 520 650S740 590 800 640V800H0Z" />
+        </svg>
+        <svg *ngSwitchCase="'d'" class="drawing drawing--dial" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke-width="3" stroke-linecap="round">
+            <circle class="two" cx="400" cy="400" r="386" />
+            <path *ngFor="let i of marks" [attr.d]="i % 5 ? 'M400 60V84' : 'M400 44V84'" [attr.transform]="'rotate(' + i * 5 + ' 400 400)'" />
+            <circle class="line" cx="400" cy="400" r="296" stroke-width="2" />
+            <circle class="two" cx="400" cy="400" r="180" stroke-width="46" />
+        </svg>
+        <svg *ngSwitchCase="'e'" class="drawing drawing--flower" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" stroke-width="2">
+            <circle cx="400" cy="400" r="384" />
+            <path *ngFor="let i of petals" d="M400 400C330 250 348 110 400 30C452 110 470 250 400 400Z" [attr.transform]="'rotate(' + i * 30 + ' 400 400)'" />
+        </svg>
+        <div *ngSwitchCase="'f'" class="grid"></div>
+    </ng-container>
+
+    <div class="logo"><ng-content></ng-content></div>
+
+    <div class="hero" *ngIf="hero" [ngSwitch]="hero" aria-hidden="true">
+        <div *ngSwitchCase="'welcome'" class="box box--welcome">
+            <div class="thing thing--card" *ngIf="hasDocument"><v4-art kind="front" category="license" [country]="country"></v4-art></div>
+            <div class="thing thing--face" *ngIf="hasFace"><v4-art kind="face"></v4-art></div>
+            <div class="thing thing--code">
+                <span class="tile"><svg viewBox="0 0 24 24"><path d="M3.5 6h17v12h-17zM4 7l8 6 8-6" /></svg></span>
+                <span class="code"><i></i><i></i><i></i><b></b><i></i><i></i><i></i></span>
+            </div>
+        </div>
+
+        <svg *ngSwitchCase="'mail'" class="alone mail" viewBox="0 0 400 330">
+            <path d="M20 130 200 8 380 130V318H20Z" fill="#cdd3da" />
+            <g class="bob">
+                <rect x="52" y="34" width="296" height="220" rx="12" fill="#fff" />
+                <path d="M130 74h140" stroke="#4a4f57" stroke-linecap="round" stroke-width="8" opacity=".55" />
+                <circle *ngFor="let x of dots" [attr.cx]="x" cy="116" r="11" fill="#14161a" />
+            </g>
+            <path d="M20 130 200 250 380 130V312A10 10 0 0 1 370 322H30A10 10 0 0 1 20 312Z" fill="#eef1f4" />
+            <path d="M24 319 170 232M376 319 230 232" stroke="#cdd3da" stroke-width="3" fill="none" />
+        </svg>
+
+        <svg *ngSwitchCase="'message'" class="alone handset" viewBox="0 0 230 330"><ng-container *ngTemplateOutlet="handset; context: { $implicit: true }"></ng-container></svg>
+        <svg *ngSwitchCase="'phone'" class="alone handset" viewBox="0 0 230 330"><ng-container *ngTemplateOutlet="handset; context: { $implicit: false }"></ng-container></svg>
+
+        <div *ngSwitchCase="'consent'" class="box box--consent">
+            <div class="thing thing--card" *ngIf="hasDocument"><v4-art kind="front" category="license" [country]="country"></v4-art></div>
+            <div class="thing thing--face" *ngIf="hasFace"><v4-art kind="face"></v4-art></div>
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg></span>
+        </div>
+
+        <div *ngSwitchCase="'ids'" class="box box--ids" [attr.data-count]="cards.length">
+            <div class="thing" *ngFor="let card of cards" [attr.data-card]="card">
+                <v4-art [kind]="card === 'passport' ? 'passport' : 'front'" [category]="card" [country]="country"></v4-art>
+            </div>
+        </div>
+
+        <div *ngSwitchCase="'card'" class="alone card" [class.is-passport]="kind === 'passport' && !photo"><ng-container *ngTemplateOutlet="document"></ng-container></div>
+
+        <div *ngSwitchCase="'flip'" class="alone turning">
+            <div>
+                <v4-art kind="front" [category]="category" [country]="country"></v4-art>
+                <v4-art kind="back" [category]="category" [country]="country"></v4-art>
+            </div>
+        </div>
+
+        <div *ngSwitchCase="'reading'" class="alone card reading" [class.is-passport]="kind === 'passport' && !photo">
+            <ng-container *ngTemplateOutlet="document"></ng-container>
+            <i class="scan"></i>
+        </div>
+
+        <div *ngSwitchCase="'read'" class="alone card read" [class.is-passport]="kind === 'passport' && !photo">
+            <ng-container *ngTemplateOutlet="document"></ng-container>
+            <ng-container *ngTemplateOutlet="badge"></ng-container>
+        </div>
+
+        <div *ngSwitchCase="'blurred'" class="alone card blurred"><v4-art kind="front" [category]="category" [country]="country"></v4-art><i></i></div>
+
+        <div *ngSwitchCase="'face'" class="alone looking">
+            <svg viewBox="0 0 300 300"><path *ngFor="let i of ticks" d="M150 4V17" [class.is-on]="i === 0 || i > 37" [attr.transform]="'rotate(' + i * 6 + ' 150 150)'" /></svg>
+            <v4-art kind="face"></v4-art>
+        </div>
+
+        <div *ngSwitchCase="'seal'" class="alone looking is-whole">
+            <svg viewBox="0 0 300 300"><path *ngFor="let i of ticks" d="M150 4V17" class="is-on" [attr.transform]="'rotate(' + i * 6 + ' 150 150)'" /></svg>
+            <v4-art kind="face"></v4-art>
+            <ng-container *ngTemplateOutlet="badge"></ng-container>
+        </div>
+
+        <div *ngSwitchCase="'done'" class="box box--done" [class.is-single]="hasFace !== hasDocument" [class.is-empty]="!hasFace && !hasDocument">
+            <div class="thing thing--card" *ngIf="hasDocument">
+                <img *ngIf="photo; else drawnCard" [src]="photo" alt="" (error)="photoFailed.emit()" />
+                <ng-template #drawnCard><v4-art kind="front" [category]="category" [country]="country"></v4-art></ng-template>
+            </div>
+            <div class="thing thing--face" *ngIf="hasFace">
+                <img *ngIf="selfie; else drawnFace" [src]="selfie" alt="" (error)="selfieFailed.emit()" />
+                <ng-template #drawnFace><v4-art kind="face"></v4-art></ng-template>
+            </div>
+            <ng-container *ngTemplateOutlet="badge"></ng-container>
+        </div>
+    </div>
+</div>
+
+<ng-template #document>
+    <img *ngIf="photo; else drawn" [src]="photo" alt="" (error)="photoFailed.emit()" />
+    <ng-template #drawn><v4-art [kind]="kind" [category]="category" [country]="country"></v4-art></ng-template>
+</ng-template>
+
+<ng-template #badge>
+    <span class="badge" [class.is-wrong]="isWrong"><svg viewBox="0 0 24 24"><path [attr.d]="isWrong ? 'M12 6v7.5M12 17.6v.2' : 'M5 12.5l4.5 4.5L19 7.5'" /></svg></span>
+</ng-template>
+
+<ng-template #handset let-hasCode>
+    <svg:rect x="4" y="4" width="222" height="322" rx="34" fill="#14161a" />
+    <svg:rect x="14" y="14" width="202" height="302" rx="25" fill="#eef1f4" />
+    <svg:rect x="82" y="24" width="66" height="14" rx="7" fill="#14161a" />
+    <svg:g *ngIf="hasCode" class="bob">
+        <svg:path d="M50 92h130a16 16 0 0 1 16 16v68a16 16 0 0 1-16 16H72l-26 22v-24a16 16 0 0 1-12-16V108a16 16 0 0 1 16-16Z" fill="#fff" />
+        <svg:path d="M54 118h86" stroke="#4a4f57" stroke-linecap="round" stroke-width="8" opacity=".5" />
+        <svg:path d="M60 156h.1M80 156h.1M100 156h.1M130 156h.1M150 156h.1M170 156h.1" stroke="#14161a" stroke-linecap="round" stroke-width="15" />
+    </svg:g>
+    <svg:g *ngIf="!hasCode">
+        <svg:rect class="bob" x="40" y="92" width="150" height="98" rx="12" fill="#fff" stroke="#14161a" stroke-width="5" />
+        <svg:circle cx="74" cy="132" r="15" fill="#cdd3da" />
+        <svg:path d="M54 172c2-14 10-20 20-20s18 6 20 20ZM112 124h56M112 146h38" fill="#cdd3da" stroke="#cdd3da" stroke-linecap="round" stroke-width="7" />
+        <svg:circle cx="115" cy="262" r="25" fill="none" stroke="#14161a" stroke-width="6" />
+        <svg:circle cx="115" cy="262" r="15" fill="#14161a" />
+    </svg:g>
+</ng-template>

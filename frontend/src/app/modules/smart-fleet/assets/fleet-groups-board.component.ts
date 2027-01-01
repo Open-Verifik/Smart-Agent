@@ -656,11 +656,12 @@ export class FleetGroupsBoardComponent implements OnInit {
     }
 
     async deleteGroup(name: string): Promise<void> {
+        const message = await this._deleteGroupMessage(name);
         const confirmed = await firstValueFrom(
             this._confirm
                 .open({
                     title: this._transloco.translate('smartFleet.groups.deleteTitle'),
-                    message: this._transloco.translate('smartFleet.groups.deleteConfirmation', { name }),
+                    message,
                     actions: {
                         confirm: { label: this._transloco.translate('smartFleet.groups.delete') },
                         cancel: { label: this._transloco.translate('smartFleet.cancel') },
@@ -690,6 +691,24 @@ export class FleetGroupsBoardComponent implements OnInit {
                 });
             },
         });
+    }
+
+    /** Says how many rules stop. Without that number the question still says that they stop. */
+    private async _deleteGroupMessage(name: string): Promise<string> {
+        const message = this._transloco.translate('smartFleet.groups.deleteConfirmation', { name });
+
+        try {
+            const response = await firstValueFrom(this._fleetService.listWatchRules({ group: name }));
+            const count = (response.data ?? []).filter((rule) => rule.isActive !== false && !rule.asset).length;
+
+            return count
+                ? `${message} ${this._transloco.translate('smartFleet.groups.deleteRulesCount', { count })}`
+                : message;
+        } catch (err) {
+            console.error('[SmartFleet] count group rules error', err);
+
+            return message;
+        }
     }
 
     private _resetAddPanel(): void {

@@ -4,13 +4,16 @@ import {
     ChangeDetectorRef,
     Component,
     DestroyRef,
+    ElementRef,
     Input,
     OnChanges,
     OnDestroy,
     OnInit,
+    QueryList,
     SimpleChanges,
     TemplateRef,
     ViewChild,
+    ViewChildren,
     inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,6 +22,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
+import { distinctUntilChanged, map, skip, startWith } from 'rxjs';
 
 import { PreviewView, SetupService } from '../setup.service';
 import { Branding } from '../setup.types';
@@ -74,6 +78,7 @@ export class SmartEnrollPreviewComponent implements OnInit, OnChanges, OnDestroy
     /** `humanAuthn` swaps the final screen for the HumanID result and ignores SmartEnroll's representative step. */
     @Input() flavor: 'enroll' | 'humanAuthn' = 'enroll';
 
+    @ViewChildren('canvas') canvases?: QueryList<ElementRef<HTMLElement>>;
     @ViewChild('fullscreenDialog') fullscreenDialogTpl?: TemplateRef<unknown>;
 
     private _setup = inject(SetupService);
@@ -114,6 +119,23 @@ export class SmartEnrollPreviewComponent implements OnInit, OnChanges, OnDestroy
                 this.previewVariant = parseVerifyStyle(styleVal) ? 'verify' : 'auto';
                 this._cdr.markForCheck();
             });
+
+        const branding = this.form.get('branding');
+        branding?.valueChanges
+            .pipe(
+                startWith(branding.value),
+                map((value) => [value?.backgroundStyle, value?.image, value?.imageBackgroundColor].join('|')),
+                distinctUntilChanged(),
+                skip(1),
+                takeUntilDestroyed(this._destroyRef)
+            )
+            .subscribe(() => this._showBackground());
+    }
+
+    /** The background is at the top of every page, so a preview scrolled further down goes back up to it. */
+    private _showBackground(): void {
+        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        this.canvases?.forEach(({ nativeElement }) => nativeElement.scrollTo?.({ top: 0, behavior: still ? 'auto' : 'smooth' }));
     }
 
     ngOnChanges(changes: SimpleChanges): void {

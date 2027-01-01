@@ -72,8 +72,12 @@ export const environment = {
         return isStaging() || isSandbox() ? 'https://sandbox-access.verifik.co' : 'https://access.verifik.co';
     },
     smartEnrollV4Available: true,
-    /** Shows the switch between today's design and a new one. Never where customers are. */
-    get designSwitchAvailable(): boolean {
+    /** The new pages where a company verifies. Production doesn't host them yet. */
+    get companyFileAvailable(): boolean {
+        return isStaging() || isSandbox();
+    },
+    /** The redesigned screens. Production keeps the previous ones until the release. */
+    get newScreensAvailable(): boolean {
         return isStaging() || isSandbox();
     },
     get documentationBaseUrl(): string {

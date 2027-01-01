@@ -3,354 +3,600 @@
 @let yearly = interval() === 'year';
 @let T = 'subscriptionPlans.overview.';
 
-<header class="top">
-    <div class="top__words">
-        <p class="top__hello">
-            {{ (subscription() ? T + 'yourPlan' : 'subscriptionPlans.badge') | transloco }}
-        </p>
-        <h1>
-            @if (!ready()) {
-                {{ 'subscriptionPlans.badge' | transloco }}
-            } @else {
-                @switch (now) {
-                    @case ('save') {
-                        {{ T + 'title.save' | transloco: { plan: tip!.best.displayName, amount: whole(tip!.saving) } }}
-                    }
-                    @case ('ending') {
-                        {{ T + 'title.ending' | transloco: { plan: pass()!.name, date: day(pass()!.date, 'long') } }}
-                    }
-                    @case ('cheapest') {
-                        {{ T + 'title.cheapest' | transloco: { plan: pass()!.name } }}
-                    }
-                    @case ('unknown') {
-                        {{ T + 'title.unknown' | transloco: { plan: pass()!.name } }}
-                    }
-                    @default {
-                        {{ T + 'title.none' | transloco }}
-                    }
-                }
-            }
-        </h1>
-    </div>
-    <design-switch class="top__switch" />
-</header>
+<ng-template #headline>
+    @switch (now) {
+        @case ('save') {
+            {{
+                T + 'title.save'
+                    | transloco: { plan: tip!.best.displayName, amount: whole(tip!.saving) }
+            }}
+        }
+        @case ('ending') {
+            {{
+                T + 'title.ending'
+                    | transloco: { plan: pass()!.name, date: day(pass()!.date, 'long') }
+            }}
+        }
+        @case ('cheapest') {
+            {{ T + 'title.cheapest' | transloco: { plan: pass()!.name } }}
+        }
+        @case ('unknown') {
+            {{ T + 'title.unknown' | transloco: { plan: pass()!.name } }}
+        }
+    }
+</ng-template>
 
-@if (!ready()) {
-    <div class="band band--loading" role="status">
-        <span class="sr-only">{{ T + 'loading' | transloco }}</span>
-    </div>
-} @else {
-    @if (pass(); as pass) {
-        <section class="band" [attr.aria-label]="T + 'yourPlan' | transloco">
-            <div class="pass">
-                <p class="pass__head">
-                    <b>{{ pass.name }}</b>
-                    <span>{{
-                        T + (pass.monthly ? 'priceMonth' : 'priceYear') | transloco: { amount: money(pass.price) }
-                    }}</span>
-                </p>
-                @if (pass.share !== null) {
-                    <div class="pass__bar"><i [style.width.%]="pass.share * 100"></i></div>
-                }
-                <p class="pass__foot">
-                    @if (pass.credits !== null) {
-                        <span>{{
-                            T + (pass.share !== null ? 'creditsOf' : 'creditsLeft')
-                                | transloco: { left: number(pass.credits), total: number(pass.price) }
+<page-head
+    [name]="'subscriptionPlans.badge' | transloco"
+    [about]="
+        (subscription() ? 'subscriptionPlans.subtitleWithPlan' : 'subscriptionPlans.subtitle')
+            | transloco
+    "
+    [steps]="[
+        { name: 'addCredits.breadcrumbBilling' | transloco, link: '/add-credits' },
+        { name: 'subscriptionPlans.badge' | transloco },
+    ]"
+>
+    <verifik-docs-link topic="plansAndPricing" />
+    <a class="button" routerLink="/pricing">{{ 'nav.pricing' | transloco }}</a>
+</page-head>
+
+<div class="body">
+    @if (!ready()) {
+        <div class="card loading" role="status">
+            <i class="spinner"></i>
+            <span class="sr-only">{{ T + 'loading' | transloco }}</span>
+        </div>
+    } @else {
+        @if (pass(); as pass) {
+            <section class="card mine" [attr.aria-label]="T + 'yourPlan' | transloco">
+                <div class="mine__plan">
+                    <p class="mine__label">
+                        {{ T + 'yourPlan' | transloco }}
+                        <span class="mine__state" [class.mine__state--ends]="!pass.renews">{{
+                            'subscriptionPlans.' +
+                                (pass.renews ? 'statusActive' : 'statusCanceling') | transloco
                         }}</span>
+                    </p>
+                    <p class="mine__name">
+                        <b>{{ pass.name }}</b>
+                        <span>{{
+                            T + (pass.monthly ? 'priceMonth' : 'priceYear')
+                                | transloco: { amount: money(pass.price) }
+                        }}</span>
+                    </p>
+                    @if (pass.share !== null) {
+                        <div class="mine__bar"><i [style.width.%]="pass.share * 100"></i></div>
                     }
-                    <span>{{
-                        T + (pass.renews ? 'renewsOn' : 'endsOn') | transloco: { date: day(pass.date, 'short') }
-                    }}</span>
-                </p>
-            </div>
-            <div class="band__words">
-                @if (now === 'ending') {
-                    @if (tip && tip.withoutPlan - tip.now >= 1) {
-                        <h2>
-                            {{ T + 'band.endingMore' | transloco: { amount: whole(tip.withoutPlan - tip.now) } }}
-                        </h2>
+                    <p class="mine__foot">
+                        @if (pass.credits !== null) {
+                            <span>{{
+                                T + (pass.share !== null ? 'creditsOf' : 'creditsLeft')
+                                    | transloco
+                                        : { left: number(pass.credits), total: number(pass.price) }
+                            }}</span>
+                        }
+                        <span
+                            >{{ 'subscriptionPlans.started' | transloco }}
+                            {{ day(pass.started, 'short') }}</span
+                        >
+                        <span>{{
+                            T + (pass.renews ? 'renewsOn' : 'endsOn')
+                                | transloco: { date: day(pass.date, 'short') }
+                        }}</span>
+                    </p>
+                </div>
+                <div class="mine__words">
+                    <h2><ng-container [ngTemplateOutlet]="headline" /></h2>
+                    @if (now === 'ending') {
+                        @if (tip && tip.withoutPlan - tip.now >= 1) {
+                            <p class="mine__use">
+                                {{
+                                    T + 'band.endingMore'
+                                        | transloco: { amount: whole(tip.withoutPlan - tip.now) }
+                                }}
+                            </p>
+                            <p>
+                                {{
+                                    T + 'band.endingMoreBody'
+                                        | transloco
+                                            : {
+                                                  checks: number(use()!.perMonth),
+                                                  now: whole(tip.now),
+                                                  plan: pass.name,
+                                                  without: whole(tip.withoutPlan),
+                                              }
+                                }}
+                            </p>
+                        } @else {
+                            <p class="mine__use">{{ T + 'band.ending' | transloco }}</p>
+                            <p>
+                                {{ T + 'band.endingBody' | transloco: { price: money(unitPrice) } }}
+                            </p>
+                        }
+                    } @else if (tip) {
+                        <p class="mine__use">
+                            {{ T + 'band.use' | transloco: { checks: number(use()!.perMonth) } }}
+                        </p>
                         <p>
                             {{
-                                T + 'band.endingMoreBody'
+                                T + (use()!.months > 1 ? 'band.since' : 'band.month')
+                                    | transloco: { month: monthName(use()!.since) }
+                            }}
+                            {{
+                                T + (now === 'save' ? 'band.saveBody' : 'band.cheapestBody')
                                     | transloco
                                         : {
-                                              checks: number(use()!.perMonth),
                                               now: whole(tip.now),
                                               plan: pass.name,
-                                              without: whole(tip.withoutPlan),
+                                              then: whole(tip.then),
+                                              best: tip.best.displayName,
                                           }
                             }}
                         </p>
                     } @else {
-                        <h2>{{ T + 'band.ending' | transloco }}</h2>
-                        <p>{{ T + 'band.endingBody' | transloco: { price: money(unitPrice) } }}</p>
+                        <p class="mine__use">{{ T + 'band.unknown' | transloco }}</p>
+                        <p>{{ T + 'band.unknownBody' | transloco }}</p>
                     }
-                } @else if (tip) {
-                    <h2>{{ T + 'band.use' | transloco: { checks: number(use()!.perMonth) } }}</h2>
+                </div>
+                <div class="mine__do">
+                    @if (now === 'save') {
+                        <button
+                            type="button"
+                            class="button button--main"
+                            (click)="chooseAdvised(tip!.best)"
+                        >
+                            {{ T + 'changeTo' | transloco: { plan: tip!.best.displayName } }}
+                        </button>
+                    } @else if (now === 'ending') {
+                        <button
+                            type="button"
+                            class="button button--main"
+                            (click)="manageBilling.emit()"
+                        >
+                            {{ T + 'keep' | transloco: { plan: pass.name } }}
+                        </button>
+                    }
+                    <button type="button" class="button" (click)="manageBilling.emit()">
+                        {{ 'subscriptionPlans.manageBilling' | transloco }}
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (!pass() && now === 'save') {
+            <section class="card mine mine--plain">
+                <div class="mine__words">
+                    <h2><ng-container [ngTemplateOutlet]="headline" /></h2>
+                    <p class="mine__use">
+                        {{ T + 'band.use' | transloco: { checks: number(use()!.perMonth) } }}
+                    </p>
                     <p>
                         {{
                             T + (use()!.months > 1 ? 'band.since' : 'band.month')
                                 | transloco: { month: monthName(use()!.since) }
                         }}
                         {{
-                            T + (now === 'save' ? 'band.saveBody' : 'band.cheapestBody')
+                            T + 'band.noPlanBody'
                                 | transloco
                                     : {
-                                          now: whole(tip.now),
-                                          plan: pass.name,
-                                          then: whole(tip.then),
-                                          best: tip.best.displayName,
+                                          now: whole(tip!.now),
+                                          then: whole(tip!.then),
+                                          best: tip!.best.displayName,
                                       }
                         }}
                     </p>
-                } @else {
-                    <h2>{{ T + 'band.unknown' | transloco }}</h2>
-                    <p>{{ T + 'band.unknownBody' | transloco }}</p>
-                }
+                </div>
+                <div class="mine__do">
+                    <button
+                        type="button"
+                        class="button button--main"
+                        (click)="chooseAdvised(tip!.best)"
+                    >
+                        {{ T + 'choose' | transloco: { plan: tip!.best.displayName } }}
+                    </button>
+                </div>
+            </section>
+        }
+
+        @if (offer(); as offer) {
+            <p class="card offer">
+                <b>{{
+                    'subscriptionPlans.promo.bringBack.titleFirstMonth'
+                        | transloco: { multiplier: offer.multiplier }
+                }}</b>
+                {{
+                    'subscriptionPlans.promo.bringBack.bodyFirstMonth'
+                        | transloco: { multiplier: offer.multiplier, example: offerExample() }
+                }}
+                {{
+                    'subscriptionPlans.promo.bringBack.deadline'
+                        | transloco: { expiresAt: day(offer.expiresAt, 'long') }
+                }}
+            </p>
+        }
+
+        <section class="compare" aria-labelledby="compare-title">
+            <div class="compare__head">
+                <h2 id="compare-title">{{ T + 'compare' | transloco }}</h2>
+                <div class="period" role="group" [attr.aria-label]="T + 'period' | transloco">
+                    <button
+                        type="button"
+                        [attr.aria-pressed]="!yearly"
+                        (click)="intervalChange.emit('month')"
+                    >
+                        {{ 'subscriptionPlans.monthly' | transloco }}
+                    </button>
+                    <button
+                        type="button"
+                        [attr.aria-pressed]="yearly"
+                        (click)="intervalChange.emit('year')"
+                    >
+                        {{ 'subscriptionPlans.yearly' | transloco }}
+                        <small>{{ 'subscriptionPlans.yearlySaving' | transloco }}</small>
+                    </button>
+                </div>
             </div>
-            <div class="band__acts">
-                @if (now === 'save') {
-                    <button type="button" class="button" (click)="chooseAdvised(tip!.best)">
-                        {{ T + 'changeTo' | transloco: { plan: tip!.best.displayName } }}
+
+            @if (plansFailed() && !plans().length) {
+                <div class="card note" role="alert">
+                    <p>{{ T + 'plansFailed' | transloco }}</p>
+                    <button type="button" class="button" (click)="retry.emit()">
+                        {{ T + 'retry' | transloco }}
                     </button>
-                } @else if (now === 'ending') {
-                    <button type="button" class="button" (click)="manageBilling.emit()">
-                        {{ T + 'keep' | transloco: { plan: pass.name } }}
-                    </button>
-                }
-                <button
-                    type="button"
-                    [class]="now === 'save' || now === 'ending' ? 'band__link' : 'button'"
-                    (click)="manageBilling.emit()"
+                </div>
+            } @else {
+                <div
+                    class="card sheet"
+                    [class.sheet--today]="today()"
+                    [style.--plans]="(columns().length || 4) + (today() ? 1 : 0)"
+                    [style.--spans]="spans().length || 4"
                 >
-                    {{ 'subscriptionPlans.manageBilling' | transloco }}
-                </button>
-            </div>
-        </section>
-    }
-
-    @if (!pass() && now === 'save') {
-        <section class="band band--plain">
-            <div class="band__words">
-                <h2>{{ T + 'band.use' | transloco: { checks: number(use()!.perMonth) } }}</h2>
-                <p>
-                    {{ T + (use()!.months > 1 ? 'band.since' : 'band.month') | transloco: { month: monthName(use()!.since) } }}
-                    {{
-                        T + 'band.noPlanBody'
-                            | transloco
-                                : { now: whole(tip!.now), then: whole(tip!.then), best: tip!.best.displayName }
-                    }}
-                </p>
-            </div>
-            <div class="band__acts">
-                <button type="button" class="button" (click)="chooseAdvised(tip!.best)">
-                    {{ T + 'choose' | transloco: { plan: tip!.best.displayName } }}
-                </button>
-            </div>
-        </section>
-    }
-
-    @if (offer(); as offer) {
-        <p class="offer">
-            <b>{{ 'subscriptionPlans.promo.bringBack.titleFirstMonth' | transloco: { multiplier: offer.multiplier } }}</b>
-            {{ 'subscriptionPlans.promo.bringBack.deadline' | transloco: { expiresAt: day(offer.expiresAt, 'long') } }}
-        </p>
-    }
-
-    <section class="compare" aria-labelledby="compare-title">
-        <div class="compare__head">
-            <h2 id="compare-title">{{ T + 'compare' | transloco }}</h2>
-            <div class="period" role="group" [attr.aria-label]="T + 'period' | transloco">
-                <button type="button" [attr.aria-pressed]="!yearly" (click)="intervalChange.emit('month')">
-                    {{ 'subscriptionPlans.monthly' | transloco }}
-                </button>
-                <button type="button" [attr.aria-pressed]="yearly" (click)="intervalChange.emit('year')">
-                    {{ 'subscriptionPlans.yearly' | transloco }}
-                    <small>{{ 'subscriptionPlans.yearlySaving' | transloco }}</small>
-                </button>
-            </div>
-        </div>
-
-        @if (plansFailed() && !plans().length) {
-            <div class="sheet sheet--note" role="alert">
-                <p>{{ T + 'plansFailed' | transloco }}</p>
-                <button type="button" class="button" (click)="retry.emit()">{{ T + 'retry' | transloco }}</button>
-            </div>
-        } @else {
-            <div class="sheet" [style.--plans]="columns().length || 4" [style.--spans]="spans().length || 4">
-                <div class="volume">
-                    <label for="checks-a-month">{{ T + 'checks' | transloco }}</label>
-                    <input
-                        id="checks-a-month"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        [value]="number(checks())"
-                        (change)="onType($event)"
-                    />
-                </div>
-                <div class="slider">
-                    <div class="slider__track" aria-hidden="true">
-                        @for (span of spans(); track span.plan._id) {
-                            <i [class.is-on]="span.plan._id === best()?._id"></i>
+                    <div class="volume">
+                        <label for="checks-a-month">{{ T + 'checks' | transloco }}</label>
+                        <div class="field">
+                            <input
+                                id="checks-a-month"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                [value]="number(checks())"
+                                (change)="onType($event)"
+                            />
+                        </div>
+                        <label for="spend-a-month">{{ T + 'budget' | transloco }}</label>
+                        <div class="field field--money">
+                            <span aria-hidden="true">$</span>
+                            <input
+                                id="spend-a-month"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                [value]="budget() ? number(budget()!.amount) : ''"
+                                (change)="onBudget($event)"
+                            />
+                        </div>
+                        @if (budget(); as spend) {
+                            <p class="volume__note" role="status">
+                                {{
+                                    T + (spend.plan ? 'budgetPlan' : 'budgetNoPlan')
+                                        | transloco
+                                            : {
+                                                  amount: whole(spend.amount),
+                                                  checks: number(spend.checks),
+                                                  plan: spend.plan,
+                                              }
+                                }}
+                            </p>
+                        }
+                        @if (use(); as mine) {
+                            @if (mine.perMonth !== checks()) {
+                                <button type="button" class="link" (click)="useMine.emit()">
+                                    {{
+                                        T + 'useMine' | transloco: { checks: number(mine.perMonth) }
+                                    }}
+                                </button>
+                            }
                         }
                     </div>
-                    <input
-                        type="range"
-                        min="0"
-                        [max]="steps()"
-                        [value]="step()"
-                        [attr.aria-label]="T + 'checks' | transloco"
-                        [attr.aria-valuetext]="T + 'valueText' | transloco: { checks: number(checks()), plan: best()?.displayName }"
-                        (input)="onDrag($event)"
-                        (keydown)="onSliderKey($event)"
-                    />
-                    <div class="slider__labels" aria-hidden="true">
-                        @for (span of spans(); track span.plan._id; let last = $last) {
-                            <span [class.is-on]="span.plan._id === best()?._id">{{
-                                T +
-                                    (span.plan._id === best()?._id ? 'cheapest' : 'range') +
-                                    (last ? 'Above' : 'UpTo')
-                                    | transloco: { checks: number(last ? span.from - 1 : span.to) }
-                            }}</span>
-                        }
-                    </div>
-                </div>
-
-                <div class="intro">
-                    <h3>{{ T + (yearly ? 'payYear' : 'payMonth') | transloco }}</h3>
-                    <p>{{ T + 'comesBack' | transloco }}</p>
-                    <p>
-                        {{
-                            T + 'withoutPlan'
-                                | transloco: { amount: whole(costWithoutPlan()), price: money(unitPrice) }
-                        }}
-                    </p>
-                </div>
-                @for (column of columns(); track column.plan._id) {
-                    <div class="plan" [class.is-best]="column.isBest">
-                        <h3>{{ column.plan.displayName }}</h3>
-                        <p class="plan__price">{{ whole(column.cost) }}</p>
-                        <p class="plan__per">{{ T + (yearly ? 'aYear' : 'aMonth') | transloco }}</p>
-                        <p class="plan__limit">{{ T + (yearly ? 'planChecksYear' : 'planChecks') | transloco: { checks: number(column.checks) } }}</p>
-                        @if (column.isCurrent) {
-                            <p class="plan__current">{{ T + 'yourPlan' | transloco }}</p>
-                        } @else {
-                            <button
-                                type="button"
-                                class="button"
-                                [attr.aria-label]="T + 'choose' | transloco: { plan: column.plan.displayName }"
-                                (click)="choose(column.plan)"
-                            >
-                                <span aria-hidden="true">{{ T + 'choose' | transloco: { plan: column.shortName } }}</span>
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-                            </button>
-                        }
-                    </div>
-                }
-            </div>
-
-            <div class="prices" [style.--plans]="columns().length || 4">
-                <h2 id="prices-title" class="prices__title">{{ T + 'oneCheck' | transloco }}</h2>
-                <div class="find">
-                    <div class="find__field">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="10.5" cy="10.5" r="6.5" />
-                            <path d="M15.5 15.5L21 21" />
-                        </svg>
+                    <div class="slider">
+                        <div class="slider__track" aria-hidden="true">
+                            @for (span of spans(); track span.plan._id) {
+                                <i [class.is-on]="span.plan._id === best()?._id"></i>
+                            }
+                        </div>
                         <input
-                            type="search"
-                            [value]="query()"
-                            [placeholder]="T + 'search' | transloco"
-                            [attr.aria-label]="T + 'search' | transloco"
-                            (input)="search($event)"
+                            type="range"
+                            min="0"
+                            [max]="steps()"
+                            [value]="step()"
+                            [attr.aria-label]="T + 'checks' | transloco"
+                            [attr.aria-valuetext]="
+                                T + 'valueText'
+                                    | transloco
+                                        : { checks: number(checks()), plan: best()?.displayName }
+                            "
+                            (input)="onDrag($event)"
+                            (keydown)="onSliderKey($event)"
                         />
-                    </div>
-                    @if (query().trim()) {
-                        <p class="find__count" role="status">
-                            {{
-                                T + (found().length > rows().length ? 'firstResults' : 'results')
-                                    | transloco: { shown: rows().length, total: found().length }
-                            }}
-                        </p>
-                    } @else {
-                        <div class="chips" role="group" [attr.aria-label]="T + 'groups' | transloco">
-                            @for (option of groups; track option) {
+                        <div class="slider__labels">
+                            @for (span of spans(); track span.plan._id; let last = $last) {
                                 <button
                                     type="button"
-                                    [attr.aria-pressed]="option === group()"
-                                    (click)="openGroup(option)"
+                                    [class.is-on]="span.plan._id === best()?._id"
+                                    [attr.aria-label]="
+                                        shortName(span.plan.displayName) +
+                                        ': ' +
+                                        (T + 'range' + (last ? 'Above' : 'UpTo')
+                                            | transloco
+                                                : {
+                                                      checks: number(
+                                                          last ? span.from - 1 : span.to
+                                                      ),
+                                                  })
+                                    "
+                                    (click)="openSpan(span.from)"
                                 >
-                                    {{ T + 'group.' + (option === 'used' && !hasUsed() ? 'common' : option) | transloco }}
+                                    {{
+                                        T +
+                                            (span.plan._id === best()?._id ? 'cheapest' : 'range') +
+                                            (last ? 'Above' : 'UpTo')
+                                            | transloco
+                                                : { checks: number(last ? span.from - 1 : span.to) }
+                                    }}
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="intro">
+                        <h3>{{ T + (yearly ? 'payYear' : 'payMonth') | transloco }}</h3>
+                        <p>{{ T + 'comesBack' | transloco }}</p>
+                        <p>
+                            {{
+                                T + 'withoutPlan'
+                                    | transloco
+                                        : {
+                                              amount: whole(costWithoutPlan()),
+                                              price: money(unitPrice),
+                                          }
+                            }}
+                        </p>
+                    </div>
+                    @if (today(); as today) {
+                        <div class="plan plan--today">
+                            <h3>{{ today.plan ? today.name : (T + 'noPlan' | transloco) }}</h3>
+                            <p class="plan__price">{{ whole(today.cost) }}</p>
+                            <p class="plan__per">
+                                {{ T + (yearly ? 'aYear' : 'aMonth') | transloco }}
+                            </p>
+                            <p class="plan__limit">
+                                <ng-container
+                                    [ngTemplateOutlet]="each"
+                                    [ngTemplateOutletContext]="{ $implicit: today }"
+                                />
+                            </p>
+                            <p class="plan__current">
+                                {{ T + (today.plan ? 'yourPlan' : 'payNow') | transloco }}
+                            </p>
+                        </div>
+                    }
+                    @for (column of columns(); track column.plan._id) {
+                        <div class="plan" [class.is-best]="column.isBest">
+                            <h3>{{ column.plan.displayName }}</h3>
+                            <p class="plan__price">{{ whole(column.cost) }}</p>
+                            <p class="plan__per">
+                                {{ T + (yearly ? 'aYear' : 'aMonth') | transloco }}
+                            </p>
+                            <p class="plan__limit">
+                                {{
+                                    T + (yearly ? 'planChecksYear' : 'planChecks')
+                                        | transloco: { checks: number(column.checks) }
+                                }}
+                                <ng-container
+                                    [ngTemplateOutlet]="each"
+                                    [ngTemplateOutletContext]="{ $implicit: column }"
+                                />
+                            </p>
+                            @if (column.isCurrent) {
+                                <p class="plan__current">{{ T + 'yourPlan' | transloco }}</p>
+                            } @else {
+                                <button
+                                    type="button"
+                                    class="button"
+                                    [class.button--main]="column.isBest"
+                                    [attr.aria-label]="
+                                        T + 'choose' | transloco: { plan: column.plan.displayName }
+                                    "
+                                    (click)="choose(column.plan)"
+                                >
+                                    <span aria-hidden="true">{{
+                                        T + 'choose' | transloco: { plan: column.shortName }
+                                    }}</span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M9 5l7 7-7 7" />
+                                    </svg>
                                 </button>
                             }
                         </div>
                     }
                 </div>
 
-                @if (rows().length) {
-                    <table aria-labelledby="prices-title">
-                        <thead>
-                            <tr>
-                                <th scope="col"><span>{{ T + 'product' | transloco }}</span></th>
-                                <th scope="col" class="only-phone" [class.is-off]="!!phonePair()[0]">
-                                    <span>{{ T + 'noPlan' | transloco }}</span>
-                                </th>
-                                @for (column of columns(); track column.plan._id) {
+                <div class="prices" [style.--plans]="(columns().length || 4) + (today() ? 1 : 0)">
+                    <h2 id="prices-title" class="prices__title">
+                        {{ T + 'oneCheck' | transloco }}
+                    </h2>
+                    <div class="find">
+                        <div class="field find__field">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="10.5" cy="10.5" r="6.5" />
+                                <path d="M15.5 15.5L21 21" />
+                            </svg>
+                            <input
+                                type="search"
+                                [value]="query()"
+                                [placeholder]="T + 'search' | transloco"
+                                [attr.aria-label]="T + 'search' | transloco"
+                                (input)="search($event)"
+                            />
+                        </div>
+                        <select
+                            [attr.aria-label]="'pricingPage.catalog.allCountries' | transloco"
+                            [value]="country()"
+                            (change)="filter('country', $event)"
+                        >
+                            <option value="">
+                                {{ 'pricingPage.catalog.allCountries' | transloco }}
+                            </option>
+                            @for (option of countries(); track option) {
+                                <option [value]="option" [selected]="option === country()">
+                                    {{ countryName(option) }}
+                                </option>
+                            }
+                        </select>
+                        <select
+                            [attr.aria-label]="'pricingPage.catalog.allCategories' | transloco"
+                            [value]="category()"
+                            (change)="filter('category', $event)"
+                        >
+                            <option value="">
+                                {{ 'pricingPage.catalog.allCategories' | transloco }}
+                            </option>
+                            @for (option of categories(); track option) {
+                                <option [value]="option" [selected]="option === category()">
+                                    {{ categoryName(option) }}
+                                </option>
+                            }
+                        </select>
+                        @if (filtering()) {
+                            <p class="find__count" role="status">
+                                {{
+                                    T +
+                                        (found().length > rows().length
+                                            ? 'firstResults'
+                                            : 'results')
+                                        | transloco: { shown: rows().length, total: found().length }
+                                }}
+                                <button type="button" class="link" (click)="clearFilters()">
+                                    {{ T + 'clear' | transloco }}
+                                </button>
+                            </p>
+                        } @else {
+                            <div
+                                class="chips"
+                                role="group"
+                                [attr.aria-label]="T + 'groups' | transloco"
+                            >
+                                @for (option of groups; track option) {
+                                    <button
+                                        type="button"
+                                        [attr.aria-pressed]="option === group()"
+                                        (click)="openGroup(option)"
+                                    >
+                                        {{
+                                            T +
+                                                'group.' +
+                                                (option === 'used' && !hasUsed()
+                                                    ? 'common'
+                                                    : option) | transloco
+                                        }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    @if (rows().length) {
+                        <table aria-labelledby="prices-title">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        <span>{{ T + 'product' | transloco }}</span>
+                                    </th>
                                     <th
                                         scope="col"
-                                        [class.is-best]="column.isBest"
-                                        [class.off-phone]="!phonePair().includes(column.plan._id)"
+                                        [class.only-phone]="!today()"
+                                        [class.is-off]="!!phonePair()[0]"
                                     >
-                                        <span>{{ column.shortName }}</span>
+                                        <span>{{
+                                            today()?.plan
+                                                ? today()!.name
+                                                : (T + 'noPlan' | transloco)
+                                        }}</span>
                                     </th>
-                                }
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (feature of rows(); track feature.code) {
-                                <tr>
-                                    <th scope="row">{{ nameOf(feature) }}</th>
-                                    <td class="only-phone" [class.is-off]="!!phonePair()[0]">
-                                        {{ unit(feature, null) }}
-                                    </td>
                                     @for (column of columns(); track column.plan._id) {
-                                        <td
+                                        <th
+                                            scope="col"
                                             [class.is-best]="column.isBest"
-                                            [class.off-phone]="!phonePair().includes(column.plan._id)"
+                                            [class.off-phone]="
+                                                !phonePair().includes(column.plan._id)
+                                            "
                                         >
-                                            {{ unit(feature, column.plan) }}
-                                        </td>
+                                            <span>{{ column.shortName }}</span>
+                                        </th>
                                     }
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                    @if (moreRows() > 0) {
-                        <button type="button" class="more" (click)="showMore()">
-                            {{ T + 'more' | transloco: { count: moreRows() } }}
-                        </button>
+                            </thead>
+                            <tbody>
+                                @for (feature of rows(); track feature.code) {
+                                    <tr>
+                                        <th scope="row">
+                                            <button
+                                                type="button"
+                                                (click)="openFeature.emit(feature)"
+                                            >
+                                                {{ nameOf(feature) }}
+                                            </button>
+                                        </th>
+                                        <td
+                                            [class.only-phone]="!today()"
+                                            [class.is-off]="!!phonePair()[0]"
+                                        >
+                                            {{ unit(feature, today()?.plan ?? null) }}
+                                        </td>
+                                        @for (column of columns(); track column.plan._id) {
+                                            <td
+                                                [class.is-best]="column.isBest"
+                                                [class.off-phone]="
+                                                    !phonePair().includes(column.plan._id)
+                                                "
+                                            >
+                                                {{ unit(feature, column.plan) }}
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (moreRows() > 0) {
+                            <button type="button" class="link more" (click)="showMore()">
+                                {{ T + 'more' | transloco: { count: moreRows() } }}
+                            </button>
+                        }
+                    } @else if (filtering()) {
+                        <p class="prices__empty">
+                            {{
+                                T + 'noResults'
+                                    | transloco
+                                        : { query: query().trim() || categoryName(category()) }
+                            }}
+                        </p>
+                    } @else {
+                        <p class="prices__empty" role="status">
+                            {{ T + 'pricesLoading' | transloco }}
+                        </p>
                     }
-                } @else if (query().trim()) {
-                    <p class="prices__empty">{{ T + 'noResults' | transloco: { query: query().trim() } }}</p>
-                } @else {
-                    <p class="prices__empty" role="status">{{ T + 'pricesLoading' | transloco }}</p>
-                }
-            </div>
-        }
-    </section>
+                </div>
+            }
+        </section>
+    }
+</div>
 
-    <div class="lines">
-        <div class="line">
-            <p><b>{{ T + 'credits.label' | transloco }}</b> {{ T + 'credits.body' | transloco }}</p>
-            <a class="link" [href]="docsUrl()" target="_blank" rel="noopener noreferrer">{{
-                T + 'credits.link' | transloco
-            }}</a>
-        </div>
-        <div class="line">
-            <p><b>SmartAccess:</b> {{ T + 'access.body' | transloco: { people: number(freePeople) } }}</p>
-            <a class="link" routerLink="/pricing" fragment="product-rates">{{ T + 'access.link' | transloco }}</a>
-        </div>
-    </div>
-}
+<ng-template #each let-price>
+    <span class="each">
+        {{ T + 'each' | transloco: { price: money(price.each) } }}
+        @if (price.percent) {
+            <b>−{{ price.percent }}%</b>
+        }
+    </span>
+</ng-template>

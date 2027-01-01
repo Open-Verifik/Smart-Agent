@@ -385,14 +385,18 @@
                                     </button>
 
                                     <mat-menu #cardProjectMenu="matMenu">
-                                        <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
-                                            <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                            <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
-                                        </button>
-                                        <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
-                                            <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:link"></mat-icon>
-                                            <span>{{ t('smartBusiness.detail.copyLink') }}</span>
-                                        </button>
+                                        @if (!project.kybDemo) {
+                                            <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
+                                                <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                                <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
+                                            </button>
+                                        }
+                                        @if (!project.kybDemo) {
+                                            <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
+                                                <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:link"></mat-icon>
+                                                <span>{{ t('smartBusiness.detail.copyLink') }}</span>
+                                            </button>
+                                        }
                                         <button mat-menu-item type="button" (click)="openProject(project, $event)">
                                             <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:pencil-square"></mat-icon>
                                             <span>{{ t('smartBusiness.list.edit') }}</span>
@@ -416,6 +420,11 @@
                                     <span class="truncate max-w-[190px]">{{ getStyleName(project) }}</span>
                                 </span>
 
+                                @if (project.kybDemo) {
+                                    <span class="inline-flex shrink-0 items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25">
+                                        {{ t('smartBusiness.common.demo') }}
+                                    </span>
+                                }
                                 @if (teamBadge(project); as tb) {
                                     <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200/90 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
                                         <span
@@ -481,19 +490,21 @@
                                 </span>
 
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        (click)="openLiveVerification(project, $event)"
-                                        [title]="t('smartBusiness.list.openLiveVerification')"
-                                        class="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
-                                    >
-                                        <mat-icon
-                                            aria-hidden="true"
-                                            class="!h-3.5 !w-3.5 !text-[14px]"
-                                            svgIcon="heroicons_outline:arrow-top-right-on-square"
-                                        ></mat-icon>
-                                        <span>{{ t('projectList.openLive') }}</span>
-                                    </button>
+                                    @if (!project.kybDemo) {
+                                        <button
+                                            type="button"
+                                            (click)="openLiveVerification(project, $event)"
+                                            [title]="t('smartBusiness.list.openLiveVerification')"
+                                            class="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                        >
+                                            <mat-icon
+                                                aria-hidden="true"
+                                                class="!h-3.5 !w-3.5 !text-[14px]"
+                                                svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                            ></mat-icon>
+                                            <span>{{ t('projectList.openLive') }}</span>
+                                        </button>
+                                    }
 
                                     <button
                                         type="button"
@@ -662,6 +673,11 @@
 
                                     <!-- Team -->
                                     <td class="border-b border-zinc-100 px-4 py-3.5 align-middle whitespace-nowrap dark:border-zinc-800/80">
+                                        @if (project.kybDemo) {
+                                            <span class="inline-flex shrink-0 items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/25">
+                                                {{ t('smartBusiness.common.demo') }}
+                                            </span>
+                                        }
                                         @if (teamBadge(project); as tb) {
                                             <span class="inline-flex items-center gap-1.5 rounded-md border border-zinc-200/90 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300">
                                                 <span
@@ -687,19 +703,21 @@
                                         (click)="$event.stopPropagation()"
                                     >
                                         <div class="inline-flex items-center justify-end gap-1.5">
-                                            <button
-                                                type="button"
-                                                (click)="openLiveVerification(project, $event)"
-                                                [title]="t('smartBusiness.list.openLiveVerification')"
-                                                class="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
-                                            >
-                                                <mat-icon
-                                                    aria-hidden="true"
-                                                    class="!h-3.5 !w-3.5 !text-[14px]"
-                                                    svgIcon="heroicons_outline:arrow-top-right-on-square"
-                                                ></mat-icon>
-                                                <span>{{ t('projectList.openLive') }}</span>
-                                            </button>
+                                            @if (!project.kybDemo) {
+                                                <button
+                                                    type="button"
+                                                    (click)="openLiveVerification(project, $event)"
+                                                    [title]="t('smartBusiness.list.openLiveVerification')"
+                                                    class="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-zinc-200/90 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 dark:focus-visible:ring-zinc-100"
+                                                >
+                                                    <mat-icon
+                                                        aria-hidden="true"
+                                                        class="!h-3.5 !w-3.5 !text-[14px]"
+                                                        svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                                    ></mat-icon>
+                                                    <span>{{ t('projectList.openLive') }}</span>
+                                                </button>
+                                            }
 
                                             <button
                                                 type="button"
@@ -733,14 +751,18 @@
                                             </button>
 
                                             <mat-menu #tableProjectMenu="matMenu">
-                                                <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
-                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
-                                                    <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
-                                                </button>
-                                                <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
-                                                    <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:link"></mat-icon>
-                                                    <span>{{ t('smartBusiness.detail.copyLink') }}</span>
-                                                </button>
+                                                @if (!project.kybDemo) {
+                                                    <button mat-menu-item type="button" (click)="openLiveVerification(project, $event)">
+                                                        <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                                        <span>{{ t('smartBusiness.list.openLiveVerification') }}</span>
+                                                    </button>
+                                                }
+                                                @if (!project.kybDemo) {
+                                                    <button mat-menu-item type="button" (click)="copyLiveUrl(project, $event)">
+                                                        <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:link"></mat-icon>
+                                                        <span>{{ t('smartBusiness.detail.copyLink') }}</span>
+                                                    </button>
+                                                }
                                                 <button mat-menu-item type="button" (click)="openSetup(project, 1, $event)">
                                                     <mat-icon class="bpl-menu-icon" svgIcon="heroicons_outline:building-office"></mat-icon>
                                                     <span>{{ t('smartBusiness.list.companyIntake') }}</span>

@@ -407,6 +407,7 @@
 @container humanid-shell (max-width: 979px) {
     .demo-header__controls {
         flex-wrap: wrap;
+        flex-shrink: 1;
     }
 }
 
@@ -936,6 +937,19 @@
 
     .demo-header {
         padding-inline: 0.65rem;
+    }
+
+    /* Two even rows, so no control runs past the edge of a phone */
+    .demo-header__controls {
+        inline-size: 100%;
+    }
+
+    .demo-header__controls > :not(.demo-icon-btn) {
+        flex: 1 1 auto;
+    }
+
+    .demo-pill-switch__btn {
+        flex: 1 1 auto;
     }
 
     .demo-brand__subtitle {

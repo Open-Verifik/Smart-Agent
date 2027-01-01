@@ -88,6 +88,16 @@ const isHttpUrl = (value: unknown): boolean => {
 const asRecord = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
+/** The combined sign-in needs both of its methods, so it is sent as off when one of them is off. */
+const safeCombinedSignIn = (src: Record<string, unknown>): Record<string, unknown> => {
+    if (!src['combinedSignIn']) return {};
+    const on = src['combinedSignIn'] === 'passkey_and_humanid' && !!src['allowPasskeys'] && src['humanId'] === true;
+    return {
+        combinedSignIn: on ? 'passkey_and_humanid' : 'off',
+        combinedSignInFirstPasskey: src['combinedSignInFirstPasskey'] === true,
+    };
+};
+
 /** Login settings that pass the v3 flow schema, including an untouched step. */
 export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
     const src = asRecord(raw);
@@ -104,6 +114,7 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         allowDirectHumanIdInput: !!src['allowDirectHumanIdInput'],
         ...(typeof src['humanId'] === 'boolean' ? { humanId: src['humanId'] } : {}),
         allowPasskeys: !!src['allowPasskeys'],
+        ...safeCombinedSignIn(src),
         email: !!src['email'],
         emailGateway,
         faceLiveness: !!src['faceLiveness'],
@@ -113,11 +124,14 @@ export const safeLoginSettings = (raw: unknown): Record<string, unknown> => {
         magicLinkTtlSeconds,
         mfaIssuer: `${src['mfaIssuer'] ?? ''}`.trim().slice(0, 64),
         mfaPolicy,
+        ...(typeof src['neutralSignInMessages'] === 'boolean' ? { neutralSignInMessages: src['neutralSignInMessages'] } : {}),
         phone: !!src['phone'],
         phoneGateway,
+        ...(typeof src['rememberLastSignIn'] === 'boolean' ? { rememberLastSignIn: src['rememberLastSignIn'] } : {}),
         requireBiometricStepUp: !!src['requireBiometricStepUp'],
         searchMode,
         showFaceLivenessRecommendation: !!src['showFaceLivenessRecommendation'],
+        ...(src['signInDesign'] === 'door' || src['signInDesign'] === 'classic' ? { signInDesign: src['signInDesign'] } : {}),
     };
     const liveness = Number(src['livenessMinScore']);
     if (liveness >= 0.51 && liveness <= 0.9) settings['livenessMinScore'] = liveness;

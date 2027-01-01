@@ -85,7 +85,6 @@ import { resolveStaffSaveErrorMessage } from '../utils/staff-save-error.util';
 export class StaffListComponent implements OnInit, OnChanges, OnDestroy {
     @Input() user: any;
     @Output() staffChanged = new EventEmitter<void>();
-    @Output() userChange = new EventEmitter<unknown>();
 
     private readonly _rbacApi = inject(StaffRbacApiService);
     readonly permService = inject(StaffPermissionService);
@@ -183,13 +182,6 @@ export class StaffListComponent implements OnInit, OnChanges, OnDestroy {
     teamBudgetOptionLabel(team: TeamDto): string {
         const cap = team.budget?.effectiveCap ?? team.monthlyBudget;
         return cap != null && cap > 0 ? `${team.name} ($${cap}/mo)` : team.name;
-    }
-
-    onBusinessAccountLinked(account: unknown): void {
-        this.user = account;
-        this.userChange.emit(account);
-        this.staffLoaded = false;
-        this.loadStaffData();
     }
 
     ngOnDestroy(): void {

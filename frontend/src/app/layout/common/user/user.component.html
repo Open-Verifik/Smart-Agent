@@ -1,7 +1,7 @@
 @if (!user || (!user.id && !user._id)) {
     <button
         mat-stroked-button
-        (click)="openAuthModal()"
+        (click)="openSignIn()"
         class="rounded-full border-slate-300 dark:border-slate-700"
     >
         {{ 'userMenu.login' | transloco }}
@@ -446,7 +446,7 @@
         <!-- Connect Business Account (Web3-only users) -->
         @if (isWeb3Only) {
             <section class="account-menu__connect">
-                <button type="button" class="account-menu__manage" (click)="openAuthModal()">
+                <button type="button" class="account-menu__manage" (click)="openSignIn()">
                     {{ 'userMenu.connectWeb2Account' | transloco }}
                 </button>
                 <p class="account-menu__hint account-menu__hint--center">
@@ -458,7 +458,7 @@
         <!-- Connect Wallet (Web2-only users) -->
         @if (isWeb2Only) {
             <section class="account-menu__connect">
-                <button type="button" class="account-menu__manage" (click)="openAuthModal(true)">
+                <button type="button" class="account-menu__manage" (click)="openWallet()">
                     {{ 'userMenu.connectWallet' | transloco }}
                 </button>
                 <p class="account-menu__hint account-menu__hint--center">

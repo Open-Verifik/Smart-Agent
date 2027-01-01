@@ -1,11 +1,49 @@
 :host {
     display: block;
+
+    --sc-ink: #1c1917;
+    --sc-soft: #78716c;
+    --sc-line: #e7e5e4;
+    --sc-surface: #fafaf9;
+    --sc-track: #e7e5e4;
+    --sc-chip: #e7e5e4;
+    --sc-strong: #1c1917;
+    --sc-on-strong: #fff;
+    --sc-good: #047857;
+    --sc-good-tint: #d1fae5;
+    --sc-good-line: #a7f3d0;
+    --sc-mid: #b45309;
+    --sc-mid-tint: rgb(245 158 11 / 0.12);
+    --sc-mid-line: rgb(217 119 6 / 0.35);
+    --sc-bad: #b91c1c;
+    --sc-bad-tint: #fee2e2;
+    --sc-bad-line: #fecaca;
+}
+
+:host-context(.dark) {
+    --sc-ink: #fafaf9;
+    --sc-soft: #a8a29e;
+    --sc-line: rgb(255 255 255 / 0.12);
+    --sc-surface: rgb(255 255 255 / 0.04);
+    --sc-track: rgb(255 255 255 / 0.14);
+    --sc-chip: rgb(255 255 255 / 0.12);
+    --sc-strong: #fff;
+    --sc-on-strong: #1c1917;
+    --sc-good: #6ee7b7;
+    --sc-good-tint: rgb(16 185 129 / 0.14);
+    --sc-good-line: rgb(52 211 153 / 0.35);
+    --sc-mid: #fcd34d;
+    --sc-mid-tint: rgb(245 158 11 / 0.14);
+    --sc-mid-line: rgb(251 191 36 / 0.35);
+    --sc-bad: #fca5a5;
+    --sc-bad-tint: rgb(239 68 68 / 0.14);
+    --sc-bad-line: rgb(248 113 113 / 0.35);
 }
 
 .sc-result {
     display: grid;
     gap: 1.25rem;
-    color: #fafaf9;
+    color: var(--sc-ink);
 }
 
 .sc-heading {
@@ -23,14 +61,14 @@
 
     h4 {
         margin: 0;
-        color: #fff;
+        color: var(--sc-ink);
         font-size: 0.95rem;
         font-weight: 680;
     }
 
     p {
         margin: 0.25rem 0 0;
-        color: #a8a29e;
+        color: var(--sc-soft);
         font-size: 0.72rem;
         line-height: 1.45;
     }
@@ -43,8 +81,8 @@
     height: 1.8rem;
     place-items: center;
     border-radius: 999px;
-    background: #fff;
-    color: #1c1917;
+    background: var(--sc-strong);
+    color: var(--sc-on-strong);
     font-size: 0.62rem;
     font-weight: 750;
 }
@@ -53,25 +91,25 @@
     display: inline-flex;
     align-items: center;
     padding: 0.2rem 0.6rem;
-    border: 1px solid rgb(52 211 153 / 0.35);
+    border: 1px solid var(--sc-good-line);
     border-radius: 999px;
-    background: rgb(16 185 129 / 0.14);
-    color: #6ee7b7;
+    background: var(--sc-good-tint);
+    color: var(--sc-good);
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
 
     &[data-status='failed'] {
-        border-color: rgb(248 113 113 / 0.35);
-        background: rgb(239 68 68 / 0.14);
-        color: #fca5a5;
+        border-color: var(--sc-bad-line);
+        background: var(--sc-bad-tint);
+        color: var(--sc-bad);
     }
 
     &[data-status='skipped'] {
-        border-color: rgb(251 191 36 / 0.35);
-        background: rgb(245 158 11 / 0.14);
-        color: #fcd34d;
+        border-color: var(--sc-mid-line);
+        background: var(--sc-mid-tint);
+        color: var(--sc-mid);
     }
 }
 
@@ -88,15 +126,15 @@
         align-items: center;
         gap: 0.7rem;
         padding: 0.7rem 0.85rem;
-        border: 1px solid #44403c;
+        border: 1px solid var(--sc-line);
         border-radius: 0.85rem;
-        background: #292524;
+        background: var(--sc-surface);
 
         mat-icon {
             flex: 0 0 auto;
             width: 1.15rem;
             height: 1.15rem;
-            color: #e7e5e4;
+            color: var(--sc-ink);
             font-size: 1.15rem;
         }
     }
@@ -109,13 +147,13 @@
     min-width: 0;
 
     strong {
-        color: #f5f5f4;
+        color: var(--sc-ink);
         font-size: 0.8rem;
         font-weight: 650;
     }
 
     small {
-        color: #a8a29e;
+        color: var(--sc-soft);
         font-size: 0.7rem;
     }
 }
@@ -129,35 +167,29 @@
     span {
         padding: 0.05rem 0.35rem;
         border-radius: 0.3rem;
-        background: #1c1917;
-        color: #fafaf9;
+        background: var(--sc-chip);
+        color: var(--sc-ink);
         font-size: 0.65rem;
         font-weight: 700;
     }
 
     code {
-        color: #d6d3d1;
+        color: var(--sc-soft);
         word-break: break-all;
     }
 }
 
 .sc-flow__cost {
     flex: 0 0 auto;
-    color: #fafaf9;
+    color: var(--sc-ink);
     font-size: 0.8rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
-.sc-flow__result {
-    border-color: #e7e5e4 !important;
-    background: #fff !important;
-
-    mat-icon,
-    .sc-flow__copy strong,
-    .sc-flow__cost {
-        color: #1c1917 !important;
-    }
+/* The total: the same row with a stronger line around it. */
+.sc-flow li.sc-flow__result {
+    border-color: var(--sc-ink);
 }
 
 .sc-notice {
@@ -168,31 +200,31 @@
 }
 
 .sc-notice--warn {
-    border: 1px solid rgb(251 191 36 / 0.35);
-    background: rgb(245 158 11 / 0.14);
-    color: #fde68a;
+    border: 1px solid var(--sc-mid-line);
+    background: var(--sc-mid-tint);
+    color: var(--sc-mid);
 }
 
 .sc-notice--error {
-    border: 1px solid rgb(248 113 113 / 0.35);
-    background: rgb(239 68 68 / 0.14);
-    color: #fecaca;
+    border: 1px solid var(--sc-bad-line);
+    background: var(--sc-bad-tint);
+    color: var(--sc-bad);
 }
 
 .sc-compare {
     display: grid;
     gap: 1rem;
     padding-top: 1.15rem;
-    border-top: 1px solid #44403c;
+    border-top: 1px solid var(--sc-line);
 }
 
 .sc-gauge {
     display: grid;
     justify-items: center;
     padding: 1rem 1rem 1.1rem;
-    border: 1px solid #44403c;
+    border: 1px solid var(--sc-line);
     border-radius: 1rem;
-    background: #292524;
+    background: var(--sc-surface);
 }
 
 .sc-gauge__svg {
@@ -202,7 +234,7 @@
 }
 
 .sc-gauge__track {
-    stroke: #44403c;
+    stroke: var(--sc-track);
 }
 
 .sc-gauge__needle {
@@ -210,16 +242,16 @@
     transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 
     line {
-        stroke: #fafaf9;
+        stroke: var(--sc-ink);
     }
 }
 
 .sc-gauge__hub {
-    fill: #fafaf9;
+    fill: var(--sc-ink);
 }
 
 .sc-gauge__scale {
-    fill: #a8a29e;
+    fill: var(--sc-soft);
     font-size: 9px;
     font-weight: 600;
 }
@@ -231,7 +263,7 @@
     margin-top: -0.25rem;
 
     strong {
-        color: #fff;
+        color: var(--sc-ink);
         font-size: 1.75rem;
         font-weight: 700;
         letter-spacing: -0.03em;
@@ -241,25 +273,25 @@
 
     span {
         padding: 0.18rem 0.6rem;
-        border: 1px solid rgb(52 211 153 / 0.35);
+        border: 1px solid var(--sc-good-line);
         border-radius: 999px;
-        background: rgb(16 185 129 / 0.16);
-        color: #6ee7b7;
+        background: var(--sc-good-tint);
+        color: var(--sc-good);
         font-size: 0.7rem;
         font-weight: 700;
     }
 }
 
 .sc-gauge[data-tone='mid'] .sc-gauge__readout span {
-    border-color: rgb(251 191 36 / 0.35);
-    background: rgb(245 158 11 / 0.16);
-    color: #fcd34d;
+    border-color: var(--sc-mid-line);
+    background: var(--sc-mid-tint);
+    color: var(--sc-mid);
 }
 
 .sc-gauge[data-tone='low'] .sc-gauge__readout span {
-    border-color: rgb(248 113 113 / 0.35);
-    background: rgb(239 68 68 / 0.16);
-    color: #fca5a5;
+    border-color: var(--sc-bad-line);
+    background: var(--sc-bad-tint);
+    color: var(--sc-bad);
 }
 
 .sc-rows {
@@ -272,7 +304,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
     padding: 0 0.75rem;
-    color: #a8a29e;
+    color: var(--sc-soft);
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -283,9 +315,9 @@
     display: grid;
     gap: 0.45rem;
     padding: 0.75rem 0.85rem;
-    border: 1px solid #44403c;
+    border: 1px solid var(--sc-line);
     border-radius: 0.85rem;
-    background: #292524;
+    background: var(--sc-surface);
 }
 
 .sc-row__top {
@@ -295,7 +327,7 @@
     gap: 0.5rem;
 
     span {
-        color: #a8a29e;
+        color: var(--sc-soft);
         font-size: 0.68rem;
         font-weight: 700;
         text-transform: uppercase;
@@ -305,16 +337,16 @@
     strong {
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums;
-        color: #6ee7b7;
+        color: var(--sc-good);
     }
 }
 
 .sc-row[data-tone='mid'] .sc-row__top strong {
-    color: #fcd34d;
+    color: var(--sc-mid);
 }
 
 .sc-row[data-tone='low'] .sc-row__top strong {
-    color: #fca5a5;
+    color: var(--sc-bad);
 }
 
 .sc-row__values {
@@ -326,7 +358,7 @@
         margin: 0;
         font-size: 0.84rem;
         font-weight: 600;
-        color: #fafaf9;
+        color: var(--sc-ink);
         word-break: break-word;
     }
 }
@@ -335,7 +367,7 @@
     height: 0.32rem;
     overflow: hidden;
     border-radius: 999px;
-    background: #1c1917;
+    background: var(--sc-track);
 
     span {
         display: block;

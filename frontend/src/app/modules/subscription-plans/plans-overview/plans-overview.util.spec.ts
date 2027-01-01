@@ -3,6 +3,7 @@ import { normalizePlanList } from '../../pricing/pricing-page.util';
 import type { AppFeature, SubscriptionPlan } from '../subscription-plan.types';
 import {
     cheapestPlan,
+    checksForBudget,
     COMMON_PRODUCTS,
     coversVolume,
     currentCharge,
@@ -159,4 +160,20 @@ it('charges what the subscription says, or the checks bought when it says nothin
     expect(currentCharge(subscription(3.99, 'month'))).toBe(3.99);
     expect(currentCharge(subscription(undefined, 'month'))).toBeCloseTo(500);
     expect(currentCharge(subscription(undefined, 'year'))).toBeCloseTo(6000);
+});
+
+describe('checksForBudget', () => {
+    it('counts the checks without a plan when the amount is below every plan', () => {
+        expect(checksForBudget(plans, 30, 20000)).toEqual({ checks: 100, plan: null });
+    });
+
+    it('goes with the plan that gives the most checks', () => {
+        const { checks, plan } = checksForBudget(plans, 400, 20000);
+        expect(plan?.name).toBe('Smart Plus');
+        expect(checks).toBe(2000);
+    });
+
+    it('never goes above the most the page can show', () => {
+        expect(checksForBudget(plans, 1_000_000, 20000).checks).toBe(20000);
+    });
 });

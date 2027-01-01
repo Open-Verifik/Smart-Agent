@@ -40,9 +40,9 @@ import {
 import { FleetAssetDrawerComponent, FleetAssetSavedEvent } from './fleet-asset-drawer.component';
 import { findDriversForVehicle, findVehicleForDriver } from './fleet-asset-drawer.util';
 import { fleetReportFileName, pdfBlobFromResponse } from './fleet-vehicle-report.util';
+import { DispatchStatus, dispatchStatusOf } from './fleet-readiness.util';
 
 type DetailTab = 'report' | 'pdfs' | 'timeline' | 'alerts' | 'rules' | 'inspect';
-type DispatchStatus = 'compliant' | 'expiring' | 'grounded' | 'unchecked';
 
 interface ReportRow {
     labelKey: string;
@@ -69,12 +69,6 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const ALERT_TYPE_KEY_OVERRIDES: Record<string, string> = {
     fine_amount_changed: 'smartFleet.alerts.type_comparendo_amount_changed',
-};
-
-const OK_THRESHOLD_STATUSES: Record<string, string[]> = {
-    soat: ['VIGENTE'],
-    rtm: ['APROBADA', 'VIGENTE'],
-    driver_license: ['ACTIVA', 'VIGENTE'],
 };
 
 const CRITICAL_STATUS_VALUES = new Set([
@@ -311,61 +305,7 @@ export class FleetAssetDetailComponent implements OnInit {
     dispatchStatus = computed<DispatchStatus>(() => {
         const current = this.asset();
 
-        if (!current) return 'unchecked';
-
-        const type = current.type === 'driver' ? 'driver' : 'vehicle';
-        const state = current.lastKnownState ?? {};
-        const thresholdChecks = type === 'driver' ? ['driver_license'] : ['soat', 'rtm'];
-        const deltaChecks = type === 'driver' ? ['driver_fines'] : ['comparendos', 'ownership', 'claims'];
-
-        let hasThresholdSignal = false;
-        let isGrounded = (current.alertCounts?.critical ?? 0) > 0;
-        let isExpiring = (current.alertCounts?.warning ?? 0) > 0;
-
-        for (const checkType of thresholdChecks) {
-            const entry = state[checkType];
-
-            if (!entry || typeof entry !== 'object') continue;
-
-            const status = typeof entry.status === 'string' ? entry.status.trim().toUpperCase() : null;
-            const okList = OK_THRESHOLD_STATUSES[checkType];
-            const hasExpiry = Boolean(entry.expiresAt);
-
-            if (hasExpiry || status) hasThresholdSignal = true;
-
-            if (status && okList && !okList.includes(status)) {
-                isGrounded = true;
-                continue;
-            }
-
-            if (!hasExpiry) continue;
-
-            const timestamp = new Date(String(entry.expiresAt)).getTime();
-
-            if (Number.isNaN(timestamp)) continue;
-
-            const days = Math.floor((timestamp - Date.now()) / MS_PER_DAY);
-
-            if (days < 0) {
-                isGrounded = true;
-            } else if (days <= 30) {
-                isExpiring = true;
-            }
-        }
-
-        if (type === 'driver' && (state['driver_fines']?.count ?? 0) > 0) isExpiring = true;
-        if (type === 'vehicle' && (state['comparendos']?.count ?? 0) > 0) isExpiring = true;
-
-        const hasDeltaSignal = deltaChecks.some((checkType) => Boolean(state[checkType]?.checkedAt));
-
-        if (!hasThresholdSignal && !hasDeltaSignal && !isGrounded && !isExpiring) {
-            return 'unchecked';
-        }
-
-        if (isGrounded) return 'grounded';
-        if (isExpiring) return 'expiring';
-
-        return 'compliant';
+        return current ? dispatchStatusOf(current) : 'unchecked';
     });
 
     savedReports = computed(() => savedReportsOf(this.asset()));

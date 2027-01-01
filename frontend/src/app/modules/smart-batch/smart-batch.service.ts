@@ -112,6 +112,8 @@ export interface BatchStep {
     parameterDefaults?: any;
     /** dependencyGroup selected in the flow. FBI by name is not the same consult as FBI by document. */
     queryMode?: string;
+    /** Only while running: without an answer from this step the others aren't asked. */
+    primary?: boolean;
     inputFieldMapping?: Map<string, string> | any;
     outputFieldsToKeep?: string[];
     maxRetries?: number;

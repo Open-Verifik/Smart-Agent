@@ -144,9 +144,9 @@ describe('UX-1..UX-8 unified credits, zero-face-storage & onboarding UX', () => 
             expect(html).toContain('getEffectiveCostPerRequest(plan)');
             expect(html).toContain('getBlendedCostWhenOverIncluded(plan)');
             expect(html).toContain('100% converts to Unified Credits');
-            expect(html).toContain('How Your Unified Credits Work');
-            expect(html).toContain('12 months');
-            expect(html).toContain('Sandbox Mode');
+            expect(html).toContain('subscriptionPlans.wallet.title');
+            expect(html).toContain('subscriptionPlans.wallet.extraBody');
+            expect(html).toContain('subscriptionPlans.wallet.sandboxTitle');
             expect(html).toContain('billingNews.title');
         });
 
@@ -197,10 +197,13 @@ describe('UX-1..UX-8 unified credits, zero-face-storage & onboarding UX', () => 
                 'utf8'
             );
             for (const html of [collectionsHtml, peopleHtml]) {
-                expect(html).toContain('Zero-Face-Storage Mode Active (HumanID)');
+                expect(html).toContain("'smartEnrollCollections.zeroFace.title' | transloco");
+                expect(html).toContain("'smartEnrollCollections.zeroFace.text' | transloco");
                 expect(html).toContain('/settings/data-retention');
-                expect(html).toContain('$10/GB/mo');
             }
+            const en = JSON.parse(readFileSync(resolve(appRoot, '../../public/i18n/en.json'), 'utf8'));
+            expect(en.smartEnrollCollections.zeroFace.title).toBe('Zero-Face-Storage Mode Active (HumanID)');
+            expect(en.smartEnrollCollections.zeroFace.text).toContain('$10/GB/mo');
         });
 
         it('UX-8: Home renders whats-new billing card and onboardingProfile quick-launch strip', () => {

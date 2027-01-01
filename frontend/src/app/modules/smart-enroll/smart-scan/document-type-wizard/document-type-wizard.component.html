@@ -6,27 +6,36 @@
                     {{ 'smartScan.wizard.breadcrumbScan' | transloco }}
                 </a>
                 <span>/</span>
-                <span>{{ (openedAsEdit ? 'smartScan.wizard.editTitle' : 'smartScan.wizard.title') | transloco }}</span>
+                <span>{{ checkOnly ? name || code : ((openedAsEdit ? 'smartScan.wizard.editTitle' : 'smartScan.wizard.title') | transloco) }}</span>
             </div>
             <div class="wizard-header__title">
                 <button mat-icon-button type="button" (click)="previousStep()" [attr.aria-label]="'smartScan.wizard.back' | transloco">
                     <mat-icon>arrow_back</mat-icon>
                 </button>
-                <h1>{{ (openedAsEdit ? 'smartScan.wizard.editTitle' : 'smartScan.wizard.title') | transloco }}</h1>
+                <h1>{{ titleKey | transloco }}</h1>
             </div>
-            <nav class="wizard-pills">
-                @for (step of steps; track step; let i = $index) {
-                    <button
-                        type="button"
-                        class="wizard-pill"
-                        [class.wizard-pill--current]="isStepCurrent(i)"
-                        [disabled]="saving || loading || (!openedAsEdit && i > stepIndex)"
-                        (click)="goToStep(i)"
-                    >
-                        {{ 'smartScan.wizard.steps.' + step | transloco }}
-                    </button>
-                }
-            </nav>
+            @if (checkOnly) {
+                <p class="wizard-header__about">
+                    {{ 'smartScan.checkStep.about' | transloco }}
+                    @if (!loading && !documentTypeId) {
+                        {{ 'smartScan.checkStep.copy' | transloco: { code: code } }}
+                    }
+                </p>
+            } @else {
+                <nav class="wizard-pills">
+                    @for (step of steps; track step; let i = $index) {
+                        <button
+                            type="button"
+                            class="wizard-pill"
+                            [class.wizard-pill--current]="isStepCurrent(i)"
+                            [disabled]="saving || loading || (!openedAsEdit && i > stepIndex)"
+                            (click)="goToStep(i)"
+                        >
+                            {{ 'smartScan.wizard.steps.' + step | transloco }}
+                        </button>
+                    }
+                </nav>
+            }
         </div>
     </header>
 
@@ -64,7 +73,7 @@
                     @if (saving) {
                         <mat-progress-spinner mode="indeterminate" diameter="18"></mat-progress-spinner>
                     } @else if (stepIndex === steps.length - 1) {
-                        {{ selectedFeatureId ? ('smartScan.wizard.finish' | transloco) : ('smartScan.wizard.skip' | transloco) }}
+                        {{ finishKey | transloco }}
                     } @else {
                         {{ 'smartScan.wizard.next' | transloco }}
                     }

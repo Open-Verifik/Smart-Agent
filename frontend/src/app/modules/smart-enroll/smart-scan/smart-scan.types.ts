@@ -273,6 +273,7 @@ export interface AppFeatureOption {
     _id: string;
     code: string;
     name: string;
+    nameES?: string;
     url?: string;
     method?: string;
     description?: string;
@@ -280,7 +281,7 @@ export interface AppFeatureOption {
     country?: string;
     baseCategory?: string;
     smartCheckEnabled?: boolean;
-    dependencies?: Array<{ field: string; required?: boolean; type?: string; enum?: string[] | null }>;
+    dependencies?: Array<{ field: string; required?: boolean; type?: string; enum?: string[] | null; description?: string | null }>;
 }
 
 export interface ScanResult {

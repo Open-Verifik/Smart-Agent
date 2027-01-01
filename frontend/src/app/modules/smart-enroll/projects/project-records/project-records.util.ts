@@ -1,17 +1,37 @@
 import { DateTime } from 'luxon';
-import { normalizeUnitScore, scoreToPercent } from '../app-registration-record.utils';
-import type { AppRegistrationFunnel, AppRegistrationRow, AppRegistrationStatus } from '../smart-enroll-projects.types';
+import {
+    normalizeUnitScore,
+    resolveCompareState,
+    resolveOtpStepState,
+    resolveSelfieState,
+    scoreToPercent,
+} from '../app-registration-record.utils';
+import { backgroundStepState, summarizeBackgroundCheck } from '../background-check.util';
+import { buildRecordChecklist, type ChecklistTone, type RecordChecklistItem } from '../project-record-detail.util';
+import { resolveDocumentState, resolveNameCheckState } from '../record-review/record-review.util';
+import type {
+    AppRegistrationDetail,
+    AppRegistrationFunnel,
+    AppRegistrationRow,
+    AppRegistrationStatus,
+    ProjectDataRetentionOverride,
+} from '../smart-enroll-projects.types';
 
 export type VerificationStageState = 'passed' | 'failed' | 'review' | 'pending' | 'skipped';
 
 export interface VerificationStageItem {
-    key: 'contact' | 'document' | 'biometrics' | 'outcome';
+    key: 'contact' | 'document' | 'names' | 'background' | 'biometrics' | 'outcome';
     labelKey: string;
     state: VerificationStageState;
+    /** The words beside the check: "Passed", "Not checked", "Don't match". */
+    stateKey: string;
 }
 
 export interface VerificationChecksSummary {
+    /** The four steps every sign-up has, for the progress bar. */
     stages: VerificationStageItem[];
+    /** The same steps, plus names and background check when they have a result. */
+    checks: VerificationStageItem[];
     progressPercent: number;
     livenessPercent: number | null;
     comparePercent: number | null;
@@ -47,6 +67,7 @@ export type RiskSignalCode =
     | 'face_mismatch'
     | 'low_liveness'
     | 'doc_issue'
+    | 'name_mismatch'
     | 'manual_review'
     | 'red_flags'
     | 'background_hit';
@@ -60,8 +81,14 @@ export interface RiskSignalChip {
     icon: string;
 }
 
-const POST_CONTACT_STEPS = new Set(['basicInformation', 'document', 'liveness', 'form', 'end', 'skipKYC']);
-const POST_DOCUMENT_STEPS = new Set(['liveness', 'form', 'end']);
+/** What the record page reads to judge each check. The photos of the ID stay on the server. */
+export const RECORDS_LIST_POPULATE_SELECTS: Record<string, string> = {
+    documentValidation:
+        'status documentType documentNumber country scoreValidated imageValidated namesMatch fullNameMatchPercentage manualNameReview OCRExtraction criminalData retention documentLiveness',
+    'documentValidation.documentLiveness': 'isLive',
+    projectFlow:
+        'type signUpForm.emailGateway signUpForm.phoneGateway liveness onboardingSettings.document documents.criminalHistoryVerification',
+};
 
 function asRecord(value: unknown): Record<string, unknown> | null {
     return value && typeof value === 'object' && !Array.isArray(value)
@@ -221,27 +248,79 @@ export function resolveEnrolleeDocumentTag(row: AppRegistrationRow | null | unde
     return { docType, docNumber, country, label };
 }
 
-function normalizeValidationState(status?: string): 'passed' | 'failed' | null {
-    if (!status) return null;
-    const upper = status.toUpperCase();
-    if (upper === 'VALIDATED' || upper === 'COMPLETED' || upper === 'SUCCESS' || upper === 'PASSED') {
-        return 'passed';
-    }
-    if (upper === 'FAILED' || upper === 'REJECTED' || upper === 'ERROR') {
-        return 'failed';
-    }
-    return null;
+const STATE_KEY = 'smartEnrollProjects.records.stageState';
+
+const STATE_BY_TONE: Record<ChecklistTone, VerificationStageState> = {
+    ok: 'passed',
+    error: 'failed',
+    review: 'review',
+    pending: 'pending',
+    skipped: 'skipped',
+};
+
+const PENDING_STAGES: VerificationStageItem[] = (
+    [
+        ['contact', 'stageContact'],
+        ['document', 'stageDocument'],
+        ['biometrics', 'stageBiometrics'],
+        ['outcome', 'stageOutcome'],
+    ] as const
+).map(([key, label]) => ({
+    key,
+    labelKey: `smartEnrollProjects.records.${label}`,
+    state: 'pending',
+    stateKey: `${STATE_KEY}.pending`,
+}));
+
+/** The scores already have their own bars in the panel, so this row only says how the check went. */
+function toStage(item: RecordChecklistItem): VerificationStageItem {
+    const state = STATE_BY_TONE[item.tone];
+    const detail = item.key === 'biometrics' && state !== 'pending' ? undefined : item.detail?.key;
+
+    return {
+        key: item.key as VerificationStageItem['key'],
+        labelKey: item.labelKey,
+        state,
+        stateKey: detail ?? `${STATE_KEY}.${state}`,
+    };
 }
 
-export function computeVerificationChecks(row: AppRegistrationRow | null | undefined): VerificationChecksSummary {
+function resolveOutcome(status: string): VerificationStageItem {
+    const outcome = (state: VerificationStageState, stateKey = `${STATE_KEY}.${state}`): VerificationStageItem => ({
+        key: 'outcome',
+        labelKey: 'smartEnrollProjects.records.stageOutcome',
+        state,
+        stateKey,
+    });
+
+    switch (status) {
+        case 'COMPLETED':
+        case 'COMPLETED_WITHOUT_KYC':
+            return outcome('passed');
+        case 'NEEDS_MANUAL_VERIFICATION':
+            return outcome('review');
+        case 'FAILED':
+            return outcome('failed');
+        case 'EXPIRED':
+            // Nobody turned this person down: the time ran out.
+            return outcome('pending', 'smartEnrollProjects.recordDetail.statusLabel.EXPIRED');
+        default:
+            return outcome('pending');
+    }
+}
+
+/**
+ * The checks of a sign-up as its record page tells them. They come from what each check saved, never
+ * from the step the sign-up is on: a reviewer's decision or a restart changes the step.
+ */
+export function computeVerificationChecks(
+    row: AppRegistrationRow | null | undefined,
+    projectRetention?: ProjectDataRetentionOverride | null
+): VerificationChecksSummary {
     if (!row) {
         return {
-            stages: [
-                { key: 'contact', labelKey: 'smartEnrollProjects.records.stageContact', state: 'pending' },
-                { key: 'document', labelKey: 'smartEnrollProjects.records.stageDocument', state: 'pending' },
-                { key: 'biometrics', labelKey: 'smartEnrollProjects.records.stageBiometrics', state: 'pending' },
-                { key: 'outcome', labelKey: 'smartEnrollProjects.records.stageOutcome', state: 'pending' },
-            ],
+            stages: PENDING_STAGES,
+            checks: PENDING_STAGES,
             progressPercent: 0,
             livenessPercent: null,
             comparePercent: null,
@@ -251,12 +330,7 @@ export function computeVerificationChecks(row: AppRegistrationRow | null | undef
     }
 
     const status = (row.status ?? '').toUpperCase();
-    const step = row.currentStep ?? '1';
-    const isCompleted = status === 'COMPLETED';
-    const isSkippedKyc = status === 'COMPLETED_WITHOUT_KYC' || step === 'skipKYC';
-    const isFailed = status === 'FAILED';
-    const isNeedsReview = status === 'NEEDS_MANUAL_VERIFICATION';
-    const isExpired = status === 'EXPIRED';
+    const isFinished = status === 'COMPLETED' || status === 'COMPLETED_WITHOUT_KYC';
 
     const zelf = asRecord(row.zelfKey);
     const humanIdIssued = Boolean(zelf?.['issued']);
@@ -278,84 +352,35 @@ export function computeVerificationChecks(row: AppRegistrationRow | null | undef
     const comparePassed =
         typeof compareResult?.['passed'] === 'boolean' ? (compareResult['passed'] as boolean) : null;
 
-    // 1. Contact stage
-    const emailState = normalizeValidationState(row.emailValidation?.status);
-    const phoneState = normalizeValidationState(row.phoneValidation?.status);
-    let contactState: VerificationStageState = 'pending';
-    if (
-        emailState === 'passed' ||
-        phoneState === 'passed' ||
-        POST_CONTACT_STEPS.has(step) ||
-        isCompleted ||
-        isSkippedKyc
-    ) {
-        contactState = 'passed';
-    } else if (emailState === 'failed' && phoneState === 'failed') {
-        contactState = 'failed';
-    } else if (step === 'signUpForm' && (resolveEnrolleeEmail(row) || resolveEnrolleePhone(row))) {
-        contactState = 'passed';
-    }
+    const record = row as AppRegistrationDetail;
+    const background = summarizeBackgroundCheck(record);
+    const items = buildRecordChecklist(record, {
+        consentState: 'pending',
+        emailState: resolveOtpStepState(record, 'email'),
+        phoneState: resolveOtpStepState(record, 'phone'),
+        documentState: resolveDocumentState(record),
+        biometricsState: resolveSelfieState(record, projectRetention),
+        compareState: resolveCompareState(record),
+        nameState: record.documentValidation ? resolveNameCheckState(record) : null,
+        backgroundState: backgroundStepState(background, row.status),
+        background,
+        livenessPercent,
+        comparePercent,
+        humanIdIssued,
+        hasHumanIdFlow: false,
+    });
+    const outcome = resolveOutcome(status);
+    const pick = (keys: RecordChecklistItem['key'][]) =>
+        items
+            .filter((item) => keys.includes(item.key))
+            .map(toStage)
+            .filter((item) => item.state !== 'pending' || !['names', 'background'].includes(item.key));
 
-    // 2. Document stage
-    const hasFailedDoc = Array.isArray(row.failedDocumentValidations) && row.failedDocumentValidations.length > 0;
-    const docTag = resolveEnrolleeDocumentTag(row);
-    const hasVerifiedDocData = Boolean(row.documentValidation || docTag?.docNumber);
-    let documentState: VerificationStageState = 'pending';
-    if (isSkippedKyc) {
-        documentState = 'skipped';
-    } else if (isCompleted) {
-        documentState = 'passed';
-    } else if (isNeedsReview && (step === 'document' || !POST_DOCUMENT_STEPS.has(step))) {
-        documentState = 'review';
-    } else if (isFailed && (step === 'document' || (hasFailedDoc && !POST_DOCUMENT_STEPS.has(step)))) {
-        documentState = 'failed';
-    } else if (POST_DOCUMENT_STEPS.has(step)) {
-        documentState = 'passed';
-    } else if (contactState === 'passed' && hasVerifiedDocData && !isFailed && !isNeedsReview) {
-        documentState = 'passed';
-    } else if (isFailed && hasFailedDoc && step !== 'liveness') {
-        documentState = 'failed';
-    }
-
-    // 3. Biometrics stage
-    const bioState = normalizeValidationState(row.biometricValidation?.status);
-    const hasFailedBio = Array.isArray(row.failedBiometricValidations) && row.failedBiometricValidations.length > 0;
-    let biometricsState: VerificationStageState = 'pending';
-    if (isSkippedKyc) {
-        biometricsState = 'skipped';
-    } else if (isCompleted) {
-        // A completed sign-up can still hold a face that didn't match: a reviewer may have approved it.
-        biometricsState = bioState === 'failed' || comparePassed === false ? 'failed' : 'passed';
-    } else if (bioState === 'failed' || comparePassed === false || (isFailed && (step === 'liveness' || hasFailedBio))) {
-        biometricsState = 'failed';
-    } else if (isNeedsReview && step === 'liveness') {
-        biometricsState = 'review';
-    } else if (bioState === 'passed' || comparePassed === true || (step === 'end' && livenessPercent !== null)) {
-        biometricsState = 'passed';
-    } else if (step === 'end' && isFailed && documentState === 'passed') {
-        // Reached end (e.g. background check failed after liveness passed)
-        biometricsState = 'passed';
-    }
-
-    // 4. Final outcome stage
-    let outcomeState: VerificationStageState = 'pending';
-    if (isCompleted || isSkippedKyc) {
-        outcomeState = 'passed';
-    } else if (isNeedsReview) {
-        outcomeState = 'review';
-    } else if (isFailed || isExpired) {
-        outcomeState = 'failed';
-    }
-
-    const stages: VerificationStageItem[] = [
-        { key: 'contact', labelKey: 'smartEnrollProjects.records.stageContact', state: contactState },
-        { key: 'document', labelKey: 'smartEnrollProjects.records.stageDocument', state: documentState },
-        { key: 'biometrics', labelKey: 'smartEnrollProjects.records.stageBiometrics', state: biometricsState },
-        { key: 'outcome', labelKey: 'smartEnrollProjects.records.stageOutcome', state: outcomeState },
-    ];
+    const stages = [...pick(['contact', 'document', 'biometrics']), outcome];
+    const checks = [...pick(['contact', 'document', 'names', 'background', 'biometrics']), outcome];
 
     let progressPercent = 0;
-    if (isCompleted || isSkippedKyc) {
+    if (isFinished) {
         progressPercent = 100;
     } else {
         const passedCount = stages.filter((s) => s.state === 'passed' || s.state === 'skipped').length;
@@ -365,6 +390,7 @@ export function computeVerificationChecks(row: AppRegistrationRow | null | undef
 
     return {
         stages,
+        checks,
         progressPercent,
         livenessPercent,
         comparePercent,
@@ -482,8 +508,10 @@ export function extractRiskSignals(
 
     const signals: RiskSignalChip[] = [];
     const status = (row.status ?? '').toUpperCase();
-    const step = row.currentStep ?? '';
-    const notesLower = (row.notes ?? '').toLowerCase();
+    const failed = (key: VerificationStageItem['key'], alsoReview = false) =>
+        checks.checks.some(
+            (check) => check.key === key && (check.state === 'failed' || (alsoReview && check.state === 'review'))
+        );
 
     if (checks.comparePassed === false || (checks.comparePercent !== null && checks.comparePercent < 65)) {
         signals.push({
@@ -505,9 +533,7 @@ export function extractRiskSignals(
         });
     }
 
-    const docStage = checks.stages.find((s) => s.key === 'document');
-    const hasFailedDoc = Array.isArray(row.failedDocumentValidations) && row.failedDocumentValidations.length > 0;
-    if (docStage?.state === 'failed' || (hasFailedDoc && status === 'FAILED')) {
+    if (failed('document', true)) {
         signals.push({
             code: 'doc_issue',
             labelKey: 'smartEnrollProjects.records.signal.docIssue',
@@ -517,11 +543,17 @@ export function extractRiskSignals(
         });
     }
 
-    if (
-        status === 'FAILED' &&
-        step === 'end' &&
-        (notesLower.includes('criminal') || notesLower.includes('background') || notesLower.includes('watchlist'))
-    ) {
+    if (failed('names', true)) {
+        signals.push({
+            code: 'name_mismatch',
+            labelKey: 'smartEnrollProjects.records.signal.nameMismatch',
+            severity: 'danger',
+            chipClass: DANGER_SIGNAL_CLASS,
+            icon: 'person_off',
+        });
+    }
+
+    if (failed('background')) {
         signals.push({
             code: 'background_hit',
             labelKey: 'smartEnrollProjects.records.signal.backgroundHit',

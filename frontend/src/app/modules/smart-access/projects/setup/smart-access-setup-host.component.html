@@ -134,7 +134,13 @@
                                             </button>
                                         </div>
                                     }
-                                    <access-basic-setup-step [form]="form" [loading]="loading()" [saving]="saving()"></access-basic-setup-step>
+                                    <access-basic-setup-step
+                                        [form]="form"
+                                        [loading]="loading()"
+                                        [saving]="saving()"
+                                        [isNew]="projectId === 'new'"
+                                        (peopleChoice)="sharedList = $event"
+                                    ></access-basic-setup-step>
                                 }
                                 @case (1) {
                                     <access-login-methods-step
@@ -159,7 +165,18 @@
                                     ></access-whitelist-step>
                                 }
                                 @case (3) {
-                                    <setup-user-interface [form]="form" [loading]="loading()" [saving]="saving()"></setup-user-interface>
+                                    <section class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90">
+                                        <access-sign-in-design
+                                            [settings]="signInSettings"
+                                            [color]="brandingValue()?.buttonColor"
+                                        ></access-sign-in-design>
+                                    </section>
+                                    <setup-user-interface
+                                        [form]="form"
+                                        [loading]="loading()"
+                                        [saving]="saving()"
+                                        [doorColors]="doorColors"
+                                    ></setup-user-interface>
                                 }
                             }
 

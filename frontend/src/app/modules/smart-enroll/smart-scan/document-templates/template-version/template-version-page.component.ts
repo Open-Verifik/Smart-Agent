@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
 import { ScreenDesignService } from 'app/core/screen-design/screen-design.service';
 import { DocumentTypeWizardComponent } from '../../document-type-wizard/document-type-wizard.component';
 import { TemplateVersionComponent } from './template-version.component';
@@ -13,15 +12,12 @@ import { TemplateVersionComponent } from './template-version.component';
 @Component({
     selector: 'template-version-page',
     standalone: true,
-    imports: [DesignSwitchComponent, DocumentTypeWizardComponent, TemplateVersionComponent],
+    imports: [DocumentTypeWizardComponent, TemplateVersionComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        @if (hasNewDesign() && screen.isNew()) {
+        @if (hasNewDesign() && screen.available) {
             <template-version />
         } @else {
-            @if (hasNewDesign() && screen.available) {
-                <div class="switch"><design-switch /></div>
-            }
             <document-type-wizard />
         }
     `,
@@ -29,12 +25,6 @@ import { TemplateVersionComponent } from './template-version.component';
         :host {
             display: block;
             width: 100%;
-        }
-
-        .switch {
-            display: flex;
-            justify-content: flex-end;
-            padding: 12px 20px;
         }
     `,
 })

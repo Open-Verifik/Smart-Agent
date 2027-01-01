@@ -47,7 +47,6 @@ const TAB_SLUGS = ['members', 'teams', 'roles', 'requests', 'policy', 'audit'] a
 export class TeamHubComponent implements OnInit {
     @Input() user: any;
     @Output() readonly staffChanged = new EventEmitter<void>();
-    @Output() readonly userChange = new EventEmitter<unknown>();
 
     private readonly _route = inject(ActivatedRoute);
     private readonly _router = inject(Router);

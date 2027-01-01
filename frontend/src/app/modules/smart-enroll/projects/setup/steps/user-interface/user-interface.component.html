@@ -1,11 +1,13 @@
 <ng-container *transloco="let t">
     <div *ngIf="isFormReady" class="flex w-full flex-col gap-6">
-        <verify-style-picker
-            [control]="verifyStyleControl"
-            [clientControl]="enrollmentClientControl"
-            [offersV4]="offersV4"
-            [brandColor]="isV4 ? brandingFormGroup?.get('buttonColor')?.value : ''"
-        ></verify-style-picker>
+        @if (!isDoor) {
+            <verify-style-picker
+                [control]="verifyStyleControl"
+                [clientControl]="enrollmentClientControl"
+                [offersV4]="offersV4"
+                [brandColor]="isV4 ? brandingFormGroup?.get('buttonColor')?.value : ''"
+            ></verify-style-picker>
+        }
 
         @if (isFlowOrderVisible) {
             <section class="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white px-6 py-6 dark:border-gray-700 dark:bg-gray-900/40">
@@ -144,7 +146,27 @@
                     ></file-drop-zone>
                 }
             </section>
-        } @else {
+        } @else if (isV3) {
+            <!-- 2. What stands beside the steps -->
+            <section
+                class="flex flex-col gap-4 rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
+                [ngClass]="imageCtrl?.errors ? 'border-red-500' : 'border-stone-200 dark:border-gray-700'"
+            >
+                <verify-background-picker
+                    *ngIf="backgroundStyleControl as control"
+                    [control]="control"
+                    [look]="verifyLook"
+                    [button]="brandingFormGroup?.get('buttonColor')?.value"
+                    [buttonText]="brandingFormGroup?.get('buttonTextColor')?.value"
+                    [picture]="imageValue('image') || ''"
+                    [pictureColor]="brandingFormGroup?.get('imageBackgroundColor')?.value || ''"
+                ></verify-background-picker>
+
+                @if (hasPictureBackground) {
+                    <ng-container [ngTemplateOutlet]="pictureUpload"></ng-container>
+                }
+            </section>
+        } @else if (!isDoor) {
             <!-- 2. Image / banner -->
             <section
                 class="flex flex-col gap-4 rounded-2xl border bg-white px-6 py-6 dark:bg-gray-900/40"
@@ -159,37 +181,7 @@
                     </p>
                 </header>
 
-                @if (imageValue('image'); as src) {
-                    <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4 dark:border-gray-700 dark:bg-gray-900/40">
-                        <img [src]="src" alt="" class="h-16 w-16 rounded-lg border border-stone-200 object-contain dark:border-gray-700" />
-                        <div class="flex-1 min-w-[10rem]">
-                            <p class="m-0 text-sm font-semibold text-stone-800 dark:text-stone-100">
-                                {{ t('smartEnrollProjects.setup.ui.images.currentImage') }}
-                            </p>
-                        </div>
-                        <button
-                            mat-stroked-button
-                            type="button"
-                            color="warn"
-                            class="rounded-full"
-                            (click)="clearImage('image')"
-                            [attr.aria-label]="t('smartEnrollProjects.setup.ui.images.removeImage')"
-                        >
-                            <mat-icon class="!h-4 !w-4">delete</mat-icon>
-                            {{ t('smartEnrollProjects.setup.ui.images.removeImage') }}
-                        </button>
-                    </div>
-                } @else {
-                    <file-drop-zone
-                        [accept]="imageAccept"
-                        [maxFileSize]="imageMaxSize"
-                        [expirationDays]="0"
-                        source="project"
-                        (attachmentUploaded)="onAttachmentUploaded('image', $event)"
-                        (uploadError)="onUploadError('image', $event)"
-                        (fileError)="onFileError('image', $event)"
-                    ></file-drop-zone>
-                }
+                <ng-container [ngTemplateOutlet]="pictureUpload"></ng-container>
             </section>
         }
 
@@ -200,15 +192,15 @@
         >
             <header class="mb-4">
                 <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                    {{ t('smartEnrollProjects.setup.ui.colors.heading') }}
+                    {{ t(isDoor ? 'smartAccessSignIn.design.colors' : 'smartEnrollProjects.setup.ui.colors.heading') }}
                 </h2>
                 <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                    {{ t(isV4 ? 'smartEnrollProjects.setup.ui.colors.subtitleV4' : 'smartEnrollProjects.setup.ui.colors.subtitle') }}
+                    {{ t(colorsHint) }}
                 </p>
             </header>
 
             <div class="grid grid-cols-1 gap-3">
-                @if (!isV4) {
+                @if (!usesOneColor) {
                     <swatch-picker
                         formControlName="titleColor"
                         [colors]="titleColors"
@@ -226,19 +218,21 @@
                 }
                 <swatch-picker
                     formControlName="buttonColor"
-                    [colors]="offersV4 ? buttonColorsWithV4 : buttonColors"
+                    [colors]="offersV4 || isDoor ? buttonColorsWithV4 : buttonColors"
                     [label]="t('smartEnrollProjects.setup.ui.colors.button')"
                     [required]="true"
                     (colorChange)="markCustomOverride('buttonColor')"
                 ></swatch-picker>
-                <swatch-picker
-                    formControlName="buttonTextColor"
-                    [colors]="buttonTextColors"
-                    [label]="t('smartEnrollProjects.setup.ui.colors.buttonText')"
-                    [required]="true"
-                    (colorChange)="markCustomOverride('buttonTextColor')"
-                ></swatch-picker>
-                @if (!isV4) {
+                @if (!isDoor) {
+                    <swatch-picker
+                        formControlName="buttonTextColor"
+                        [colors]="buttonTextColors"
+                        [label]="t('smartEnrollProjects.setup.ui.colors.buttonText')"
+                        [required]="true"
+                        (colorChange)="markCustomOverride('buttonTextColor')"
+                    ></swatch-picker>
+                }
+                @if (!usesOneColor && !isV3) {
                     <swatch-picker
                         formControlName="backgroundColor"
                         [colors]="backgroundColors"
@@ -246,6 +240,8 @@
                         [required]="true"
                         (colorChange)="markCustomOverride('backgroundColor')"
                     ></swatch-picker>
+                }
+                @if (!usesOneColor && (!isV3 || hasPictureBackground)) {
                     <swatch-picker
                         formControlName="imageBackgroundColor"
                         [colors]="imageBackgroundColors"
@@ -255,6 +251,48 @@
                     ></swatch-picker>
                 }
             </div>
+
+            @if (usesOneColor && backgroundStyleControl; as control) {
+                <background-style-picker
+                    class="mt-6 block border-t border-stone-200/90 pt-6 dark:border-gray-700"
+                    [control]="control"
+                    [palette]="doorColors ?? v4Colors"
+                ></background-style-picker>
+            }
         </section>
     </div>
+
+    <ng-template #pictureUpload>
+        @if (imageValue('image'); as src) {
+            <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4 dark:border-gray-700 dark:bg-gray-900/40">
+                <img [src]="src" alt="" class="h-16 w-16 rounded-lg border border-stone-200 object-contain dark:border-gray-700" />
+                <div class="flex-1 min-w-[10rem]">
+                    <p class="m-0 text-sm font-semibold text-stone-800 dark:text-stone-100">
+                        {{ t('smartEnrollProjects.setup.ui.images.currentImage') }}
+                    </p>
+                </div>
+                <button
+                    mat-stroked-button
+                    type="button"
+                    color="warn"
+                    class="rounded-full"
+                    (click)="clearImage('image')"
+                    [attr.aria-label]="t('smartEnrollProjects.setup.ui.images.removeImage')"
+                >
+                    <mat-icon class="!h-4 !w-4">delete</mat-icon>
+                    {{ t('smartEnrollProjects.setup.ui.images.removeImage') }}
+                </button>
+            </div>
+        } @else {
+            <file-drop-zone
+                [accept]="imageAccept"
+                [maxFileSize]="imageMaxSize"
+                [expirationDays]="0"
+                source="project"
+                (attachmentUploaded)="onAttachmentUploaded('image', $event)"
+                (uploadError)="onUploadError('image', $event)"
+                (fileError)="onFileError('image', $event)"
+            ></file-drop-zone>
+        }
+    </ng-template>
 </ng-container>

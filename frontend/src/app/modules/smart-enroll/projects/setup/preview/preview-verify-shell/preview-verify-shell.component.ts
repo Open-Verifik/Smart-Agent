@@ -17,6 +17,8 @@ import { Subscription } from 'rxjs';
 import { DEFAULT_PHONE_COUNTRY_CODE } from 'app/core/constants/phone-country-codes.constant';
 import { PreviewView } from '../../setup.service';
 import { Branding } from '../../setup.types';
+import { HEROES, VerifyBackground, verifyBackgroundOf, VerifyHero } from './verify-scene';
+import { VerifySceneComponent } from './verify-scene.component';
 import {
     DEFAULT_VERIFY_LOGO_METRICS,
     resolveLogoMetrics,
@@ -96,7 +98,7 @@ const CONSENT_FIRST_SCREENS: VerifyPreviewScreen[] = [
 @Component({
     selector: 'preview-verify-shell',
     standalone: true,
-    imports: [CommonModule, FormsModule, TranslocoModule],
+    imports: [CommonModule, FormsModule, TranslocoModule, VerifySceneComponent],
     templateUrl: './preview-verify-shell.component.html',
     styleUrls: ['./preview-verify-shell.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -151,7 +153,6 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
 
     activeLang = 'en';
     activeScreen: VerifyPreviewScreen = 'contact';
-    captureMode: 'auto' | 'manual' = 'auto';
     phoneGateway: 'sms' | 'whatsapp' = 'whatsapp';
     logoMetrics: VerifyLogoMetrics = { ...DEFAULT_VERIFY_LOGO_METRICS };
     sheet: VerifySheetType = null;
@@ -277,6 +278,28 @@ export class PreviewVerifyShellComponent implements OnInit, OnChanges, OnDestroy
     get hasBanner(): boolean {
         const img = this.branding?.image;
         return typeof img === 'string' && img.trim().length > 0;
+    }
+
+    get background(): VerifyBackground {
+        return verifyBackgroundOf(this.branding?.backgroundStyle, this.hasBanner);
+    }
+
+    get hero(): VerifyHero {
+        return HEROES[this.activeScreen];
+    }
+
+    /** The steps written over the page. The consent is a page of the step it is in, not a step. */
+    get rail(): string[] {
+        return this.segments.filter((segment) => segment !== 'consent');
+    }
+
+    get railAt(): number {
+        const isBeforeContact = this.flowOrder === 'consent_first';
+        const at = this.segments[this.progressAt];
+
+        if (at === 'consent') return isBeforeContact ? 0 : 1;
+
+        return this.rail.indexOf(at);
     }
 
     onLogoLoad(event: Event): void {

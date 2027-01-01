@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -17,20 +17,19 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { FuseHighlightService } from '@fuse/components/highlight/highlight.service';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { ReportsStartState } from 'app/modules/smart-batch/reports-start/reports-start.state';
 import { formatPrice } from 'app/modules/smart-batch/reports-start/reports-start.util';
 import { countryIso2 } from 'app/modules/smart-batch/smart-batch-country.util';
 import { SmartBatchService } from 'app/modules/smart-batch/smart-batch.service';
 import { DateTime } from 'luxon';
 import { catchError, of } from 'rxjs';
-import { SEAL_PATH } from '../../../projects/record-review/seal-path';
+import { barcodeFieldsOf } from '../../../projects/barcode-validation-panel.component';
+import { MrzValidationPanelComponent } from '../../../projects/mrz-validation-panel.component';
+import { mrzOnlyOnBackOf, mrzRowsOf, mrzVerdictOf } from '../../../projects/mrz-validation.util';
 import { DocumentLivenessForensicsPanelComponent } from '../../document-liveness/document-liveness-forensics-panel.component';
-import {
-    buildDefaultLivenessConfig,
-    buildForensicPipelines,
-    type ForensicPipelineKey,
-} from '../../document-liveness/document-liveness-forensics.util';
+import { buildDefaultLivenessConfig } from '../../document-liveness/document-liveness-forensics.util';
+import { resolveScanStatusTone } from '../../scan-list/scan-list.util';
 import { ScanToolSmartCheckResultComponent } from '../../scan-tool/scan-tool-smart-check-result.component';
 import { isEphemeral, isNoStorage, isPurged } from '../../smart-scan-retention.util';
 import type {
@@ -42,14 +41,20 @@ import type {
     SmartCheckResult,
 } from '../../smart-scan.types';
 import {
+    barcodeOf,
+    cleanNumber,
     classificationOf,
+    fieldGroupsOf,
     fieldsOf,
+    isBackNotSaved,
     isFake,
     isPaper,
     isUnread,
+    mrzOf,
     outcomeOf,
     reportSubjectOf,
     sealsOf,
+    unreadFieldsOf,
     type ScanEvidence,
     type ScanOutcome,
     type ScanSeal,
@@ -57,6 +62,18 @@ import {
 
 const LIVENESS_FEATURE = 'document-liveness';
 const COPIED_MS = 1500;
+const OPEN_OUTCOMES: ReadonlySet<ScanOutcome> = new Set<ScanOutcome>([
+    'erased',
+    'review',
+    'checkUnloaded',
+    'unchecked',
+    'uncheckable',
+    'almost',
+]);
+
+/** Why a real document still has an open check. */
+const ALMOST_TEXTS: Partial<Record<ScanSeal['key'], string>> = { barcode: 'almostBarcode', mrz: 'almostMrz' };
+
 /** Longer names of a document don't fit under a seal, which then says "Document". */
 const LONGEST_SEAL = 28;
 
@@ -64,19 +81,19 @@ const LONGEST_SEAL = 28;
 const PAPER_TEXTS = new Set(['title.unchecked', 'title.passed', 'data.title', 'seal.real', 'action.check']);
 
 type ActionId = 'again' | 'choose' | 'another' | 'check' | 'report' | 'signUp';
-type RowId = 'data' | 'checks' | 'registry' | 'dev' | 'privacy';
+type RowId = 'dev' | 'privacy';
 
-interface Looked {
-    key: 'screen' | 'copy' | 'face' | 'edited';
-    state: 'found' | 'clear' | 'skipped';
-}
-
-const LOOKED_FOR: Readonly<Record<ForensicPipelineKey, Looked['key']>> = {
-    screenReplay: 'screen',
-    printedCopy: 'copy',
-    portraitSubstitution: 'face',
-    digitalManipulation: 'edited',
+/** Ways of reading a document that have a name on the page. The older ones show their code. */
+const METHOD_NAMES: Readonly<Record<string, string>> = {
+    SCAN_AGENT: 'smartScan.methodScanAgent',
+    SCAN_STUDIO: 'smartScan.methodScanStudio',
+    SCAN_PROMPT: 'smartScan.methodScanPrompt',
 };
+
+interface AboutLine {
+    key: string;
+    value: string;
+}
 
 export type CheckFailure = 'credits' | 'other';
 
@@ -90,15 +107,16 @@ export interface ScanPhotoOpened {
     selector: 'scan-result',
     standalone: true,
     imports: [
-        DesignSwitchComponent,
         DocumentLivenessForensicsPanelComponent,
+        MrzValidationPanelComponent,
         NgTemplateOutlet,
+        PageHeadComponent,
         RouterLink,
         ScanToolSmartCheckResultComponent,
         TranslocoPipe,
     ],
     templateUrl: './scan-result.component.html',
-    styleUrls: ['./scan-result.component.scss'],
+    styleUrls: ['../../../../../core/screen-design/admin-look.scss', './scan-result.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScanResultComponent {
@@ -106,6 +124,7 @@ export class ScanResultComponent {
     private readonly _batch = inject(SmartBatchService);
     private readonly _reports = inject(ReportsStartState);
     private readonly _router = inject(Router);
+    private readonly _location = inject(Location);
     private readonly _highlight = inject(FuseHighlightService);
     private readonly _sanitizer = inject(DomSanitizer);
     private readonly _destroyRef = inject(DestroyRef);
@@ -117,7 +136,7 @@ export class ScanResultComponent {
     /** The scan as the registry's result reads it. */
     readonly result = input<ScanResult | null>(null);
     readonly loading = input(false);
-    /** The scan has a check that couldn't be loaded, so nothing is said about the document. */
+    /** The scan has a check that couldn't be loaded, so nothing is said about whether the document is real. */
     readonly savedCheckFailed = input(false);
     readonly frontFailed = input(false);
     readonly backFailed = input(false);
@@ -128,6 +147,8 @@ export class ScanResultComponent {
 
     readonly checking = input(false);
     readonly checkFailure = input<CheckFailure | null>(null);
+    /** What the server said when the check failed. */
+    readonly checkError = input<string | null>(null);
     readonly checkConfig = input<DocumentLivenessRunConfig>(buildDefaultLivenessConfig(true));
     readonly canErase = input(true);
     readonly erasing = input(false);
@@ -141,7 +162,6 @@ export class ScanResultComponent {
     readonly erase = output<void>();
     readonly remove = output<void>();
 
-    readonly sealPath = SEAL_PATH;
     readonly longestSeal = LONGEST_SEAL;
     readonly lang = toSignal(this._transloco.langChanges$, { initialValue: this._transloco.getActiveLang() });
 
@@ -156,11 +176,25 @@ export class ScanResultComponent {
 
     private readonly _evidence = computed<ScanEvidence | null>(() => {
         const scan = this.scan();
-        return scan ? { scan, liveness: this.liveness(), registry: this.registry(), hasPhoto: this.hasPhoto() } : null;
+        if (!scan) return null;
+        return {
+            scan,
+            liveness: this.liveness(),
+            registry: this.registry(),
+            hasPhoto: this.hasPhoto(),
+            checkUnloaded: this.savedCheckFailed(),
+        };
     });
     readonly outcome = computed<ScanOutcome | null>(() => {
         const evidence = this._evidence();
         return evidence ? outcomeOf(evidence) : null;
+    });
+    /** The color of the verdict: fine, not usable, or still open. */
+    readonly tone = computed<'good' | 'bad' | 'open'>(() => {
+        const outcome = this.outcome();
+        if (outcome === 'passed') return 'good';
+        if (!outcome || OPEN_OUTCOMES.has(outcome)) return 'open';
+        return 'bad';
     });
     readonly seals = computed<ScanSeal[]>(() => {
         const evidence = this._evidence();
@@ -172,12 +206,29 @@ export class ScanResultComponent {
         return scan ? fieldsOf(scan, this.lang()) : [];
     });
 
-    /** What goes under the title: help for the next photo, what was looked for, or the data. */
-    readonly body = computed<'tips' | 'looked' | 'data' | null>(() => {
+    /** Everything the document should say, under the side it is on. What wasn't read says so. */
+    readonly fieldGroups = computed(() => {
+        const scan = this.scan();
+        return scan ? fieldGroupsOf(scan, [...this.fields(), ...unreadFieldsOf(scan, this.lang())]) : [];
+    });
+    readonly barcode = computed(() => {
+        const scan = this.scan();
+        return scan ? barcodeOf(scan) : null;
+    });
+    readonly barcodeFields = computed(() => barcodeFieldsOf(this.barcode()));
+    readonly mrz = computed(() => {
+        const scan = this.scan();
+        return scan ? mrzOf(scan) : null;
+    });
+    readonly mrzVerdict = computed(() => mrzVerdictOf(this.mrz()));
+    readonly backNotSaved = computed(() => {
+        const scan = this.scan();
+        return !!scan && isBackNotSaved(scan);
+    });
+    /** Help for the next photo. */
+    readonly showsTips = computed(() => {
         const outcome = this.outcome();
-        if (!outcome || outcome === 'erased') return null;
-        if (isUnread(outcome)) return 'tips';
-        return isFake(outcome) && this.liveness() ? 'looked' : 'data';
+        return !!outcome && isUnread(outcome);
     });
     /** Nothing useful was read and there is no photo, so there is no document to show. */
     readonly noDocument = computed(() => {
@@ -217,32 +268,53 @@ export class ScanResultComponent {
         if (outcome === 'almost') {
             return this.seals()
                 .filter((seal) => !seal.ok)
-                .map((seal) => this._translate(`${T}almost${seal.key === 'barcode' ? 'Barcode' : 'Registry'}`))
+                .map((seal) => this._translate(T + (ALMOST_TEXTS[seal.key] ?? 'almostRegistry')))
                 .join(' ');
         }
         if (outcome === 'passed') {
-            const barcode = !isPaper(scan) && this.seals().some((seal) => seal.key === 'barcode');
-            return this._translate(`${T}${barcode ? 'passedBarcode' : 'passed'}`);
+            const has = (key: ScanSeal['key']) => !isPaper(scan) && this.seals().some((seal) => seal.key === key);
+            return this._translate(T + (has('barcode') ? 'passedBarcode' : has('mrz') ? 'passedMrz' : 'passed'));
         }
         return this._translate(T + outcome);
     });
 
-    /** What the reader wrote about the photo. In Spanish the page already says it. */
+    /** What the reader wrote about the photo, unless the page already says it. */
     readonly note = computed(() => {
         const scan = this.scan();
-        const outcome = this.outcome();
-        if (!scan || !outcome || !isUnread(outcome)) return '';
+        if (!scan) return '';
         const description = (scan.OCRExtraction as { description?: unknown } | undefined)?.description;
-        const note = classificationOf(scan)?.reason || (typeof description === 'string' ? description : '');
-        return note && !this.text().includes(note) ? note : '';
+        return [...new Set([classificationOf(scan)?.reason, description])]
+            .filter((note): note is string => typeof note === 'string' && !!note.trim() && !this.text().includes(note.trim()))
+            .join(' ');
     });
 
-    readonly looked = computed<Looked[]>(() =>
-        buildForensicPipelines(this.liveness()).map((check) => ({
-            key: LOOKED_FOR[check.key],
-            state: !check.enabled ? 'skipped' : check.passed ? 'clear' : 'found',
-        }))
-    );
+    /** How the scan was made and what came out of each part, also when a part didn't run. */
+    readonly about = computed<AboutLine[]>(() => {
+        const scan = this.scan();
+        if (!scan) return [];
+        const T = 'scanResult.about.';
+        const found = classificationOf(scan);
+        const registry = this.registry();
+        const method = METHOD_NAMES[scan.validationMethod];
+        const name = (found?.detectedDocumentName || found?.detectedDocumentType || '').trim();
+        const seen = !name || /^(unknown|none)$/i.test(name) ? this._translate(`${T}unknown`) : name;
+        const percent = Math.round(Number(found?.confidence ?? 0) * 100);
+        const cost = this.costText();
+        return [
+            { key: 'chosen', value: this.documentName() },
+            {
+                key: 'seen',
+                value: percent > 0 ? this._translate(`${T}seenAs`, { document: seen, percent }) : this._translate(`${T}notCompared`),
+            },
+            { key: 'number', value: cleanNumber(scan.documentNumber) || this._translate('scanResult.data.unread') },
+            { key: 'status', value: this._translate(resolveScanStatusTone(scan.status).labelKey) },
+            { key: 'registry', value: this._translate(T + (registry ? `registry_${registry.status}` : 'registry_none')) },
+            { key: 'photos', value: this._photosTaken(scan) },
+            { key: 'method', value: method ? this._translate(method) : (scan.validationMethod ?? '') },
+            { key: 'template', value: scan.scanTemplate ? this._translate(`${T}${scan.scanTemplate.owned ? 'yours' : 'verifik'}`) : '' },
+            { key: 'cost', value: cost },
+        ].filter((line) => line.value);
+    });
 
     readonly caption = computed(() => {
         const scan = this.scan();
@@ -267,8 +339,6 @@ export class ScanResultComponent {
         const cost = this.cost();
         return cost === null ? '' : formatPrice(cost);
     });
-    /** The scores of the check, or the way to run it with other limits. */
-    readonly showsChecks = computed(() => Boolean(this.liveness()) || (this.hasPhoto() && this.body() !== 'tips'));
     readonly privacy = computed(() => {
         const scan = this.scan();
         if (scan && isEphemeral(scan.retention) && scan.retention?.purgeAfter) {
@@ -299,7 +369,7 @@ export class ScanResultComponent {
         const possible: ActionId[] = [];
         const add = (...ids: ActionId[]) => possible.push(...ids);
         if (isUnread(outcome)) add('again', this.signUpLink() ? 'signUp' : 'choose');
-        else if (isFake(outcome) || ['sidesMismatch', 'barcodeMismatch', 'expired'].includes(outcome)) add('again', 'signUp');
+        else if (isFake(outcome) || ['sidesMismatch', 'barcodeMismatch', 'mrzMismatch', 'expired'].includes(outcome)) add('again', 'signUp');
         else if (outcome === 'unchecked') add('check', 'report', 'signUp');
         else if (['duplicate', 'otherPerson', 'rejected', 'review'].includes(outcome)) add('signUp', 'again');
         else if (outcome === 'notFound') add('again', 'signUp');
@@ -315,6 +385,9 @@ export class ScanResultComponent {
     readonly offersAnother = computed(
         () => this._typeCode() !== null && !this.actions().some((id) => id === 'again' || id === 'another')
     );
+
+    /** The way to the person's sign-up is always on the page, as a button or as a row. */
+    readonly offersSignUp = computed(() => Boolean(this.signUpLink()) && !this.actions().includes('signUp'));
 
     readonly open = signal<RowId | null>(null);
     readonly jsonHtml = computed(() => {
@@ -335,7 +408,8 @@ export class ScanResultComponent {
     /** Texts that change when the document isn't a card. */
     word(key: string): string {
         const scan = this.scan();
-        return `scanResult.${key}${scan && isPaper(scan) && PAPER_TEXTS.has(key) ? 'Paper' : ''}`;
+        const isCard = scan && !isPaper(scan) && !(key === 'data.title' && this.showsTips());
+        return `scanResult.${key}${scan && !isCard && PAPER_TEXTS.has(key) ? 'Paper' : ''}`;
     }
 
     actionLabel(id: ActionId): string {
@@ -355,6 +429,12 @@ export class ScanResultComponent {
         else if (id === 'report') this._openReport();
         else if (id === 'signUp') void this._router.navigate(this.signUpLink() ?? []);
         else this.scanNew(id !== 'choose');
+    }
+
+    /** Back to where the scan was opened from, with its search and filters. Opened from a link, to the list. */
+    close(): void {
+        if (Number(window.history.state?.navigationId) > 1) this._location.back();
+        else void this._router.navigate([`${this.basePath()}/list`]);
     }
 
     runCheck(config: DocumentLivenessRunConfig): void {
@@ -379,9 +459,10 @@ export class ScanResultComponent {
                 ? this.json()
                 : what === 'id'
                   ? (this.scan()?._id ?? '')
-                  : this.fields()
-                        .map((field) => `${this._fieldName(field)}: ${field.value}`)
-                        .join('\n');
+                  : [
+                        ...this.fields().map((field) => `${this._fieldName(field)}: ${field.value}`),
+                        ...this._mrzLines(),
+                    ].join('\n');
         void navigator.clipboard.writeText(text).then(() => {
             this.copied.set(what);
             if (this._copiedTimer) clearTimeout(this._copiedTimer);
@@ -396,6 +477,21 @@ export class ScanResultComponent {
 
     private _fieldName(field: { labelKey: string | null; label: string }): string {
         return field.labelKey ? this._translate(`scanResult.field.${field.labelKey}`) : field.label;
+    }
+
+    /** What the back says, for whoever copies the data. */
+    private _mrzLines(): string[] {
+        const validation = this.mrz();
+        if (!validation) return [];
+        const M = 'smartEnrollProjects.recordDetail.mrz.';
+        const name = (key: string) => this._translate(`${M}field.${key}`);
+        const back = this._translate(`${M}back`);
+        return [
+            `${this._translate(`${M}title`)}: ${this._translate(`${M}verdict.${this.mrzVerdict()}`)}`,
+            ...[...mrzRowsOf(validation, this.lang()).map((row) => ({ key: row.key, value: row.back })), ...mrzOnlyOnBackOf(validation, this.lang())].map(
+                ({ key, value }) => `${name(key)} (${back}): ${['male', 'female'].includes(value) ? this._translate(M + value) : value}`
+            ),
+        ];
     }
 
     /** The scan's document type, when it has one: a failed scan can say "None". */
@@ -430,6 +526,15 @@ export class ScanResultComponent {
                 this.price.set(quote?.sources?.find((source) => source.code === LIVENESS_FEATURE)?.credits ?? null);
                 this.sandbox.set(Boolean(quote?.isSandbox));
             });
+    }
+
+    private _photosTaken(scan: DocumentValidation): string {
+        const T = 'scanResult.about.';
+        if (!scan.url && !scan.backUrl) return this._whyNoPhoto(scan);
+        if (scan.url && scan.backUrl) return this._translate(`${T}twoPhotos`);
+        if (isBackNotSaved(scan)) return this._translate(`${T}backNotSaved`);
+        const needsBack = scan.scanTemplate ? scan.scanTemplate.requiresBackSide : Object.keys(scan.fieldMapping?.back ?? {}).length > 0;
+        return this._translate(T + (needsBack ? 'backMissing' : 'onePhoto'));
     }
 
     private _whyNoPhoto(scan: DocumentValidation): string {

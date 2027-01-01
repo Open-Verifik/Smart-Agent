@@ -29,6 +29,8 @@ import {
     BarcodeValidationPanelComponent,
     type CedulaBarcodeValidation,
 } from '../../projects/barcode-validation-panel.component';
+import { MrzValidationPanelComponent } from '../../projects/mrz-validation-panel.component';
+import type { MrzValidation } from '../../projects/mrz-validation.util';
 import { ImagePreviewDialogComponent } from '../../projects/image-preview-dialog.component';
 import { samplePicture } from '../document-samples.util';
 import { SmartScanService, type SmartScanOcrEngine } from '../smart-scan.service';
@@ -98,6 +100,7 @@ const COUNTRY_FLAGS: Record<string, string> = {
         ScanToolReviewStepComponent,
         ScanToolSmartCheckResultComponent,
         BarcodeValidationPanelComponent,
+        MrzValidationPanelComponent,
         DocumentLivenessForensicsPanelComponent,
     ],
     templateUrl: './scan-tool.component.html',
@@ -205,6 +208,9 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         this._scanService.documentTypes.set([]);
         this.requestedCode = (this._route.snapshot.queryParamMap.get('documentType') || '').trim();
         this.requestedValidationId = (this._route.snapshot.queryParamMap.get('documentValidation') || '').trim();
+        const held = this._scanService.heldLiveness;
+        this._scanService.heldLiveness = null;
+        if (held && held.code === this.requestedCode) this.livenessConfig.set(held.config);
         const requestedCountry = this._route.snapshot.queryParamMap.get('country') || '';
         this.bindStepToUrl();
         if (this.requestedValidationId) this.loadRequestedValidation(this.requestedValidationId);
@@ -250,7 +256,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     get stepHelpKey(): string {
         const help: Record<ScanToolStep, string> = {
             select: 'smartScan.stepSelectHelp',
-            preview: 'smartScan.stepReviewHelp',
+            preview: this.requiresBackSide ? 'smartScan.stepReviewHelp' : 'smartScan.stepReviewHelpOne',
             upload: 'smartScan.stepUploadHelp',
             results: 'smartScan.stepResultsHelp',
         };
@@ -265,7 +271,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
 
     get choiceDetail(): string {
         if (this.step === 'upload' || this.step === 'preview' || this.step === 'results') {
-            return this._transloco.translate(this.requiresBackSide ? 'smartScan.backRequired' : 'smartScan.onePhoto');
+            return this._transloco.translate(this.requiresBackSide ? 'smartScan.review.twoPhotos' : 'smartScan.review.onePhoto');
         }
         if (this.recentTypes.length) {
             return this._transloco.translate('smartScan.recentCount', { count: this.recentTypes.length });
@@ -302,6 +308,15 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         });
     }
 
+    /** The document with that code: the team's own first, from the country of the scan. */
+    private pickRequestedType(types: DocumentType[], recent?: DocumentType): DocumentType | undefined {
+        const plain = (country?: string) => (country || '').trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+        const country = plain(this._route.snapshot.queryParamMap.get('country') || recent?.country);
+        const local = types.filter((type) => plain(type.country) === country);
+        const rows = local.length ? local : types;
+        return rows.find((type) => type.client) || rows[0] || recent;
+    }
+
     private loadRecentTypes() {
         this.recentLoading = true;
         this._scanService.getRecentDocumentTypes(this.scanTarget).subscribe({
@@ -320,17 +335,11 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     }
 
     private openRequestedType(code: string) {
-        const recent = this.recentTypes.find((row) => row.documentType?.code === code);
-        if (recent?.documentType) {
-            this.requestedCode = '';
-            this.openRequestedDocument(recent.documentType);
-            return;
-        }
-
+        // Asked again even for a recent document, which may have just got a check or its own fields.
+        const recent = this.recentTypes.find((row) => row.documentType?.code === code)?.documentType;
         this._scanService.getDocumentTypesByCode(code).subscribe({
             next: (types) => {
-                const owned = types.find((type) => type.client);
-                const chosen = owned || types[0];
+                const chosen = this.pickRequestedType(types, recent);
                 this.requestedCode = '';
                 if (chosen) this.openRequestedDocument(chosen);
                 else {
@@ -645,18 +654,20 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Opens the SmartCheck step for an owned type, or starts a copy when the type is shared.
+     * Opens the step that connects a check, on the team's document or on a copy of Verifik's.
      */
     connectGovernmentCheck(): void {
         const documentType = this.selectedDocType();
         if (!documentType) return;
+        this._scanService.heldLiveness = { code: documentType.code, config: this.livenessConfig() };
+        const queryParams = { step: 'smartCheck', from: 'scan' };
         if (documentType.client) {
-            this._router.navigate([`${this.basePath}/document-type`, documentType._id], {
-                queryParams: { step: 'smartCheck' },
-            });
+            this._router.navigate([`${this.basePath}/document-type`, documentType._id], { queryParams });
             return;
         }
-        this.useMyFields(documentType);
+        this._router.navigate([`${this.basePath}/document-type/new`], {
+            queryParams: { fork: documentType._id, ...queryParams },
+        });
     }
 
     proceedToUpload() {
@@ -665,10 +676,6 @@ export class ScanToolComponent implements OnInit, OnDestroy {
 
     backToSelect() {
         this.restoreSelectStep();
-    }
-
-    backToPreview() {
-        this.writeStep('preview');
     }
 
     scanSimilar() {
@@ -919,10 +926,16 @@ export class ScanToolComponent implements OnInit, OnDestroy {
                 ([k]) =>
                     k !== 'documentClassification' &&
                     k !== 'barcodeValidation' &&
+                    k !== 'mrzValidation' &&
                     k !== 'smartCheck' &&
                     !k.startsWith('_')
             )
             .map(([key, value]) => ({ key, value }));
+    }
+
+    mrzValidation(): MrzValidation | null {
+        const extraction = this.scanResult()?.OCRExtraction as { mrzValidation?: MrzValidation } | undefined;
+        return extraction?.mrzValidation ?? null;
     }
 
     barcodeValidation(): CedulaBarcodeValidation | null {

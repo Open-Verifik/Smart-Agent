@@ -15,6 +15,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
+import { CompanyPreviewComponent } from '../../../company-pages/company-preview.component';
+import { usesCompanyFile } from '../../../company-pages/company-pages.util';
 import type { BusinessBranding, VerifyStyleId } from '../../../smart-business.types';
 import { BUSINESS_VERIFY_STYLES, StyleOption } from '../business-setup.types';
 
@@ -24,7 +26,7 @@ export const VERIFY_FONT_HREF =
 @Component({
     selector: 'business-preview',
     standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule, TranslocoModule],
+    imports: [CommonModule, CompanyPreviewComponent, MatButtonModule, MatIconModule, TranslocoModule],
     templateUrl: './business-preview.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -95,7 +97,8 @@ export class BusinessPreviewComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     private _syncPresetIfDefault(styleIdOverride?: VerifyStyleId): void {
-        if (!this.form) return;
+        // The looks' colors aren't the company file's.
+        if (!this.form || this.isCompanyFile) return;
         const brandingGroup = this.form.get('branding') as FormGroup | null;
         if (!brandingGroup) return;
 
@@ -143,6 +146,10 @@ export class BusinessPreviewComponent implements OnInit, OnChanges, OnDestroy {
             .subscribe(() => {
                 this._cdr.markForCheck();
             });
+    }
+
+    get isCompanyFile(): boolean {
+        return usesCompanyFile(this.form?.get('projectFlow')?.value);
     }
 
     get branding(): BusinessBranding | null {

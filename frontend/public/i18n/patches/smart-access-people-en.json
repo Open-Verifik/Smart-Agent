@@ -1,0 +1,89 @@
+{
+    "smartAccessPeople": {
+        "card": {
+            "title": "People",
+            "own": "This project has its own list of people.",
+            "own_detail": "Share it with your other projects and each person signs up once for all of them.",
+            "shared": "Shared list: {{name}}",
+            "shared_detail": "People sign up once and can use every project here. Blocking someone blocks them in all of them.",
+            "people": "People in the list: {{count}}",
+            "projects": "Projects that share it",
+            "this_project": "This project",
+            "hidden": "Projects you can’t open: {{count}}",
+            "see_people": "See people",
+            "load_failed": "We couldn’t load the list of people.",
+            "retry": "Try again"
+        },
+        "share": {
+            "start": "Share people",
+            "which": "Which list?",
+            "new": "A new shared list",
+            "name": "Name of the list",
+            "name_hint": "For example, Customers. Then add your other projects from their own page.",
+            "checking": "Checking who is in both lists",
+            "joining": "People who join the list: {{count}}. They keep their accounts and passkeys.",
+            "matches": "People already in both lists: {{count}}. Sharing isn’t possible yet, because each of them has two accounts.",
+            "confirm": "Share people",
+            "saving": "Saving",
+            "done": "This project now uses the shared list."
+        },
+        "stop": {
+            "start": "Stop sharing",
+            "title": "Give this project its own list again?",
+            "returning": "People who leave with this project: {{count}}. They signed up here first.",
+            "elsewhere": "Of them, people who also use the other projects and will have to sign up again there: {{count}}.",
+            "here": "People who use this project but signed up in another, and will have to sign up again here: {{count}}.",
+            "last": "No other project uses this list, so the list is deleted. The people stay in this project.",
+            "confirm": "Stop sharing",
+            "done": "This project has its own list again."
+        },
+        "cancel": "Cancel",
+        "setup": {
+            "title": "Who can sign in",
+            "own": "Its own list of people",
+            "own_detail": "Starts empty. Nobody from your other projects is in it.",
+            "shared_detail": "Shared with {{projects}}. People who signed up there can already sign in here.",
+            "unused": "No project uses it yet.",
+            "not_added": "The project was created with its own list of people. You can share a list from its page."
+        },
+        "users": {
+            "shared": "This list, {{name}}, is shared by {{count}} projects. Blocking or erasing someone here applies to all of them.",
+            "used_here": "Only people who used this project",
+            "confirm_block": "Block in all projects",
+            "confirm_erase": "Erase from all projects"
+        },
+        "errors": {
+            "directory_has_matching_people": "Someone is already in both lists, so this project can’t join yet.",
+            "test_mode_mismatch": "A project in test mode can’t share people with a project that is not.",
+            "project_has_too_many_people": "This project has too many people to join a list from here. Contact support.",
+            "project_without_sign_in": "Finish setting up sign-in for this project first.",
+            "directory_busy": "Another change to this list is running. Try again in a moment.",
+            "directory_name_in_use": "You already have a list with this name.",
+            "other": "We couldn’t save it. Try again."
+        },
+        "list": {
+            "selected": "Selected person",
+            "view": "How to show the list",
+            "actions_for": "Actions for {{name}}",
+            "copy_id": "Copy ID",
+            "copied": "Copied",
+            "last_method": "Last sign-in with",
+            "sign_ins": "Sign-ins",
+            "first_seen": "First seen",
+            "external_id": "External ID",
+            "none_match": "No one matches these filters.",
+            "clear": "Clear filters",
+            "methods": {
+                "email": "Email",
+                "phone": "Phone",
+                "face": "Face",
+                "magic_link": "Email link"
+            },
+            "block_title": "Block {{name}}?",
+            "block_body": "Their open sessions end and they can’t sign in until you unblock them.",
+            "erase_title": "Delete {{name}}?",
+            "erase_body": "Their account, sessions and passkeys are erased for good. This can’t be undone.",
+            "all_projects": "This applies to all {{count}} projects that share this list."
+        }
+    }
+}

@@ -236,8 +236,8 @@
 
 /* Secondary actions: neutral label + subtle hover (Privy-style ghost vs solid primary) */
 .mat-mdc-button:not(.mat-mdc-icon-button):not(.mat-primary):not(.mat-accent):not(.mat-warn):not(
-        [disabled='true']
-    ) {
+        .mat-mdc-snack-bar-action
+    ):not([disabled='true']) {
     @apply text-default #{'!important'};
 
     .mdc-button__label,

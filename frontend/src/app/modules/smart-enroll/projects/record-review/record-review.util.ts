@@ -10,6 +10,7 @@ import {
     resolveOtpStepState,
     scoreToPercent,
     type ManualVerificationReason,
+    type StepState,
 } from '../app-registration-record.utils';
 import type { AppRegistrationDetail } from '../smart-enroll-projects.types';
 
@@ -264,9 +265,29 @@ export const buildReviewRows = (
     return rows.filter((row) => row !== null);
 };
 
+/**
+ * The names check as the record page and the records list tell it. Without an answer from the
+ * registry, a sign-up that was stopped still shows whether the typed name is the one on the ID.
+ */
+export const resolveNameCheckState = (record: AppRegistrationDetail | null): StepState => {
+    const state = resolveNameState(record);
+    const status = (record?.status ?? '').toUpperCase();
+    if (!record || state !== 'pending' || !['NEEDS_MANUAL_VERIFICATION', 'FAILED'].includes(status)) return state;
+
+    const typedName = buildReviewRows(record).find((row) => row.key === 'name')?.state;
+    if (status === 'FAILED') return typedName === 'differs' ? 'warn' : 'pending';
+    return typedName === 'same' ? 'ok' : 'warn';
+};
+
 const isDocumentCopy = (record: AppRegistrationDetail): boolean =>
     (record.documentValidation as { documentLiveness?: { isLive?: boolean } } | null)?.documentLiveness?.isLive ===
     false;
+
+/** The ID check: read well, but a photo of a screen or a copy still needs a look. */
+export const resolveDocumentState = (record: AppRegistrationDetail): StepState => {
+    const state = resolveCaptureState(record.documentValidation, record.failedDocumentValidations);
+    return state === 'ok' && isDocumentCopy(record) ? 'warn' : state;
+};
 
 const collectReasons = (record: AppRegistrationDetail, rows: ReviewRow[]): ReviewReason[] => {
     const saved = buildManualVerificationReasons(record).map(

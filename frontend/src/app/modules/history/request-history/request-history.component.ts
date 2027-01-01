@@ -1,5 +1,6 @@
-import { JsonPipe } from '@angular/common';
+import { JsonPipe, NgTemplateOutlet } from '@angular/common';
 import {
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
@@ -15,7 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { StaffPermissionService, StaffRbacApiService, type TeamDto } from 'app/core/permissions';
 import { InPlaceService } from 'app/core/screen-design/in-place.service';
-import { DesignSwitchComponent } from 'app/core/screen-design/design-switch.component';
+import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { countryName } from 'app/core/usage/country-geo';
 import { UsageApiService, type CostCenter } from 'app/core/usage/usage-api.service';
 import { DateTime } from 'luxon';
@@ -29,6 +30,7 @@ import {
     of,
     switchMap,
 } from 'rxjs';
+import { getHistoryBillingTooltipParams } from '../../postman/postman-billing.util';
 import { getAppFeatureCatalogCopy } from '../../postman/postman-endpoint-copy.util';
 import {
     countryNameToIso,
@@ -96,12 +98,16 @@ const EMPTY: RowsState = { rows: [], total: 0, page: 1, state: 'loading' };
 @Component({
     selector: 'request-history',
     standalone: true,
-    imports: [DesignSwitchComponent, JsonPipe, MatMenuModule, RouterLink, TranslocoPipe],
-    templateUrl: './request-history.component.html',
-    styleUrls: [
-        '../../../core/screen-design/list-and-panel.scss',
-        './request-history.component.scss',
+    imports: [
+        JsonPipe,
+        MatMenuModule,
+        NgTemplateOutlet,
+        PageHeadComponent,
+        RouterLink,
+        TranslocoPipe,
     ],
+    templateUrl: './request-history.component.html',
+    styleUrls: ['../../../core/screen-design/admin-look.scss', './request-history.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestHistoryComponent {
@@ -115,8 +121,9 @@ export class RequestHistoryComponent {
     private readonly _snack = inject(MatSnackBar);
     private readonly _transloco = inject(TranslocoService);
 
-    private readonly _heading = viewChild<ElementRef<HTMLElement>>('heading');
+    private readonly _head = viewChild(PageHeadComponent);
     private readonly _back = viewChild<ElementRef<HTMLElement>>('back');
+    private readonly _panel = viewChild<ElementRef<HTMLElement>>('panel');
     private readonly _searchBox = viewChild<ElementRef<HTMLInputElement>>('search');
     private readonly _params = toSignal(this._route.queryParamMap, {
         initialValue: this._route.snapshot.queryParamMap,
@@ -126,7 +133,6 @@ export class RequestHistoryComponent {
     });
 
     readonly periods = PERIODS;
-    readonly buckets: Bucket[] = ['all', 'success', 'failed', 'pending'];
     readonly figureKinds = ['all', 'success', 'failed'] as const;
     readonly formats: HistoryExportFormat[] = ['xlsx', 'csv', 'json'];
     readonly formatKeys: Record<HistoryExportFormat, string> = {
@@ -134,11 +140,7 @@ export class RequestHistoryComponent {
         csv: 'history.exportAsCsv',
         json: 'history.exportAsJson',
     };
-    readonly marks: Record<RequestStatus, string> = {
-        success: 'M5 12.500l4.500 4.500L19 7.500',
-        failed: 'M6.500 6.500l11 11M17.500 6.500l-11 11',
-        pending: 'M12 6v6.500l4 2.500',
-    };
+    readonly againMark = 'M4 5v5h5M4.6 10A8 8 0 1 1 4 13.5';
 
     readonly query = signal('');
     readonly bucket = signal<Bucket>('all');
@@ -152,7 +154,6 @@ export class RequestHistoryComponent {
         const asked = this._params().get('country') ?? '';
         return /^[a-z]{2}$/i.test(asked) ? asked.toUpperCase() : '';
     });
-    readonly filtersOpen = signal(false);
 
     readonly countries = signal<{ code: string; name: string }[]>([]);
     readonly costCenters = signal<CostCenter[]>([]);
@@ -221,6 +222,12 @@ export class RequestHistoryComponent {
             ? { all: totals.total, ...(totals.history ?? this._olderFigures(totals)) }
             : null;
     });
+    /** Hardly any account has requests without an answer, so that tab is there when it has something. */
+    readonly tabs = computed((): Bucket[] =>
+        this.totals()?.pending || this.bucket() === 'pending'
+            ? ['all', 'success', 'failed', 'pending']
+            : ['all', 'success', 'failed']
+    );
     /** Services to choose from: the ones used in the period, else the whole catalog. */
     readonly serviceOptions = computed(() => {
         const used = this.figures()?.rows.map((row) => ({
@@ -233,13 +240,7 @@ export class RequestHistoryComponent {
     });
     readonly filterCount = computed(
         () =>
-            [
-                this.service(),
-                this.country(),
-                this.costCenter(),
-                this.team(),
-                this.bucket() === 'pending',
-            ].filter(Boolean).length
+            [this.service(), this.country(), this.costCenter(), this.team()].filter(Boolean).length
     );
     readonly narrowed = computed(
         () => !!this.term() || this.filterCount() > 0 || this.bucket() !== 'all'
@@ -284,6 +285,14 @@ export class RequestHistoryComponent {
         return { state: 'ready' as const, body, facts: facts.slice(0, FACTS) };
     });
     readonly whole = signal(false);
+    readonly wholeAsked = signal(false);
+    /** Everything that was sent, as it was sent. */
+    readonly sent = computed(() => {
+        const detail = this._detail();
+        const row = (detail?.id === this._shownId() && detail.row) || this.shown();
+        const params = row?.params;
+        return params && typeof params === 'object' && Object.keys(params).length ? params : null;
+    });
     readonly copied = signal(false);
     readonly shownStatus = computed(() => {
         const row = this.shown();
@@ -301,14 +310,17 @@ export class RequestHistoryComponent {
 
     readonly exporting = signal(false);
 
-    readonly subjectOf = subjectOf;
-    readonly priceText = priceText;
     readonly sumText = sumText;
-    readonly isExample = isExample;
     readonly isCharged = isCharged;
-    readonly isPhotoRequest = isPhotoRequest;
 
     constructor() {
+        // The answer makes the card taller, and next to the last lines there is no room for it.
+        afterRenderEffect(() => {
+            this.answer();
+            this.whole();
+            if (this.askedId()) this._keepPanelInView();
+        });
+
         toObservable(this._asked)
             .pipe(
                 switchMap(() => concat(of(EMPTY), this._page(1))),
@@ -401,20 +413,21 @@ export class RequestHistoryComponent {
         return code ? countryName(code, this.lang()) : '';
     }
 
-    /** "JKX482, Colombia" or "JKX482, the source didn't answer, 6 times in a row". */
+    /** The plate, document or name, or that it was a photo. */
+    searched(row: ApiRequest): string {
+        return subjectOf(row) || (isPhotoRequest(row) ? this.say('photo') : '');
+    }
+
+    /** The country, or why there is no answer: "The source didn't answer, 6 times in a row". */
     about({ row, status, times }: HistoryEntry, cut = false): string {
-        const reason = status === 'failed' ? reasonOf(row) : 'pending';
-        const subject =
-            subjectOf(row) ||
-            (isPhotoRequest(row) && (status !== 'failed' || reason !== 'photo')
-                ? this.say('photo')
-                : '');
-        const parts =
-            status === 'success'
-                ? [subject, this.countryText(row)]
-                : [subject || this.countryText(row), this.say(`reason.${reason}`)];
-        if (times > 1) parts.push(this.say('inARow', { count: cut ? `${times}+` : times }));
-        return this._capital(parts.filter(Boolean).join(', '));
+        if (status === 'success') {
+            const dynamic =
+                this.dynamicPrice(row) && this._transloco.translate('history.dynamicQuery.badge');
+            return [this.countryText(row), dynamic].filter(Boolean).join(' · ');
+        }
+        const reason = this.say(`reason.${status === 'failed' ? reasonOf(row) : 'pending'}`);
+        const again = times > 1 && this.say('inARow', { count: cut ? `${times}+` : times });
+        return this._capital([reason, again].filter(Boolean).join(', '));
     }
 
     /** The last line of the list may go on in the part that isn't loaded. */
@@ -449,7 +462,12 @@ export class RequestHistoryComponent {
     }
 
     statusName(status: RequestStatus): string {
-        return this.say(status === 'pending' ? 'filter.pending' : `figures.${status}`);
+        return this.say(`status.${status}`);
+    }
+
+    tabName(kind: Bucket): string {
+        if (kind === 'all') return this.say('filter.any');
+        return this.say(kind === 'pending' ? 'filter.pending' : `figures.${kind}`);
     }
 
     foundTitle(): string {
@@ -458,12 +476,18 @@ export class RequestHistoryComponent {
         return this.say(`found.${size}`, { count: this.number(count), query: this.term() });
     }
 
-    /** "Colombia, Today, 9:41 AM": a sentence would need its own word order in every language. */
-    whereAndWhen(row: ApiRequest): string {
+    /** "Today, 9:41 AM" */
+    whenAsked(row: ApiRequest): string {
         const date = DateTime.fromISO(row.createdAt).setLocale(this.lang());
         const near = this._nearDay(date);
         const day = near ? this.say(`day.${near}`) : date.toLocaleString(this._dateFormat(date));
-        return [this.countryText(row), day, this.timeOf(row)].filter(Boolean).join(', ');
+        return `${day}, ${this.timeOf(row)}`;
+    }
+
+    /** "Colombia · Answered in 1.2 seconds · $0.20" */
+    facts(row: ApiRequest): string {
+        const answered = statusOf(row) === 'success' && this.title(row);
+        return [this.countryText(row), answered, this.price(row)].filter(Boolean).join(' · ');
     }
 
     title(row: ApiRequest): string {
@@ -479,13 +503,43 @@ export class RequestHistoryComponent {
         if (status === 'success') return isExample(row) ? this.say('exampleText') : '';
         const reason = status === 'failed' ? reasonOf(row) : 'pending';
         const time = this._seconds(row) || this.say('someTime');
-        const text = this.say(`text.${reason}`, { time });
-        return isCharged(row) ? text : `${text} ${this.say('notChargedText')}`;
+        const service = status === 'failed' && this.shownService();
+        return [
+            this.say(`text.${reason}`, { time }),
+            !isCharged(row) && this.say('notChargedText'),
+            service &&
+                service.failed > 1 &&
+                this.say('serviceFails', {
+                    failed: this.number(service.failed),
+                    requests: this.number(service.requests),
+                }),
+        ]
+            .filter(Boolean)
+            .join(' ');
     }
 
     price(row: ApiRequest): string {
         if (isExample(row)) return this.say('example');
         return isCharged(row) ? priceText(row.cost) : this.say('notCharged');
+    }
+
+    /** A longer way to the answer was used and it cost more: both prices. */
+    dynamicPrice(row: ApiRequest): { standard: string; charged: string } | null {
+        const billing = isCharged(row) && !isExample(row) && getHistoryBillingTooltipParams(row);
+        if (!billing) return null;
+        return {
+            standard: priceText(row.billingStandardCost),
+            charged: priceText(row.cost),
+        };
+    }
+
+    /** "Status code: 404 · Code: colombia_api_identity_lookup" */
+    technical(row: ApiRequest): string {
+        const named = (key: string, value: unknown) =>
+            value ? `${this._transloco.translate(`history.table.${key}`)}: ${value}` : '';
+        return [named('statusCode', row.statusCode), named('code', row.code)]
+            .filter(Boolean)
+            .join(' · ');
     }
 
     asked(row: ApiRequest): HistoryFact[] {
@@ -543,6 +597,7 @@ export class RequestHistoryComponent {
 
     choose(row: ApiRequest): void {
         this.whole.set(false);
+        this.wholeAsked.set(false);
         // Only a narrow page swaps the list for the request, and only there the way back is on the page.
         this._go({ request: row._id }, () => this._back()?.nativeElement);
     }
@@ -742,9 +797,18 @@ export class RequestHistoryComponent {
         });
     }
 
+    /** The page moves up as far as the card's top went behind the header. The chosen line stays on it. */
+    private _keepPanelInView(): void {
+        const panel = this._panel()?.nativeElement;
+        if (!panel) return;
+        const { position, top } = getComputedStyle(panel);
+        const hidden = parseFloat(top) - panel.getBoundingClientRect().top;
+        if (position === 'sticky' && hidden > 1) window.scrollBy({ top: -hidden });
+    }
+
     /** Back to the list, from the top, because the figures are other ones too. */
     private _toList(): void {
-        this._go({ request: null }, () => this._heading()?.nativeElement);
+        this._go({ request: null }, () => this._head()?.heading);
     }
 
     private _go(

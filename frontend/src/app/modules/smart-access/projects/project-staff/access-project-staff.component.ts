@@ -22,6 +22,7 @@ import type {
     ProjectMemberRole,
     StaffInviteRow,
 } from '../../../smart-enroll/projects/smart-enroll-projects.types';
+import { PROJECT_NOT_IN_ACCOUNT_KEY } from 'app/core/projects/openable-project.util';
 
 @Component({
     selector: 'smart-access-project-staff',
@@ -108,7 +109,7 @@ export class AccessProjectStaffComponent implements OnInit {
         this._projectsService.getProject(projectId).subscribe({
             next: (p) => {
                 if (!p) {
-                    this.loadError.set('smartAccessProjects.projectNotFound');
+                    this.loadError.set(PROJECT_NOT_IN_ACCOUNT_KEY);
                     this.loading.set(false);
                     return;
                 }

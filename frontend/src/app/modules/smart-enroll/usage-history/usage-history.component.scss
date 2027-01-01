@@ -16,6 +16,12 @@
     mat-button-toggle-group {
         border-radius: 0.75rem;
         overflow: hidden;
+
+        // On phones the filters go to a second line instead of being cut off
+        @media (max-width: 959px) {
+            flex-wrap: wrap;
+            max-width: 100%;
+        }
     }
 
     .usage-history-drawer {

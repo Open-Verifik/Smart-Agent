@@ -1,14 +1,15 @@
 :host {
-    --ink: #0b0b0c;
-    --soft: #5a5d66;
-    --line: #d5d6da;
+    --ink: #0c0a09;
+    --soft: #71717a;
+    --line: #e4e4e7;
+    --hover: #fafafa;
     --bar: #fff;
-    --bar-line: #e6e6e8;
+    --bar-line: #e4e4e7;
 
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 18px 20px 20px;
+    gap: 8px;
+    padding: 0 18px 18px;
     color: var(--ink);
 }
 
@@ -16,36 +17,37 @@
     --ink: #fafafa;
     --soft: #a1a1aa;
     --line: #3f3f46;
+    --hover: #27272a;
     --bar: #09090b;
-    --bar-line: #2a2a2e;
+    --bar-line: #27272a;
 }
 
 .btn {
-    min-height: 46px;
+    min-height: 42px;
     padding: 6px 12px;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    font-size: 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px;
     font-weight: 600;
 
     &:hover {
-        border-color: var(--ink);
+        background: var(--hover);
     }
 
     &:focus-visible {
-        outline: 3px solid #2440ff;
+        outline: 2px solid #2563eb;
         outline-offset: 2px;
     }
 }
 
 .btn--main {
-    border-color: #2440ff;
-    background: #2440ff;
+    border-color: #2563eb;
+    background: #2563eb;
     color: #fff;
 
     &:hover {
-        border-color: #1a30c9;
-        background: #1a30c9;
+        border-color: #1d4ed8;
+        background: #1d4ed8;
     }
 
     &:focus-visible {
@@ -66,7 +68,7 @@
 }
 
 .decided {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
 }
 

@@ -1,25 +1,34 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import type { Observable } from 'rxjs';
-import type { AuthSessionRow, AuthUserRow, PasskeyCredentialRow } from '../smart-access-projects.types';
+import { forkJoin, type Observable, type Subscription } from 'rxjs';
+import type { AuthDirectory, AuthSessionRow, AuthUserRow, PasskeyCredentialRow } from '../smart-access-projects.types';
 import { SmartAccessProjectsService } from '../smart-access-projects.service';
+import { UnopenedProjectService } from 'app/core/projects/unopened-project.service';
+import {
+    exactTime,
+    personContacts,
+    personInitials,
+    personLabel,
+    relativeTime,
+    signInMethod,
+    signInMethods,
+} from './access-project-users.util';
 
 type DirectoryTab = 'users' | 'sessions' | 'passkeys';
 type UserStatusFilter = 'all' | 'active' | 'blocked';
 type SessionStatusFilter = 'active' | 'revoked' | 'expired' | 'all';
 type PasskeyStatusFilter = 'active' | 'revoked' | 'all';
+type UsersView = 'table' | 'cards';
+type PersonConfirm = { user: AuthUserRow; action: 'block' | 'erase' };
+
+const USERS_VIEW_STORAGE_KEY = 'verifik.smartAccess.users.viewMode';
 
 @Component({
     selector: 'smart-access-project-users',
@@ -29,26 +38,44 @@ type PasskeyStatusFilter = 'active' | 'revoked' | 'all';
         FormsModule,
         RouterModule,
         MatButtonModule,
-        MatButtonToggleModule,
-        MatFormFieldModule,
         MatIconModule,
-        MatInputModule,
-        MatPaginatorModule,
-        MatProgressSpinnerModule,
-        MatSelectModule,
+        MatMenuModule,
         MatSnackBarModule,
         TranslocoModule,
     ],
     templateUrl: './access-project-users.component.html',
-    styleUrls: ['./access-project-users.component.scss'],
+    styleUrls: [
+        '../../../smart-enroll/projects/project-records/project-records.component.scss',
+        './access-project-users.component.scss',
+    ],
 })
 export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
+    private _unopened = inject(UnopenedProjectService);
     private _projectsService = inject(SmartAccessProjectsService);
     private _snack = inject(MatSnackBar);
     private _transloco = inject(TranslocoService);
     private _searchDebounce: ReturnType<typeof setTimeout> | null = null;
+    private _usersRequest?: Subscription;
+    private _countsRequest?: Subscription;
+    @ViewChild('confirmDialog') private _confirmDialog?: ElementRef<HTMLDialogElement>;
+
+    readonly tabs: DirectoryTab[] = ['users', 'sessions', 'passkeys'];
+    readonly usersViews: { id: UsersView; icon: string; labelKey: string }[] = [
+        { id: 'table', icon: 'table_rows', labelKey: 'smartEnrollProjects.records.viewTable' },
+        { id: 'cards', icon: 'grid_view', labelKey: 'smartEnrollProjects.records.viewCards' },
+    ];
+    readonly min = Math.min;
+    readonly pageCount = (total: number, size: number) => Math.max(1, Math.ceil(total / size));
+    readonly goUsers = (index: number, size: number) => this.onUsersPageChange(index, size);
+    readonly goSessions = (index: number, size: number) => this.onSessionsPageChange(index, size);
+    readonly goPasskeys = (index: number, size: number) => this.onPasskeysPageChange(index, size);
+    readonly label = personLabel;
+    readonly initials = personInitials;
+    readonly contacts = personContacts;
+    readonly methods = signInMethods;
+    readonly method = signInMethod;
 
     readonly userStatusOptions: UserStatusFilter[] = ['all', 'active', 'blocked'];
     readonly sessionStatusOptions: SessionStatusFilter[] = ['active', 'revoked', 'expired', 'all'];
@@ -68,7 +95,23 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     userSearchInput = '';
     userStatusFilter = signal<UserStatusFilter>('all');
     busyUserId = signal<string | null>(null);
-    confirmEraseUserId = signal<string | null>(null);
+    /** The person a dialog is asking about. */
+    confirming = signal<PersonConfirm | null>(null);
+    /** How many people each status has, for the search and list on screen. */
+    userCounts = signal<Record<UserStatusFilter, number> | null>(null);
+    usersView = signal<UsersView>(readUsersView());
+    copiedUserId = signal<string | null>(null);
+    private _selectedUserId = signal<string | null>(null);
+    selectedUser = computed(() => {
+        const users = this.users();
+        return users.find((user) => user._id === this._selectedUserId()) ?? users[0] ?? null;
+    });
+
+    /** The list this project shares with others, if any. */
+    directory = signal<AuthDirectory | null>(null);
+    /** Several projects use this list, so what happens here to a person happens in all of them. */
+    sharedWithOthers = computed(() => (this.directory()?.projectCount ?? 0) > 1);
+    onlyUsedHere = signal(false);
 
     // Sessions tab state
     sessions = signal<AuthSessionRow[]>([]);
@@ -108,10 +151,20 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         }
 
         this._projectsService.getProject(this.projectId).subscribe({
-            next: (proj) => this.projectName.set(proj?.name ?? null),
+            next: (proj) => {
+                if (!proj) this._unopened.leave('/smart-access/projects');
+                this.projectName.set(proj?.name ?? null);
+            },
+        });
+
+        this._projectsService.listDirectories(this.projectId).subscribe({
+            next: ([directory]) => this.directory.set(directory ?? null),
+            // The list itself still loads; only the note about sharing is missing.
+            error: () => this.directory.set(null),
         });
 
         this.fetchUsers();
+        this.fetchUserCounts();
         if (this.activeTab() === 'sessions') {
             this.fetchSessions();
         } else if (this.activeTab() === 'passkeys') {
@@ -121,15 +174,17 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         if (this._searchDebounce) clearTimeout(this._searchDebounce);
+        this._usersRequest?.unsubscribe();
+        this._countsRequest?.unsubscribe();
     }
 
     switchTab(tab: DirectoryTab): void {
         if (!tab || this.activeTab() === tab) return;
         this.activeTab.set(tab);
-        this.confirmEraseUserId.set(null);
         this.confirmRevokeAll.set(false);
         if (tab === 'users') {
             this.fetchUsers();
+            this.fetchUserCounts();
         } else if (tab === 'sessions') {
             this.fetchSessions();
         } else {
@@ -143,7 +198,41 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
             this._searchDebounce = null;
             this.usersPageIndex = 0;
             this.fetchUsers();
+            this.fetchUserCounts();
         }, 350);
+    }
+
+    clearUserFilters(): void {
+        if (this._searchDebounce) clearTimeout(this._searchDebounce);
+        this._searchDebounce = null;
+        this.userSearchInput = '';
+        this.userStatusFilter.set('all');
+        this.onUsedHereChange(false);
+    }
+
+    setUsersView(view: UsersView): void {
+        this.usersView.set(view);
+        try {
+            localStorage.setItem(USERS_VIEW_STORAGE_KEY, view);
+        } catch {
+            // Storage can be off; the choice then lasts until the page closes.
+        }
+    }
+
+    selectUser(user: AuthUserRow): void {
+        this._selectedUserId.set(user._id);
+    }
+
+    copyUserId(user: AuthUserRow): void {
+        void navigator.clipboard?.writeText(user._id).then(() => this.copiedUserId.set(user._id));
+    }
+
+    ago(iso?: string | null): string {
+        return relativeTime(iso, this._transloco.getActiveLang());
+    }
+
+    exact(iso?: string | null): string {
+        return exactTime(iso, this._transloco.getActiveLang());
     }
 
     onUserStatusChange(status: UserStatusFilter): void {
@@ -152,9 +241,16 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.fetchUsers();
     }
 
-    onUsersPageChange(event: PageEvent): void {
-        this.usersPageIndex = event.pageIndex;
-        this.usersPageSize = event.pageSize;
+    onUsedHereChange(onlyUsedHere: boolean): void {
+        this.onlyUsedHere.set(onlyUsedHere);
+        this.usersPageIndex = 0;
+        this.fetchUsers();
+        this.fetchUserCounts();
+    }
+
+    onUsersPageChange(index: number, size: number): void {
+        this.usersPageIndex = index;
+        this.usersPageSize = size;
         this.fetchUsers();
     }
 
@@ -164,31 +260,54 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.fetchSessions();
     }
 
-    onSessionsPageChange(event: PageEvent): void {
-        this.sessionsPageIndex = event.pageIndex;
-        this.sessionsPageSize = event.pageSize;
+    onSessionsPageChange(index: number, size: number): void {
+        this.sessionsPageIndex = index;
+        this.sessionsPageSize = size;
         this.fetchSessions();
     }
 
     fetchUsers(): void {
         this.usersLoading.set(true);
         this.errorKey.set(null);
-        this._projectsService
+        this._usersRequest?.unsubscribe();
+        this._usersRequest = this._projectsService
             .listAuthUsers(this.projectId, this.usersPageIndex + 1, this.usersPageSize, {
                 search: this.userSearchInput,
                 status: this.userStatusFilter(),
+                usedHere: this.onlyUsedHere(),
             })
             .subscribe({
                 next: (res) => {
                     this.users.set(res?.data ?? []);
                     this.usersTotal.set(res?.total ?? 0);
                     this.usersLoading.set(false);
+                    // Erasing or unblocking the last person of the last page leaves it empty.
+                    if (!this.users().length && this.usersPageIndex > 0) {
+                        this.usersPageIndex -= 1;
+                        this.fetchUsers();
+                    }
                 },
                 error: () => {
                     this.errorKey.set('smartAccessProjects.loadError');
                     this.usersLoading.set(false);
                 },
             });
+    }
+
+    fetchUserCounts(): void {
+        const count = (status: UserStatusFilter) =>
+            this._projectsService.listAuthUsers(this.projectId, 1, 1, {
+                search: this.userSearchInput,
+                status,
+                usedHere: this.onlyUsedHere(),
+            });
+        this._countsRequest?.unsubscribe();
+        this._countsRequest = forkJoin([count('all'), count('blocked')]).subscribe({
+            next: ([all, blocked]) =>
+                this.userCounts.set({ all: all.total, active: all.total - blocked.total, blocked: blocked.total }),
+            // The filters work without the numbers.
+            error: () => this.userCounts.set(null),
+        });
     }
 
     fetchSessions(): void {
@@ -232,9 +351,9 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.fetchPasskeys();
     }
 
-    onPasskeysPageChange(event: PageEvent): void {
-        this.passkeysPageIndex = event.pageIndex;
-        this.passkeysPageSize = event.pageSize;
+    onPasskeysPageChange(index: number, size: number): void {
+        this.passkeysPageIndex = index;
+        this.passkeysPageSize = size;
         this.fetchPasskeys();
     }
 
@@ -290,7 +409,6 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
     resetUserMfa(user: AuthUserRow): void {
         if (this.busyUserId() || !user.mfaEnabled) return;
         this.busyUserId.set(user._id);
-        this.confirmEraseUserId.set(null);
 
         this._projectsService.resetAuthUserMfa(user._id).subscribe({
             next: () => {
@@ -305,10 +423,41 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         });
     }
 
+    /** Blocking in several projects at once, and erasing, are asked about first. */
     toggleBlockUser(user: AuthUserRow): void {
         if (this.busyUserId()) return;
+        if (user.status !== 'blocked' && this.sharedWithOthers()) {
+            this._ask({ user, action: 'block' });
+            return;
+        }
+        this._setBlocked(user);
+    }
+
+    requestEraseUser(user: AuthUserRow): void {
+        if (!this.busyUserId()) this._ask({ user, action: 'erase' });
+    }
+
+    cancelConfirm(): void {
+        this._confirmDialog?.nativeElement.close();
+        this.confirming.set(null);
+    }
+
+    acceptConfirm(): void {
+        const asked = this.confirming();
+        this.cancelConfirm();
+        if (!asked) return;
+        if (asked.action === 'erase') this._erase(asked.user);
+        else this._setBlocked(asked.user);
+    }
+
+    private _ask(confirm: PersonConfirm): void {
+        this.confirming.set(confirm);
+        // After the text is in place, so that Cancel gets the focus.
+        setTimeout(() => this._confirmDialog?.nativeElement.showModal());
+    }
+
+    private _setBlocked(user: AuthUserRow): void {
         this.busyUserId.set(user._id);
-        this.confirmEraseUserId.set(null);
 
         const req$: Observable<unknown> =
             user.status === 'blocked'
@@ -324,6 +473,7 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
                         : 'smartAccessProjects.users.blockedToast'
                 );
                 this.fetchUsers();
+                this.fetchUserCounts();
             },
             error: () => {
                 this.busyUserId.set(null);
@@ -332,30 +482,21 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         });
     }
 
-    requestEraseUser(user: AuthUserRow): void {
-        if (this.confirmEraseUserId() !== user._id) {
-            this.confirmEraseUserId.set(user._id);
-            return;
-        }
-        if (this.busyUserId()) return;
+    private _erase(user: AuthUserRow): void {
         this.busyUserId.set(user._id);
-        this.confirmEraseUserId.set(null);
 
         this._projectsService.eraseAuthUser(user._id).subscribe({
             next: () => {
                 this.busyUserId.set(null);
                 this._toast('smartAccessProjects.users.erasedToast');
                 this.fetchUsers();
+                this.fetchUserCounts();
             },
             error: () => {
                 this.busyUserId.set(null);
                 this._toast('smartAccessProjects.setup.api_error');
             },
         });
-    }
-
-    cancelErase(): void {
-        this.confirmEraseUserId.set(null);
     }
 
     revokeSession(session: AuthSessionRow): void {
@@ -398,11 +539,6 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
         this.confirmRevokeAll.set(false);
     }
 
-    userDisplayLabel(user?: AuthUserRow | string | null): string {
-        if (!user || typeof user === 'string') return typeof user === 'string' ? user : '—';
-        return user.fullName?.trim() || user.email || user.phone || user.externalUserId || user._id;
-    }
-
     deviceLabel(session: AuthSessionRow): string {
         const browser = session.deviceInfo?.browser;
         const os = session.deviceInfo?.os;
@@ -418,5 +554,13 @@ export class AccessProjectUsersComponent implements OnInit, OnDestroy {
 
     private _toast(key: string): void {
         this._snack.open(this._transloco.translate(key), this._transloco.translate('close'), { duration: 2800 });
+    }
+}
+
+function readUsersView(): UsersView {
+    try {
+        return localStorage.getItem(USERS_VIEW_STORAGE_KEY) === 'cards' ? 'cards' : 'table';
+    } catch {
+        return 'table';
     }
 }

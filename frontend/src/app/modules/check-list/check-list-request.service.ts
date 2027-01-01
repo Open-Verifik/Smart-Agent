@@ -79,7 +79,7 @@ export class CheckListRequestService {
         if (getPostmanRequestValidationIssues(endpoint, postDraft).length > 0) return;
 
         if (!this._session.isTokenValid()) {
-            this._session.openAuthModal();
+            this._session.openSignIn();
             return;
         }
 
@@ -141,7 +141,7 @@ export class CheckListRequestService {
                 catchError((err) => {
                     this.loading.set(false);
                     if (err?.status === 401) {
-                        this._session.openAuthModal();
+                        this._session.openSignIn();
                         return of(null);
                     }
                     this.error.set(err);

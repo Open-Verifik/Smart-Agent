@@ -4,6 +4,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
+import {
+    AccountAccessEvents,
+    isPaidResponse,
+    readAccountAccessRefusal,
+} from 'app/core/account/account-access';
 import { AuthService } from 'app/core/auth/auth.service';
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import {
@@ -19,7 +24,7 @@ import { StaffAction, StaffResource } from 'app/core/permissions/staff-permissio
 import { isLocalDevAppUrl, isTrustedApiUrl } from 'app/core/security/safe-url.util';
 import { SessionService } from 'app/core/services/session.service';
 import { environment } from 'environments/environment';
-import { Observable, catchError, throwError } from 'rxjs';
+import { Observable, catchError, tap, throwError } from 'rxjs';
 
 // Flag to prevent multiple session expiration handlers from running
 let isHandlingSessionExpiration = false;
@@ -39,6 +44,7 @@ export const authInterceptor = (
     const router = inject(Router);
     const sessionService = inject(SessionService);
     const injector = inject(Injector);
+    const accessEvents = inject(AccountAccessEvents);
 
     // Clone the request object
     let newReq = req.clone();
@@ -66,7 +72,19 @@ export const authInterceptor = (
 
     // Response
     return next(newReq).pipe(
+        tap((event) => {
+            if (isPaidResponse(event)) {
+                accessEvents.used$.next();
+            }
+        }),
         catchError((error) => {
+            const refusal = readAccountAccessRefusal(error);
+
+            if (refusal) {
+                accessEvents.refused$.next(refusal);
+                return throwError(() => error);
+            }
+
             if (error instanceof HttpErrorResponse) {
                 // Revoked staff membership. Do not keep the cached account or refresh it.
                 if (isStaffSessionRevoked(error)) {

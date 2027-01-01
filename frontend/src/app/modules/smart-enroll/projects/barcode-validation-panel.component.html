@@ -1,5 +1,5 @@
 @if (validation) {
-    <div class="border-t border-stone-100 px-5 py-5 dark:border-gray-800 md:px-6">
+    <div [class]="flush ? '' : 'border-t border-stone-100 px-5 py-5 dark:border-gray-800 md:px-6'">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-sm font-semibold text-stone-900 dark:text-white">
                 {{ 'smartEnrollProjects.recordDetail.barcode.title' | transloco }}
