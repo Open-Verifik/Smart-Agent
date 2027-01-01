@@ -162,7 +162,15 @@ export interface CorporateOcrFieldEntry {
     value?: string;
 }
 
+/** Why a person should look at a paper that could be read. */
+export interface PaperConcern {
+    kind: 'otherPaper' | 'oldPaper';
+    /** The day on a certificate that was too old when it arrived. */
+    issuedOn?: string;
+}
+
 export interface CorporateOcrData {
+    concerns?: PaperConcern[];
     legalName?: string;
     taxId?: string;
     documentNumber?: string;

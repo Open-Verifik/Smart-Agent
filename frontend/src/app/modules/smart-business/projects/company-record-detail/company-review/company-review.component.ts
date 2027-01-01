@@ -220,7 +220,11 @@ export class CompanyReviewComponent implements OnChanges {
     paramsOf({ paperKind, params }: Finding): Finding['params'] {
         const isKnown = PAPERS.some((paper) => paper !== 'other' && paper === paperKind);
 
-        return isKnown ? { ...params, paper: this._transloco.translate(`smartBusiness.review.paper.${paperKind}`) } : params;
+        return {
+            ...params,
+            ...(params['date'] ? { date: this._day(String(params['date'])) } : {}),
+            ...(isKnown ? { paper: this._transloco.translate(`smartBusiness.review.paper.${paperKind}`) } : {}),
+        };
     }
 
     actionKey({ canAskAgain, member, paper }: Finding): string {
