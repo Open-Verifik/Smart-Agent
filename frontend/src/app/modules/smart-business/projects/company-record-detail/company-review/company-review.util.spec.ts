@@ -100,6 +100,18 @@ describe('company review', () => {
         expect(ids(file({ documents: [{ ...unread, status: 'VERIFIED' }] }))).toEqual([]);
     });
 
+    it('points to a paper of another kind and to an old certificate, until one is approved', () => {
+        const [good] = file().documents;
+        const withConcern = (concern: object, more: object = {}) => file({ documents: [{ ...good, ocrData: { ...good.ocrData, concerns: [concern] }, ...more }] });
+        const old = { issuedOn: '2019-03-14', kind: 'oldPaper' };
+
+        expect(ids(withConcern({ kind: 'otherPaper' }))).toEqual(['otherPaper']);
+        expect(ids(withConcern({ kind: 'otherPaper' }, { ocrData: { concerns: [{ kind: 'otherPaper' }], fields: [] } }))).toEqual(['otherPaper']);
+        expect(findingsOf(withConcern(old))).toMatchObject([{ id: 'oldPaper', params: { date: '2019-03-14' } }]);
+        expect([open(withConcern(old)), open(withConcern({ kind: 'otherPaper' }))]).toEqual([['papers'], ['papers']]);
+        expect(ids(withConcern(old, { status: 'VERIFIED' }))).toEqual([]);
+    });
+
     it('gives the reason for a missing paper only when the company wrote one', () => {
         const without = (reason: string) => ids(file({ review: { missingPapers: [{ documentType: 'RUT_CO', reason }] } }));
 
