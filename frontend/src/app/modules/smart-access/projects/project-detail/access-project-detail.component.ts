@@ -503,6 +503,7 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
 
     selectTab(tab: SmartAccessDetailTab, syncUrl = true): void {
         this.activeTab.set(tab);
+        this._revealTab(tab);
         if (syncUrl) {
             void this._router.navigate([], {
                 relativeTo: this._route,
@@ -511,6 +512,14 @@ function verifyVerifikWebhook(rawBody, signatureHeader, secret) {
                 replaceUrl: true,
             });
         }
+    }
+
+    /** On phones the tabs scroll sideways, so bring the chosen one into the middle of the strip. */
+    private _revealTab(tab: SmartAccessDetailTab): void {
+        const button = document.getElementById(`sa-tab-${tab}`);
+        const strip = button?.parentElement;
+        if (!button || !strip || strip.scrollWidth <= strip.clientWidth) return;
+        strip.scrollLeft = button.offsetLeft - strip.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2;
     }
 
     onWorkspaceTabKeydown(event: KeyboardEvent, index: number): void {

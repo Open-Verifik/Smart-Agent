@@ -114,17 +114,17 @@
     <main class="flex flex-auto flex-col px-5 py-8 md:px-8 md:py-10">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
             <!-- Summary Cards -->
-            <div class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6" *ngIf="configuration()">
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6" *ngIf="configuration()">
                 <!-- Steps Count - Clickable -->
                 <div
                     (click)="toggleStepsPanel()"
-                    class="cursor-pointer rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs transition-all hover:border-indigo-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-indigo-700"
+                    class="cursor-pointer rounded-2xl border border-zinc-200/85 bg-white p-4 sm:p-5 shadow-xs transition-all hover:border-indigo-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-indigo-700"
                     [class.ring-2]="showStepsPanel()"
                     [class.ring-indigo-500]="showStepsPanel()"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/50"
+                            class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/50"
                         >
                             <mat-icon class="icon-size-5 text-indigo-600 dark:text-indigo-400"
                                 >layers</mat-icon
@@ -147,11 +147,11 @@
 
                 <!-- Executor -->
                 <div
-                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    class="max-sm:order-first max-sm:col-span-2 rounded-2xl border border-zinc-200/85 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50"
+                            class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50"
                         >
                             <mat-icon class="icon-size-5 text-blue-600 dark:text-blue-400"
                                 >bolt</mat-icon
@@ -179,11 +179,11 @@
 
                 <!-- Strategy -->
                 <div
-                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800"
+                            class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800"
                         >
                             <mat-icon class="icon-size-5 text-zinc-700 dark:text-zinc-300"
                                 >account_tree</mat-icon
@@ -205,11 +205,11 @@
 
                 <!-- Format -->
                 <div
-                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
+                    class="rounded-2xl border border-zinc-200/85 bg-white p-4 sm:p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800"
+                            class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800"
                         >
                             <mat-icon class="icon-size-5 text-zinc-700 dark:text-zinc-300"
                                 >swap_horiz</mat-icon
@@ -230,13 +230,13 @@
                 <!-- Cost per Row - Clickable -->
                 <div
                     (click)="toggleCostPanel()"
-                    class="cursor-pointer rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-emerald-700"
+                    class="cursor-pointer rounded-2xl border border-zinc-200/85 bg-white p-4 sm:p-5 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-emerald-700"
                     [class.ring-2]="showCostPanel()"
                     [class.ring-emerald-500]="showCostPanel()"
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50"
+                            class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50"
                         >
                             <mat-icon class="icon-size-5 text-emerald-600 dark:text-emerald-400"
                                 >attach_money</mat-icon
@@ -259,7 +259,7 @@
 
                 <div
                     (click)="openLinkedWebhook()"
-                    class="rounded-2xl border border-zinc-200/85 bg-white p-5 shadow-xs transition-all hover:border-blue-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-blue-700"
+                    class="max-sm:col-span-2 rounded-2xl border border-zinc-200/85 bg-white p-4 sm:p-5 shadow-xs transition-all hover:border-blue-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-blue-700"
                     [class.cursor-pointer]="canOpenWebhook()"
                     [attr.role]="canOpenWebhook() ? 'link' : null"
                     [attr.tabindex]="canOpenWebhook() ? 0 : null"
@@ -267,7 +267,7 @@
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50"
+                            class="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50"
                         >
                             <mat-icon class="icon-size-5 text-blue-600 dark:text-blue-400">link</mat-icon>
                         </div>
@@ -636,7 +636,7 @@
                     [attr.aria-label]="'batchDashboard.batches' | transloco"
                     class="overflow-x-auto rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
-                    <table class="w-full">
+                    <table class="phone-cards w-full">
                         <thead class="bg-zinc-50/90 dark:bg-zinc-800/60">
                             <tr>
                                 <th
@@ -683,12 +683,12 @@
                                 class="cursor-pointer transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40"
                                 (click)="viewBatch(batch._id!)"
                             >
-                                <td class="px-6 py-4">
+                                <td data-phone="title" class="px-6 py-4">
                                     <span class="font-medium text-zinc-900 dark:text-white">{{
                                         batch.name
                                     }}</span>
                                 </td>
-                                <td class="px-6 py-4">
+                                <td [attr.data-label]="'batchDashboard.status' | transloco" class="px-6 py-4">
                                     <span
                                         class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
                                         [ngClass]="getStatusColor(batch.status)"
@@ -696,7 +696,7 @@
                                         {{ ('batchProcessing.' + batch.status) | transloco }}
                                     </span>
                                 </td>
-                                <td class="w-48 px-6 py-4">
+                                <td [attr.data-label]="'batchDashboard.progress' | transloco" class="w-48 px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <mat-progress-bar
                                             mode="determinate"
@@ -708,7 +708,7 @@
                                         </span>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4">
+                                <td [attr.data-label]="'batchDashboard.rows' | transloco" class="px-6 py-4">
                                     <div class="flex items-center gap-1 text-sm tabular-nums">
                                         <span class="font-medium text-emerald-600 dark:text-emerald-400">{{ batch.completedRows }}</span>
                                         <span class="text-zinc-400">/</span>
@@ -731,10 +731,10 @@
                                         >
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-stone-500 dark:text-stone-400">
+                                <td [attr.data-label]="'batchDashboard.created' | transloco" class="px-6 py-4 text-sm text-stone-500 dark:text-stone-400">
                                     {{ formatDate(batch.createdAt) }}
                                 </td>
-                                <td class="px-6 py-4 text-right">
+                                <td data-phone="actions" class="px-6 py-4 text-right">
                                     <button
                                         *ngIf="canAddInputs(batch)"
                                         mat-icon-button
