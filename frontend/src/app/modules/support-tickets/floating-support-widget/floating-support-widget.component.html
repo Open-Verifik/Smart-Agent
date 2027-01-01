@@ -4,8 +4,10 @@
         type="button"
         class="support-launcher-fab"
         [class.support-launcher-fab--open]="opened()"
+        [class.support-launcher-fab--tucked]="launcherTucked() && !opened()"
         (click)="togglePopover()"
         [attr.aria-expanded]="opened()"
+        [attr.aria-label]="(opened() ? 'supportHub.close' : 'supportHub.launcher') | transloco"
         aria-controls="smart-agent-support-popover"
         data-testid="floating-support-launcher"
     >

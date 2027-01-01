@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
-    <div class="flex w-full flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-1 items-center gap-1 overflow-x-auto">
+    <div class="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div class="flex flex-wrap items-center gap-1 md:flex-1 md:flex-nowrap md:overflow-x-auto">
             @for (step of steps; track step; let i = $index) {
                 <button
                     type="button"
@@ -35,7 +35,7 @@
         <div
             class="flex shrink-0 items-center gap-3 rounded-full border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-600 dark:border-gray-700 dark:text-stone-300"
         >
-            <div class="relative h-1.5 w-32 overflow-hidden rounded-full bg-stone-200 dark:bg-gray-800">
+            <div class="relative h-1.5 flex-1 overflow-hidden md:w-32 md:flex-none rounded-full bg-stone-200 dark:bg-gray-800">
                 <div
                     class="absolute left-0 top-0 h-full bg-stone-900 transition-all duration-300 dark:bg-white"
                     [style.width.%]="((stepIndex + 1) / steps.length) * 100"

@@ -3,6 +3,7 @@ import {
     Component,
     DestroyRef,
     ElementRef,
+    NgZone,
     OnInit,
     ViewChild,
     computed,
@@ -88,6 +89,7 @@ export interface AskChatMessage {
 })
 export class FloatingSupportWidgetComponent implements OnInit {
     private readonly _destroyRef = inject(DestroyRef);
+    private readonly _zone = inject(NgZone);
     private readonly _router = inject(Router);
     private readonly _transloco = inject(TranslocoService);
     private readonly _quickChat = inject(QuickChatService);
@@ -106,6 +108,10 @@ export class FloatingSupportWidgetComponent implements OnInit {
     readonly activeTab = signal<QuickChatTab>('ask');
     readonly currentRoute = signal<string>('/');
     readonly hideLauncher = computed(() => /^\/(support|chat)(\/|\?|#|$)/.test(this.currentRoute()));
+
+    /** True while the person scrolls down a page. Only phones hide the button for it (see the styles). */
+    readonly launcherTucked = signal(false);
+    private readonly _lastScrollTop = new WeakMap<Element, number>();
 
     readonly hasSession = computed(() => this._session.hasValidAuthentication());
     readonly canUseApi = signal(false);
@@ -205,10 +211,18 @@ export class FloatingSupportWidgetComponent implements OnInit {
             )
             .subscribe((event) => {
                 this.currentRoute.set(event.urlAfterRedirects || event.url || '/');
+                this.launcherTucked.set(false);
                 if (this.hideLauncher() && this.opened()) {
                     this.closePopover();
                 }
             });
+
+        // Pages scroll inside their own containers, so listen on the way down instead of on window.
+        const onScroll = (event: Event): void => this._onPageScroll(event.target);
+        this._zone.runOutsideAngular(() =>
+            document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+        );
+        this._destroyRef.onDestroy(() => document.removeEventListener('scroll', onScroll, { capture: true }));
 
         this._quickChat.openPanel$
             .pipe(takeUntilDestroyed(this._destroyRef))
@@ -219,6 +233,20 @@ export class FloatingSupportWidgetComponent implements OnInit {
         if (this.canUseApi()) {
             this._loadTicketCountsQuietly();
         }
+    }
+
+    private _onPageScroll(target: EventTarget | null): void {
+        const el = target instanceof Document ? target.scrollingElement : target;
+        if (!(el instanceof Element) || this.hideLauncher()) return;
+        // Only page-size scrollers count, not a menu, a text box or a side-scrolling table.
+        if (el.clientHeight < window.innerHeight / 2) return;
+
+        const top = el.scrollTop;
+        const last = this._lastScrollTop.get(el) ?? 0;
+        if (Math.abs(top - last) < 8) return;
+
+        this._lastScrollTop.set(el, top);
+        this.launcherTucked.set(top > last && top > 24);
     }
 
     togglePopover(): void {
