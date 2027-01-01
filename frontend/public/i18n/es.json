@@ -14984,6 +14984,14 @@
                     "title": "La empresa no envió documentos",
                     "text": "No hay con qué comparar lo que escribió."
                 },
+                "otherPaper": {
+                    "title": "{{paper}} parece otro tipo de documento",
+                    "text": "Ábrelo y revisa si es el documento que pediste."
+                },
+                "oldPaper": {
+                    "title": "{{paper}} parece antiguo: {{date}}",
+                    "text": "Leímos esta fecha en él, de hace más de 90 días. Revísala en el documento."
+                },
                 "paperAnother": {
                     "title": "{{paper}}: es de otra empresa"
                 },

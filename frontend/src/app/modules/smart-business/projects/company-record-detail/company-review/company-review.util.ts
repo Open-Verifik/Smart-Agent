@@ -1,5 +1,5 @@
 import { KYB_COUNTRY_CHECKS, KYB_INTERNATIONAL_CHECKS } from '../../setup/steps/corporate-docs/kyb-check-catalog.util';
-import type { BusinessMemberKYCRecord, BusinessRegistrationDossier, CorporateDocumentRecord, ListCheck } from '../../../smart-business.types';
+import type { BusinessMemberKYCRecord, BusinessRegistrationDossier, CorporateDocumentRecord, ListCheck, PaperConcern } from '../../../smart-business.types';
 
 /** What a check came to. `look` needs the reviewer's eyes and `none` means nobody asked. */
 export type Verdict = 'ok' | 'look' | 'bad' | 'none';
@@ -299,6 +299,9 @@ const isAboutAnother = ({ company }: BusinessRegistrationDossier, { ocrData }: C
 /** The reader is off, failed, or couldn't make out the file. */
 const isUnread = ({ ocrData }: CorporateDocumentRecord): boolean => !ocrData?.fields?.length && !ocrData?.legalName && !ocrData?.taxId;
 
+/** It isn't the kind of paper that was asked for, or it's an old certificate. */
+const concernOf = ({ ocrData }: CorporateDocumentRecord): PaperConcern | undefined => ocrData?.concerns?.find(({ kind }) => kind === 'otherPaper' || kind === 'oldPaper');
+
 /** Everything that keeps the reviewer from saying yes at a glance, the gravest first. */
 export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
     const registry = registryFinding(dossier);
@@ -330,8 +333,13 @@ export const findingsOf = (dossier: BusinessRegistrationDossier): Finding[] => {
                 })
             ),
         ...papers
-            .filter((paper) => paper.status === 'PENDING' && isUnread(paper))
+            .filter((paper) => paper.status === 'PENDING' && isUnread(paper) && !concernOf(paper))
             .map((paper): Finding => ({ id: 'paperUnread', paper, params: { paper: paperName(paper) }, section: 'papers' })),
+        ...papers.flatMap((paper): Finding[] => {
+            const concern = paper.status === 'PENDING' ? concernOf(paper) : undefined;
+
+            return concern ? [{ id: concern.kind, paper, params: { date: concern.issuedOn || '', paper: paperName(paper) }, section: 'papers' }] : [];
+        }),
         ...(signs ? [{ id: 'signer', params: { name: signs.company }, section: 'compare' as const }] : []),
         ...(address ? [{ id: 'address', params: {}, section: 'compare' as const }] : []),
         ...(pending.length ? [{ id: 'peoplePending', params: { names: pending.join(', ') }, section: 'owners' as const }] : []),
