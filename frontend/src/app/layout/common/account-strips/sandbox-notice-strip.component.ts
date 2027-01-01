@@ -5,7 +5,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { AccountEnvironmentService } from '../../../core/account/account-environment.service';
 
 /**
- * Thin amber strip shown below the header when `sandboxMode === true`.
+ * Thin strip shown below the header when `sandboxMode === true`.
  * Persistent — no dismiss control by design.
  */
 @Component({
@@ -15,17 +15,17 @@ import { AccountEnvironmentService } from '../../../core/account/account-environ
     template: `
         @if (env.showSandboxStrip()) {
             <div
-                class="flex w-full items-center gap-2 border-b border-amber-300/60 bg-amber-400/15 px-4 py-2 dark:border-amber-700/40 dark:bg-amber-900/25"
+                class="flex w-full items-center gap-2 border-b border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-4 py-2 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45"
                 role="status"
             >
-                <mat-icon class="shrink-0 text-amber-700 dark:text-amber-300" style="font-size:16px;width:16px;height:16px">science</mat-icon>
-                <span class="text-xs font-medium text-amber-800 dark:text-amber-200">
+                <mat-icon class="shrink-0 text-indigo-700 dark:text-indigo-300" style="font-size:16px;width:16px;height:16px">science</mat-icon>
+                <span class="text-xs font-medium text-indigo-950 dark:text-indigo-100">
                     {{ 'accountEnv.sandboxStrip.text' | transloco }}
                 </span>
                 <button
                     mat-button
                     type="button"
-                    class="!h-auto !min-h-0 !p-0 !text-xs !font-semibold !text-amber-900 underline dark:!text-amber-300"
+                    class="!h-auto !min-h-0 !p-0 !text-xs !font-semibold !text-indigo-800 underline dark:!text-indigo-200"
                     (click)="env.openSandboxInfoModal()"
                 >
                     {{ 'accountEnv.sandboxStrip.readMore' | transloco }}

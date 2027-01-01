@@ -39,6 +39,7 @@ import {
     StaffResource,
     SystemRoleSlug,
 } from 'app/core/permissions';
+import { LanguagesComponent } from 'app/layout/common/languages/languages.component';
 import { QuickChatService } from 'app/layout/common/quick-chat/quick-chat.service';
 import { FuseDrawerService } from '@fuse/components/drawer/drawer.service';
 import { FuseConfig, FuseConfigService, Scheme } from '@fuse/services/config';
@@ -66,6 +67,7 @@ interface AccountMenuShortcut {
     standalone: true,
     imports: [
         CommonModule,
+        LanguagesComponent,
         MatButtonModule,
         MatDividerModule,
         MatIconModule,

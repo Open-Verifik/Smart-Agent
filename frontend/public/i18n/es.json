@@ -3589,11 +3589,22 @@
             "text": "Estás en modo Sandbox. Las verificaciones reales están desactivadas y los resultados son simulados.",
             "readMore": "Leer más"
         },
+        "mode": {
+            "title": "Elige el modo",
+            "scope": "Esto cambia toda tu cuenta, incluidas tus solicitudes por API.",
+            "productionText": "Verificaciones reales con fuentes en vivo. Las solicitudes usan tus créditos.",
+            "sandboxText": "Resultados simulados, para pruebas. Algunos escaneos de documentos igual usan créditos.",
+            "productionCta": "Cambiar a Producción",
+            "sandboxCta": "Cambiar a Sandbox",
+            "cancel": "Cancelar",
+            "close": "Cerrar",
+            "locked": "Necesitas permiso para administrar las llaves API para cambiar el modo."
+        },
         "toggle": {
             "sandboxLabel": "Sandbox",
             "productionLabel": "Producción",
             "tooltipDisabled": "Verifica tu empresa para activar el modo Producción",
-            "aria": "Alternar entre modo Sandbox y Producción"
+            "aria": "Modo de la cuenta"
         },
         "verifyUnlocked": "Identidad verificada. El modo Producción y los créditos ya están disponibles.",
         "errors": {
@@ -8495,6 +8506,7 @@
         "plans": "Planes"
     },
     "userMenu": {
+        "language": "Idioma",
         "welcome": "Bienvenido:",
         "role": "Rol:",
         "signOut": "Cerrar sesión",
