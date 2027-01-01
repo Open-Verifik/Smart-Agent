@@ -13920,6 +13920,7 @@
             "membersCount": "{{count}} membros",
             "viewDetail": "Ver Detalhes",
             "colUpdated": "Última Atualização",
+            "loadError": "Não foi possível carregar suas empresas.",
             "emptyState": "Nenhum dossiê de empresa encontrado para este projeto."
         },
         "dossier": {

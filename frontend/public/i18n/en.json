@@ -14233,6 +14233,7 @@
             "membersCount": "{{count}} Members",
             "viewDetail": "View Details",
             "colUpdated": "Last Updated",
+            "loadError": "We couldn't load your companies.",
             "emptyState": "No company dossiers found for this project yet."
         },
         "dossier": {

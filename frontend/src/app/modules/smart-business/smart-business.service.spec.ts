@@ -66,23 +66,6 @@ describe('SmartBusinessService', () => {
         expect(records.find((r) => r._id === 'real')?.isDemo).toBe(false);
     });
 
-    it('retrieves company dossiers for a project with OCR data and member KYC records', async () => {
-        httpClientMock.get.mockReturnValue(of({ data: null })); // triggers fallback to mock dossiers
-
-        const records = await firstValueFrom(service.getCompanyRecords('test_proj_1'));
-        expect(records.length).toBeGreaterThan(0);
-        const first = records[0];
-        expect(first.company.legalName).toBe('Andina Logistics SAS');
-        expect(first.company.taxId).toBe('901458921');
-        expect(first.documents.length).toBe(2);
-        expect(first.documents[0].ocrData?.confidenceScore).toBeGreaterThan(0.9);
-        expect(first.representatives.length).toBe(2);
-        expect(first.representatives[0].kycStatus).toBe('COMPLETED');
-        expect(first.officialRegistryChecks.dianStatus).toBe('ACTIVE');
-        expect(first.officialRegistryChecks.ruesStatus).toBe('ACTIVE');
-        expect(first.officialRegistryChecks.sanctionsScreening?.status).toBe('CLEAN');
-    });
-
     it('updates company record status and handles status transition', async () => {
         httpClientMock.patch.mockReturnValue(of({ data: { status: 'COMPLETED', notes: 'Approved by auditor' } }));
 
@@ -203,14 +186,13 @@ describe('SmartBusinessService', () => {
         httpClientMock.patch.mockReturnValue(down);
         httpClientMock.post.mockReturnValue(down);
 
+        await expect(firstValueFrom(service.getCompanyRecords('p1'))).rejects.toThrow('down');
         await expect(firstValueFrom(service.getCompanyRecord('real_1'))).rejects.toThrow('down');
         await expect(firstValueFrom(service.updateCompanyRecordStatus('real_1', 'COMPLETED'))).rejects.toThrow('down');
         await expect(firstValueFrom(service.resendRepresentativeInvite('real_1', 'rep'))).rejects.toThrow('down');
-    });
 
-    it('still opens the sample companies', async () => {
-        httpClientMock.get.mockReturnValue(throwError(() => new Error('404')));
-        expect((await firstValueFrom(service.getCompanyRecord('biz_reg_02'))).company.legalName).toBe('BioTech Solutions S.A.');
+        httpClientMock.get.mockReturnValue(of({ data: null }));
+        await expect(firstValueFrom(service.getCompanyRecords('p1'))).rejects.toThrow('company_records_unreadable');
     });
 
     it('only offers a representative link when the server sent one', async () => {

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from 'environments/environment';
-import { Observable, catchError, map, of, throwError } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import type {
     BusinessProject,
     BusinessProjectFlow,
@@ -105,9 +105,8 @@ export class SmartBusinessService {
             )
             .pipe(
                 map((res) => {
-                    if (!Array.isArray(res?.data)) {
-                        return this._getMockCompanyRecords(projectId);
-                    }
+                    if (!Array.isArray(res?.data)) throw new Error('company_records_unreadable');
+
                     return res.data
                         .map((row) => this._normalizeDossier(row, projectId))
                         .sort((a, b) => {
@@ -115,8 +114,7 @@ export class SmartBusinessService {
                             const tb = new Date(b.updatedAt || b.createdAt || 0).getTime();
                             return tb - ta;
                         });
-                }),
-                catchError(() => of(this._getMockCompanyRecords(projectId)))
+                })
             );
     }
 
@@ -125,13 +123,7 @@ export class SmartBusinessService {
             .get<{ data: any }>(`${this.v2Url}/business-registrations/${id}`, {
                 headers: this.authHeaders,
             })
-            .pipe(
-                map((res) => this._normalizeDossier(res?.data ?? res)),
-                catchError((err) => {
-                    const sample = this._findSampleRecord(id);
-                    return sample ? of(sample) : throwError(() => err);
-                })
-            );
+            .pipe(map((res) => this._normalizeDossier(res?.data ?? res)));
     }
 
     resendRepresentativeInvite(registrationId: string, repId: string): Observable<{ success: boolean; message: string }> {
@@ -148,9 +140,6 @@ export class SmartBusinessService {
         status: BusinessRegistrationDossier['status'],
         notes?: string
     ): Observable<{ data: BusinessRegistrationDossier }> {
-        const sample = this._findSampleRecord(registrationId);
-        if (sample) return of({ data: { ...sample, status, notes } });
-
         return this._http
             .patch<{ data: any }>(
                 `${this.v2Url}/business-registrations/${registrationId}/status`,
@@ -471,218 +460,5 @@ export class SmartBusinessService {
                 ? redFlagsDetails.map((d: any) => (typeof d === 'string' ? d : d?.reason)).filter(Boolean)
                 : [],
         };
-    }
-
-    private _findSampleRecord(id: string): BusinessRegistrationDossier | undefined {
-        return this._getMockCompanyRecords('sample').find((record) => record._id === id);
-    }
-
-    private _getMockCompanyRecords(projectId: string): BusinessRegistrationDossier[] {
-        return [
-            {
-                _id: 'biz_reg_01',
-                projectId,
-                status: 'COMPLETED',
-                company: {
-                    legalName: 'Andina Logistics SAS',
-                    commercialName: 'Andina Express',
-                    taxId: '901458921',
-                    checkDigit: '3',
-                    country: 'CO',
-                    entityType: 'SAS',
-                    address: 'Carrera 7 # 116-50 Piso 8, Bogotá D.C.',
-                    city: 'Bogotá',
-                    email: 'operaciones@andinaexpress.co',
-                    phone: '+573105557788',
-                    website: 'https://andinaexpress.co',
-                    incorporationDate: '2019-04-12',
-                },
-                documents: [
-                    {
-                        _id: 'doc_cc_01',
-                        category: 'business_document',
-                        filename: 'Camara_de_Comercio_Andina_2026.pdf',
-                        fileUrl: 'https://verifik-storage.s3.amazonaws.com/samples/camara_comercio.pdf',
-                        mimeType: 'application/pdf',
-                        status: 'VERIFIED',
-                        ocrData: {
-                            legalName: 'Andina Logistics SAS',
-                            taxId: '901458921-3',
-                            registrationNumber: '03148920',
-                            issuanceDate: '2026-10-18',
-                            activityCode: '4923 - Transporte de carga por carretera',
-                            legalRepresentatives: ['Carlos Eduardo Mendoza Peña', 'Laura Viviana Gómez Silva'],
-                            confidenceScore: 0.985,
-                        },
-                        uploadedAt: '2026-11-02T14:22:10Z',
-                    },
-                    {
-                        _id: 'doc_rut_02',
-                        category: 'tax_document',
-                        filename: 'RUT_Tributario_Andina_Logistics.pdf',
-                        fileUrl: 'https://verifik-storage.s3.amazonaws.com/samples/rut_tributario.pdf',
-                        mimeType: 'application/pdf',
-                        status: 'VERIFIED',
-                        ocrData: {
-                            legalName: 'Andina Logistics SAS',
-                            taxId: '901458921-3',
-                            activityCode: '4923',
-                            confidenceScore: 0.992,
-                        },
-                        uploadedAt: '2026-11-02T14:25:30Z',
-                    },
-                ],
-                representatives: [
-                    {
-                        _id: 'rep_01',
-                        firstName: 'Carlos Eduardo',
-                        lastName: 'Mendoza Peña',
-                        role: 'Representante Legal Principal',
-                        isUBO: true,
-                        ownershipPercentage: 55,
-                        documentType: 'CC',
-                        documentNumber: '80194821',
-                        email: 'carlos.mendoza@andinaexpress.co',
-                        phone: '+573105557788',
-                        kycStatus: 'COMPLETED',
-                        documentUrl: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=600&auto=format&fit=crop&q=80',
-                        selfieUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
-                        livenessScore: 0.982,
-                        faceCompareScore: 0.965,
-                        verifiedAt: '2026-11-02T15:10:00Z',
-                    },
-                    {
-                        _id: 'rep_02',
-                        firstName: 'Laura Viviana',
-                        lastName: 'Gómez Silva',
-                        role: 'Accionista UBO',
-                        isUBO: true,
-                        ownershipPercentage: 45,
-                        documentType: 'CC',
-                        documentNumber: '52938471',
-                        email: 'laura.gomez@andinaexpress.co',
-                        phone: '+573152223344',
-                        kycStatus: 'COMPLETED',
-                        documentUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&auto=format&fit=crop&q=80',
-                        selfieUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80',
-                        livenessScore: 0.991,
-                        faceCompareScore: 0.978,
-                        verifiedAt: '2026-11-02T15:45:00Z',
-                    },
-                ],
-                officialRegistryChecks: {
-                    dianStatus: 'ACTIVE',
-                    ruesStatus: 'ACTIVE',
-                    satStatus: null,
-                    sanctionsScreening: {
-                        ofacMatches: 0,
-                        pepMatches: 0,
-                        interpolMatches: 0,
-                        status: 'CLEAN',
-                    },
-                    checkedAt: '2026-11-02T14:26:00Z',
-                },
-                riskAssessment: {
-                    score: 'LOW',
-                    reasons: ['Valid Chamber certificate', 'Official Registry Active', 'All UBOs identity verified', '0 Watchlist matches'],
-                },
-                notes: 'Corporate profile fully validated against official registry databases.',
-                createdAt: '2026-11-02T14:15:00Z',
-                updatedAt: '2026-11-02T15:46:00Z',
-            },
-            {
-                _id: 'biz_reg_02',
-                projectId,
-                status: 'NEEDS_MANUAL_REVIEW',
-                company: {
-                    legalName: 'BioTech Solutions S.A.',
-                    commercialName: 'BioTech Labs',
-                    taxId: '900881234',
-                    checkDigit: '7',
-                    country: 'CO',
-                    entityType: 'SA',
-                    address: 'Calle 26 # 69D-91, Bogotá D.C.',
-                    city: 'Bogotá',
-                    email: 'compliance@biotechsolutions.com',
-                    phone: '+573183334455',
-                    website: 'https://biotechsolutions.com',
-                    incorporationDate: '2016-09-01',
-                },
-                documents: [
-                    {
-                        _id: 'doc_cc_02',
-                        category: 'business_document',
-                        filename: 'Certificado_Camara_Comercio.pdf',
-                        fileUrl: 'https://verifik-storage.s3.amazonaws.com/samples/cert_camara.pdf',
-                        mimeType: 'application/pdf',
-                        status: 'VERIFIED',
-                        ocrData: {
-                            legalName: 'BioTech Solutions S.A.',
-                            taxId: '900881234-7',
-                            registrationNumber: '02891234',
-                            issuanceDate: '2026-08-10',
-                            activityCode: '7210 - Investigaciones y desarrollo experimental',
-                            legalRepresentatives: ['Fernando Restrepo Vélez'],
-                            confidenceScore: 0.97,
-                        },
-                        uploadedAt: '2026-11-03T11:00:00Z',
-                    },
-                ],
-                representatives: [
-                    {
-                        _id: 'rep_03',
-                        firstName: 'Fernando',
-                        lastName: 'Restrepo Vélez',
-                        role: 'Representante Legal',
-                        isUBO: true,
-                        ownershipPercentage: 70,
-                        documentType: 'CC',
-                        documentNumber: '71928341',
-                        email: 'frestrepo@biotechsolutions.com',
-                        phone: '+573183334455',
-                        kycStatus: 'COMPLETED',
-                        documentUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&auto=format&fit=crop&q=80',
-                        selfieUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
-                        livenessScore: 0.975,
-                        faceCompareScore: 0.952,
-                        verifiedAt: '2026-11-03T11:40:00Z',
-                    },
-                    {
-                        _id: 'rep_04',
-                        firstName: 'Camila',
-                        lastName: 'Duarte Morales',
-                        role: 'UBO (30%)',
-                        isUBO: true,
-                        ownershipPercentage: 30,
-                        documentType: 'CC',
-                        documentNumber: '1018273645',
-                        email: 'cduarte@biotechsolutions.com',
-                        phone: '+573204445566',
-                        kycStatus: 'INVITED',
-                        inviteSentAt: '2026-11-03T11:05:00Z',
-                        inviteUrl: 'https://access.verifik.co/verify/p_live_biotech?token=sample_cduarte',
-                    },
-                ],
-                officialRegistryChecks: {
-                    dianStatus: 'ACTIVE',
-                    ruesStatus: 'ACTIVE',
-                    satStatus: null,
-                    sanctionsScreening: {
-                        ofacMatches: 0,
-                        pepMatches: 1, // PEP match requires manual review
-                        interpolMatches: 0,
-                        status: 'FLAGGED',
-                    },
-                    checkedAt: '2026-11-03T11:02:00Z',
-                },
-                riskAssessment: {
-                    score: 'MEDIUM',
-                    reasons: ['UBO member has PEP match in official watchlist', 'Pending 1 UBO KYC verification'],
-                },
-                notes: 'Awaiting completion of UBO Camila Duarte and compliance officer PEP review.',
-                createdAt: '2026-11-03T10:50:00Z',
-                updatedAt: '2026-11-03T12:00:00Z',
-            },
-        ];
     }
 }

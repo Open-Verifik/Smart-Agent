@@ -14233,6 +14233,7 @@
             "membersCount": "{{count}} Socios",
             "viewDetail": "Ver Detalle",
             "colUpdated": "Última Actualización",
+            "loadError": "No pudimos cargar tus empresas.",
             "emptyState": "Aún no se encontraron expedientes de empresas para este proyecto."
         },
         "dossier": {

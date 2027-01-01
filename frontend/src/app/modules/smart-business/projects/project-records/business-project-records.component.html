@@ -32,6 +32,16 @@
                     <div class="flex items-center justify-center py-20">
                         <mat-spinner diameter="40"></mat-spinner>
                     </div>
+                } @else if (failed()) {
+                    <div
+                        role="alert"
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50 via-white to-indigo-50/70 px-5 py-4 text-sm text-rose-950 dark:border-rose-900/60 dark:from-rose-950/55 dark:via-gray-900/90 dark:to-indigo-950/40 dark:text-rose-100"
+                    >
+                        <span>{{ t('smartBusiness.records.loadError') }}</span>
+                        <button mat-flat-button type="button" (click)="loadRecords()" class="rounded-xl bg-stone-900 text-white dark:bg-white dark:text-stone-900">
+                            {{ t('smartBusiness.dossier.retry') }}
+                        </button>
+                    </div>
                 } @else {
                     <div role="status" class="sr-status">{{ sortStatusAnnouncement() }}</div>
                     <div class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs dark:border-gray-800 dark:bg-gray-900/40">

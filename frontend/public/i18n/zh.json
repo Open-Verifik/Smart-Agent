@@ -13920,6 +13920,7 @@
             "membersCount": "{{count}} 名成员",
             "viewDetail": "查看详情",
             "colUpdated": "最后更新",
+            "loadError": "无法加载您的公司。",
             "emptyState": "此项目暂无企业档案记录。"
         },
         "dossier": {
