@@ -3286,11 +3286,22 @@
             "text": "Vous êtes en mode Sandbox. Les vérifications réelles sont désactivées et les résultats sont simulés.",
             "readMore": "En savoir plus"
         },
+        "mode": {
+            "title": "Choisir le mode",
+            "scope": "Ce choix s'applique à tout votre compte, y compris à vos requêtes API.",
+            "productionText": "Vérifications réelles auprès des sources. Les requêtes utilisent vos crédits.",
+            "sandboxText": "Résultats simulés, pour les tests. Certains scans de documents utilisent quand même des crédits.",
+            "productionCta": "Passer en Production",
+            "sandboxCta": "Passer en Sandbox",
+            "cancel": "Annuler",
+            "close": "Fermer",
+            "locked": "Vous devez pouvoir gérer les clés API pour changer de mode."
+        },
         "toggle": {
             "sandboxLabel": "Sandbox",
             "productionLabel": "Production",
             "tooltipDisabled": "Vérifiez votre entreprise pour activer le mode Production",
-            "aria": "Basculer entre Sandbox et Production"
+            "aria": "Mode du compte"
         },
         "verifyUnlocked": "Identité vérifiée. Le mode Production et les crédits sont maintenant disponibles.",
         "errors": {
@@ -8181,6 +8192,7 @@
         }
     },
     "userMenu": {
+        "language": "Langue",
         "welcome": "Bienvenue :",
         "role": "Rôle :",
         "signOut": "Déconnexion",

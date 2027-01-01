@@ -3286,11 +3286,22 @@
             "text": "当前为沙盒模式。真实核验已停用，结果为模拟数据。",
             "readMore": "了解更多"
         },
+        "mode": {
+            "title": "选择模式",
+            "scope": "此更改适用于整个账户，包括您的 API 请求。",
+            "productionText": "通过真实数据源进行核验。请求会使用您的额度。",
+            "sandboxText": "用于测试的模拟结果。部分证件扫描仍会使用额度。",
+            "productionCta": "切换到正式环境",
+            "sandboxCta": "切换到沙盒",
+            "cancel": "取消",
+            "close": "关闭",
+            "locked": "您需要 API 密钥管理权限才能更改模式。"
+        },
         "toggle": {
             "sandboxLabel": "沙盒",
             "productionLabel": "正式环境",
             "tooltipDisabled": "请先完成企业验证以启用正式环境",
-            "aria": "在沙盒模式与正式环境之间切换"
+            "aria": "账户模式"
         },
         "verifyUnlocked": "身份验证已完成。现已可使用生产模式和积分。",
         "errors": {
@@ -8181,6 +8192,7 @@
         }
     },
     "userMenu": {
+        "language": "语言",
         "welcome": "欢迎：",
         "role": "角色：",
         "signOut": "登出",
