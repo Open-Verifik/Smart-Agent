@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { environment } from 'environments/environment';
 
-/**
- * Whether this address shows the redesigned screens. Production keeps the previous ones until
- * the release, so there it is off.
- */
+/** Whether the redesigned screens are on. The previous ones stay behind this, so they can come back. */
 @Injectable({ providedIn: 'root' })
 export class ScreenDesignService {
     readonly available = environment.newScreensAvailable;
