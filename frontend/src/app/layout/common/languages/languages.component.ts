@@ -3,6 +3,8 @@ import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
+    inject,
+    Input,
     OnDestroy,
     OnInit,
     ViewEncapsulation,
@@ -16,6 +18,7 @@ import {
 import { AvailableLangs, TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { UserService } from 'app/core/user/user.service';
 
 @Component({
@@ -28,6 +31,14 @@ import { UserService } from 'app/core/user/user.service';
     imports: [MatButtonModule, MatMenuModule, NgTemplateOutlet],
 })
 export class LanguagesComponent implements OnInit, OnDestroy {
+    /** Signed-in phones pick the language in the account menu, so the header has room for the mode. */
+    @Input() inMenuOnPhone = false;
+
+    /** Shows the language name beside the flag. */
+    @Input() showName = false;
+
+    readonly env = inject(AccountEnvironmentService);
+
     availableLangs: AvailableLangs;
     activeLang: string;
     flagCodes: any;
@@ -147,6 +158,13 @@ export class LanguagesComponent implements OnInit, OnDestroy {
 
         // Mark for check to update the UI immediately
         this._changeDetectorRef.markForCheck();
+    }
+
+    get activeLangName(): string {
+        const active = (this.availableLangs as { id: string; label: string }[]).find(
+            (lang) => lang.id === this.activeLang
+        );
+        return active?.label ?? '';
     }
 
     /**

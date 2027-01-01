@@ -33,9 +33,9 @@
             <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
         </button>
         <!-- Components -->
-        <div class="ml-auto flex items-center space-x-0.5 pl-2 sm:space-x-2">
+        <div class="ml-auto flex min-w-0 items-center space-x-0.5 pl-2 sm:space-x-2">
             <production-mode-toggle></production-mode-toggle>
-            <languages></languages>
+            <languages [inMenuOnPhone]="true"></languages>
             <!-- <fuse-fullscreen class="hidden md:block"></fuse-fullscreen> -->
             <!-- <search [appearance]="'bar'"></search> -->
             <!-- OCULTADO: shortcuts messages notifications - Para futuras búsquedas busca: shortcuts messages notifications header -->
@@ -44,7 +44,7 @@
             <!-- <notifications></notifications> -->
             <notification-bell></notification-bell>
             <support-nav-button></support-nav-button>
-            <user></user>
+            <user class="min-w-0"></user>
         </div>
     </div>
 

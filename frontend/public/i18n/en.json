@@ -3589,11 +3589,22 @@
             "text": "You're in Sandbox mode. Real verification checks are disabled and results are simulated.",
             "readMore": "Read more"
         },
+        "mode": {
+            "title": "Choose mode",
+            "scope": "This changes your whole account, including your API requests.",
+            "productionText": "Real checks against live sources. Requests use your credits.",
+            "sandboxText": "Simulated results, for testing. Some document scans still use credits.",
+            "productionCta": "Switch to Production",
+            "sandboxCta": "Switch to Sandbox",
+            "cancel": "Cancel",
+            "close": "Close",
+            "locked": "You need API key management permission to change the mode."
+        },
         "toggle": {
             "sandboxLabel": "Sandbox",
             "productionLabel": "Production",
             "tooltipDisabled": "Verify your company to enable Production mode",
-            "aria": "Toggle between Sandbox and Production mode"
+            "aria": "Account mode"
         },
         "verifyUnlocked": "Identity verified. Production mode and credits are now available.",
         "errors": {
@@ -8495,6 +8506,7 @@
         "plans": " Plans"
     },
     "userMenu": {
+        "language": "Language",
         "welcome": "Welcome:",
         "role": "Role:",
         "signOut": "Sign out",
