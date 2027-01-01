@@ -43,7 +43,7 @@
                                         <div class="look__copy">
                                             <h3>{{ t('find.' + finding.id + '.title', paramsOf(finding)) }}</h3>
                                             @if (hasText(finding)) {
-                                                <p>{{ t('find.' + finding.id + '.text', finding.params) }}</p>
+                                                <p>{{ t('find.' + finding.id + '.text', paramsOf(finding)) }}</p>
                                             }
                                             @if (finding.canAskAgain) {
                                                 <p>{{ t('askAgainHint') }}</p>
