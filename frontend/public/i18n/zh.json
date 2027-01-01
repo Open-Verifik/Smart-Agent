@@ -5118,6 +5118,7 @@
             "printTitle": "注册记录",
             "resendDialogTitle": "重新发送注册链接",
             "resendDialogDescription": "通过电子邮件向用户发送注册链接,或复制链接以手动共享。",
+            "resendDialogReopens": "此用户跳过了 KYC。新链接会重新打开其注册流程以便完成，这次无法跳过。完成之前，该用户无法登录。",
             "resendDialogIntegratorNote": "这会签发新的托管 URL。不要复用过期的创建 token，也不要用同一邮箱再次 POST /app-registrations。",
             "resumeHelp": {
                 "title": "继续未完成的 enrollment",

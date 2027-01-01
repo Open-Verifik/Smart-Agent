@@ -20,6 +20,20 @@
     <p class="mt-1 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
         {{ 'smartEnrollProjects.recordDetail.resendDialogDescription' | transloco }}
     </p>
+    @if (reopensSkippedKyc) {
+        <div
+            class="mt-3 flex items-start gap-3 rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-3 py-3 text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100"
+        >
+            <span
+                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white"
+            >
+                <mat-icon class="icon-size-4 !text-white">lock_open</mat-icon>
+            </span>
+            <p class="min-w-0 flex-1 text-sm leading-relaxed">
+                {{ 'smartEnrollProjects.recordDetail.resendDialogReopens' | transloco }}
+            </p>
+        </div>
+    }
     <div class="mt-3 flex items-start gap-2 rounded-xl border border-blue-200/80 bg-blue-50/80 px-3 py-2.5 dark:border-blue-900/50 dark:bg-blue-950/30">
         <p class="min-w-0 flex-1 text-xs leading-relaxed text-stone-700 dark:text-stone-200">
             {{ 'smartEnrollProjects.recordDetail.resendDialogIntegratorNote' | transloco }}

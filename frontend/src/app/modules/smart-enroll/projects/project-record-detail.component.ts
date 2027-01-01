@@ -99,6 +99,7 @@ import {
 import { backgroundStepState, summarizeBackgroundCheck } from './background-check.util';
 import { ImagePreviewDialogComponent } from './image-preview-dialog.component';
 import {
+    canReopenSkippedKyc,
     buildRecordChecklist,
     currentReviewerDecision,
     humanizeDocumentFieldValue,
@@ -958,7 +959,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     canResendLink(): boolean {
         const r = this.record();
         if (!r?._id) return false;
-        if (!r.status) return true;
+        if (!r.status || canReopenSkippedKyc(r)) return true;
         return !this._resendForbiddenStatuses.has(r.status);
     }
 
@@ -973,6 +974,7 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
     openResendLinkDialog(): void {
         const r = this.record();
         if (!r?._id) return;
+        const reopens = canReopenSkippedKyc(r);
         this._dialog
             .open(EnrollResendLinkDialogComponent, {
                 width: '500px',
@@ -980,6 +982,8 @@ export class ProjectRecordDetailComponent implements OnInit, OnDestroy {
             })
             .afterClosed()
             .subscribe((result: EnrollResendLinkDialogResult | undefined) => {
+                // The link can be made even when the copy or the email fails, and it changes the status.
+                if (reopens) this._refreshAfterDecision(r._id);
                 if (!result?.success) return;
                 const key = result.emailSent
                     ? 'smartEnrollProjects.recordDetail.resendSuccessEmail'

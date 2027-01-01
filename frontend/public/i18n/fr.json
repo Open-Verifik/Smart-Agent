@@ -5118,6 +5118,7 @@
             "printTitle": "Enregistrement d'inscription",
             "resendDialogTitle": "Renvoyer le lien d'inscription",
             "resendDialogDescription": "Envoyez le lien d'inscription à l'utilisateur par e-mail, ou copiez-le pour le partager manuellement.",
+            "resendDialogReopens": "Cette personne a ignoré le KYC. Un nouveau lien rouvre son inscription pour qu'elle la termine, et cette fois elle ne pourra pas l'ignorer. Elle ne pourra pas se connecter avant d'avoir terminé.",
             "resendDialogIntegratorNote": "Ceci génère une nouvelle URL hébergée. N’utilisez pas un jeton de création expiré et ne refaites pas POST /app-registrations avec le même e-mail.",
             "resumeHelp": {
                 "title": "Reprendre un enrollment incomplet",

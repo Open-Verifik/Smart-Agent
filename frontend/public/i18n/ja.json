@@ -5118,6 +5118,7 @@
             "printTitle": "登録レコード",
             "resendDialogTitle": "登録リンクを再送信",
             "resendDialogDescription": "ユーザーに登録リンクをメールで送信するか、コピーして手動で共有します。",
+            "resendDialogReopens": "このユーザーはKYCをスキップしました。新しいリンクを発行すると登録が再開され、今回はスキップできません。完了するまでログインできません。",
             "resendDialogIntegratorNote": "新しいホスト URL を発行します。期限切れの作成トークンを再利用したり、同じメールで POST /app-registrations をやり直したりしないでください。",
             "resumeHelp": {
                 "title": "未完了のエンロールを再開する",
