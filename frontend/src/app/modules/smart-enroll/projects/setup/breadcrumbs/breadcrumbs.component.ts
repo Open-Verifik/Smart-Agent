@@ -14,10 +14,10 @@ import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
+import { PhoneStepsComponent } from 'app/shared/phone-steps/phone-steps.component';
 import { Subject, takeUntil } from 'rxjs';
 
 import { SetupService } from '../setup.service';
-import { PhoneStepsComponent } from './phone-steps/phone-steps.component';
 
 /**
  * Step indicator chips on top of the wizard.

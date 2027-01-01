@@ -2,20 +2,29 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@jsverse/transloco';
+import { PhoneStepsComponent } from 'app/shared/phone-steps/phone-steps.component';
 import { BUSINESS_WIZARD_STEPS, BusinessWizardStep } from './business-setup.types';
 
 @Component({
     selector: 'business-breadcrumbs',
     standalone: true,
-    imports: [CommonModule, MatIconModule, TranslocoModule],
+    imports: [CommonModule, MatIconModule, TranslocoModule, PhoneStepsComponent],
     template: `
         <ng-container *transloco="let t">
-            <nav aria-label="Wizard Steps" class="w-full">
-                <ol class="flex items-center justify-between gap-2 overflow-x-auto py-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-1">
+            <phone-steps
+                class="sm:hidden"
+                [steps]="stepTitles"
+                [stepIndex]="currentStep"
+                [isDone]="isStepDone"
+                [canOpen]="canOpenStep"
+                (stepSelected)="onStepClick($event)"
+            ></phone-steps>
+            <nav aria-label="Wizard Steps" class="w-full max-sm:hidden">
+                <ol class="flex items-center justify-between gap-2 overflow-x-auto py-2">
                     @for (step of steps; track step.index) {
                         <li
                             tabindex="0"
-                            class="flex flex-1 min-w-[130px] max-sm:min-w-0 items-center gap-2 cursor-pointer rounded-lg px-1.5 py-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            class="flex flex-1 min-w-[130px] items-center gap-2 cursor-pointer rounded-lg px-1.5 py-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                             (click)="onStepClick(step.index)"
                             (keydown.enter)="onStepClick(step.index)"
                         >
@@ -73,6 +82,13 @@ export class BusinessBreadcrumbsComponent {
         'Integraciones',
         'Estilo Visual',
     ];
+
+    readonly stepTitles = this.steps.map((step) => step.titleKey);
+
+    isStepDone = (index: number): boolean => index < this.currentStep;
+
+    /** Every step of this wizard can be opened at any time. */
+    canOpenStep = (index: number): boolean => index >= 0 && index < this.steps.length;
 
     onStepClick(index: number): void {
         this.stepSelected.emit(index);
