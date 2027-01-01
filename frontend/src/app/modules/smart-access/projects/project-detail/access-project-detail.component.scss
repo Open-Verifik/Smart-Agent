@@ -203,3 +203,30 @@ progress.sa-readiness-ring::-moz-progress-bar {
         display: block;
     }
 }
+
+.sa-side-preview {
+    height: min(calc(100vh - 3rem), 720px);
+    border-radius: 1rem;
+    transition: box-shadow 0.3s ease;
+
+    access-sign-in-preview {
+        display: block;
+        height: 100%;
+    }
+
+    /* A sticky column is its own layer, so opened in full screen it has to go over the page and the menu itself */
+    &:has([role='dialog']) {
+        z-index: 100000;
+    }
+
+    /* It lifts a little while it follows the page */
+    &.is-stuck {
+        box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.25);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sa-side-preview {
+        transition: none;
+    }
+}

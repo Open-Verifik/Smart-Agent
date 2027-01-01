@@ -3,7 +3,7 @@
 
         <!-- ── Sticky header ── -->
         <header class="border-b border-zinc-200/80 bg-white px-5 py-5 dark:border-zinc-800 dark:bg-zinc-950 md:px-8 md:py-6">
-            <div class="mx-auto max-w-5xl">
+            <div class="mx-auto" [ngClass]="pageWidth()">
                 <!-- Breadcrumb -->
                 <div class="flex flex-wrap items-center text-xs font-medium leading-none text-zinc-500 dark:text-zinc-400">
                     <a routerLink="/chat" class="cursor-pointer text-zinc-600 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white">Verifik</a>
@@ -71,7 +71,7 @@
 
         <!-- ── Main content ── -->
         <main class="flex flex-auto flex-col px-5 pt-6 pb-24 md:px-8 md:pt-8 md:pb-24">
-            <div class="mx-auto w-full max-w-5xl">
+            <div class="mx-auto w-full" [ngClass]="pageWidth()">
 
                 @if (loading()) {
                     <div class="flex justify-center py-20">
@@ -91,8 +91,11 @@
                     @let integrations = integrationsPreview();
                     @let ready = readiness();
 
+                    <!-- With room beside it, the sign-in preview stands on the right and stays in the window -->
+                    <div [ngClass]="showsSidePreview() ? 'grid grid-cols-[minmax(0,1fr)_376px] items-start gap-6' : ''">
+                    <div class="min-w-0">
                     <!-- ── Sticky Launch Readiness Strip + 5-Tab Bar ── -->
-                    <div class="md:sticky md:top-0 md:z-20 -mx-2 rounded-2xl border border-zinc-200/85 bg-white/95 px-4 pt-3.5 shadow-xs backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 sm:mx-0 sm:px-5">
+                    <div class="md:sticky md:top-0 md:z-20 xl:static -mx-2 rounded-2xl border border-zinc-200/85 bg-white/95 px-4 pt-3.5 shadow-xs backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 sm:mx-0 sm:px-5">
                         <div class="flex flex-wrap items-center justify-between gap-4 pb-3">
                             <!-- Ring + Readiness Copy -->
                             <div class="flex min-w-0 items-center gap-3.5">
@@ -297,14 +300,16 @@
                                             <mat-icon class="!h-4 !w-4 !text-[16px] !text-white dark:!text-zinc-900">open_in_new</mat-icon>
                                             <span>{{ t('smartAccessProjects.list.menuLiveSignIn') }}</span>
                                         </button>
-                                        <button
-                                            type="button"
-                                            class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                                            (click)="selectTab('auth')"
-                                        >
-                                            <mat-icon class="!h-4 !w-4 !text-[16px]">visibility</mat-icon>
-                                            <span>{{ t('smartAccessProjects.detail.previewTitle') }}</span>
-                                        </button>
+                                        @if (!showsSidePreview()) {
+                                            <button
+                                                type="button"
+                                                class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                                                (click)="selectTab('auth')"
+                                            >
+                                                <mat-icon class="!h-4 !w-4 !text-[16px]">visibility</mat-icon>
+                                                <span>{{ t('smartAccessProjects.detail.previewTitle') }}</span>
+                                            </button>
+                                        }
                                     </div>
                                 </section>
                             </div>
@@ -485,7 +490,7 @@
                                             <mat-icon class="!h-4 !w-4 !text-[18px] text-zinc-700 dark:text-zinc-300">verified_user</mat-icon>
                                         </div>
                                         <p class="mt-2 text-sm font-bold text-zinc-900 dark:text-white">
-                                            {{ t('smartAccessProjects.detail.source_' + security.source) }}
+                                            {{ t('smartAccessProjects.detail.source_' + (security.source || 'NONE')) }}
                                         </p>
                                         <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                                             {{ t(authProtectionConfig()?.attackMode?.enabled ? 'smartAccessProjects.detail.protection.attackActive' : 'smartAccessProjects.detail.protection.attackStandby') }}
@@ -871,15 +876,17 @@
                         ════════════════════════════════════════ -->
                         @if (previewForm(); as form) {
                             <section id="auth-preview" class="scroll-mt-24 rounded-2xl border border-zinc-200/85 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 overflow-hidden">
-                                <div class="px-6 pt-6 pb-4">
-                                    <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
-                                        {{ t('smartAccessProjects.detail.previewTitle') }}
-                                    </h2>
-                                    <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                                        {{ t('smartAccessProjects.detail.previewSubtitle') }}
-                                    </p>
-                                </div>
-                                <div class="border-t border-zinc-200/85 px-6 pt-5 pb-5 dark:border-zinc-800">
+                                @if (!hasRoomBeside()) {
+                                    <div class="border-b border-zinc-200/85 px-6 pt-6 pb-4 dark:border-zinc-800">
+                                        <h2 class="text-base font-semibold tracking-tight text-stone-900 dark:text-white">
+                                            {{ t('smartAccessProjects.detail.previewTitle') }}
+                                        </h2>
+                                        <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                                            {{ t('smartAccessProjects.detail.previewSubtitle') }}
+                                        </p>
+                                    </div>
+                                }
+                                <div class="px-6 pt-5 pb-5">
                                     <access-sign-in-design
                                         [settings]="signInSettings(form)"
                                         [color]="brandingPreview()?.buttonColor"
@@ -896,13 +903,15 @@
                                         </button>
                                     </div>
                                 </div>
-                                <div class="preview-container">
-                                    <access-sign-in-preview
-                                        [form]="form"
-                                        [branding]="brandingPreview()"
-                                        [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
-                                    ></access-sign-in-preview>
-                                </div>
+                                @if (!hasRoomBeside()) {
+                                    <div class="preview-container">
+                                        <access-sign-in-preview
+                                            [form]="form"
+                                            [branding]="brandingPreview()"
+                                            [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
+                                        ></access-sign-in-preview>
+                                    </div>
+                                }
                             </section>
                         }
                         </div>
@@ -2396,6 +2405,19 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+                    </div>
+
+                    @if (showsSidePreview() && previewForm(); as form) {
+                        <aside followWindow class="sa-side-preview sticky top-6" [attr.aria-label]="t('smartAccessProjects.detail.previewTitle')">
+                            <access-sign-in-preview
+                                [isCompact]="true"
+                                [form]="form"
+                                [branding]="brandingPreview()"
+                                [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
+                            ></access-sign-in-preview>
+                        </aside>
+                    }
                     </div>
                 }
             </div>
