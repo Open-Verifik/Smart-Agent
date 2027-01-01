@@ -12,7 +12,6 @@ import {
     isFaceNoStorage,
     isFacePurged,
     livenessAttemptUsage,
-    livenessScoreBand,
     nameVerificationSkip,
     recordRetentionNotice,
     resolveCompareMinScoreUnit,
@@ -123,12 +122,10 @@ describe('the cloned abandoned record', () => {
         expect(canRerunCompare(abandonedRecord)).toBe(false);
     });
 
-    it('reads the reasonless rejection as a far miss that spent one of three attempts', () => {
+    it('reads the reasonless rejection as one that spent one of three attempts', () => {
         const [attempt] = buildFailedBiometricAttempts(abandonedRecord);
 
         expect(attempt.reasonKey).toBe('liveness_error');
-        expect(attempt.scorePercent).toBe(0);
-        expect(attempt.scoreBand).toBe('farMiss');
         expect(attempt.consumedAttempt).toBe(true);
         expect(livenessAttemptUsage(abandonedRecord)).toEqual({ used: 1, limit: 3, captures: 1 });
     });
@@ -216,18 +213,6 @@ describe('resolveCompareStatus & exact liveness boundary', () => {
 
         const reasons = buildManualVerificationReasons(record);
         expect(reasons.some((r) => r.key.endsWith('livenessFailed'))).toBe(true);
-    });
-});
-
-describe('livenessScoreBand', () => {
-    it('separates a capture that nearly passed from one that looks like a screen', () => {
-        expect(livenessScoreBand(58, 65)).toBe('nearMiss');
-        expect(livenessScoreBand(12, 65)).toBe('farMiss');
-    });
-
-    it('gives no band when either number is unknown', () => {
-        expect(livenessScoreBand(null, 65)).toBeNull();
-        expect(livenessScoreBand(58, null)).toBeNull();
     });
 });
 

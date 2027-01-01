@@ -1,9 +1,11 @@
+import { type LivenessVerdict, livenessVerdict } from 'app/core/utils/liveness-verdict.util';
 import { DateTime } from 'luxon';
 import {
     normalizeUnitScore,
     resolveCompareState,
     resolveOtpStepState,
     resolveSelfieState,
+    resolveLivenessMinScoreUnit,
     scoreToPercent,
 } from '../app-registration-record.utils';
 import { backgroundStepState, summarizeBackgroundCheck } from '../background-check.util';
@@ -33,7 +35,7 @@ export interface VerificationChecksSummary {
     /** The same steps, plus names and background check when they have a result. */
     checks: VerificationStageItem[];
     progressPercent: number;
-    livenessPercent: number | null;
+    liveness: LivenessVerdict | null;
     comparePercent: number | null;
     comparePassed: boolean | null;
     humanIdIssued: boolean;
@@ -322,7 +324,7 @@ export function computeVerificationChecks(
             stages: PENDING_STAGES,
             checks: PENDING_STAGES,
             progressPercent: 0,
-            livenessPercent: null,
+            liveness: null,
             comparePercent: null,
             comparePassed: null,
             humanIdIssued: false,
@@ -336,11 +338,10 @@ export function computeVerificationChecks(
     const humanIdIssued = Boolean(zelf?.['issued']);
 
     // Extract biometric & compare scores
-    const rawLiveness = row.biometricValidation?.livenessScore;
-    const livenessPercent =
-        rawLiveness !== undefined && rawLiveness !== null && Number.isFinite(Number(rawLiveness))
-            ? scoreToPercent(normalizeUnitScore(rawLiveness))
-            : null;
+    const liveness = livenessVerdict(
+        row.biometricValidation,
+        resolveLivenessMinScoreUnit(row as AppRegistrationDetail)
+    );
 
     const compare = asRecord(row.compareFaceVerification);
     const compareResult = asRecord(compare?.['result']);
@@ -364,7 +365,7 @@ export function computeVerificationChecks(
         nameState: record.documentValidation ? resolveNameCheckState(record) : null,
         backgroundState: backgroundStepState(background, row.status),
         background,
-        livenessPercent,
+        liveness,
         comparePercent,
         humanIdIssued,
         hasHumanIdFlow: false,
@@ -392,7 +393,7 @@ export function computeVerificationChecks(
         stages,
         checks,
         progressPercent,
-        livenessPercent,
+        liveness,
         comparePercent,
         comparePassed,
         humanIdIssued,
@@ -523,7 +524,7 @@ export function extractRiskSignals(
         });
     }
 
-    if (checks.livenessPercent !== null && checks.livenessPercent < 65) {
+    if (checks.liveness === 'failed') {
         signals.push({
             code: 'low_liveness',
             labelKey: 'smartEnrollProjects.records.signal.lowLiveness',

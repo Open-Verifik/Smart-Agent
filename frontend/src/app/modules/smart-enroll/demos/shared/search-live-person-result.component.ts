@@ -77,11 +77,6 @@ export class SearchLivePersonResultComponent implements OnChanges {
         return formatScore(score, this._transloco.translate('smartEnrollDemos.common.scoreNA'));
     }
 
-    livenessScoreDisplay(): string {
-        const score = this.livenessResult()?.['liveness_score'];
-        return this.formatScoreValue(typeof score === 'number' ? score : null);
-    }
-
     formatDateValue(value: string): string {
         return formatDate(value);
     }

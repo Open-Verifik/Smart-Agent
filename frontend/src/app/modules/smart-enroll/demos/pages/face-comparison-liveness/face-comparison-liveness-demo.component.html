@@ -295,9 +295,9 @@
                                 </p>
                             </div>
                             <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-center dark:border-gray-800 dark:bg-gray-800/50">
-                                <p class="font-mono text-2xl font-black tabular-nums text-stone-900 dark:text-white">{{ result.livenessScore != null ? (result.livenessScore * 100).toFixed(1) + '%' : '—' }}</p>
+                                <p class="font-mono text-2xl font-black tabular-nums text-stone-900 dark:text-white">{{ result.livenessSkipped ? '—' : ((result.livenessPassed ? 'smartEnrollDemos.searchLivePersonResult.passed' : 'smartEnrollDemos.searchLivePersonResult.failed') | transloco) }}</p>
                                 <p class="mt-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                                    {{ 'smartEnrollDemos.faceComparisonLiveness.livenessMin' | transloco: { score: livenessMinScore.toFixed(2) } }}
+                                    {{ 'smartEnrollProjects.records.livenessLabel' | transloco }}
                                 </p>
                             </div>
                         </div>

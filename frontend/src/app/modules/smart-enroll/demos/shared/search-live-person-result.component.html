@@ -43,12 +43,6 @@
                                 </dd>
                             </div>
                         }
-                        @if (typeof livenessResult()?.['liveness_score'] === 'number') {
-                            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,10rem)_1fr] gap-x-3 gap-y-1">
-                                <dt class="text-on-surface-variant font-medium">{{ 'smartEnrollDemos.searchLivePersonResult.livenessScore' | transloco }}</dt>
-                                <dd class="text-on-surface">{{ livenessScoreDisplay() }}</dd>
-                            </div>
-                        }
                     </dl>
                 </div>
             }

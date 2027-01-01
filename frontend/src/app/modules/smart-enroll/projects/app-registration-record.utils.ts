@@ -1,3 +1,4 @@
+import { type LivenessCheck, type LivenessVerdict, livenessVerdict } from 'app/core/utils/liveness-verdict.util';
 import type {
     AppRegistrationDetail,
     AppRegistrationRow,
@@ -158,16 +159,16 @@ export const resolveLivenessMinScoreUnit = (record: AppRegistrationDetail | null
     );
 };
 
-/**
- * Display % for the liveness minimum from the flow. `null` when there is no liveness score on the record
- * (same sources as the liveness score row).
- */
-export const livenessMinScoreDisplayPercent = (record: AppRegistrationDetail | null): number | null => {
+/** How the selfie check of a record ended. `null` when there is no answer yet. */
+export const resolveLivenessVerdict = (record: AppRegistrationDetail | null | undefined): LivenessVerdict | null => {
     if (!record) return null;
-    const fromPerson = (record.person as { livenessScore?: number } | undefined)?.livenessScore;
-    const fromBio = (record.biometricValidation as { livenessScore?: number } | undefined)?.livenessScore;
-    if (fromPerson == null && fromBio == null) return null;
-    return scoreToPercent(normalizeUnitScore(resolveLivenessMinScoreUnit(record)));
+    const validation = record.biometricValidation as LivenessCheck | null | undefined;
+    const fromPerson = (record.person as LivenessCheck | undefined)?.livenessScore;
+
+    return livenessVerdict(
+        { status: validation?.status, livenessScore: fromPerson ?? validation?.livenessScore },
+        resolveLivenessMinScoreUnit(record)
+    );
 };
 
 /**
@@ -300,16 +301,8 @@ const reasonFromCapturedFrame = (face: unknown): string | null => {
     return Number.isFinite(Number(detail)) ? 'liveness_failed' : null;
 };
 
-/**
- * How far below the minimum a score still counts as a near miss.
- * Mirrors NEAR_MISS_MARGIN in verifik-backend Repositories/OpenCV/modules/liveness-failure.util.js.
- */
-const LIVENESS_NEAR_MISS_MARGIN_PERCENT = 15;
-
 /** Configured retry ceiling (v3: liveness.attemptLimit; v2: onboardingSettings.liveness.maxAttempts). */
 const DEFAULT_LIVENESS_ATTEMPT_LIMIT = 3;
-
-export type LivenessScoreBand = 'nearMiss' | 'farMiss';
 
 export interface FailedBiometricAttempt {
     attemptNumber: number;
@@ -317,30 +310,8 @@ export interface FailedBiometricAttempt {
     face: FaceMediaRef | null;
     isQuality: boolean;
     reasonKey: string;
-    scorePercent: number | null;
-    /**
-     * Whether the capture nearly passed or scored far below the bar. Derived here rather than read
-     * off the record so it also applies to attempts stored before the backend started banding.
-     */
-    scoreBand: LivenessScoreBand | null;
     updatedAt: string | null;
 }
-
-/**
- * Reads a rejected score as a near miss or a far miss.
- *
- * The two need different follow-up: a score just under the bar is a live person whose capture was
- * off, while a score near zero is what a printed photo or a screen looks like. Showing only the
- * number leaves the reviewer to work that out from the threshold every time.
- */
-export const livenessScoreBand = (
-    scorePercent: number | null,
-    thresholdPercent: number | null
-): LivenessScoreBand | null => {
-    if (scorePercent == null || thresholdPercent == null) return null;
-
-    return scorePercent >= thresholdPercent - LIVENESS_NEAR_MISS_MARGIN_PERCENT ? 'nearMiss' : 'farMiss';
-};
 
 /** Retry ceiling the flow configured for liveness. */
 export const resolveLivenessAttemptLimit = (record: AppRegistrationDetail | null): number => {
@@ -381,18 +352,13 @@ export const livenessAttemptUsage = (
  */
 export const buildFailedBiometricAttempts = (record: AppRegistrationDetail | null): FailedBiometricAttempt[] => {
     const failed = (record?.failedBiometricValidations ?? []) as Array<Record<string, unknown>>;
-    const thresholdPercent = scoreToPercent(normalizeUnitScore(resolveLivenessMinScoreUnit(record)));
 
     return failed.map((attempt, index) => {
         const stored = typeof attempt?.['failedReason'] === 'string' ? (attempt['failedReason'] as string) : null;
         const reason = stored ?? reasonFromCapturedFrame(attempt?.['face']);
         const isQuality = reason != null && LIVENESS_QUALITY_REASONS.has(reason);
-        const rawScore = attempt?.['livenessScore'];
-        const score = rawScore == null ? null : normalizeUnitScore(Number(rawScore));
         const face = attempt?.['face'] as FaceMediaRef | null | undefined;
         const updatedAt = attempt?.['updatedAt'] ?? attempt?.['createdAt'];
-        // A quality reject never produced a usable frame, so its stored 0 is not a measurement.
-        const scorePercent = isQuality || score == null || !Number.isFinite(score) ? null : scoreToPercent(score);
 
         return {
             attemptNumber: index + 1,
@@ -400,8 +366,6 @@ export const buildFailedBiometricAttempts = (record: AppRegistrationDetail | nul
             face: face && typeof face === 'object' && (face.base64 || face.url) ? face : null,
             isQuality,
             reasonKey: reason && LIVENESS_LABELLED_REASONS.has(reason) ? reason : 'liveness_error',
-            scorePercent,
-            scoreBand: livenessScoreBand(scorePercent, thresholdPercent),
             updatedAt: typeof updatedAt === 'string' ? updatedAt : null,
         };
     });
@@ -902,10 +866,7 @@ export const buildManualVerificationReasons = (record: AppRegistrationDetail | n
         (record.person as { livenessScore?: number } | undefined)?.livenessScore ??
         (record.biometricValidation as { livenessScore?: number } | undefined)?.livenessScore;
     if (livenessScore != null && livenessScore <= resolvedLivenessMin) {
-        reasons.push({
-            key: 'smartEnrollProjects.recordDetail.manualReason.livenessFailed',
-            params: { score: scoreToPercent(livenessScore), threshold: scoreToPercent(resolvedLivenessMin) },
-        });
+        reasons.push({ key: 'smartEnrollProjects.recordDetail.manualReason.livenessFailed' });
     }
 
     const docVal = record.documentValidation as { fullNameMatchPercentage?: number; status?: string; documentType?: string; documentCategory?: string; manualVerificationReason?: string } | null;

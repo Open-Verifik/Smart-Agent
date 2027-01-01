@@ -81,7 +81,7 @@ describe('project-records.util', () => {
 
     it('reads scores and passed checks of a completed sign-up', () => {
         const summary = computeVerificationChecks(passedRow());
-        expect(summary).toMatchObject({ progressPercent: 100, livenessPercent: 94, comparePercent: 89, humanIdIssued: true });
+        expect(summary).toMatchObject({ progressPercent: 100, liveness: 'passed', comparePercent: 89, humanIdIssued: true });
         expect(bar(passedRow())).toEqual(['passed', 'passed', 'passed', 'passed']);
     });
 

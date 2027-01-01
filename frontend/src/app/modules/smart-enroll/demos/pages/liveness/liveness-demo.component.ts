@@ -27,7 +27,6 @@ type Step = 'capture' | 'processing' | 'result';
 
 type LivenessDemoResult = {
     isLive: boolean;
-    confidence: number | null;
     message: string;
     price?: number | null;
     isApiError?: boolean;
@@ -164,7 +163,6 @@ export class LivenessDemoComponent implements OnInit {
                 const parsed = parseLivenessResult(data);
                 this.result = {
                     isLive: parsed.passed,
-                    confidence: parsed.livenessScore,
                     message:
                         parsed.message ||
                         this._transloco.translate(
@@ -180,7 +178,6 @@ export class LivenessDemoComponent implements OnInit {
             error: (err) => {
                 this.result = {
                     isLive: false,
-                    confidence: null,
                     message: translateLivenessApiError((key) => this._transloco.translate(key), err),
                     price: typeof err?.creditsCharged === 'number' ? err.creditsCharged : null,
                     isApiError: true,
