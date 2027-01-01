@@ -1,7 +1,9 @@
 @if (seasonalTheme.isHolidaySeason()) {
     <div class="home-holiday-hairline" aria-hidden="true"></div>
     <div class="home-holiday-glow" aria-hidden="true"></div>
-    <verifik-snowfall class="z-20" [density]="78" />
+    @if (!seasonalTheme.isNewYear()) {
+        <verifik-snowfall class="z-20" [density]="78" />
+    }
 }
 
 <div class="home-container" [class.home-container--signed-in]="isAuthenticated()">
@@ -37,7 +39,7 @@
             }
         </div>
 
-        @if (seasonalTheme.isHolidaySeason()) {
+        @if (seasonalTheme.isHolidaySeason() && !seasonalTheme.isNewYear()) {
             <button
                 type="button"
                 class="home-snow-toggle"
