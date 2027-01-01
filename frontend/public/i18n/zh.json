@@ -10221,6 +10221,7 @@
             "blueprintsApply": "应用模板",
             "blueprintsApplied": "策略模板已应用",
             "blueprintsActive": "已启用",
+            "blueprintsCustom": "您已在监控的检查会保留您自己的频率和提前提醒天数。",
             "blueprintsRideHailingTitle": "网约车与客运车队",
             "blueprintsRideHailingBody": "每周核验 SOAT、技术年检 (RTM) 及驾驶证到期提醒（提前 30 天预警）。",
             "blueprintsLastMileTitle": "末端配送与城市物流",
@@ -10366,7 +10367,8 @@
             "save": "保存",
             "delete": "删除分组",
             "deleteTitle": "删除分组",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "要删除分组“{{name}}”吗？其中的车辆和驾驶员会保留，但不再属于任何分组。该分组的规则将停止，并移至未分配的规则。",
+            "deleteRulesCount": "现在将停止的规则：{{count}} 条。",
             "fleetRules": "适用于全部车辆的规则",
             "moveFailed": "无法移动该车辆",
             "duplicate": "已存在同名分组"

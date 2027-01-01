@@ -10221,6 +10221,7 @@
             "blueprintsApply": "Aplicar modelo",
             "blueprintsApplied": "Política aplicada",
             "blueprintsActive": "Ativa",
+            "blueprintsCustom": "As verificações que você já monitora mantêm a sua frequência e os seus dias de aviso.",
             "blueprintsRideHailingTitle": "Transporte por Aplicativo e Passageiros",
             "blueprintsRideHailingBody": "Monitoramento semanal de SOAT, RTM e vencimento da carteira de motorista (alerta de 30 dias).",
             "blueprintsLastMileTitle": "Última Milha e Entregas Urbanas",
@@ -10366,7 +10367,8 @@
             "save": "Salvar",
             "delete": "Excluir grupo",
             "deleteTitle": "Excluir grupo",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "Excluir o grupo {{name}}? Os veículos e motoristas são mantidos, sem grupo. As regras deste grupo param e passam para as suas regras sem atribuição.",
+            "deleteRulesCount": "Regras que vão parar agora: {{count}}.",
             "fleetRules": "Regra para toda a frota",
             "moveFailed": "Não foi possível mover o veículo",
             "duplicate": "Já existe um grupo com esse nome"

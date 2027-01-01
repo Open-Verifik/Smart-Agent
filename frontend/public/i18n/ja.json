@@ -10221,6 +10221,7 @@
             "blueprintsApply": "適用する",
             "blueprintsApplied": "ポリシーを適用しました",
             "blueprintsActive": "有効",
+            "blueprintsCustom": "すでに監視しているチェックは、現在の頻度と通知日数のままです。",
             "blueprintsRideHailingTitle": "ライドシェア・旅客フリート",
             "blueprintsRideHailingBody": "毎週のSOAT・技術車検(RTM)・運転免許の期限監視（30日前通知）。",
             "blueprintsLastMileTitle": "ラストマイル・都市配送",
@@ -10366,7 +10367,8 @@
             "save": "保存",
             "delete": "グループを削除",
             "deleteTitle": "グループを削除",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
+            "deleteConfirmation": "グループ「{{name}}」を削除しますか？車両とドライバーはグループなしで残ります。このグループのルールは停止し、未割り当てのルールに移動します。",
+            "deleteRulesCount": "今すぐ停止するルール: {{count}} 件。",
             "fleetRules": "全車両のルール",
             "moveFailed": "車両を移動できませんでした",
             "duplicate": "同じ名前のグループがすでにあります"
