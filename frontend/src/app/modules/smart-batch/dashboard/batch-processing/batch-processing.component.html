@@ -273,21 +273,21 @@
                             {{
                                 'batchProcessing.estimateCost'
                                     | transloco
-                                        : { credits: est.totalCredits, rows: est.pendingRows }
+                                        : { credits: roundCredits(est.totalCredits), rows: est.pendingRows }
                             }}
                         </span>
                         <span>{{
                             'batchProcessing.estimatePerRecord'
-                                | transloco: { credits: est.creditsPerItem }
+                                | transloco: { credits: roundCredits(est.creditsPerItem) }
                         }}</span>
                         <span>{{
                             'batchProcessing.estimateAvailable'
-                                | transloco: { credits: est.availableCredits }
+                                | transloco: { credits: roundCredits(est.availableCredits, 2) }
                         }}</span>
                         @if (!est.sufficientCredits) {
                             <span class="font-semibold">{{
                                 'batchProcessing.estimateShortfall'
-                                    | transloco: { credits: est.shortfall }
+                                    | transloco: { credits: roundCredits(est.shortfall) }
                             }}</span>
                         }
                     </div>

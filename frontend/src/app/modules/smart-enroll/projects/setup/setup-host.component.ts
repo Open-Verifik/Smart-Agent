@@ -464,8 +464,9 @@ export class SetupHostComponent implements OnInit, OnDestroy {
                 : rawBizStyle === 'name' || rawBizStyle === 'separate'
                   ? 'name'
                   : 'name_number';
+        // "Full KYC + HumanID" is the template shown as chosen on a new project, and it checks the selfie.
         const defaultLivenessStep =
-            currentData?.steps?.liveness || (flowType === 'humanAuthn' ? 'mandatory' : 'skip');
+            currentData?.steps?.liveness || (flowType === 'humanAuthn' || isNewPersonal ? 'mandatory' : 'skip');
 
         return this._formBuilder.group({
             _id: [currentData?._id || ''],
@@ -691,11 +692,12 @@ export class SetupHostComponent implements OnInit, OnDestroy {
 
         if (this.stepIndex === 0) {
             formData.dataProtection = dataProtection;
+            // A new project always sends its steps: without them the server saves document and liveness as "skip".
             const presetControlsDirty =
-                Boolean(this.project?._id) &&
-                (Boolean(this.form?.get('projectFlow.steps')?.dirty) ||
-                    Boolean(this.form?.get('projectFlow.humanAuthn')?.dirty) ||
-                    Boolean(this.form?.get('projectFlow.storage')?.dirty));
+                !this.project?._id ||
+                Boolean(this.form?.get('projectFlow.steps')?.dirty) ||
+                Boolean(this.form?.get('projectFlow.humanAuthn')?.dirty) ||
+                Boolean(this.form?.get('projectFlow.storage')?.dirty);
             if (flowType === 'humanAuthn' || humanAuthn?.enabled || steps?.document === 'skip' || presetControlsDirty) {
                 formData.projectFlow = {
                     ...restProjectFlow,

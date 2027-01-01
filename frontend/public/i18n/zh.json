@@ -3539,7 +3539,9 @@
             "test_success_message": "成功",
             "test_failed_message": "失败",
             "description1": "描述",
-            "description_required": "必须填写描述"
+            "description_required": "必须填写描述",
+            "description_optional": "描述（可选）",
+            "description_too_long": "描述过长"
         },
         "details": {
             "all": "全部",
@@ -4224,7 +4226,12 @@
         "collectionBadgeDemo": "演示",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "其他",
-        "imageSearchDisabledHint": "图像搜索仅在 SmartEnroll（入门）视图中可用。"
+        "imageSearchDisabledHint": "图像搜索仅在 SmartEnroll（入门）视图中可用。",
+        "zeroFace": {
+            "title": "人脸零存储模式已启用（HumanID）",
+            "text": "默认从不保存人脸模板。SmartEnroll 使用 HumanID 和不留存数据的 1:1 比对，没有存储费用。需要 1:N 人脸搜索或保存人员档案？可随时在数据保留设置中启用（$10/GB/月）。",
+            "link": "数据保留设置"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "旧版人员管理已弃用",
@@ -4411,7 +4418,8 @@
             "form": "表单",
             "end": "已完成流程",
             "skipKYC": "已跳过 KYC",
-            "stepNumber": "第 {{number}} 步"
+            "stepNumber": "第 {{number}} 步",
+            "adminOverride": "由团队决定"
         },
         "status": {
             "all": "全部状态",
@@ -6227,6 +6235,34 @@
                 "fullKycDesc": "证件采集 + 生物活体检测，并可选签发零知识 HumanID。",
                 "biometricOnlyTitle": "HumanID 仅生物识别（无证件）",
                 "biometricOnlyDesc": "隐私优先的生物识别 HumanID 流程，跳过证件采集并签发零存储 HumanID。"
+            },
+            "cost": {
+                "title": "每次注册费用",
+                "titleFinal": "准备就绪。每次注册的费用如下",
+                "intro": "在 {{plan}} 下，每次完成注册从统一额度中使用的金额。配置流程时会实时更新。",
+                "perEnrollment": "每次注册",
+                "sandbox": "沙盒模式下为 $0.00",
+                "minimum": "跳过可选步骤时低至 {{price}}",
+                "optional": "可选",
+                "carrierRate": "运营商费率",
+                "carrierHint": "按目的地国家的运营商费率计费，因此不计入总额。",
+                "empty": "尚无计费步骤。添加证件扫描或活体检测即可查看费用。",
+                "zeroStorage": "HumanID 不保存人脸图像或模板",
+                "asLowAs": "订阅套餐后低至 {{price}}",
+                "plans": "套餐与价格",
+                "item": {
+                    "emailOtp": "邮箱验证码",
+                    "phoneOtp": "SMS / WhatsApp 验证码",
+                    "documentScan": "证件扫描",
+                    "documentLiveness": "证件真实性检测",
+                    "liveness": "HumanID 活体检测",
+                    "faceMatch": "人脸比对（自拍与证件）",
+                    "identityLookup": "官方身份查询",
+                    "backgroundCheck": "背景调查",
+                    "humanId": "签发 HumanID",
+                    "humanIdSession": "HumanID 会话（含自拍）",
+                    "humanIdActiveUser": "HumanID 活跃用户（每月）"
+                }
             }
         },
         "retentionPurgedTooltip": "根据数据保留策略，图像已被清除",
@@ -8049,7 +8085,29 @@
                 "special_case": "特殊情况"
             },
             "products": {
-                "allRecords": "全部记录"
+                "allRecords": "全部记录",
+                "smartlink_session": "创建 SmartLink",
+                "smartlink_face_check": "SmartLink 人脸核验",
+                "smartlink_dispatch_email": "通过邮件发送 SmartLink",
+                "smartlink_dispatch_sms": "通过 SMS 发送 SmartLink",
+                "smartlink_dispatch_whatsapp": "通过 WhatsApp 发送 SmartLink",
+                "co_person_basic": "个人报告 · 基础版 (哥伦比亚)",
+                "co_person_standard": "个人报告 · 标准版 (哥伦比亚)",
+                "co_person_full": "个人报告 · 完整版 (哥伦比亚)",
+                "co_vehicle_basic": "车辆报告 · 基础版 (哥伦比亚)",
+                "co_vehicle_standard": "车辆报告 · 标准版 (哥伦比亚)",
+                "co_vehicle_full": "车辆报告 · 完整版 (哥伦比亚)",
+                "co_company_basic": "企业报告 · 基础版 (哥伦比亚)",
+                "co_company_standard": "企业报告 · 标准版 (哥伦比亚)",
+                "co_company_full": "企业报告 · 完整版 (哥伦比亚)",
+                "pe_person_basic": "个人报告 · 基础版 (秘鲁)",
+                "pe_person_standard": "个人报告 · 标准版 (秘鲁)",
+                "pe_person_full": "个人报告 · 完整版 (秘鲁)",
+                "pe_vehicle_basic": "车辆报告 · 基础版 (秘鲁)",
+                "pe_vehicle_standard": "车辆报告 · 标准版 (秘鲁)",
+                "pe_vehicle_full": "车辆报告 · 完整版 (秘鲁)",
+                "co_vehicle_moto_express": "摩托车快速报告（哥伦比亚）",
+                "global_person_watchlists": "全球名单查询"
             }
         },
         "dataRetention": {
@@ -16073,7 +16131,8 @@
             "directEmail": "支持直通邮箱",
             "copy": "复制",
             "copied": "已复制",
-            "openFullCenter": "打开完整支持中心"
+            "openFullCenter": "打开完整支持中心",
+            "guideCount": "{{count}} 篇指南"
         },
         "guideDetail": {
             "readMore": "阅读完整指南",

@@ -3539,7 +3539,9 @@
             "test_success_message": "Sucesso",
             "test_failed_message": "Falha",
             "description1": "Descrição",
-            "description_required": "A descrição é obrigatória"
+            "description_required": "A descrição é obrigatória",
+            "description_optional": "Descrição (opcional)",
+            "description_too_long": "A descrição é muito longa"
         },
         "details": {
             "all": "Todos",
@@ -4224,7 +4226,12 @@
         "collectionBadgeDemo": "Demo",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "Outra",
-        "imageSearchDisabledHint": "A pesquisa por imagem só está disponível na vista SmartEnroll (Onboarding)."
+        "imageSearchDisabledHint": "A pesquisa por imagem só está disponível na vista SmartEnroll (Onboarding).",
+        "zeroFace": {
+            "title": "Modo sem armazenamento de rostos ativo (HumanID)",
+            "text": "Por padrão, modelos de rosto nunca são guardados. O SmartEnroll usa HumanID e uma comparação 1:1 que não guarda dados, sem custo de armazenamento. Precisa de busca facial 1:N ou perfis guardados? Ative quando quiser ($10/GB/mês) em Retenção de dados.",
+            "link": "Retenção de dados"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "Gestão de pessoas legada descontinuada",
@@ -4411,7 +4418,8 @@
             "form": "Formulário",
             "end": "Concluiu o fluxo",
             "skipKYC": "KYC ignorado",
-            "stepNumber": "Etapa {{number}}"
+            "stepNumber": "Etapa {{number}}",
+            "adminOverride": "Decidido pela sua equipe"
         },
         "status": {
             "all": "Todos os status",
@@ -6227,6 +6235,34 @@
                 "fullKycDesc": "Captura de documento + prova de vida biométrica com emissão opcional de HumanID.",
                 "biometricOnlyTitle": "HumanID Apenas Biométrico (Sem Documento)",
                 "biometricOnlyDesc": "Fluxo biométrico HumanID com foco em privacidade sem captura de documento."
+            },
+            "cost": {
+                "title": "Custo por cadastro",
+                "titleFinal": "Tudo pronto. Este é o custo de cada cadastro",
+                "intro": "O que cada cadastro concluído usa dos seus créditos unificados no plano {{plan}}. Atualiza conforme você configura o fluxo.",
+                "perEnrollment": "por cadastro",
+                "sandbox": "$0.00 no modo Sandbox",
+                "minimum": "a partir de {{price}} se as etapas opcionais forem puladas",
+                "optional": "opcional",
+                "carrierRate": "tarifa da operadora",
+                "carrierHint": "Cobrado pela tarifa da operadora do país de destino, por isso não faz parte do total.",
+                "empty": "Ainda não há etapas cobradas. Adicione a leitura do documento ou a prova de vida para ver o custo.",
+                "zeroStorage": "O HumanID não guarda imagem nem modelo do rosto",
+                "asLowAs": "A partir de {{price}} com um plano",
+                "plans": "Planos e preços",
+                "item": {
+                    "emailOtp": "Código de verificação por e-mail",
+                    "phoneOtp": "Código de verificação por SMS / WhatsApp",
+                    "documentScan": "Leitura do documento",
+                    "documentLiveness": "Autenticidade do documento",
+                    "liveness": "Prova de vida HumanID",
+                    "faceMatch": "Comparação facial (selfie e documento)",
+                    "identityLookup": "Consulta oficial de identidade",
+                    "backgroundCheck": "Verificação de antecedentes",
+                    "humanId": "HumanID emitido",
+                    "humanIdSession": "Sessão HumanID (selfie incluída)",
+                    "humanIdActiveUser": "Usuário ativo do HumanID (mensal)"
+                }
             }
         },
         "retentionPurgedTooltip": "Imagem eliminada pela política de retenção de dados",
@@ -8049,7 +8085,29 @@
                 "special_case": "Caso especial"
             },
             "products": {
-                "allRecords": "Todos os registros"
+                "allRecords": "Todos os registros",
+                "smartlink_session": "SmartLink criado",
+                "smartlink_face_check": "Verificação facial do SmartLink",
+                "smartlink_dispatch_email": "SmartLink enviado por e-mail",
+                "smartlink_dispatch_sms": "SmartLink enviado por SMS",
+                "smartlink_dispatch_whatsapp": "SmartLink enviado por WhatsApp",
+                "co_person_basic": "Relatório de pessoa · Básico (Colômbia)",
+                "co_person_standard": "Relatório de pessoa · Padrão (Colômbia)",
+                "co_person_full": "Relatório de pessoa · Completo (Colômbia)",
+                "co_vehicle_basic": "Relatório de veículo · Básico (Colômbia)",
+                "co_vehicle_standard": "Relatório de veículo · Padrão (Colômbia)",
+                "co_vehicle_full": "Relatório de veículo · Completo (Colômbia)",
+                "co_company_basic": "Relatório de empresa · Básico (Colômbia)",
+                "co_company_standard": "Relatório de empresa · Padrão (Colômbia)",
+                "co_company_full": "Relatório de empresa · Completo (Colômbia)",
+                "pe_person_basic": "Relatório de pessoa · Básico (Peru)",
+                "pe_person_standard": "Relatório de pessoa · Padrão (Peru)",
+                "pe_person_full": "Relatório de pessoa · Completo (Peru)",
+                "pe_vehicle_basic": "Relatório de veículo · Básico (Peru)",
+                "pe_vehicle_standard": "Relatório de veículo · Padrão (Peru)",
+                "pe_vehicle_full": "Relatório de veículo · Completo (Peru)",
+                "co_vehicle_moto_express": "Relatório expresso de moto (Colômbia)",
+                "global_person_watchlists": "Consulta de listas mundiais"
             }
         },
         "dataRetention": {
@@ -16073,7 +16131,8 @@
             "directEmail": "E-mail direto de suporte",
             "copy": "Copiar",
             "copied": "Copiado",
-            "openFullCenter": "Abrir Central de Suporte completa"
+            "openFullCenter": "Abrir Central de Suporte completa",
+            "guideCount": "{{count}} guias"
         },
         "guideDetail": {
             "readMore": "Ler guia completo",

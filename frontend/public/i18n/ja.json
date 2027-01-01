@@ -3539,7 +3539,9 @@
             "test_success_message": "成功",
             "test_failed_message": "失敗",
             "description1": "説明",
-            "description_required": "説明は必須です"
+            "description_required": "説明は必須です",
+            "description_optional": "説明（任意）",
+            "description_too_long": "説明が長すぎます"
         },
         "details": {
             "all": "すべて",
@@ -4224,7 +4226,12 @@
         "collectionBadgeDemo": "デモ",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "その他",
-        "imageSearchDisabledHint": "画像検索は SmartEnroll（オンボーディング）ビューでのみ利用できます。"
+        "imageSearchDisabledHint": "画像検索は SmartEnroll（オンボーディング）ビューでのみ利用できます。",
+        "zeroFace": {
+            "title": "顔データを保存しないモードが有効です（HumanID）",
+            "text": "初期設定では顔テンプレートは一切保存されません。SmartEnroll は HumanID と、データを残さない 1:1 照合を使うため、保存料金はかかりません。1:N の顔検索や人物プロフィールの保存が必要な場合は、データ保持の設定でいつでも有効にできます（$10/GB/月）。",
+            "link": "データ保持の設定"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "従来の人物管理は非推奨になりました",
@@ -4411,7 +4418,8 @@
             "form": "フォーム",
             "end": "フローを完了",
             "skipKYC": "KYCをスキップ",
-            "stepNumber": "ステップ {{number}}"
+            "stepNumber": "ステップ {{number}}",
+            "adminOverride": "チームが判断"
         },
         "status": {
             "all": "すべてのステータス",
@@ -6227,6 +6235,34 @@
                 "fullKycDesc": "本人確認書類の撮影 + 生体ライブネス認証（オプションでHumanID発行）。",
                 "biometricOnlyTitle": "HumanID 生体認証のみ（書類不要）",
                 "biometricOnlyDesc": "書類撮影なしでプライバシー保護型のHumanIDを発行する生体認証フロー。"
+            },
+            "cost": {
+                "title": "登録1件あたりの費用",
+                "titleFinal": "公開の準備ができました。登録1件あたりの費用です",
+                "intro": "{{plan}}で、完了した登録1件が統合クレジットから使う金額です。フローの設定に合わせて更新されます。",
+                "perEnrollment": "登録1件あたり",
+                "sandbox": "サンドボックスモード中は $0.00",
+                "minimum": "任意のステップを省いた場合は {{price}} から",
+                "optional": "任意",
+                "carrierRate": "通信事業者の料金",
+                "carrierHint": "送信先の国の通信事業者料金で請求されるため、合計には含まれません。",
+                "empty": "まだ課金対象のステップがありません。書類スキャンまたは生体検知を追加すると費用が表示されます。",
+                "zeroStorage": "HumanID は顔画像もテンプレートも保存しません",
+                "asLowAs": "プラン契約で {{price}} から",
+                "plans": "プランと料金",
+                "item": {
+                    "emailOtp": "メール認証コード",
+                    "phoneOtp": "SMS / WhatsApp 認証コード",
+                    "documentScan": "身分証のスキャン",
+                    "documentLiveness": "書類の真正性チェック",
+                    "liveness": "HumanID 生体検知",
+                    "faceMatch": "顔照合（自撮りと身分証）",
+                    "identityLookup": "公的な本人情報の照会",
+                    "backgroundCheck": "身元調査",
+                    "humanId": "HumanID の発行",
+                    "humanIdSession": "HumanID セッション（自撮りを含む）",
+                    "humanIdActiveUser": "HumanID アクティブユーザー（月額）"
+                }
             }
         },
         "retentionPurgedTooltip": "データ保持ポリシーに従って画像が削除されました",
@@ -8049,7 +8085,29 @@
                 "special_case": "特別ケース"
             },
             "products": {
-                "allRecords": "すべての記録"
+                "allRecords": "すべての記録",
+                "smartlink_session": "SmartLink の作成",
+                "smartlink_face_check": "SmartLink 顔認証",
+                "smartlink_dispatch_email": "メールで SmartLink を送信",
+                "smartlink_dispatch_sms": "SMSで SmartLink を送信",
+                "smartlink_dispatch_whatsapp": "WhatsAppで SmartLink を送信",
+                "co_person_basic": "個人レポート · ベーシック (コロンビア)",
+                "co_person_standard": "個人レポート · スタンダード (コロンビア)",
+                "co_person_full": "個人レポート · フル (コロンビア)",
+                "co_vehicle_basic": "車両レポート · ベーシック (コロンビア)",
+                "co_vehicle_standard": "車両レポート · スタンダード (コロンビア)",
+                "co_vehicle_full": "車両レポート · フル (コロンビア)",
+                "co_company_basic": "企業レポート · ベーシック (コロンビア)",
+                "co_company_standard": "企業レポート · スタンダード (コロンビア)",
+                "co_company_full": "企業レポート · フル (コロンビア)",
+                "pe_person_basic": "個人レポート · ベーシック (ペルー)",
+                "pe_person_standard": "個人レポート · スタンダード (ペルー)",
+                "pe_person_full": "個人レポート · フル (ペルー)",
+                "pe_vehicle_basic": "車両レポート · ベーシック (ペルー)",
+                "pe_vehicle_standard": "車両レポート · スタンダード (ペルー)",
+                "pe_vehicle_full": "車両レポート · フル (ペルー)",
+                "co_vehicle_moto_express": "バイク簡易レポート（コロンビア）",
+                "global_person_watchlists": "世界のリスト照会"
             }
         },
         "dataRetention": {
@@ -16073,7 +16131,8 @@
             "directEmail": "サポート直通メール",
             "copy": "コピー",
             "copied": "コピー完了",
-            "openFullCenter": "サポートセンターを全画面で開く"
+            "openFullCenter": "サポートセンターを全画面で開く",
+            "guideCount": "ガイド {{count}} 件"
         },
         "guideDetail": {
             "readMore": "ガイド全文を読む",

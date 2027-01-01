@@ -23,8 +23,8 @@ export type FlowCostItemKey =
     | 'humanIdActiveUser';
 
 export interface FlowCostItem {
+    /** Also names the text: `smartEnrollProjects.setup.cost.item.<key>`. */
     key: FlowCostItemKey;
-    label: string;
     icon: string;
     /** Units charged per enrollment (e.g. number of background sources). */
     quantity: number;
@@ -105,18 +105,18 @@ export const FLOW_COST_RATES: Record<Exclude<FlowCostItemKey, 'phoneOtp'>, TierR
     humanIdActiveUser: rates(0.2, 0.19, 0.17, 0.15, 0.14),
 };
 
-const ITEM_META: Record<FlowCostItemKey, { label: string; icon: string }> = {
-    emailOtp: { label: 'Email verification code', icon: 'mail' },
-    phoneOtp: { label: 'SMS / WhatsApp verification code', icon: 'sms' },
-    documentScan: { label: 'ID document scan', icon: 'badge' },
-    documentLiveness: { label: 'Document liveness', icon: 'document_scanner' },
-    liveness: { label: 'HumanID liveness', icon: 'face' },
-    faceMatch: { label: 'Face match (selfie vs. ID)', icon: 'compare' },
-    identityLookup: { label: 'Official identity lookup', icon: 'verified_user' },
-    backgroundCheck: { label: 'Background check', icon: 'gavel' },
-    humanId: { label: 'HumanID issued', icon: 'fingerprint' },
-    humanIdSession: { label: 'HumanID session (selfie included)', icon: 'fingerprint' },
-    humanIdActiveUser: { label: 'HumanID active user (monthly)', icon: 'fingerprint' },
+const ITEM_ICONS: Record<FlowCostItemKey, string> = {
+    emailOtp: 'mail',
+    phoneOtp: 'sms',
+    documentScan: 'badge',
+    documentLiveness: 'document_scanner',
+    liveness: 'face',
+    faceMatch: 'compare',
+    identityLookup: 'verified_user',
+    backgroundCheck: 'gavel',
+    humanId: 'fingerprint',
+    humanIdSession: 'fingerprint',
+    humanIdActiveUser: 'fingerprint',
 };
 
 /** Minimal projectFlow shape read by the estimator (matches `PersonalProjectFlow` raw form value). */
@@ -217,8 +217,7 @@ export const estimateFlowCost = (
         const unitPrice = line.key === 'phoneOtp' ? null : FLOW_COST_RATES[line.key][tier];
         return {
             key: line.key,
-            label: ITEM_META[line.key].label,
-            icon: ITEM_META[line.key].icon,
+            icon: ITEM_ICONS[line.key],
             quantity: line.quantity,
             unitPrice,
             amount: round(lineAmount(line, tier)),
