@@ -84,10 +84,12 @@ describe('PhoneStepsComponent', () => {
         locked = 2;
         button('current').click();
         fixture.detectChanges();
-        const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[mat-menu-item]'));
+        const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid="phone-steps-list"] button'));
         expect(items.map((i) => i.disabled)).toEqual([false, false, true]);
         expect(items[0].getAttribute('aria-current')).toBe('step');
         items[1].click();
+        fixture.detectChanges();
         expect(opened).toEqual([1]);
+        expect(document.querySelector('[data-testid="phone-steps-list"]')).toBeNull();
     });
 });

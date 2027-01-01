@@ -1,7 +1,8 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoModule } from '@jsverse/transloco';
 
 /**
@@ -12,11 +13,14 @@ import { TranslocoModule } from '@jsverse/transloco';
 @Component({
     selector: 'phone-steps',
     standalone: true,
-    imports: [NgClass, MatIconModule, MatMenuModule, TranslocoModule],
+    imports: [A11yModule, NgClass, MatIconModule, OverlayModule, TranslocoModule],
     styles: [':host { display: block; width: 100%; }'],
     template: `
         <ng-container *transloco="let t">
             <div
+                #bar
+                cdkOverlayOrigin
+                #origin="cdkOverlayOrigin"
                 class="flex h-12 items-stretch overflow-hidden rounded-xl border border-stone-200 bg-white dark:border-gray-700 dark:bg-gray-900"
             >
                 <button
@@ -34,7 +38,8 @@ import { TranslocoModule } from '@jsverse/transloco';
                     type="button"
                     data-testid="phone-steps-current"
                     class="flex min-w-0 flex-1 items-center justify-center gap-1 border-x border-stone-200 px-2 active:bg-stone-50 dark:border-gray-700 dark:active:bg-gray-800"
-                    [matMenuTriggerFor]="list"
+                    [attr.aria-expanded]="listOpen()"
+                    (click)="listOpen.set(true)"
                 >
                     <span class="flex min-w-0 flex-col items-center">
                         <span class="max-w-full truncate text-sm font-semibold leading-5 text-stone-900 dark:text-white">
@@ -44,7 +49,7 @@ import { TranslocoModule } from '@jsverse/transloco';
                             {{ t('smartEnrollProjects.setup.steps.steps_count', { current: stepIndex + 1, total: steps.length }) }}
                         </span>
                     </span>
-                    <mat-icon class="shrink-0 text-stone-500 dark:text-stone-400">expand_more</mat-icon>
+                    <mat-icon class="shrink-0 text-stone-500 transition-transform dark:text-stone-400" [class.rotate-180]="listOpen()">expand_more</mat-icon>
                 </button>
 
                 <button
@@ -59,41 +64,61 @@ import { TranslocoModule } from '@jsverse/transloco';
                 </button>
             </div>
 
-            <mat-menu #list="matMenu" xPosition="before">
-                @for (step of steps; track step; let i = $index) {
-                    <button
-                        mat-menu-item
-                        [disabled]="i !== stepIndex && !canOpen(i)"
-                        [attr.aria-current]="i === stepIndex ? 'step' : null"
-                        (click)="i !== stepIndex && stepSelected.emit(i)"
-                    >
-                        <span class="flex items-center gap-3">
-                            <span
-                                class="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold"
-                                [ngClass]="
-                                    i === stepIndex
-                                        ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'
-                                        : 'bg-stone-100 text-stone-600 dark:bg-gray-700 dark:text-stone-200'
-                                "
-                            >
-                                @if (isDone?.(i) && i !== stepIndex) {
-                                    <mat-icon class="!m-0 !h-4 !w-4 !text-[16px] !leading-4 !text-current">check</mat-icon>
-                                } @else {
-                                    {{ i + 1 }}
-                                }
+            <!-- As wide as the whole control, arrows included -->
+            <ng-template
+                cdkConnectedOverlay
+                cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                [cdkConnectedOverlayHasBackdrop]="true"
+                [cdkConnectedOverlayOffsetY]="6"
+                [cdkConnectedOverlayOpen]="listOpen()"
+                [cdkConnectedOverlayOrigin]="origin"
+                [cdkConnectedOverlayWidth]="bar.offsetWidth"
+                (backdropClick)="listOpen.set(false)"
+                (detach)="listOpen.set(false)"
+            >
+                <div
+                    cdkTrapFocus
+                    cdkTrapFocusAutoCapture
+                    data-testid="phone-steps-list"
+                    class="max-h-[70vh] w-full overflow-y-auto rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                >
+                    @for (step of steps; track step; let i = $index) {
+                        <button
+                            type="button"
+                            class="flex min-h-12 w-full items-center rounded-lg px-3 text-left text-base disabled:opacity-60"
+                            [ngClass]="i === stepIndex ? 'bg-stone-100 dark:bg-gray-800' : 'active:bg-stone-50 dark:active:bg-gray-800'"
+                            [disabled]="i !== stepIndex && !canOpen(i)"
+                            [attr.aria-current]="i === stepIndex ? 'step' : null"
+                            (click)="choose(i)"
+                        >
+                            <span class="flex items-center gap-3">
+                                <span
+                                    class="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold"
+                                    [ngClass]="
+                                        i === stepIndex
+                                            ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'
+                                            : 'bg-stone-100 text-stone-600 dark:bg-gray-700 dark:text-stone-200'
+                                    "
+                                >
+                                    @if (isDone?.(i) && i !== stepIndex) {
+                                        <mat-icon class="!m-0 !h-4 !w-4 !text-[16px] !leading-4 !text-current">check</mat-icon>
+                                    } @else {
+                                        {{ i + 1 }}
+                                    }
+                                </span>
+                                <span
+                                    [class.font-semibold]="i === stepIndex"
+                                    [ngClass]="
+                                        i === stepIndex || canOpen(i)
+                                            ? 'text-stone-900 dark:text-white'
+                                            : 'text-stone-400 dark:text-slate-400'
+                                    "
+                                >{{ t(step) }}</span>
                             </span>
-                            <span
-                                [class.font-semibold]="i === stepIndex"
-                                [ngClass]="
-                                    i === stepIndex || canOpen(i)
-                                        ? 'text-stone-900 dark:text-white'
-                                        : 'text-stone-400 dark:text-slate-400'
-                                "
-                            >{{ t(step) }}</span>
-                        </span>
-                    </button>
-                }
-            </mat-menu>
+                        </button>
+                    }
+                </div>
+            </ng-template>
         </ng-container>
     `,
 })
@@ -106,6 +131,13 @@ export class PhoneStepsComponent {
     /** Which steps can be opened now. */
     @Input({ required: true }) canOpen!: (step: number) => boolean;
     @Output() stepSelected = new EventEmitter<number>();
+
+    readonly listOpen = signal(false);
+
+    choose(step: number): void {
+        this.listOpen.set(false);
+        if (step !== this.stepIndex) this.stepSelected.emit(step);
+    }
 
     arrowLabel(action: string, target: number, t: (key: string) => string): string {
         const step = this.steps[target];
