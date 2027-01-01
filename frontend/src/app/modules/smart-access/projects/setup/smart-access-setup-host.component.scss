@@ -15,3 +15,8 @@
     width: 1rem !important;
     height: 1rem !important;
 }
+
+/* A sticky column is its own layer, so the full-screen preview inside it needs to rise above the menu. */
+.setup-preview:has([role='dialog']) {
+    z-index: 100000;
+}
