@@ -10695,6 +10695,8 @@
             "type_license_expired": "Driver license expired",
             "type_new_driver_fine": "New driver traffic fine",
             "type_driver_fine_amount_changed": "Driver fine balance changed",
+            "type_check_failed": "Monitoring check failed",
+            "type_custom": "Monitored value changed",
             "filterSeverity": "Severity",
             "emptyHint": "Alerts appear here automatically when Watch Rules detect expiring documents, new traffic fines, or compliance changes.",
             "emptyConfigureRules": "Configure Watch Rules",
