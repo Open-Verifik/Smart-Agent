@@ -42,11 +42,23 @@ p {
     border-top: 5cqw solid var(--deep);
     background: #fff;
 
+    /* The plate of the handle */
+    &::before {
+        content: '';
+        position: absolute;
+        top: 106cqw;
+        right: 6cqw;
+        width: 7cqw;
+        height: 22cqw;
+        border-radius: 4cqw;
+        background: #e3e6f0;
+    }
+
     &::after {
         content: '';
         position: absolute;
         right: 4cqw;
-        bottom: 9cqw;
+        bottom: 4cqw;
         left: 4cqw;
         height: 17cqw;
         border-radius: 2cqw;
@@ -252,8 +264,8 @@ p {
 
 .handle {
     position: absolute;
-    top: 110cqw;
-    right: 7cqw;
+    top: 111cqw;
+    right: 7.7cqw;
     width: 17cqw;
     height: 4.6cqw;
     border-radius: 3cqw;
@@ -502,34 +514,261 @@ li {
     width: 226px;
 }
 
-/* Computer: the door on the left, the words on the right */
-.is-wide {
-    flex-direction: row;
-    border-bottom: 34px solid var(--deep);
+/* Inside a device everything has the size it has on the hosted page, see web-sdk `door-page.component.scss`. */
+.is-framed {
+    position: relative;
+    z-index: 0;
+    min-height: 100%;
+    font-size: 16px;
 
     .stage {
-        flex: 1;
-        align-items: flex-end;
+        position: relative;
+        flex: 1000 1 0;
+        min-height: 200px;
+        margin-top: 30px;
+        padding: 0;
     }
 
     .door {
-        width: min(200px, 80%);
+        position: absolute;
+        bottom: 0;
+        width: auto;
+        height: 100%;
+        max-height: 400px;
     }
 
     .text {
-        flex: 1;
+        gap: 12px;
+        max-width: none;
+        padding-block: 24px 18px;
+    }
+
+    &:not(.is-wide) .text {
+        flex: 1 0 auto;
+        margin-top: -16px;
+        padding-inline: max(20px, 50% - 240px);
+        border-radius: 30px 30px var(--screen-radius) var(--screen-radius);
+    }
+
+    &[data-step='first'] .stage {
+        min-height: 120px;
+        max-height: 286px;
+    }
+
+    &:not(.is-wide):is([data-step='contact'], [data-step='code']) {
+        .stage {
+            flex: none;
+            height: 120px;
+            min-height: 0;
+        }
+
+        .door {
+            width: auto;
+        }
+    }
+
+    &.is-camera {
+        .stage {
+            min-height: 320px;
+        }
+
+        .door {
+            width: auto;
+            max-height: 560px;
+        }
+    }
+
+    .title {
+        font-size: 34px;
+    }
+
+    .text p:not(.title, .small, .link, .foot) {
+        font-size: 17px;
+    }
+
+    .small {
+        font-size: 14.5px;
+    }
+
+    ul {
+        gap: 10px;
+    }
+
+    li {
+        border-radius: 18px;
+
+        button {
+            gap: 16px;
+            min-height: 86px;
+            padding: 8px 16px 8px 8px;
+            border-radius: 18px;
+        }
+
+        b {
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        small {
+            font-size: 14.5px;
+        }
+    }
+
+    .art {
+        width: 78px;
+        height: 70px;
+        border-radius: 12px;
+
+        svg {
+            width: 40px;
+        }
+    }
+
+    .form {
+        gap: 12px;
+
+        label {
+            gap: 12px;
+            font-size: 16px;
+        }
+
+        input,
+        .dial {
+            height: 58px;
+            padding: 0 16px;
+            font-size: 18px;
+        }
+    }
+
+    .phone {
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .main {
+        min-height: 58px;
+        padding: 12px 22px;
+        border-radius: 14px;
+        font-size: 18px;
+    }
+
+    .link {
+        padding: 8px 6px;
+        font-size: 16px;
+    }
+
+    .code {
+        gap: 8px;
+
+        span {
+            height: 64px;
+            font-size: 28px;
+        }
+    }
+}
+
+.language {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #f4f2f0;
+    color: #0c0a08;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.foot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+
+    svg {
+        width: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+    }
+}
+
+/* Computer: the door on the left, standing on the floor, and the words on the right */
+.page.is-wide {
+    flex-direction: row;
+
+    &::before {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 88px;
+        background: var(--deep);
+        content: '';
+    }
+
+    .stage,
+    .text {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .stage {
+        display: flex;
+        align-items: flex-end;
+        max-height: none;
+        margin: 0;
+        padding-bottom: 88px;
+    }
+
+    .door {
+        position: relative;
+        height: 656px;
+        max-height: none;
+    }
+
+    .text {
+        position: static;
+        gap: 16px;
         justify-content: center;
-        padding: 24px 24px 24px 8px;
+        margin: 0;
+        padding: 96px 80px 120px 24px;
         text-align: left;
+    }
+
+    .title {
+        font-size: 51px;
+    }
+
+    .text p:not(.title, .small, .link, .foot) {
+        font-size: 20px;
+    }
+
+    .small {
+        font-size: 16px;
     }
 
     .link {
         align-self: flex-start;
-        padding-inline: 0;
     }
 
-    &.is-camera .door {
-        width: min(260px, 90%);
+    .language {
+        top: 32px;
+        right: 40px;
+    }
+
+    .foot {
+        position: absolute;
+        right: 40px;
+        bottom: 32px;
+        color: var(--on-deep);
     }
 }
 
