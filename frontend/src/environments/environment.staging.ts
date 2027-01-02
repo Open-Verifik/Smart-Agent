@@ -78,6 +78,8 @@ export const environment = {
     companyFileAvailable: true,
     /** The redesigned screens. With `false`, the previous ones come back. */
     newScreensAvailable: true,
+    /** The live tours of SmartEnroll, SmartBusiness and Smart Access. The production page can't be put in a frame. */
+    toursUrl: 'https://sandbox-access.verifik.co',
     get documentationBaseUrl(): string {
         return 'https://docs.verifik.co';
     },

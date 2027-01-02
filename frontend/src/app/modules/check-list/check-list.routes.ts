@@ -1,19 +1,12 @@
-import { Routes } from '@angular/router';
-import { CheckListCreateComponent } from './check-list-create.component';
-import { CheckListDashboardComponent } from './check-list-dashboard.component';
-import { CheckListWorkspaceComponent } from './check-list-workspace.component';
+import { inject } from '@angular/core';
+import { Router, type Routes } from '@angular/router';
+
+/** The saved lists live in Postman now. A link to one of them opens that one. */
+const toPostman = (list: string) =>
+    inject(Router).createUrlTree(['/postman'], { queryParams: { list } });
 
 export default [
-    {
-        path: '',
-        component: CheckListDashboardComponent,
-    },
-    {
-        path: 'new',
-        component: CheckListCreateComponent,
-    },
-    {
-        path: ':id',
-        component: CheckListWorkspaceComponent,
-    },
+    { path: '', pathMatch: 'full', redirectTo: () => toPostman('all') },
+    { path: 'new', redirectTo: () => toPostman('all') },
+    { path: ':id', redirectTo: ({ params }) => toPostman(params['id']) },
 ] as Routes;

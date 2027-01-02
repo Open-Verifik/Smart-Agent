@@ -14,7 +14,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -61,6 +61,8 @@ import {
 import { PostmanEndpointLabelComponent } from '../postman-endpoint-label.component';
 import { formatPostmanCategoryLabel } from '../postman-category.util';
 import { explorerSectionSortOrder } from '../postman-explorer-scope.util';
+import { StaffPermissionService } from 'app/core/permissions';
+import { SavedListsComponent } from '../../check-list/saved-lists.component';
 import { PostmanEndpointActionsComponent } from './postman-endpoint-actions.component';
 import {
     getAppFeatureCatalogCopy,
@@ -122,6 +124,7 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
         PostmanSidebarFolderComponent,
         PostmanEndpointLabelComponent,
         PostmanEndpointActionsComponent,
+        SavedListsComponent,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
@@ -424,6 +427,7 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                     <!-- Categories | My Folders Switch (authenticated workspace mode) -->
                     @if (postman.useLayoutSidebar()) {
                         <div
+                            [class.grid-cols-3]="canUseLists()"
                             class="grid grid-cols-2 rounded-md border border-slate-200 bg-slate-100/80 p-0.5 text-[11px] dark:border-slate-800 dark:bg-slate-900"
                             role="group"
                             aria-label="Sidebar browse mode"
@@ -454,6 +458,21 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                             >
                                 {{ 'postman.sidebar.tabFolders' | transloco }}
                             </button>
+                            @if (canUseLists()) {
+                                <button
+                                    type="button"
+                                    (click)="sidebarViewMode.set('lists')"
+                                    [attr.aria-pressed]="sidebarViewMode() === 'lists'"
+                                    class="rounded py-1 font-medium transition-all"
+                                    [ngClass]="
+                                        sidebarViewMode() === 'lists'
+                                            ? 'bg-white font-semibold text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                                    "
+                                >
+                                    {{ 'postman.lists.tab' | transloco }}
+                                </button>
+                            }
                         </div>
                     }
 
@@ -561,6 +580,8 @@ function pruneFolderTree(nodes: SidebarFolderNode[]): SidebarFolderNode[] {
                             </span>
                         </a>
                     }
+                } @else if (showLists()) {
+                    <saved-lists [wanted]="wantedList()" [search]="searchQuery()" />
                 } @else if (postman.useLayoutSidebar() && sidebarViewMode() === 'folders') {
                     <!-- WORKSPACE FOLDERS MODE -->
                     @if (pinnedEndpoints().length) {
@@ -1111,7 +1132,7 @@ export class SidebarComponent {
 
     searchQuery = signal('');
     selectedCategoryFilter = signal<string | null>(null);
-    sidebarViewMode = signal<'categories' | 'folders'>('categories');
+    sidebarViewMode = signal<'categories' | 'folders' | 'lists'>('categories');
 
     selectedEndpoint = this.postman.selectedEndpoint;
     collapsedCategories = signal<Set<string>>(new Set());
@@ -1166,7 +1187,18 @@ export class SidebarComponent {
         return defaults.length ? defaults : catalog.slice(0, 5);
     });
 
+    private _permissions = inject(StaffPermissionService);
+    readonly canUseLists = computed(() => this._permissions.canAccessResource('smartCheckLists'));
+    readonly showLists = computed(
+        () => this.postman.useLayoutSidebar() && this.canUseLists() && this.sidebarViewMode() === 'lists'
+    );
+    /** `?list=` opens the saved lists: the ones of the Check List page come here with it. */
+    private _listParam = inject(ActivatedRoute).snapshot.queryParamMap.get('list');
+    readonly wantedList = signal(this._listParam && this._listParam !== 'all' ? this._listParam : null);
+
     constructor() {
+        if (this._listParam) this.sidebarViewMode.set('lists');
+
         this._transloco.events$
             .pipe(
                 filter((event) => event.type === 'translationLoadSuccess' || event.type === 'langChanged'),
@@ -1286,7 +1318,7 @@ export class SidebarComponent {
     });
 
     showCategoryPills = computed(() => {
-        if (this.postman.useLayoutSidebar() && this.sidebarViewMode() === 'folders') {
+        if (this.postman.useLayoutSidebar() && this.sidebarViewMode() !== 'categories') {
             return false;
         }
         return this.allAvailableCategories().length > 1;

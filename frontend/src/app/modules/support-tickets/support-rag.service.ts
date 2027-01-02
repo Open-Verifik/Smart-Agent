@@ -153,7 +153,7 @@ export function parseSmartAgentRouteContext(rawUrl: string): SmartAgentRouteCont
         };
     }
 
-    if (/^\/(postman|chat|check-list|history)/.test(path)) {
+    if (/^\/(postman|chat|check-list|history|smart-check)/.test(path)) {
         return {
             contextKey: 'smart_check',
             ticketCategory: 'smartCheck',
@@ -171,7 +171,7 @@ export function parseSmartAgentRouteContext(rawUrl: string): SmartAgentRouteCont
     }
 
     if (
-        /^\/(add-credits|subscription-plans|billing|settings\/(billing_details|payment_history|usage_history|usage_report|cost_centers))/.test(
+        /^\/(add-credits|subscription-plans|billing|settings\/(billing_details|payment_history|usage|usage_history|usage_report|cost_centers))/.test(
             path
         )
     ) {

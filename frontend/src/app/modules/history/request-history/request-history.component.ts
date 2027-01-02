@@ -31,12 +31,6 @@ import {
     switchMap,
 } from 'rxjs';
 import { getHistoryBillingTooltipParams } from '../../postman/postman-billing.util';
-import { getAppFeatureCatalogCopy } from '../../postman/postman-endpoint-copy.util';
-import {
-    countryNameToIso,
-    inferPostmanCountryFromCodeAndUrl,
-    stripCountryPrefixFromTitle,
-} from '../../postman/postman-country.util';
 import { createdAtRangeParams } from '../../settings/usage-history/usage-history-date-params.util';
 import { writeHistoryExport, type HistoryExportFormat } from '../history-export.util';
 import { rememberHistoryRequest } from '../history-repeat.util';
@@ -48,6 +42,7 @@ import {
     type HistoryListParams,
     type HistoryTopSalesResult,
 } from '../history.service';
+import { ServiceNames } from '../service-names.service';
 import {
     answerFacts,
     askedFacts,
@@ -80,7 +75,6 @@ const PAGE = 20;
 const FAILED_PAGE = 60;
 const EXPORT_PAGE = 200;
 const EXPORT_MAX = 10000;
-const MOST_USED = 5;
 const FACTS = 6;
 const COPIED_MS = 1500;
 const MORE_COLUMNS = 'duration country isSandbox exception.code exception.message';
@@ -120,6 +114,7 @@ export class RequestHistoryComponent {
     private readonly _place = inject(InPlaceService);
     private readonly _snack = inject(MatSnackBar);
     private readonly _transloco = inject(TranslocoService);
+    private readonly _serviceNames = inject(ServiceNames);
 
     private readonly _head = viewChild(PageHeadComponent);
     private readonly _back = viewChild<ElementRef<HTMLElement>>('back');
@@ -146,7 +141,8 @@ export class RequestHistoryComponent {
     readonly bucket = signal<Bucket>('all');
     readonly period = signal<Period>('last_30');
     readonly custom = signal({ from: '', to: '' });
-    readonly service = signal('');
+    /** Analytics opens the history of one service. */
+    readonly service = signal(this._route.snapshot.queryParamMap.get('service') ?? '');
     readonly costCenter = signal('');
     readonly team = signal('');
     /** In the link, because the globe on Home opens the history of one country. */
@@ -205,17 +201,6 @@ export class RequestHistoryComponent {
 
     readonly days = computed(() => groupByDay(this.list().rows));
     readonly hasMore = computed(() => this.list().rows.length < this.list().total);
-    readonly services = computed(() =>
-        (this.figures()?.rows.slice(0, MOST_USED) ?? []).map((row) => {
-            const country = this._serviceCountry(row._id);
-            return {
-                ...row,
-                name: this._withoutCountry(this.serviceName(row._id, row.feature), country),
-                country: country && countryName(country, this.lang()),
-            };
-        })
-    );
-    readonly mostRequests = computed(() => Math.max(1, ...this.services().map((row) => row.total)));
     readonly totals = computed(() => {
         const totals = this.figures()?.totals;
         return totals
@@ -377,11 +362,8 @@ export class RequestHistoryComponent {
 
     serviceName(code: string | undefined, feature?: HistoryFeatureMeta | null): string {
         if (!code) return this.say('filter.service');
-        const translated = getAppFeatureCatalogCopy(this._transloco, code).title;
-        if (translated) return this._capital(translated);
         const meta = feature ?? this._catalog().find((item) => item.code === code);
-        const name = this.lang() === 'es' ? meta?.nameES || meta?.name : meta?.name;
-        return this._capital(name && name !== code ? name : readableKey(code.replace(/-/g, '_')));
+        return this._serviceNames.full(code, this.lang(), meta);
     }
 
     private _capital(text: string): string {
@@ -390,22 +372,11 @@ export class RequestHistoryComponent {
 
     /** Without "Colombia - " in front, because the country is on the line below. */
     shortName(row: ApiRequest): string {
-        return this._withoutCountry(this.serviceName(row.code), countryOf(row));
-    }
-
-    private _withoutCountry(name: string, country: string): string {
-        if (!country) return name;
-        // Translated names have the country in the same language: "コロンビア - ".
-        const local = countryName(country, this.lang());
-        const rest = name.startsWith(local) ? name.slice(local.length) : '';
-        const short = /^\s*[-–—]\s/.test(rest) ? rest.replace(/^\s*[-–—]\s+/, '') : name;
-        return this._capital(stripCountryPrefixFromTitle(short, country));
-    }
-
-    /** The figures per service come without a country, but the code begins with it. */
-    private _serviceCountry(code: string): string {
-        const iso = countryNameToIso(inferPostmanCountryFromCodeAndUrl(code, ''));
-        return iso?.length === 2 ? iso.toUpperCase() : '';
+        return this._serviceNames.short(
+            this.serviceName(row.code),
+            countryOf(row),
+            this.lang()
+        );
     }
 
     countryText(row: ApiRequest): string {
@@ -560,10 +531,6 @@ export class RequestHistoryComponent {
         return this.say(`records.${size}`, { count: this.number(fact.records) });
     }
 
-    failedIn(row: { failed: number; history?: HistoryFigures }): number {
-        return row.history?.failed ?? row.failed;
-    }
-
     // What the person does
 
     clearSearch(): void {
@@ -582,11 +549,6 @@ export class RequestHistoryComponent {
 
     chooseCountry(code: string): void {
         this._go({ country: code || null });
-    }
-
-    chooseService(code: string): void {
-        this.service.set(code);
-        this._toList();
     }
 
     onlyFailed(row: ApiRequest): void {

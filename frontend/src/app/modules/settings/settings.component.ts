@@ -37,8 +37,7 @@ import { NotificationSettingsComponent } from './notification-settings/notificat
 import { PaymentHistoryComponent } from './payment-history/payment-history.component';
 import { ProfileSettingsComponent } from './profile-settings/profile-settings.component';
 import { TeamHubComponent } from './team/team-hub.component';
-import { UsageHistoryComponent } from './usage-history/usage-history.component';
-import { UsageReportComponent } from './usage-report/usage-report.component';
+import { UsageComponent } from './usage/usage.component';
 import { getSettingsUser } from './utils/settings-business-user.util';
 import { WorkspaceSettingsComponent } from './workspace-settings/workspace-settings.component';
 
@@ -83,8 +82,7 @@ interface SettingsSection {
         ProfileSettingsComponent,
         WorkspaceSettingsComponent,
         NotificationSettingsComponent,
-        UsageHistoryComponent,
-        UsageReportComponent,
+        UsageComponent,
         CostCentersComponent,
         DataRetentionSettingsComponent,
     ],
@@ -209,17 +207,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
                     permission: { resource: 'billingCredits', action: 'read' },
                 },
                 {
-                    id: 'usage_history',
+                    id: 'usage',
                     icon: 'heroicons_outline:chart-bar',
-                    title: 'settings.panels.usage_history',
-                    description: 'settings.panels.usage_history_desc',
-                    permission: { resource: 'billingUsage', action: 'read' },
-                },
-                {
-                    id: 'usage_report',
-                    icon: 'heroicons_outline:globe-americas',
-                    title: 'settings.panels.usage_report',
-                    description: 'settings.panels.usage_report_desc',
+                    title: 'settings.panels.usage',
+                    description: 'settings.panels.usage_desc',
                     permission: { resource: 'billingUsage', action: 'read' },
                 },
             ],
@@ -258,8 +249,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         data_retention: 'data-retention',
         billing_details: 'billing-details',
         payment_history: 'payment-history',
-        usage_history: 'usage-history',
-        usage_report: 'usage-report',
+        usage: 'usage',
         api_key: 'api-key',
         cost_centers: 'cost-centers',
     };
@@ -276,8 +266,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         'data-retention': 'data_retention',
         'billing-details': 'billing_details',
         'payment-history': 'payment_history',
-        'usage-history': 'usage_history',
-        'usage-report': 'usage_report',
+        usage: 'usage',
         'api-key': 'api_key',
         'cost-centers': 'cost_centers',
     };

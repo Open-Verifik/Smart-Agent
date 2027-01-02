@@ -1,0 +1,30 @@
+<header>
+    <h1>{{ 'settings.panels.usage' | transloco }}</h1>
+    <p>
+        {{ 'settings.usage.about' | transloco }}
+        <a class="link" routerLink="/history">{{ 'settings.usage.history' | transloco }}</a>
+    </p>
+</header>
+
+<div class="tabs" role="group" [attr.aria-label]="'settings.panels.usage' | transloco">
+    @for (item of tabs(); track item) {
+        <button type="button" [attr.aria-pressed]="item === tab()" (click)="pick(item)">
+            {{ 'settings.usage.tabs.' + item | transloco }}
+        </button>
+    }
+</div>
+
+@switch (tab()) {
+    @case ('period') {
+        <app-usage-report part="report" [user]="user()" />
+    }
+    @case ('centers') {
+        <app-usage-report part="centers" [user]="user()" />
+    }
+    @default {
+        <app-usage-history
+            [only]="tab() === 'charges' ? 'detailed' : 'simplified'"
+            [user]="user()"
+        />
+    }
+}

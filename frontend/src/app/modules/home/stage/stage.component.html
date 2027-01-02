@@ -1,0 +1,184 @@
+@if (app(); as current) {
+    <section class="card stage" [attr.aria-label]="'home.stage.label' | transloco">
+        <div #list class="apps">
+            @for (item of apps(); track item.id) {
+                <button
+                    type="button"
+                    class="app"
+                    [class.is-on]="item.id === current.id"
+                    [attr.aria-pressed]="item.id === current.id"
+                    (click)="pick(item.id)"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path [attr.d]="icons[item.icon]" />
+                    </svg>
+                    <span>
+                        <b>{{ item.name }}</b>
+                        <span class="app__line">{{
+                            'home.stage.apps.' + item.id + '.line' | transloco
+                        }}</span>
+                    </span>
+                </button>
+            }
+        </div>
+
+        <div class="show">
+            <div class="show__head">
+                <div class="show__about">
+                    <h2>{{ current.name }}</h2>
+                    <p>{{ 'home.stage.apps.' + current.id + '.about' | transloco }}</p>
+                </div>
+                <div class="show__acts">
+                    @if (earns(current)) {
+                        <span class="pill pill--success">{{
+                            'home.onboarding.taskReward' | transloco
+                        }}</span>
+                    }
+                    @if (liveUrl(); as url) {
+                        <a class="link" [href]="url" target="_blank" rel="noopener noreferrer">{{
+                            'home.stage.fullTour' | transloco
+                        }}</a>
+                    } @else if (current.tour.kind === 'demo') {
+                        <a class="link" routerLink="/smart-fleet/live-demo">{{
+                            'home.stage.fullTour' | transloco
+                        }}</a>
+                    }
+                    <a class="button button--main" [routerLink]="current.link">{{
+                        'home.stage.open' | transloco: { app: current.name }
+                    }}</a>
+                </div>
+            </div>
+
+            <div #scene class="scene" [style.height.px]="sceneHeight()">
+                @switch (current.tour.kind) {
+                    @case ('drawn') {
+                        @let tour = $any(current.tour);
+                        <div class="device" [class.is-framed]="phone() && !narrow()" [style.zoom]="scale()">
+                            <drawn-tour
+                                [tour]="tour.id"
+                                [step]="step()"
+                                [lang]="lang()"
+                                [color]="color()"
+                                [phone]="phone()"
+                                (next)="move(1)"
+                                (touched)="playing.set(false)"
+                            />
+                        </div>
+                    }
+                    @case ('live') {
+                        @if (loaded() !== current.id) {
+                            <p class="scene__wait" role="status">
+                                {{ 'home.stage.loading' | transloco }}
+                            </p>
+                        }
+                        <iframe
+                            class="live"
+                            [class.is-ready]="loaded() === current.id"
+                            [src]="frameUrl()"
+                            [title]="'home.stage.tourOf' | transloco: { app: current.name }"
+                            [style.width.px]="frame().width"
+                            [style.height.px]="liveHeight"
+                            [style.transform]="'scale(' + frame().scale + ')'"
+                            referrerpolicy="strict-origin"
+                            (load)="loaded.set(current.id)"
+                        ></iframe>
+                    }
+                    @case ('demo') {
+                        @defer (on immediate) {
+                            <div class="demo"><fleet-live-demo [embedded]="true" /></div>
+                        } @placeholder {
+                            <p class="scene__wait" role="status">
+                                {{ 'home.stage.loading' | transloco }}
+                            </p>
+                        }
+                    }
+                }
+            </div>
+
+            @if (steps().length) {
+                <div class="controls">
+                    <button type="button" class="button" (click)="move(-1)">
+                        {{ 'home.stage.back' | transloco }}
+                    </button>
+                    <div class="progress">
+                        <p>
+                            <b>{{ steps()[step()].name }}</b>
+                            <span>{{
+                                'home.stage.stepOf'
+                                    | transloco: { step: step() + 1, total: steps().length }
+                            }}</span>
+                        </p>
+                        <div class="marks">
+                            @for (item of steps(); track item.name; let index = $index) {
+                                <button
+                                    type="button"
+                                    [class.is-on]="index === step()"
+                                    [class.is-done]="index < step()"
+                                    [attr.aria-label]="index + 1 + '. ' + item.name"
+                                    [attr.aria-current]="index === step() ? 'step' : null"
+                                    (click)="goTo(index)"
+                                >
+                                    <i></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    <button type="button" class="button" (click)="move(1)">
+                        {{ 'home.stage.next' | transloco }}
+                    </button>
+                    <button
+                        type="button"
+                        class="round"
+                        [attr.aria-label]="
+                            (playing() ? 'home.stage.pause' : 'home.stage.play') | transloco
+                        "
+                        (click)="playing.set(!playing())"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path [attr.d]="playing() ? icons.pause : icons.play" />
+                        </svg>
+                    </button>
+                    <div
+                        class="colors"
+                        role="group"
+                        [attr.aria-label]="'home.stage.color' | transloco"
+                    >
+                        @for (item of colors; track item.id) {
+                            <button
+                                type="button"
+                                [class.is-on]="item.id === color()"
+                                [attr.aria-pressed]="item.id === color()"
+                                [attr.aria-label]="'home.stage.colors.' + item.id | transloco"
+                                (click)="color.set(item.id)"
+                            >
+                                <i [style.background]="item.value"></i>
+                            </button>
+                        }
+                    </div>
+                    @if (!narrow()) {
+                        <div
+                            class="devices"
+                            role="group"
+                            [attr.aria-label]="'home.stage.screen' | transloco"
+                        >
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="phone()"
+                                (click)="setPhone(true)"
+                            >
+                                {{ 'home.stage.phone' | transloco }}
+                            </button>
+                            <button
+                                type="button"
+                                [attr.aria-pressed]="!phone()"
+                                (click)="setPhone(false)"
+                            >
+                                {{ 'home.stage.computer' | transloco }}
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}

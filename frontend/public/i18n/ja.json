@@ -220,7 +220,9 @@
         "smart_enroll_section_documents": "書類・OCR",
         "smart_enroll_section_developers": "デモ・開発者",
         "smart_enroll_section_biometrics": "生体ディレクトリ",
-        "pricing": "料金・プラン比較"
+        "pricing": "料金・プラン比較",
+        "smart_check_analytics": "分析",
+        "smart_check_analytics_subtitle": "利用状況、サービスの状態、アラート"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "サインインが必要です",
@@ -2288,7 +2290,7 @@
             "emptyCta": "API を試す",
             "sourceCredits": "請求データ",
             "sourceCreditsHint": "この期間のリクエストログがないため、合計は請求済みクレジットから算出しています。",
-            "openReport": "利用レポートを開く",
+            "openReport": "利用状況と費用",
             "globeLabel": "国別のリクエスト量を示す地球",
             "countries": "上位の国",
             "topServices": "上位のサービス",
@@ -2681,7 +2683,75 @@
                 "more": "詳しく見る"
             },
             "open": "開く",
-            "hide": "隠す"
+            "hide": "隠す",
+            "account": {
+                "title": "アカウント",
+                "analytics": "SmartCheckの分析"
+            }
+        },
+        "stage": {
+            "label": "アプリを試す",
+            "open": "{{app}}を開く",
+            "fullTour": "ツアー全体を開く",
+            "tourOf": "{{app}}のツアー",
+            "loading": "ツアーを開いています…",
+            "back": "戻る",
+            "next": "次へ",
+            "play": "ツアーを再生",
+            "pause": "ツアーを一時停止",
+            "stepOf": "{{step}} / {{total}}",
+            "color": "色",
+            "screen": "画面",
+            "phone": "スマートフォン",
+            "computer": "パソコン",
+            "colors": {
+                "blue": "青",
+                "green": "緑",
+                "amber": "琥珀色",
+                "black": "黒"
+            },
+            "apps": {
+                "check": {
+                    "line": "公的な情報源",
+                    "about": "人物、車両、企業について公的な情報源に照会します。"
+                },
+                "reports": {
+                    "line": "1つのPDFにまとめる",
+                    "about": "多くの情報源を、読みやすい1つのPDFにします。"
+                },
+                "fleet": {
+                    "line": "ドライバーと車両",
+                    "about": "今日出発できるドライバーと車両がわかります。"
+                },
+                "enroll": {
+                    "line": "人を登録する",
+                    "about": "身分証と顔で人を登録します。"
+                },
+                "scan": {
+                    "line": "写真からデータへ",
+                    "about": "写真から書類のデータを読み取ります。"
+                },
+                "business": {
+                    "line": "企業と所有者",
+                    "about": "企業と、その背後にいる人を確認します。"
+                },
+                "access": {
+                    "line": "パスワードなしでサインイン",
+                    "about": "パスワードなしでサインインできるようにします。"
+                },
+                "link": {
+                    "line": "リンク1つで確認",
+                    "about": "リンク1つで誰にでも確認を依頼できます。"
+                },
+                "monitor": {
+                    "line": "稼働状況",
+                    "about": "稼働状況を見て、いち早く知らせを受け取れます。"
+                },
+                "tools": {
+                    "line": "便利な小さなツール",
+                    "about": "写真を軽くするなどの小さなツールです。"
+                }
+            }
         }
     },
     "humanAuthnProjects": {
@@ -7503,7 +7573,7 @@
             "timedOut": "タイムアウト",
             "cost": "費用（USD）",
             "empty": "この期間にリクエストはありません。",
-            "footnote": "費用は成功したリクエストだけを数えます。日付は UTC です。",
+            "footnote": "費用はクレジットから差し引かれた額です。日付はUTCです。",
             "docs": "利用 API ドキュメント",
             "signInHint": "メールまたは電話でサインインして利用レポートを見ます。"
         },
@@ -7544,7 +7614,9 @@
             "cost_centers": "コストセンター",
             "cost_centers_desc": "チームまたは国でリクエストをタグ付けし、利用と請求を分ける",
             "data_retention": "プライバシーとデータ保持",
-            "data_retention_desc": "データのライフサイクル、エフェメラルストレージ、ゼロ保持ポリシーを設定します"
+            "data_retention_desc": "データのライフサイクル、エフェメラルストレージ、ゼロ保持ポリシーを設定します",
+            "usage": "利用状況と費用",
+            "usage_desc": "利用内容と費用（期間別、製品別、課金別）"
         },
         "profile": {
             "title": "プロフィール設定",
@@ -8206,6 +8278,16 @@
             "granularCustomized": "Custom overrides active",
             "granularSynced": "All data types synced",
             "ocrExtractionNoneNote": "Extracted document fields set to None mask document numbers immediately upon capture (e.g. ****5413), and raw OCR text is never retained in database records."
+        },
+        "usage": {
+            "about": "利用内容と、クレジットから差し引かれた額。",
+            "history": "履歴で各リクエストを見る",
+            "tabs": {
+                "period": "期間別",
+                "product": "製品別",
+                "charges": "すべての課金",
+                "centers": "コストセンター別"
+            }
         }
     },
     "userMenu": {
@@ -8631,6 +8713,21 @@
             "step3Title": "閲覧・PDF出力",
             "step3Body": "Tableで閲覧、PDF印刷、開発者へ共有できます。",
             "popularInCountry": "{{country}}のよく使われる検証"
+        },
+        "lists": {
+            "tab": "マイリスト",
+            "all": "すべてのリスト",
+            "new": "新しいリスト",
+            "rename": "リスト名を変更",
+            "delete": "リストを削除",
+            "deleteTitle": "このリストを削除しますか？",
+            "sendBatch": "バッチを送信",
+            "add": "{{name}}を追加",
+            "remove": "{{name}}をリストから外す",
+            "noServices": "まだ何もありません。サービスを開いて追加してください。",
+            "noMatch": "その名前のリストはありません。",
+            "emptyTitle": "リストはまだありません",
+            "emptyBody": "一緒に使うサービスを保存し、ここから試すか、まとめてバッチで送信できます。"
         }
     },
     "proofCard": {
@@ -17480,5 +17577,120 @@
         "range": "{{total}}件中{{shown}}件",
         "serviceFails": "このサービスはこの期間に{{requests}}回中{{failed}}回失敗しました。",
         "fullAsked": "リクエスト全体"
+    },
+    "smartCheckAnalytics": {
+        "title": "分析",
+        "about": "何を照会し、どのサービスが応答し、いくらかかったか。",
+        "period": "期間",
+        "days": "{{days}}日",
+        "failed": "読み込めませんでした",
+        "retry": "もう一度試す",
+        "loading": "読み込み中…",
+        "notSaved": "保存できませんでした。もう一度お試しください。",
+        "only": "表示中:",
+        "showAll": "すべてのサービスを表示",
+        "figures": {
+            "requests": "リクエスト",
+            "answered": "応答あり",
+            "failed": "失敗",
+            "cost": "費用",
+            "ofAll": "リクエストの{{percent}}",
+            "free": "ほとんどの失敗は課金されません"
+        },
+        "change": {
+            "more": "前の{{days}}日間より{{percent}}%多い",
+            "less": "前の{{days}}日間より{{percent}}%少ない",
+            "same": "前の{{days}}日間と同じ",
+            "new": "前の{{days}}日間はなし"
+        },
+        "chart": {
+            "title": "日ごと",
+            "what": "グラフの内容",
+            "keys": "日ごとのリクエスト。左右の矢印キーで1日ずつ読み上げます。",
+            "hint": "棒にカーソルを合わせるかタップすると数値が表示されます",
+            "day": "{{day}}: 応答{{answered}}件、失敗{{failed}}件、{{cost}}"
+        },
+        "needs": {
+            "title": "対応が必要なこと",
+            "down": "{{name}}が応答していません",
+            "downText": "この期間のリクエスト{{requests}}件のうち{{failed}}件が失敗しました。",
+            "tellMe": "メールで知らせる",
+            "credits": "クレジットは約{{days}}日分です",
+            "creditsDay": "クレジットは約1日分です",
+            "noCredits": "クレジットは今日なくなります",
+            "fewCredits": "クレジットが残りわずかです",
+            "left": "残り{{credits}}。",
+            "leftADay": "残り{{credits}}。1日に約{{aDay}}使っています。",
+            "add": "クレジットを追加",
+            "alone": "自動チャージ",
+            "calm": "今は対応が必要なことはありません",
+            "calmText": "サービス、クレジット、プランに問題は見つかりませんでした。",
+            "failing": "{{name}}へのリクエストの多くが失敗しています",
+            "failingText": "この期間の{{requests}}件のうち{{failed}}件が失敗しました。",
+            "why": "履歴で理由を見る"
+        },
+        "plans": {
+            "title": "別のプランのほうが安くなります",
+            "text": "直近30日を各プランの料金で計算:",
+            "none": "プランなし",
+            "yours": "現在のプラン",
+            "see": "プランを見る（月{{saving}}の節約）"
+        },
+        "services": {
+            "title": "利用中のサービス",
+            "text": "押すと、このページがそのサービスの数値だけになります",
+            "service": "サービス",
+            "now": "現在",
+            "takes": "所要時間",
+            "alert": "アラート",
+            "answered": "応答",
+            "all": "{{count}}件のサービスをすべて表示",
+            "fewer": "表示を減らす"
+        },
+        "lane": {
+            "up": "稼働中",
+            "degraded": "通常より遅い",
+            "down": "応答なし",
+            "unmeasured": "未計測"
+        },
+        "alert": {
+            "all": "この{{count}}件を通知する",
+            "one": "これを通知する",
+            "allOn": "すべて通知オン",
+            "for": "{{name}}が応答しなくなったらメールで知らせる",
+            "goTo": "送信先: {{emails}}",
+            "who": "アラートの受信者",
+            "set": "12時間以上続いたとき、そして復旧したときにメールします。",
+            "full": "すでに5人がこのアラートを受け取っています。追加するには1人外してください。"
+        },
+        "latest": {
+            "title": "最新のリクエスト",
+            "all": "履歴ですべて見る",
+            "none": "まだリクエストはありません"
+        },
+        "mail": {
+            "title": "メールで知らせる条件",
+            "more": "すべてのメール",
+            "down": "サービスが応答しなくなったとき",
+            "downText": "「利用中のサービス」のスイッチで選びます。12時間後と復旧時にメールします。",
+            "lowBalance": "クレジットが少なくなったとき",
+            "lowBalanceText": "途中で止まらないように",
+            "creditsExpiring": "クレジットの期限が近いとき",
+            "creditsExpiringText": "使い切る時間があるうちに",
+            "webhookErrors": "Webhookが失敗したとき",
+            "webhookErrorsText": "サーバーがメッセージを受け取らないとき",
+            "paused": "すべてのメールが停止中です。「すべてのメール」でオンにできます。"
+        },
+        "more": {
+            "show": "グラフをもっと見る",
+            "hide": "グラフを隠す",
+            "costs": "月別、コストセンター別、ダウンロード用ファイル:"
+        },
+        "empty": {
+            "title": "最初のリクエストから数値が表示されます",
+            "text": "人物、車両、企業を照会して、結果を見に戻ってきてください。",
+            "postman": "Postmanでサービスを試す",
+            "chat": "チャットで聞く"
+        }
     }
 }

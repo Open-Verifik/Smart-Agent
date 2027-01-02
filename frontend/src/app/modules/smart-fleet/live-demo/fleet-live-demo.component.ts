@@ -7,6 +7,7 @@ import {
     DestroyRef,
     ElementRef,
     inject,
+    input,
     OnInit,
     signal,
     ViewChild,
@@ -98,6 +99,9 @@ export class FleetLiveDemoComponent implements OnInit {
     private readonly _destroyRef = inject(DestroyRef);
     private readonly _doc = inject(DOCUMENT);
     private readonly _cdr = inject(ChangeDetectorRef);
+
+    /** Inside another page, without SmartFleet's own menu on top. */
+    readonly embedded = input(false);
 
     @ViewChild('stageHeading') stageHeadingRef?: ElementRef<HTMLHeadingElement>;
 

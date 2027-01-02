@@ -7,6 +7,8 @@ const localDefaults = {
     baseUrl: 'http://localhost:3006',
     smartAgentUrl: 'http://localhost:3060',
     apiUrl: 'http://localhost:3001',
+    /** The live tours of SmartEnroll, SmartBusiness and Smart Access. The production page can't be put in a frame. */
+    toursUrl: 'https://sandbox-access.verifik.co',
     documentationBaseUrl: 'https://docs.verifik.co',
     appUrl: 'https://verifik.app',
     projectId: '6266193db77ccc8111730c90',

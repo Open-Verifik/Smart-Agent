@@ -12,7 +12,12 @@ export interface UsageCounters {
     ok: number;
     failed: number;
     timedOut: number;
+    /** Credits that were really taken, since 2027-01-02. Before, the price of every answer. */
     costUSD: number;
+    /** Milliseconds of an answer, or `null`. Missing on servers before 2027-01-02, like `history`. */
+    avgDuration?: number | null;
+    /** Counted like the history list. */
+    history?: { success: number; failed: number; pending: number; costUSD: number };
 }
 
 export interface UsageGroup extends UsageCounters {
@@ -40,6 +45,10 @@ export interface UsageQuery {
     groupBy: UsageGroupBy;
     costCenter?: string;
     team?: string;
+    /** One service. */
+    code?: string;
+    /** Where the days and months are cut, like `America/Bogota`. UTC without it. */
+    timezone?: string;
     page?: number;
     limit?: number;
 }

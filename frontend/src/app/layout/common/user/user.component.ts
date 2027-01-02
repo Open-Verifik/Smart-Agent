@@ -150,8 +150,8 @@ export class UserComponent implements OnInit, OnDestroy {
         {
             id: 'usage-history',
             icon: 'heroicons_outline:chart-bar',
-            labelKey: 'userMenu.shortcuts.usageHistory',
-            link: '/settings/usage-history',
+            labelKey: 'settings.panels.usage',
+            link: '/settings/usage',
             permission: { resource: 'billingUsage', action: 'read' },
         },
         {

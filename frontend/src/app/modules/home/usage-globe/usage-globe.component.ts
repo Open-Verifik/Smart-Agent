@@ -4,11 +4,14 @@ import {
     Component,
     DestroyRef,
     ElementRef,
+    Injector,
     afterNextRender,
     computed,
+    effect,
     inject,
     input,
     signal,
+    untracked,
     viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -88,12 +91,17 @@ const _rangeWindow = (range: GlobeRange): { startDate: string; endDate: string }
 })
 export class UsageGlobeComponent {
     readonly services = input<UsageGlobeService[]>([]);
+    /** The period of the page around it. Without one the globe has its own. */
+    readonly window = input<{ startDate: string; endDate: string } | null>(null);
+    /** Only one service. */
+    readonly code = input('');
 
     private readonly _usageApi = inject(UsageApiService);
     private readonly _transloco = inject(TranslocoService);
     private readonly _router = inject(Router);
     private readonly _document = inject(DOCUMENT);
     private readonly _destroyRef = inject(DestroyRef);
+    private readonly _injector = inject(Injector);
     private readonly _canvas = viewChild<ElementRef<HTMLCanvasElement>>('globeCanvas');
 
     readonly ranges: GlobeRange[] = ['today', 'week', 'month', 'previousMonth', 'year'];
@@ -143,7 +151,16 @@ export class UsageGlobeComponent {
     private _visible = true;
 
     constructor() {
-        afterNextRender(() => this._load());
+        afterNextRender(() => {
+            effect(
+                () => {
+                    this.window();
+                    this.code();
+                    untracked(() => this._load());
+                },
+                { injector: this._injector }
+            );
+        });
         this._destroyRef.onDestroy(() => this._teardown());
     }
 
@@ -161,9 +178,9 @@ export class UsageGlobeComponent {
             return;
         }
 
-        const window = _rangeWindow(this.range());
+        const window = this.window() ?? _rangeWindow(this.range());
 
-        this._router.navigate(['/settings/usage-report'], {
+        this._router.navigate(['/settings/usage'], {
             queryParams: { groupBy: 'endpoint', startDate: window.startDate, endDate: window.endDate },
         });
     }
@@ -205,12 +222,12 @@ export class UsageGlobeComponent {
     }
 
     private _load(): void {
-        const window = _rangeWindow(this.range());
+        const window = this.window() ?? _rangeWindow(this.range());
 
         this.loading.set(true);
         this.failed.set(false);
         this._usageSub?.unsubscribe();
-        this._usageSub = this._usageApi.getUsage({ groupBy: 'country', ...window, limit: 100 }).subscribe({
+        this._usageSub = this._usageApi.getUsage({ groupBy: 'country', ...window, code: this.code() || undefined, limit: 100 }).subscribe({
             next: (report) => {
                 this.source.set(report.source);
                 this.totalRequests.set(report.totals.totalRequests);

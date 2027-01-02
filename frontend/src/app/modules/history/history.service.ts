@@ -87,6 +87,8 @@ export interface HistoryTopSalesRow {
     failed: number;
     costUSD?: number;
     credits?: number;
+    /** Milliseconds of an answer. Missing on servers before 2027-01-02. */
+    avgDuration?: number | null;
     feature?: HistoryFeatureMeta;
 }
 

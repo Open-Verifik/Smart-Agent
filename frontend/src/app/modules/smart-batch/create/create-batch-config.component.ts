@@ -251,7 +251,7 @@ export class CreateBatchConfigComponent {
                         country: this._checkListPrefill.country,
                         name: this._checkListPrefill.name || this.step1Form.value.name,
                         description: this._checkListPrefill.name
-                            ? `Created from Check List: ${this._checkListPrefill.name}`
+                            ? `Created from the list ${this._checkListPrefill.name}`
                             : this.step1Form.value.description,
                     },
                     { emitEvent: false }

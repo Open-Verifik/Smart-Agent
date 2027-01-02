@@ -220,7 +220,9 @@
         "smart_enroll_section_documents": "Documents et OCR",
         "smart_enroll_section_developers": "Démos et développeurs",
         "smart_enroll_section_biometrics": "Annuaire biométrique",
-        "pricing": "Tarifs et comparaison"
+        "pricing": "Tarifs et comparaison",
+        "smart_check_analytics": "Analytique",
+        "smart_check_analytics_subtitle": "Votre usage, état des services et alertes"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "Connexion requise",
@@ -2584,7 +2586,7 @@
             "emptyCta": "Try an API",
             "sourceCredits": "From billing",
             "sourceCreditsHint": "Request logs aren't available for this period, so totals come from your billed credits.",
-            "openReport": "Open usage report",
+            "openReport": "Usage et coûts",
             "globeLabel": "Globe showing request volume by country",
             "countries": "Top countries",
             "topServices": "Top services",
@@ -2681,7 +2683,75 @@
                 "more": "En savoir plus"
             },
             "open": "Ouvrir",
-            "hide": "Masquer"
+            "hide": "Masquer",
+            "account": {
+                "title": "Votre compte",
+                "analytics": "Analytique SmartCheck"
+            }
+        },
+        "stage": {
+            "label": "Essayez vos applications",
+            "open": "Ouvrir {{app}}",
+            "fullTour": "Ouvrir la visite complète",
+            "tourOf": "Visite de {{app}}",
+            "loading": "Ouverture de la visite…",
+            "back": "Retour",
+            "next": "Suivant",
+            "play": "Lancer la visite",
+            "pause": "Mettre la visite en pause",
+            "stepOf": "{{step}} sur {{total}}",
+            "color": "Couleur",
+            "screen": "Écran",
+            "phone": "Téléphone",
+            "computer": "Ordinateur",
+            "colors": {
+                "blue": "Bleu",
+                "green": "Vert",
+                "amber": "Ambre",
+                "black": "Noir"
+            },
+            "apps": {
+                "check": {
+                    "line": "Sources officielles",
+                    "about": "Interrogez une source officielle sur une personne, un véhicule ou une entreprise."
+                },
+                "reports": {
+                    "line": "Tout dans un PDF",
+                    "about": "Transformez plusieurs sources en un PDF facile à lire."
+                },
+                "fleet": {
+                    "line": "Conducteurs et véhicules",
+                    "about": "Sachez quels conducteurs et véhicules peuvent partir aujourd'hui."
+                },
+                "enroll": {
+                    "line": "Inscrire des personnes",
+                    "about": "Inscrivez des personnes avec leur pièce d'identité et leur visage."
+                },
+                "scan": {
+                    "line": "Données d'une photo",
+                    "about": "Lisez les données d'un document à partir d'une photo."
+                },
+                "business": {
+                    "line": "Entreprises et propriétaires",
+                    "about": "Vérifiez une entreprise et les personnes derrière elle."
+                },
+                "access": {
+                    "line": "Entrer sans mot de passe",
+                    "about": "Laissez les personnes se connecter sans mot de passe."
+                },
+                "link": {
+                    "line": "Un lien, une vérification",
+                    "about": "Demandez une vérification à quelqu'un avec un seul lien."
+                },
+                "monitor": {
+                    "line": "Ce qui fonctionne",
+                    "about": "Voyez ce qui fonctionne et soyez averti en premier."
+                },
+                "tools": {
+                    "line": "Petites aides",
+                    "about": "De petites aides, comme alléger des photos."
+                }
+            }
         }
     },
     "humanAuthnProjects": {
@@ -7457,7 +7527,9 @@
             "usage_report": "Usage Report",
             "usage_report_desc": "Requests and cost by month, country, cost center, or endpoint, with CSV export",
             "cost_centers": "Cost Centers",
-            "cost_centers_desc": "Tag requests by team or country to split usage and billing"
+            "cost_centers_desc": "Tag requests by team or country to split usage and billing",
+            "usage": "Usage et coûts",
+            "usage_desc": "Ce que vous avez utilisé et son coût, par période, produit ou débit"
         },
         "notifications": {
             "title": "Notifications",
@@ -8203,9 +8275,19 @@
             "timedOut": "Timed out",
             "cost": "Cost (USD)",
             "empty": "No requests in this period.",
-            "footnote": "Cost counts successful requests only. Dates are in UTC.",
+            "footnote": "Le coût est ce qui a été déduit de vos crédits. Les dates sont en UTC.",
             "docs": "Usage API docs",
             "signInHint": "Sign in with your email or phone to view your usage report."
+        },
+        "usage": {
+            "about": "Ce que vous avez utilisé et ce qui a été déduit de vos crédits.",
+            "history": "Voir chaque requête dans l'historique",
+            "tabs": {
+                "period": "Par période",
+                "product": "Par produit",
+                "charges": "Chaque débit",
+                "centers": "Par centre de coûts"
+            }
         }
     },
     "userMenu": {
@@ -8631,6 +8713,21 @@
             "step3Title": "Lire et exporter",
             "step3Body": "Consultez le Tableau, imprimez en PDF ou partagez.",
             "popularInCountry": "Contrôles populaires ({{country}})"
+        },
+        "lists": {
+            "tab": "Mes listes",
+            "all": "Toutes les listes",
+            "new": "Nouvelle liste",
+            "rename": "Renommer la liste",
+            "delete": "Supprimer la liste",
+            "deleteTitle": "Supprimer cette liste ?",
+            "sendBatch": "Envoyer un lot",
+            "add": "Ajouter {{name}}",
+            "remove": "Retirer {{name}} de la liste",
+            "noServices": "Rien pour l'instant. Ouvrez un service et ajoutez-le.",
+            "noMatch": "Aucune liste ne porte ce nom.",
+            "emptyTitle": "Pas encore de listes",
+            "emptyBody": "Enregistrez les services que vous utilisez ensemble, essayez-les ici ou envoyez-les tous en un lot."
         }
     },
     "proofCard": {
@@ -17480,5 +17577,120 @@
         "range": "{{shown}} sur {{total}}",
         "serviceFails": "Ce service a échoué {{failed}} fois sur {{requests}} pendant cette période.",
         "fullAsked": "Requête complète"
+    },
+    "smartCheckAnalytics": {
+        "title": "Analytique",
+        "about": "Ce que vous demandez, quels services répondent et ce que cela coûte.",
+        "period": "Période",
+        "days": "{{days}} jours",
+        "failed": "Impossible de charger ceci",
+        "retry": "Réessayer",
+        "loading": "Chargement…",
+        "notSaved": "Impossible de l'enregistrer. Réessayez.",
+        "only": "Affichage limité à",
+        "showAll": "Afficher tous les services",
+        "figures": {
+            "requests": "Requêtes",
+            "answered": "Avec réponse",
+            "failed": "Échouées",
+            "cost": "Coût",
+            "ofAll": "{{percent}} de vos requêtes",
+            "free": "La plupart des échecs ne sont pas facturés"
+        },
+        "change": {
+            "more": "{{percent}} % de plus que les {{days}} jours précédents",
+            "less": "{{percent}} % de moins que les {{days}} jours précédents",
+            "same": "Comme les {{days}} jours précédents",
+            "new": "Rien pendant les {{days}} jours précédents"
+        },
+        "chart": {
+            "title": "Jour par jour",
+            "what": "Ce que montre le graphique",
+            "keys": "Requêtes par jour. Utilisez les flèches gauche et droite pour entendre chacun.",
+            "hint": "Survolez une barre, ou appuyez dessus, pour voir ses chiffres",
+            "day": "{{day}} : {{answered}} avec réponse, {{failed}} échouées, {{cost}}"
+        },
+        "needs": {
+            "title": "Ce qui demande votre attention",
+            "down": "{{name}} ne répond pas",
+            "downText": "{{failed}} de vos {{requests}} requêtes ont échoué sur cette période.",
+            "tellMe": "M'avertir par e-mail",
+            "credits": "Vos crédits durent environ {{days}} jours",
+            "creditsDay": "Vos crédits durent environ un jour",
+            "noCredits": "Vos crédits s'épuisent aujourd'hui",
+            "fewCredits": "Il vous reste peu de crédits",
+            "left": "Il reste {{credits}}.",
+            "leftADay": "Il reste {{credits}}. Vous dépensez environ {{aDay}} par jour.",
+            "add": "Ajouter des crédits",
+            "alone": "Recharge automatique",
+            "calm": "Rien ne demande votre attention",
+            "calmText": "Nous n'avons rien trouvé à régler dans vos services, vos crédits ou votre forfait.",
+            "failing": "La plupart des requêtes à {{name}} échouent",
+            "failingText": "{{failed}} sur {{requests}} ont échoué sur cette période.",
+            "why": "Voir pourquoi dans l'historique"
+        },
+        "plans": {
+            "title": "Un autre forfait vous coûterait moins",
+            "text": "Vos 30 derniers jours, avec les prix de chaque forfait :",
+            "none": "Sans forfait",
+            "yours": "Votre forfait",
+            "see": "Voir les forfaits, économisez {{saving}} par mois"
+        },
+        "services": {
+            "title": "Vos services",
+            "text": "Appuyez sur un service pour ne voir que ses chiffres sur cette page",
+            "service": "Service",
+            "now": "En ce moment",
+            "takes": "Durée",
+            "alert": "Alerte",
+            "answered": "avec réponse",
+            "all": "Afficher les {{count}} services",
+            "fewer": "Afficher moins"
+        },
+        "lane": {
+            "up": "Fonctionne",
+            "degraded": "Plus lent que d'habitude",
+            "down": "Ne répond pas",
+            "unmeasured": "Non mesuré"
+        },
+        "alert": {
+            "all": "M'alerter pour ces {{count}}",
+            "one": "M'alerter pour celui-ci",
+            "allOn": "Alertes actives pour tous",
+            "for": "M'écrire quand {{name}} cesse de répondre",
+            "goTo": "Envoyé à {{emails}}",
+            "who": "Qui reçoit ses alertes",
+            "set": "Nous vous écrirons si cela dure plus de 12 heures, et quand il revient.",
+            "full": "Cinq personnes reçoivent déjà cette alerte. Retirez-en une pour ajouter la vôtre."
+        },
+        "latest": {
+            "title": "Dernières requêtes",
+            "all": "Toutes dans l'historique",
+            "none": "Aucune requête pour l'instant"
+        },
+        "mail": {
+            "title": "M'écrire quand",
+            "more": "Tous les e-mails",
+            "down": "Un service cesse de répondre",
+            "downText": "Choisissez lesquels avec les boutons de Vos services. Nous écrivons après 12 heures, et quand il revient.",
+            "lowBalance": "Il me reste peu de crédits",
+            "lowBalanceText": "Pour que rien ne s'arrête au milieu",
+            "creditsExpiring": "Mes crédits vont expirer",
+            "creditsExpiringText": "Avec le temps de les utiliser",
+            "webhookErrors": "Un de mes webhooks échoue",
+            "webhookErrorsText": "Quand votre serveur ne reçoit pas notre message",
+            "paused": "Tous vos e-mails sont en pause. Vous pouvez les réactiver dans Tous les e-mails."
+        },
+        "more": {
+            "show": "Afficher plus de graphiques",
+            "hide": "Masquer les graphiques",
+            "costs": "Pour les mois, les centres de coûts et les fichiers à télécharger :"
+        },
+        "empty": {
+            "title": "Vos chiffres commencent avec votre première requête",
+            "text": "Recherchez une personne, un véhicule ou une entreprise, puis revenez voir le résultat.",
+            "postman": "Essayer un service dans Postman",
+            "chat": "Demander dans le chat"
+        }
     }
 }

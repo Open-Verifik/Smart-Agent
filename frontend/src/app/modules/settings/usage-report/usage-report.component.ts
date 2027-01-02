@@ -20,7 +20,7 @@ import { buildUsageChart, usageRowsToCsv } from './usage-report-chart.util';
 export type UsageRangeId = 'last_30_days' | 'this_month' | 'last_month' | 'last_3_months' | 'last_12_months';
 
 /**
- * Settings → Usage report. Totals by month, day, country, cost center, or endpoint from `GET /v2/usage`,
+ * Settings → Usage and costs. Totals by month, day, country, cost center, or endpoint from `GET /v2/usage`,
  * with server-built CSV. Accounts whose request history only survives in billing show `source: credits`.
  */
 @Component({
@@ -44,6 +44,8 @@ export type UsageRangeId = 'last_30_days' | 'this_month' | 'last_month' | 'last_
 })
 export class UsageReportComponent implements OnChanges {
     @Input() user: unknown;
+    /** The figures with their chart and table, or the monthly statement of the cost centers. */
+    @Input() part: 'report' | 'centers' = 'report';
 
     private readonly _api = inject(UsageApiService);
     private readonly _rbacApi = inject(StaffRbacApiService);
@@ -102,10 +104,7 @@ export class UsageReportComponent implements OnChanges {
         if (this.permService.canViewAllTeams()) {
             this._rbacApi.listTeams().subscribe({ next: (teams) => this.teams.set(teams), error: () => this.teams.set([]) });
         }
-        this.load();
-        if (this.permService.can('billingUsage', 'export')) {
-            this.loadStatement();
-        }
+        this._reload();
     }
 
     setGroupBy(value: UsageGroupBy): void {
@@ -123,18 +122,12 @@ export class UsageReportComponent implements OnChanges {
 
     setCostCenter(value: string): void {
         this.costCenter.set(value || '');
-        this.load();
-        if (this.permService.can('billingUsage', 'export')) {
-            this.loadStatement();
-        }
+        this._reload();
     }
 
     setTeam(value: string): void {
         this.team.set(value || '');
-        this.load();
-        if (this.permService.can('billingUsage', 'export')) {
-            this.loadStatement();
-        }
+        this._reload();
     }
 
     setStatementPeriod(value: string): void {
@@ -225,6 +218,11 @@ export class UsageReportComponent implements OnChanges {
         if (groupBy === 'costCenter') return group.key ? `${group.costCenterName || group.key}${group.costCenterCode ? ` · ${group.costCenterCode}` : ''}` : this._transloco.translate('settings.usageReport.noCostCenter');
 
         return group.key || '—';
+    }
+
+    private _reload(): void {
+        if (this.part === 'centers') this.loadStatement();
+        else this.load();
     }
 
     private _applyRouteQuery(): void {

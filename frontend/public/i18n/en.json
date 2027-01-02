@@ -220,7 +220,9 @@
         "smart_enroll_section_documents": "Documents & OCR",
         "smart_enroll_section_developers": "Demos & Developers",
         "smart_enroll_section_biometrics": "Biometric Directory",
-        "pricing": "Pricing & Comparison"
+        "pricing": "Pricing & Comparison",
+        "smart_check_analytics": "Analytics",
+        "smart_check_analytics_subtitle": "Your use, service status and alerts"
     },
     "plateReport": {
         "title": "Vehicle report",
@@ -2591,7 +2593,7 @@
             "emptyCta": "Try an API",
             "sourceCredits": "From billing",
             "sourceCreditsHint": "Request logs aren't available for this period, so totals come from your billed credits.",
-            "openReport": "Open usage report",
+            "openReport": "Usage and costs",
             "globeLabel": "Globe showing request volume by country",
             "countries": "Top countries",
             "topServices": "Top services",
@@ -2984,7 +2986,75 @@
                 "more": "See more"
             },
             "open": "Open",
-            "hide": "Hide"
+            "hide": "Hide",
+            "account": {
+                "title": "Your account",
+                "analytics": "SmartCheck Analytics"
+            }
+        },
+        "stage": {
+            "label": "Try your apps",
+            "open": "Open {{app}}",
+            "fullTour": "Open the full tour",
+            "tourOf": "Tour of {{app}}",
+            "loading": "Opening the tour…",
+            "back": "Back",
+            "next": "Next",
+            "play": "Play the tour",
+            "pause": "Pause the tour",
+            "stepOf": "{{step}} of {{total}}",
+            "color": "Color",
+            "screen": "Screen",
+            "phone": "Phone",
+            "computer": "Computer",
+            "colors": {
+                "blue": "Blue",
+                "green": "Green",
+                "amber": "Amber",
+                "black": "Black"
+            },
+            "apps": {
+                "check": {
+                    "line": "Official sources",
+                    "about": "Ask an official source about a person, a vehicle or a company."
+                },
+                "reports": {
+                    "line": "Everything in one PDF",
+                    "about": "Turn many sources into one PDF that is easy to read."
+                },
+                "fleet": {
+                    "line": "Drivers and vehicles",
+                    "about": "Know which drivers and vehicles can go out today."
+                },
+                "enroll": {
+                    "line": "Sign people up",
+                    "about": "Sign up people with their ID and their face."
+                },
+                "scan": {
+                    "line": "Data from a photo",
+                    "about": "Read the data of a document from a photo."
+                },
+                "business": {
+                    "line": "Companies and owners",
+                    "about": "Check a company, and the people behind it."
+                },
+                "access": {
+                    "line": "Sign in, no password",
+                    "about": "Let people sign in without a password."
+                },
+                "link": {
+                    "line": "One link, one check",
+                    "about": "Ask anyone for a check with one link."
+                },
+                "monitor": {
+                    "line": "What is working",
+                    "about": "See what is working, and hear about it first."
+                },
+                "tools": {
+                    "line": "Small helpers",
+                    "about": "Small helpers, such as making photos lighter."
+                }
+            }
         }
     },
     "humanAuthnProjects": {
@@ -7813,7 +7883,7 @@
             "timedOut": "Timed out",
             "cost": "Cost (USD)",
             "empty": "No requests in this period.",
-            "footnote": "Cost counts successful requests only. Dates are in UTC.",
+            "footnote": "Cost is what was taken from your credits. Dates are in UTC.",
             "docs": "Usage API docs",
             "signInHint": "Sign in with your email or phone to view your usage report."
         },
@@ -7854,7 +7924,9 @@
             "api_key": "API Key",
             "api_key_desc": "Manage your API access tokens",
             "webhooks": "Webhooks",
-            "webhooks_desc": "Configure webhook endpoints"
+            "webhooks_desc": "Configure webhook endpoints",
+            "usage": "Usage and costs",
+            "usage_desc": "What you used and what it cost, by period, product or charge"
         },
         "dataRetention": {
             "title": "Data Retention & Privacy",
@@ -8516,7 +8588,17 @@
                 "INTERNATIONAL_TAX": "International Tax ID"
             }
         },
-        "plans": " Plans"
+        "plans": " Plans",
+        "usage": {
+            "about": "What you used and what was taken from your credits.",
+            "history": "See each request in History",
+            "tabs": {
+                "period": "By period",
+                "product": "By product",
+                "charges": "Every charge",
+                "centers": "By cost center"
+            }
+        }
     },
     "userMenu": {
         "language": "Language",
@@ -8962,6 +9044,21 @@
             "step3Title": "Read & export report",
             "step3Body": "View clean Table, print PDF, or share with devs.",
             "popularInCountry": "Popular checks in {{country}}"
+        },
+        "lists": {
+            "tab": "My lists",
+            "all": "All lists",
+            "new": "New list",
+            "rename": "Rename list",
+            "delete": "Delete list",
+            "deleteTitle": "Delete this list?",
+            "sendBatch": "Send a batch",
+            "add": "Add {{name}}",
+            "remove": "Take {{name}} out of the list",
+            "noServices": "Nothing here yet. Open a service and add it.",
+            "noMatch": "No list has that name.",
+            "emptyTitle": "No lists yet",
+            "emptyBody": "Save the services you use together, try them from here or send them all as a batch."
         }
     },
     "proofCard": {
@@ -17460,5 +17557,120 @@
         "range": "{{shown}} of {{total}}",
         "serviceFails": "This service failed {{failed}} of {{requests}} times in this period.",
         "fullAsked": "Full request"
+    },
+    "smartCheckAnalytics": {
+        "title": "Analytics",
+        "about": "What you ask for, which services answer and what it costs.",
+        "period": "Period",
+        "days": "{{days}} days",
+        "failed": "We couldn't load this",
+        "retry": "Try again",
+        "loading": "Loading…",
+        "notSaved": "We couldn't save it. Try again.",
+        "only": "Showing only",
+        "showAll": "Show all services",
+        "figures": {
+            "requests": "Requests",
+            "answered": "Answered",
+            "failed": "Failed",
+            "cost": "Cost",
+            "ofAll": "{{percent}} of your requests",
+            "free": "Most failures aren't charged"
+        },
+        "change": {
+            "more": "{{percent}}% more than the {{days}} days before",
+            "less": "{{percent}}% less than the {{days}} days before",
+            "same": "Same as the {{days}} days before",
+            "new": "Nothing in the {{days}} days before"
+        },
+        "chart": {
+            "title": "Day by day",
+            "what": "What the chart shows",
+            "keys": "Requests by day. Use the left and right arrows to hear each one.",
+            "hint": "Point at a bar, or press it, to see its figures",
+            "day": "{{day}}: {{answered}} answered, {{failed}} failed, {{cost}}"
+        },
+        "needs": {
+            "title": "What needs you",
+            "down": "{{name}} isn't answering",
+            "downText": "{{failed}} of your {{requests}} requests to it failed in this period.",
+            "tellMe": "Email me about it",
+            "credits": "Your credits last about {{days}} days",
+            "creditsDay": "Your credits last about a day",
+            "noCredits": "Your credits run out today",
+            "fewCredits": "You have few credits left",
+            "left": "{{credits}} left.",
+            "leftADay": "{{credits}} left. You spend about {{aDay}} a day.",
+            "add": "Add credits",
+            "alone": "Recharge by itself",
+            "calm": "Nothing needs you right now",
+            "calmText": "We found nothing to fix in your services, your credits or your plan.",
+            "failing": "Most requests to {{name}} fail",
+            "failingText": "{{failed}} of {{requests}} failed in this period.",
+            "why": "See why in History"
+        },
+        "plans": {
+            "title": "Another plan would cost you less",
+            "text": "Your last 30 days, with each plan's prices:",
+            "none": "Without a plan",
+            "yours": "Your plan",
+            "see": "See the plans, save {{saving}} a month"
+        },
+        "services": {
+            "title": "Your services",
+            "text": "Press one to see only its figures on this page",
+            "service": "Service",
+            "now": "Right now",
+            "takes": "Takes",
+            "alert": "Alert",
+            "answered": "answered",
+            "all": "Show all {{count}} services",
+            "fewer": "Show fewer"
+        },
+        "lane": {
+            "up": "Working",
+            "degraded": "Slower than usual",
+            "down": "Not answering",
+            "unmeasured": "Not measured"
+        },
+        "alert": {
+            "all": "Alert me about these {{count}}",
+            "one": "Alert me about it",
+            "allOn": "Alerts on for all",
+            "for": "Email me when {{name}} stops answering",
+            "goTo": "Goes to {{emails}}",
+            "who": "Who gets its alerts",
+            "set": "We'll email you if it lasts more than 12 hours, and when it's back.",
+            "full": "Five people already get this alert. Take one out to add yours."
+        },
+        "latest": {
+            "title": "Latest requests",
+            "all": "All of them in History",
+            "none": "No requests yet"
+        },
+        "mail": {
+            "title": "Email me when",
+            "more": "All emails",
+            "down": "A service stops answering",
+            "downText": "Choose which ones with the switches in Your services. We write after 12 hours, and when it's back.",
+            "lowBalance": "My credits run low",
+            "lowBalanceText": "So nothing stops in the middle",
+            "creditsExpiring": "My credits are about to expire",
+            "creditsExpiringText": "With time to use them",
+            "webhookErrors": "A webhook of mine fails",
+            "webhookErrorsText": "When your server doesn't take our message",
+            "paused": "All your emails are paused. You can turn them on in All emails."
+        },
+        "more": {
+            "show": "Show more charts",
+            "hide": "Hide the charts",
+            "costs": "For months, cost centers and files to download:"
+        },
+        "empty": {
+            "title": "Your figures start with your first request",
+            "text": "Ask for a person, a vehicle or a company and come back to see how it went.",
+            "postman": "Try a service in Postman",
+            "chat": "Ask in the chat"
+        }
     }
 }
