@@ -1397,41 +1397,21 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "processNumber"
         ],
         "outputs": [
-            "actions",
-            "actuacion",
-            "anotacion",
-            "cant",
-            "codRegla",
-            "consActuacion",
-            "conDocumentos",
-            "fechaActuacion",
-            "fechaFinal",
-            "fechaInicial",
-            "fechaRegistro",
-            "idRegActuacion",
-            "llaveProceso",
+            "processNumber",
+            "idProceso",
             "details",
-            "claseProceso",
-            "contenidoRadicacion",
+            "subjects",
+            "actions",
+            "totalActions",
+            "lastActionDate",
+            "lastActionId",
             "despacho",
             "esPrivado",
-            "fechaConsulta",
-            "fechaProceso",
-            "idConexion",
-            "idRegProceso",
-            "ponente",
-            "recurso",
-            "subclaseProceso",
-            "tipoProceso",
-            "ubicacion",
-            "ultimaActualizacion",
-            "processNumber",
-            "subjects",
-            "esEmplazado",
-            "idRegSujeto",
-            "identificacion",
+            "llaveProceso",
             "nombreRazonSocial",
-            "tipoSujeto"
+            "tipoSujeto",
+            "actuacion",
+            "fechaActuacion"
         ]
     },
     "colombia_api_vehicle_soat": {
@@ -1682,23 +1662,24 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
     "colombia_api_judicial_processes": {
         "inputs": [
             "documentType",
-            "documentNumber"
+            "documentNumber",
+            "name",
+            "personType",
+            "courtCode",
+            "onlyActive",
+            "page",
+            "activeWithinDays"
         ],
         "outputs": [
             "consultedSubject",
-            "documentNumber",
-            "documentType",
             "list",
-            "idProceso",
-            "idConexion",
-            "llaveProceso",
-            "fechaProceso",
-            "fechaUltimaActuacion",
-            "despacho",
-            "departamento",
-            "sujetosProcesales",
-            "esPrivado",
             "pagination",
+            "documentType",
+            "documentNumber",
+            "idProceso",
+            "llaveProceso",
+            "despacho",
+            "esPrivado",
             "records",
             "recordsPerPage",
             "pages",
@@ -1708,6 +1689,14 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             "documentType": [
                 "CC",
                 "NIT"
+            ],
+            "personType": [
+                "nat",
+                "jur"
+            ],
+            "onlyActive": [
+                "true",
+                "false"
             ]
         }
     },
@@ -6484,4 +6473,231 @@ export const ENDPOINT_IO_CATALOG: Record<string, EndpointIoCatalogEntry> = {
             ]
         }
     },
+    "colombia_api_judicial_radicado": {
+        "inputs": [
+            "radicado",
+            "onlyActive",
+            "page"
+        ],
+        "outputs": [
+            "found",
+            "radicado",
+            "processes",
+            "pagination",
+            "idProceso",
+            "llaveProceso",
+            "despacho",
+            "esPrivado",
+            "records",
+            "recordsPerPage",
+            "pages",
+            "page"
+        ],
+        "inputEnums": {
+            "onlyActive": [
+                "true",
+                "false"
+            ]
+        }
+    },
+    "court_monitoring_case_month": {
+        "inputs": [
+            "name",
+            "scheduleHours",
+            "active"
+        ],
+        "outputs": [
+            "_id",
+            "name",
+            "scheduleHours",
+            "active"
+        ]
+    },
+    "court_monitoring_portfolios_list": {
+        "inputs": [],
+        "outputs": []
+    },
+    "court_monitoring_portfolio_show": {
+        "inputs": [
+            "id"
+        ],
+        "outputs": [
+            "_id",
+            "name",
+            "items"
+        ]
+    },
+    "court_monitoring_portfolio_items": {
+        "inputs": [
+            "id",
+            "type",
+            "radicado",
+            "documentType",
+            "documentNumber",
+            "alias"
+        ],
+        "outputs": [],
+        "inputEnums": {
+            "type": [
+                "radicado",
+                "subject"
+            ]
+        }
+    },
+    "court_monitoring_portfolio_changes": {
+        "inputs": [
+            "id",
+            "since"
+        ],
+        "outputs": []
+    },
+    "court_monitoring_portfolio_sweep": {
+        "inputs": [
+            "id"
+        ],
+        "outputs": [
+            "checked",
+            "changes",
+            "failed"
+        ]
+    },
+    "colombia_api_samai_corporaciones": {
+        "inputs": [],
+        "outputs": []
+    },
+    "colombia_api_samai_procesos": {
+        "inputs": [
+            "radicado",
+            "corporacion",
+            "page"
+        ],
+        "outputs": [
+            "processes",
+            "page",
+            "total",
+            "radicado",
+            "corporacion",
+            "despacho",
+            "esPrivado"
+        ]
+    },
+    "colombia_api_judicial_publicaciones": {
+        "inputs": [
+            "fromDate",
+            "toDate",
+            "courtCode",
+            "radicado",
+            "category",
+            "department",
+            "city",
+            "page"
+        ],
+        "outputs": [
+            "found",
+            "publications",
+            "pagination",
+            "id",
+            "title",
+            "category",
+            "courtCode",
+            "publicationDate",
+            "from",
+            "to",
+            "total"
+        ]
+    },
+    "colombia_api_judicial_audiencias": {
+        "inputs": [
+            "radicado",
+            "page"
+        ],
+        "outputs": [
+            "found",
+            "radicado",
+            "hearings",
+            "pagination",
+            "id",
+            "status",
+            "scheduledAt",
+            "courtCode",
+            "page",
+            "total"
+        ]
+    },
+    "colombia_api_judicial_audiencias_agenda": {
+        "inputs": [
+            "fromDate",
+            "toDate",
+            "courtCode",
+            "page"
+        ],
+        "outputs": [
+            "found",
+            "courtCode",
+            "hearings",
+            "pagination",
+            "id",
+            "scheduledAt",
+            "page",
+            "total"
+        ]
+    },
+    "colombia_api_fiscalia_caso": {
+        "inputs": [
+            "registrationNumber"
+        ],
+        "outputs": [
+            "caseId",
+            "registrationNumber",
+            "status",
+            "stage",
+            "law",
+            "office",
+            "offences",
+            "actions",
+            "offence",
+            "date",
+            "name"
+        ]
+    },
+    "colombia_api_tyba_procesos": {
+        "inputs": [
+            "documentType",
+            "documentNumber",
+            "page",
+            "includeDetail",
+            "radicado"
+        ],
+        "outputs": [
+            "found",
+            "documentType",
+            "documentNumber",
+            "processes",
+            "detail",
+            "pagination",
+            "radicado",
+            "caseClass",
+            "court",
+            "private",
+            "page",
+            "totalPages",
+            "totalRows"
+        ],
+        "inputEnums": {
+            "documentType": [
+                "CC",
+                "NIT",
+                "CE",
+                "TI",
+                "PA",
+                "RC",
+                "PEP",
+                "PPT"
+            ],
+            "includeDetail": [
+                "true",
+                "false"
+            ]
+        }
+    }
 };
