@@ -184,6 +184,7 @@
                                         [loading]="loading()"
                                         [saving]="saving()"
                                         [doorColors]="doorColors"
+                                        [isSignIn]="true"
                                     ></setup-user-interface>
                                 }
                             }
@@ -213,7 +214,7 @@
                         </div>
 
                         @if (showPreviewForStep()) {
-                            <aside class="xl:sticky xl:top-6 xl:self-start xl:max-h-[calc(100vh-3rem)]">
+                            <aside followWindow class="setup-preview xl:sticky xl:top-6 xl:self-start xl:h-[min(calc(100vh-3rem),760px)]">
                                 <access-sign-in-preview
                                     [branding]="brandingValue()"
                                     [form]="form"

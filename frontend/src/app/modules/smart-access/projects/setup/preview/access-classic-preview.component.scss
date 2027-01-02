@@ -1,7 +1,9 @@
 :host {
     display: flex;
     flex: 1;
+    align-self: flex-start;
     min-width: 0;
+    min-height: 100%;
 }
 
 p {
@@ -37,7 +39,8 @@ p {
     flex: 1;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* A card taller than the page starts at the top, where it can be scrolled to */
+    justify-content: safe center;
     min-width: 0;
     padding: 24px 16px;
 }
@@ -211,6 +214,7 @@ p {
     align-items: center;
     justify-content: center;
     gap: 10px;
+    width: 100%;
     min-height: 48px;
     padding: 10px 16px;
     border-radius: var(--style-radius-button);
@@ -287,19 +291,6 @@ p {
     font-weight: 500;
 }
 
-.banner {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    background: #e2e8f0;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-}
-
 .is-phone {
     .panel {
         justify-content: flex-start;
@@ -312,7 +303,7 @@ p {
 }
 
 // Forest, Editorial and Paper have no edge of their own
-.page:not(.is-phone):is([data-look='a'], [data-look='b'], [data-look='c']) .card {
+.page:not(.is-phone, .has-stage):is([data-look='a'], [data-look='b'], [data-look='c']) .card {
     border: 1px solid rgba(15, 23, 42, 0.1);
     box-shadow: 0 24px 48px -32px rgba(15, 23, 42, 0.28);
 }
@@ -364,4 +355,246 @@ p {
 // Vault keeps its own light blue for the link, whatever the button color
 [data-look='d'] .sign-up span {
     color: #60a5fa;
+}
+
+/* The screens after the form */
+.sent-to {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+
+    span {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.change {
+    padding: 4px 6px;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.boxes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+
+    span {
+        height: 54px;
+    }
+}
+
+.sent {
+    color: var(--style-body);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--style-body);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+
+    .title {
+        margin: 0;
+        color: var(--style-ink);
+    }
+}
+
+.oval {
+    width: 100%;
+    max-width: 210px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    margin: 8px 0;
+    border: 3px solid var(--style-cta);
+    border-radius: 50%;
+    background: #cfd9e6;
+
+    v4-art {
+        display: block;
+        width: 125%;
+        margin: 8% 0 0 -12.5%;
+    }
+}
+
+button:focus-visible {
+    outline: 2px solid var(--style-ink);
+    outline-offset: 2px;
+}
+
+.way-back {
+    display: block;
+    min-height: 44px;
+    margin: 8px auto 0;
+    font-size: 15px;
+}
+
+/* The artwork and the form beside it. Same sizes as `.signin-root.has-stage` in web-sdk's sign-in page. */
+.page.has-stage {
+    --panel: var(--style-card, #ffffff);
+    --sheet: 28px;
+    --headline-size: 30px;
+
+    flex-direction: column;
+    background: var(--panel);
+
+    &[data-look='b'],
+    &[data-look='f'] {
+        --sheet: 0px;
+    }
+
+    &[data-look='c'] {
+        --sheet: 32px;
+    }
+
+    &[data-look='d'] {
+        --panel: #0a1730;
+        --sheet: 24px;
+    }
+
+    &[data-look='e'] {
+        --sheet: 40px;
+        --style-headline-align: left !important;
+    }
+
+    .stage {
+        flex: none;
+        width: 100%;
+        height: 300px;
+    }
+
+    &.is-phone .stage {
+        height: 248px;
+    }
+
+    .panel {
+        position: relative;
+        z-index: 1;
+        margin-top: calc(-1 * min(var(--sheet), 28px));
+        padding: 36px 24px 32px;
+        border-radius: var(--sheet) var(--sheet) 0 0;
+        background: var(--panel);
+        justify-content: flex-start;
+    }
+
+    &.is-phone .panel {
+        padding: 26px 20px 28px;
+    }
+
+    &[data-look='f'] .panel {
+        border-top: 2px solid #000000;
+    }
+
+    .card {
+        max-width: 520px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .header {
+        position: absolute;
+        top: calc(-300px + min(var(--sheet), 28px) + 14px);
+        right: 14px;
+        display: block;
+        min-height: 0;
+        margin: 0;
+    }
+
+    &.is-phone .header {
+        top: calc(-248px + min(var(--sheet), 28px) + 14px);
+    }
+
+    .language {
+        padding: 8px 12px;
+        border-radius: 99px;
+        background: rgb(255 255 255 / 0.96);
+        color: #0f172a;
+    }
+
+    &[data-look='f'] .language {
+        border: 1.5px solid #000000;
+        box-shadow: 2px 2px 0 #000000;
+    }
+
+    .title {
+        font-size: calc(var(--headline-size) * var(--headline-scale, 1));
+    }
+
+    &[data-look='b'] {
+        --headline-scale: 1.3;
+    }
+
+    &[data-look='f'] {
+        --headline-scale: 1.12;
+    }
+}
+
+.page.has-stage.is-wide {
+    --headline-size: 38px;
+
+    display: grid;
+    grid-template-columns: 55.5% minmax(0, 1fr);
+
+    /* The artwork stays while a long form scrolls inside the drawn screen. */
+    .stage {
+        position: sticky;
+        top: 0;
+        height: 800px;
+    }
+
+    .panel {
+        justify-content: safe center;
+        margin: 0;
+        padding: 88px 40px 40px;
+        border-radius: 0;
+    }
+
+    &[data-look='f'] .panel {
+        border-top: 0;
+        border-left: 2px solid #000000;
+    }
+
+    .card {
+        max-width: 440px;
+    }
+
+    .header {
+        top: 26px;
+        right: 32px;
+    }
+}
+
+.stage-logo {
+    width: fit-content;
+    padding: 7px 12px;
+    border-radius: min(var(--style-radius-input, 14px), 14px);
+    background: var(--panel);
+
+    img {
+        display: block;
+        width: auto;
+        max-height: 40px;
+        object-fit: contain;
+    }
+}
+
+[data-look='b'] .stage-logo {
+    border-radius: 0;
 }

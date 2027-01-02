@@ -37,6 +37,10 @@ export class VerifySceneComponent implements OnChanges {
     /** The project asks for them, so they are drawn. */
     @Input() hasDocument = true;
     @Input() hasFace = true;
+    /** The ways in of a sign-in page. */
+    @Input() codeBy: 'email' | 'phone' = 'email';
+    @Input() hasCode = true;
+    @Input() hasKey = true;
     @Input() categories: string[] = [];
     @Input() category = '';
     @Input() country = '';
@@ -61,6 +65,11 @@ export class VerifySceneComponent implements OnChanges {
 
     get backdrop(): Backdrop | null {
         return this.background === 'scene' || this.background === 'plain' || this.background === 'picture' ? null : this.background;
+    }
+
+    /** How many things to draw when someone signs in. */
+    get ways(): number {
+        return [this.hasFace, this.hasCode, this.hasKey].filter(Boolean).length;
     }
 
     get isDark(): boolean {

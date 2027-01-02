@@ -47,13 +47,18 @@ let nextId = 0;
                                     </span>
                                 } @else {
                                     <span class="flex h-full items-center justify-center bg-zinc-100 dark:bg-zinc-800">
-                                        <svg class="h-24" viewBox="0 0 110 96">
-                                            <rect width="110" height="96" rx="8" fill="#fff" />
-                                            <rect x="32" y="12" width="46" height="7" rx="2" fill="#27272a" />
-                                            <rect x="40" y="24" width="30" height="4" rx="2" fill="#a1a1aa" />
-                                            <rect x="14.5" y="37.5" width="81" height="15" rx="4" fill="#fff" stroke="#a1a1aa" />
-                                            <rect x="14" y="58" width="82" height="16" rx="4" [attr.fill]="palette['--field']" />
-                                            <rect x="34" y="81" width="42" height="4" rx="2" fill="#a1a1aa" />
+                                        <svg class="h-24" viewBox="0 0 150 96">
+                                            <path d="M8 0h72v96H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8Z" [attr.fill]="palette['--field']" />
+                                            <path d="M80 0h62a8 8 0 0 1 8 8v80a8 8 0 0 1-8 8H80Z" fill="#fff" />
+                                            <circle cx="40" cy="42" r="21" fill="#eef0f8" />
+                                            <circle cx="40" cy="37" r="7.5" fill="#a3abc4" />
+                                            <path d="M26.5 57.5c1.5-7.5 7-10 13.5-10s12 2.5 13.5 10a21 21 0 0 1-27 0Z" fill="#a3abc4" />
+                                            <rect x="15" y="60" width="38" height="14" rx="4" fill="#fff" stroke="#d4d4d8" stroke-width=".75" />
+                                            <path d="M22 67h.01M28 67h.01M34 67h.01M40 67h.01M46 67h.01" stroke="#27272a" stroke-linecap="round" stroke-width="3.5" />
+                                            <rect x="90" y="17" width="30" height="6" rx="2" fill="#27272a" />
+                                            <rect x="90.5" y="31.5" width="49" height="12" rx="3.5" fill="#fff" stroke="#a1a1aa" />
+                                            <rect x="90" y="48" width="50" height="13" rx="3.5" [attr.fill]="palette['--field']" />
+                                            <rect x="90.5" y="67.5" width="49" height="12" rx="3.5" fill="#fff" stroke="#d4d4d8" />
                                         </svg>
                                     </span>
                                 }
