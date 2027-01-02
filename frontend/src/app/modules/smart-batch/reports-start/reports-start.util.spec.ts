@@ -126,6 +126,8 @@ describe('levels of a report', () => {
         expect(stopReason('vehicle', { code: 'Conflict', message: 'current_owners_dont_match' })).toBe('owner');
         expect(stopReason('citizen', { code: 'MissingParameter', message: 'documentNumber maximum length: 10' })).toBe('details');
         expect(stopReason('citizen', { code: 'RequestFailed', message: 'Http failure: 503' })).toBe('source');
+        expect(stopReason('citizen', { code: 'TooManyRequests', message: 'identity_verification_limit' })).toBe('limit');
+        expect(stopReason('citizen', { code: 'Forbidden', message: 'identity_verification_required' })).toBe('verify');
     });
 
     it('drops the sources that need another document or other data than the page asks for', () => {

@@ -1,3 +1,4 @@
+import { refusalKind } from 'app/core/account/refusal-kind';
 import {
     autoChainSimpleFlow,
     buildSimplePackCatalog,
@@ -456,6 +457,8 @@ const NO_RECORD =
 
 /** Why the first source stopped a report. Key of the text under `reportsStart.stopped`. */
 export const stopReason = (entity: GuideEntity, error: { code?: string; message?: string }): string => {
+    const refused = refusalKind(error.message);
+    if (refused) return refused === 'limit' ? 'limit' : 'verify';
     const said = `${error.code ?? ''} ${error.message ?? ''}`;
     if (OWNER_MISMATCH.test(said)) return 'owner';
     if (NO_RECORD.test(said)) return entity;
