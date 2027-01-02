@@ -22,39 +22,39 @@
                     <button
                         type="button"
                         class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                        [class.bg-stone-100]="deviceType === 'desktop'"
-                        [class.text-stone-900]="deviceType === 'desktop'"
-                        [class.dark:bg-gray-800]="deviceType === 'desktop'"
-                        [class.dark:text-white]="deviceType === 'desktop'"
-                        [class.text-stone-600]="deviceType !== 'desktop'"
-                        [class.dark:text-stone-300]="deviceType !== 'desktop'"
-                        (click)="setDeviceType('desktop')"
+                        [class.bg-stone-100]="shownDevice === 'desktop'"
+                        [class.text-stone-900]="shownDevice === 'desktop'"
+                        [class.dark:bg-gray-800]="shownDevice === 'desktop'"
+                        [class.dark:text-white]="shownDevice === 'desktop'"
+                        [class.text-stone-600]="shownDevice !== 'desktop'"
+                        [class.dark:text-stone-300]="shownDevice !== 'desktop'"
+                        (click)="setDevice('desktop')"
                     >
                         {{ t('smartAccessProjects.preview.desktop') }}
                     </button>
                     <button
                         type="button"
                         class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                        [class.bg-stone-100]="deviceType === 'tablet'"
-                        [class.text-stone-900]="deviceType === 'tablet'"
-                        [class.dark:bg-gray-800]="deviceType === 'tablet'"
-                        [class.dark:text-white]="deviceType === 'tablet'"
-                        [class.text-stone-600]="deviceType !== 'tablet'"
-                        [class.dark:text-stone-300]="deviceType !== 'tablet'"
-                        (click)="setDeviceType('tablet')"
+                        [class.bg-stone-100]="shownDevice === 'tablet'"
+                        [class.text-stone-900]="shownDevice === 'tablet'"
+                        [class.dark:bg-gray-800]="shownDevice === 'tablet'"
+                        [class.dark:text-white]="shownDevice === 'tablet'"
+                        [class.text-stone-600]="shownDevice !== 'tablet'"
+                        [class.dark:text-stone-300]="shownDevice !== 'tablet'"
+                        (click)="setDevice('tablet')"
                     >
                         {{ t('smartAccessProjects.preview.tablet') }}
                     </button>
                     <button
                         type="button"
                         class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
-                        [class.bg-stone-100]="deviceType === 'mobile'"
-                        [class.text-stone-900]="deviceType === 'mobile'"
-                        [class.dark:bg-gray-800]="deviceType === 'mobile'"
-                        [class.dark:text-white]="deviceType === 'mobile'"
-                        [class.text-stone-600]="deviceType !== 'mobile'"
-                        [class.dark:text-stone-300]="deviceType !== 'mobile'"
-                        (click)="setDeviceType('mobile')"
+                        [class.bg-stone-100]="shownDevice === 'mobile'"
+                        [class.text-stone-900]="shownDevice === 'mobile'"
+                        [class.dark:bg-gray-800]="shownDevice === 'mobile'"
+                        [class.dark:text-white]="shownDevice === 'mobile'"
+                        [class.text-stone-600]="shownDevice !== 'mobile'"
+                        [class.dark:text-stone-300]="shownDevice !== 'mobile'"
+                        (click)="setDevice('mobile')"
                     >
                         {{ t('smartAccessProjects.preview.mobile') }}
                     </button>
@@ -104,53 +104,54 @@
             </nav>
         }
 
+        <div class="flex min-h-0 flex-1 border-t border-stone-200 bg-stone-100 dark:border-gray-700 dark:bg-gray-950">
+            @if (fillsRoom) {
+                <div class="mx-auto flex min-w-0 max-w-[27rem] flex-1 overflow-auto">
+                    <ng-container *ngTemplateOutlet="page"></ng-container>
+                </div>
+            } @else {
+                <device-frame [device]="shownDevice">
+                    <ng-container *ngTemplateOutlet="page"></ng-container>
+                </device-frame>
+            }
+        </div>
+    </ng-template>
+
+    <ng-template #page>
         @if (isDoor) {
-            <div
-                class="flex min-h-0 flex-1 overflow-auto border-t border-stone-200 dark:border-gray-700"
-                [class.mx-auto]="hasDeviceChoice && deviceType === 'mobile'"
-                [class.w-80]="hasDeviceChoice && deviceType === 'mobile'"
-                [class.max-w-full]="hasDeviceChoice && deviceType === 'mobile'"
-            >
-                <access-door-preview
-                    [backgroundStyle]="effectiveBranding.backgroundStyle"
-                    [app]="appName"
-                    [canSwitch]="canSwitchContact"
-                    [channels]="channels"
-                    [contact]="contact"
-                    [hasTwoGateways]="classicMethods.phone === 'both'"
-                    [showSignUp]="showSignUp"
-                    [step]="step"
-                    [way]="way"
-                    (contactChange)="setContact($event)"
-                    (next)="goTo(stepNumber + 1)"
-                    (pick)="pickWay($event)"
-                    (restart)="goTo(0)"
-                    [color]="effectiveBranding.buttonColor"
-                    [isWide]="shownDevice === 'desktop'"
-                    [logo]="effectiveBranding.logo || ''"
-                    [ways]="doorWays"
-                ></access-door-preview>
-            </div>
+            <access-door-preview
+                [backgroundStyle]="effectiveBranding.backgroundStyle"
+                [app]="appName"
+                [canSwitch]="canSwitchContact"
+                [channels]="channels"
+                [contact]="contact"
+                [hasTwoGateways]="classicMethods.phone === 'both'"
+                [showSignUp]="showSignUp"
+                [step]="step"
+                [way]="way"
+                (contactChange)="setContact($event)"
+                (next)="goTo(stepNumber + 1)"
+                (pick)="pickWay($event)"
+                (restart)="goTo(0)"
+                [color]="effectiveBranding.buttonColor"
+                [isFramed]="!fillsRoom"
+                [isWide]="shownDevice === 'desktop'"
+                [logo]="effectiveBranding.logo || ''"
+                [ways]="doorWays"
+            ></access-door-preview>
         } @else {
-            <div
-                class="flex min-h-0 flex-1 overflow-auto border-t border-stone-200 dark:border-gray-700"
-                [class.mx-auto]="hasDeviceChoice && deviceType === 'mobile'"
-                [class.w-80]="hasDeviceChoice && deviceType === 'mobile'"
-                [class.max-w-full]="hasDeviceChoice && deviceType === 'mobile'"
-            >
-                <access-classic-preview
-                    [branding]="effectiveBranding"
-                    [contact]="step === 'sent' ? 'email' : tabContact"
-                    [step]="step"
-                    (contactChange)="setContact($event)"
-                    (pick)="pickWay($event)"
-                    (restart)="goTo(0)"
-                    [device]="shownDevice"
-                    [methods]="classicMethods"
-                    [showSignUp]="showSignUp"
-                    [styleId]="verifyStyleId"
-                ></access-classic-preview>
-            </div>
+            <access-classic-preview
+                [branding]="effectiveBranding"
+                [contact]="step === 'sent' ? 'email' : tabContact"
+                [step]="step"
+                (contactChange)="setContact($event)"
+                (pick)="pickWay($event)"
+                (restart)="goTo(0)"
+                [device]="shownDevice"
+                [methods]="classicMethods"
+                [showSignUp]="showSignUp"
+                [styleId]="verifyStyleId"
+            ></access-classic-preview>
         }
     </ng-template>
 
@@ -163,21 +164,16 @@
             aria-labelledby="access-preview-title"
             (click)="toggleFullscreen()"
         >
+            <div class="pointer-events-none absolute inset-0 bg-slate-950/55 backdrop-blur-[2px] dark:bg-black/70" aria-hidden="true"></div>
             <div
-                class="pointer-events-none absolute inset-0 bg-slate-950/55 backdrop-blur-[2px] dark:bg-black/70"
-                aria-hidden="true"
-            ></div>
-            <div
-                class="relative z-10 flex max-h-[90vh] max-w-[90vw] w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900"
+                class="relative z-10 flex h-[90vh] max-w-[90vw] w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900"
                 (click)="$event.stopPropagation()"
             >
                 <ng-container *ngTemplateOutlet="previewShell"></ng-container>
             </div>
         </div>
     } @else {
-        <div
-            class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-gray-700 dark:bg-gray-900"
-        >
+        <div class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-gray-700 dark:bg-gray-900">
             <ng-container *ngTemplateOutlet="previewShell"></ng-container>
         </div>
     }
