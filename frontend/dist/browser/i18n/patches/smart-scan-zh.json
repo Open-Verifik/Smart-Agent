@@ -9,6 +9,7 @@
     "stepSelectHelp": "先从该账户已经扫描过的类型开始。需要其他国家或证件时，使用下面的完整目录。",
     "stepReviewTitle": "核对将读取的字段",
     "stepReviewHelp": "这些是扫描会提取的字段。正面和背面分开显示，同一名称出现在两面时并不是重复。",
+    "stepReviewHelpOne": "这些是扫描会提取的字段。",
     "stepUploadTitle": "添加照片",
     "stepUploadHelp": "上传刚才核对过的那一面。只有证件有背面时才会要求第二张照片。",
     "stepResultsTitle": "查看提取结果",
@@ -111,6 +112,59 @@
       "editBtn": "编辑",
       "testScanBtn": "测试扫描",
       "actionsCol": "操作"
+    },
+    "review": {
+      "onePhoto": "一张照片：正面",
+      "onePhotoHelp": "不需要背面照片。",
+      "twoPhotos": "两张照片：正面和背面",
+      "twoPhotosHelp": "先拍正面，再拍背面。",
+      "noSample": "暂无示例图片",
+      "reads": "扫描读取的内容",
+      "noFields": "字段列表会在扫描后显示。",
+      "changeFields": "更改这些字段",
+      "extras": "附加核验",
+      "extrasHelp": "可选。没有它们也可以扫描。",
+      "checkHelp": "读取照片后，在官方来源中查询数据。",
+      "addCheck": "选择核验",
+      "changeCheck": "更改核验"
+    },
+    "checkStep": {
+      "title": "添加政府核验",
+      "about": "读取照片后，扫描会在您于此选择的来源中查询数据。",
+      "copy": "{{code}} 由所有账户共用，因此您的核验会保存在您自己的副本中，字段相同。",
+      "pickTitle": "{{document}} 的核验",
+      "pickHelp": "适合此证件的核验排在最前。",
+      "mapTitle": "核验接收的内容",
+      "mapHelp": "为每一项选择要发送的证件数据。",
+      "mapMissing": "请选择数据",
+      "connect": "连接并返回扫描",
+      "without": "不添加核验并返回",
+      "remove": "移除核验"
+    },
+    "picker": {
+      "search": "按名称或主题搜索",
+      "clear": "清除搜索",
+      "found": "找到 {{count}} 项核验",
+      "foundOne": "找到 1 项核验",
+      "none": "不核验，只读取照片",
+      "noneHelp": "扫描会给出证件上的数据。",
+      "needs": "还需要：{{fields}}",
+      "needsPhoto": "需要照片，而扫描不会把照片发送给核验。",
+      "nothing": "未找到“{{text}}”",
+      "topic": {
+        "best": "最适合 {{code}}",
+        "identity": "个人与证件",
+        "records": "记录、法院与监控名单",
+        "work": "工作、健康与教育",
+        "driving": "驾驶与车辆",
+        "company": "公司与税务",
+        "other": "其他",
+        "photo": "需要照片的核验"
+      },
+      "lookup": {
+        "driving": "按车牌查询车辆",
+        "other": "证件查询"
+      }
     }
   }
 }

@@ -4,11 +4,11 @@
     "title": "Verifik AI — x402 KYC & Verifik proxy",
     "version": "1.0.0",
     "description": "x402-native KYC, KYB, and public-record APIs with strong Latin American coverage. Paid proxy to Verifik; pricing matches tools-manifest.json and runtime x402 middleware. SmartReports endpoints require your own Bearer JWT.",
-    "x-guidance": "Verifik Smart Agent proxy API — base URL: https://ai.verifik.co\n\nPAYMENT (x402): Most clients call concrete paths under /v2 or /v3. Without a valid Verifik **user** Bearer JWT, the API responds **402 Payment Required** until you pay.\n- Submit on-chain payment, then retry with header **x-payment-tx** set to the transaction hash (or **Authorization: L402 <txHash>**).\n- Optional **x-payment-chain-id** (decimal or 0x hex) selects the settlement chain; default is Avalanche C-Chain. Assets: native gas token, USDC, or VKA where configured — see runtime 402 JSON for chain-specific fields.\n\nCREDITS BYPASS: **Authorization: Bearer <user JWT>** (a normal Verifik client token, not the server service token) skips on-chain payment for the same routes.\n\nALTERNATE ENTRY: **GET/POST /api/proxy** with required header **x-target-url** pointing at the same /v2 or /v3 path (absolute or relative). Price is resolved from that target path. Prefer documented /v2 and /v3 operations when possible.\n\nOpenAPI is canonical for listing; **/.well-known/x402** lists payable resource strings (METHOD + path)."
+    "x-guidance": "Verifik Smart Agent proxy API — base URL: https://staging.verifik.co\n\nPAYMENT (x402): Most clients call concrete paths under /v2 or /v3. Without a valid Verifik **user** Bearer JWT, the API responds **402 Payment Required** until you pay.\n- Submit on-chain payment, then retry with header **x-payment-tx** set to the transaction hash (or **Authorization: L402 <txHash>**).\n- Optional **x-payment-chain-id** (decimal or 0x hex) selects the settlement chain; default is Avalanche C-Chain. Assets: native gas token, USDC, or VKA where configured — see runtime 402 JSON for chain-specific fields.\n\nCREDITS BYPASS: **Authorization: Bearer <user JWT>** (a normal Verifik client token, not the server service token) skips on-chain payment for the same routes.\n\nALTERNATE ENTRY: **GET/POST /api/proxy** with required header **x-target-url** pointing at the same /v2 or /v3 path (absolute or relative). Price is resolved from that target path. Prefer documented /v2 and /v3 operations when possible.\n\nOpenAPI is canonical for listing; **/.well-known/x402** lists payable resource strings (METHOD + path)."
   },
   "servers": [
     {
-      "url": "https://ai.verifik.co"
+      "url": "https://staging.verifik.co"
     }
   ],
   "components": {
@@ -2739,8 +2739,8 @@
         ]
       }
     },
-    "/api/co/rama/proceso": {
-      "post": {
+    "/api/co/rama/proceso/%7BprocessNumber%7D": {
+      "get": {
         "tags": [
           "KYC",
           "KYB",
@@ -2749,7 +2749,7 @@
         ],
         "operationId": "colombia_api_judicial_process_details",
         "summary": "Colombia - Retrieve Details of a Legal Process by Number",
-        "description": "Get comprehensive information about a specific legal process in Colombia using its process number (Rama Judicial).",
+        "description": "Get details, parties, and docket actions for a Colombian judicial process using a 7-10 digit process id or a 20-25 digit radicado.",
         "x-payment-info": {
           "price": {
             "mode": "fixed",
@@ -2777,25 +2777,17 @@
             "description": "Payment Required"
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "processNumber": {
-                    "type": "string",
-                    "description": "Parameter: processNumber"
-                  }
-                },
-                "required": [
-                  "processNumber"
-                ]
-              }
-            }
+        "parameters": [
+          {
+            "name": "processNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Path parameter: 7-10 digit process id, or 20-25 digit radicado. Digits only."
           }
-        }
+        ]
       }
     },
     "/api/co/simit/resoluciones": {
@@ -3422,7 +3414,7 @@
       }
     },
     "/api/co/rama/procesos": {
-      "post": {
+      "get": {
         "tags": [
           "KYC",
           "KYB",
@@ -3431,7 +3423,7 @@
         ],
         "operationId": "colombia_api_judicial_processes",
         "summary": "Colombia — Judicial processes",
-        "description": "List judicial processes linked to a Colombian person or company (CC or NIT) via Rama Judicial.",
+        "description": "List Colombian judicial processes by document, or by party name and person type. Optional court, activity, and page filters apply to either search.",
         "x-payment-info": {
           "price": {
             "mode": "fixed",
@@ -3459,34 +3451,92 @@
             "description": "Payment Required"
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "documentType": {
-                    "type": "string",
-                    "description": "Parameter: documentType",
-                    "enum": [
-                      "CC",
-                      "NIT"
-                    ]
-                  },
-                  "documentNumber": {
-                    "type": "string",
-                    "description": "Parameter: documentNumber"
-                  }
-                },
-                "required": [
-                  "documentType",
-                  "documentNumber"
-                ]
-              }
-            }
+        "parameters": [
+          {
+            "name": "documentType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CC",
+                "NIT"
+              ]
+            },
+            "description": "Required with documentNumber. CC or NIT."
+          },
+          {
+            "name": "documentNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required with documentType."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required with personType. Party name, minimum 3 characters."
+          },
+          {
+            "name": "personType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nat",
+                "jur"
+              ]
+            },
+            "description": "Required with name. `nat` for a person, `jur` for a company."
+          },
+          {
+            "name": "courtCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional court code filter."
+          },
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Optional. `true` returns only active processes."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          },
+          {
+            "name": "activeWithinDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional. Keep processes with activity in the last N days."
           }
-        }
+        ]
       }
     },
     "/api/pa/cedula": {
@@ -12908,6 +12958,972 @@
         }
       }
     },
+    "/api/co/rama/radicado": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_judicial_radicado",
+        "summary": "Colombia — Judicial process by radicado",
+        "description": "Look up every Colombian judicial process registered under a 20-25 digit radicado, including process id, court, parties, last action date, and private flag.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "radicado",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "20-25 digit radicado. Digits only."
+          },
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Optional. `true` returns only active processes."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          }
+        ]
+      }
+    },
+    "/api/court-monitoring/portfolios": {
+      "post": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "Global"
+        ],
+        "operationId": "court_monitoring_case_month",
+        "summary": "Court monitoring — create portfolio",
+        "description": "Create a court-case monitoring portfolio. Active cases added later are billed monthly; this call itself is not charged per request.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Portfolio name."
+                  },
+                  "scheduleHours": {
+                    "type": "number",
+                    "description": "Optional sweep interval in hours. Default 24."
+                  },
+                  "active": {
+                    "type": "boolean",
+                    "description": "Optional. Defaults to true."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "Global"
+        ],
+        "operationId": "court_monitoring_portfolios_list",
+        "summary": "Court monitoring — list portfolios",
+        "description": "List court-case monitoring portfolios owned by the authenticated client.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "_noQueryParams",
+            "in": "query",
+            "required": false,
+            "description": "This route has no query parameters in the manifest; send requests without query keys (this entry exists for discovery tooling only).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/court-monitoring/portfolios/%7Bid%7D": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "Global"
+        ],
+        "operationId": "court_monitoring_portfolio_show",
+        "summary": "Court monitoring — get portfolio",
+        "description": "Get one monitoring portfolio and its watched cases.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Portfolio id."
+          }
+        ]
+      }
+    },
+    "/api/court-monitoring/portfolios/%7Bid%7D/items": {
+      "post": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "Global"
+        ],
+        "operationId": "court_monitoring_portfolio_items",
+        "summary": "Court monitoring — add cases",
+        "description": "Add watched cases to a portfolio by radicado, or by subject document. Each active case is billed for the current UTC month.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Portfolio id."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Item type: `radicado` or `subject`.",
+                    "enum": [
+                      "radicado",
+                      "subject"
+                    ]
+                  },
+                  "radicado": {
+                    "type": "string",
+                    "description": "Required when type is radicado. 20-25 digits."
+                  },
+                  "documentType": {
+                    "type": "string",
+                    "description": "Required when type is subject."
+                  },
+                  "documentNumber": {
+                    "type": "string",
+                    "description": "Required when type is subject."
+                  },
+                  "alias": {
+                    "type": "string",
+                    "description": "Optional label for the watched case."
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/court-monitoring/portfolios/%7Bid%7D/changes": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "Global"
+        ],
+        "operationId": "court_monitoring_portfolio_changes",
+        "summary": "Court monitoring — list changes",
+        "description": "List detected changes for a monitoring portfolio, optionally since a timestamp.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Portfolio id."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional ISO timestamp. Only changes detected at or after this time are returned."
+          }
+        ]
+      }
+    },
+    "/api/court-monitoring/portfolios/%7Bid%7D/sweep": {
+      "post": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "Global"
+        ],
+        "operationId": "court_monitoring_portfolio_sweep",
+        "summary": "Court monitoring — sweep portfolio",
+        "description": "Check up to 25 billed cases in a portfolio and record new actions, new cases, or source failures. The sweep itself is not charged per call.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Portfolio id."
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/co/samai/corporaciones": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_samai_corporaciones",
+        "summary": "Colombia — Administrative court corporations",
+        "description": "List administrative court corporations used to search public administrative cases by radicado.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "_noQueryParams",
+            "in": "query",
+            "required": false,
+            "description": "This route has no query parameters in the manifest; send requests without query keys (this entry exists for discovery tooling only).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/co/samai/procesos": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_samai_procesos",
+        "summary": "Colombia — Administrative case search",
+        "description": "Search public administrative cases by 23-digit radicado and corporation code. Returns court, parties, class, and private flag.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "radicado",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "23-digit radicado."
+          },
+          {
+            "name": "corporacion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Corporation code from the administrative corporations list."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          }
+        ]
+      }
+    },
+    "/api/co/rama/publicaciones": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_judicial_publicaciones",
+        "summary": "Colombia — Judicial publications",
+        "description": "Search Colombian judicial publications by date range, with one of: court code, radicado, category, or department and city.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "fromDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Start date, YYYY-MM-DD."
+          },
+          {
+            "name": "toDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "End date, YYYY-MM-DD."
+          },
+          {
+            "name": "courtCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "12-digit court code."
+          },
+          {
+            "name": "radicado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "23-digit radicado."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Publication category, for example Edictos."
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Department name."
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "City name."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          }
+        ]
+      }
+    },
+    "/api/co/rama/audiencias": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_judicial_audiencias",
+        "summary": "Colombia — Judicial hearings",
+        "description": "List scheduled hearings for a 23-digit radicado, including status, date, and court.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "radicado",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "23-digit radicado."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          }
+        ]
+      }
+    },
+    "/api/co/rama/audiencias/agenda": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_judicial_audiencias_agenda",
+        "summary": "Colombia — Judicial hearings agenda",
+        "description": "List a court’s hearing agenda between two dates.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "fromDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Start date, YYYY-MM-DD."
+          },
+          {
+            "name": "toDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "End date, YYYY-MM-DD."
+          },
+          {
+            "name": "courtCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "12-digit court code."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          }
+        ]
+      }
+    },
+    "/api/co/fiscalia/caso": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_fiscalia_caso",
+        "summary": "Colombia — Criminal case lookup",
+        "description": "Look up a public criminal case by a 21-digit or 23-digit registration number. Returns status, stage, law, office, offences, and actions.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.1"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "registrationNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "21-digit or 23-digit registration number. Digits only."
+          }
+        ]
+      }
+    },
+    "/api/co/rama/tyba/procesos": {
+      "get": {
+        "tags": [
+          "KYC",
+          "KYB",
+          "Data",
+          "LATAM"
+        ],
+        "operationId": "colombia_api_tyba_procesos",
+        "summary": "Colombia — Judicial process search by document",
+        "description": "Search Colombian judicial processes by document type and number. Optionally open one radicado on the current page to include parties and docket actions.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.15"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "POST",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Success — proxied Verifik response"
+          },
+          "402": {
+            "description": "Payment Required"
+          }
+        },
+        "parameters": [
+          {
+            "name": "documentType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CC",
+                "NIT",
+                "CE",
+                "TI",
+                "PA",
+                "RC",
+                "PEP",
+                "PPT"
+              ]
+            },
+            "description": "CC, NIT, CE, TI, PA, RC, PEP, or PPT."
+          },
+          {
+            "name": "documentNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Document number, up to 15 characters."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional page number. Default 1."
+          },
+          {
+            "name": "includeDetail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Optional. `true` opens detail for `radicado` on the current page."
+          },
+          {
+            "name": "radicado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Required with includeDetail=true. Must be a radicado on the current page."
+          }
+        ]
+      }
+    },
     "/v2/smart-batch-presets": {
       "get": {
         "tags": [
@@ -16160,7 +17176,7 @@
           "price": {
             "mode": "dynamic",
             "currency": "USD",
-            "min": "0.00001",
+            "min": "0",
             "max": "6"
           },
           "protocols": [
@@ -16221,7 +17237,7 @@
           "price": {
             "mode": "dynamic",
             "currency": "USD",
-            "min": "0.00001",
+            "min": "0",
             "max": "6"
           },
           "protocols": [

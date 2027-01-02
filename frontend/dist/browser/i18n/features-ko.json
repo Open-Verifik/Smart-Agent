@@ -401,12 +401,12 @@
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Query disciplinary sanctions registered against accountants and audit firms in the official Junta Central de Contadores registry."
         },
         "colombia_api_judicial_process_details": {
-            "title": "콜롬비아 — 사법 절차 세부 정보",
-            "description": "사법 절차 번호로 콜롬비아 특정 사건의 상세(당사자·조치)를 조회합니다 (Rama Judicial)."
+            "title": "콜롬비아 - 사건 번호로 소송 상세 조회",
+            "description": "7-10자리 사건 ID 또는 20-25자리 radicado로 콜롬비아 소송의 상세, 당사자, 진행 내역을 조회합니다."
         },
         "colombia_api_judicial_processes": {
-            "title": "콜롬비아 — 사법 절차",
-            "description": "CC 또는 NIT로 콜롬비아 법원 사건 목록을 조회합니다 (Rama Judicial)."
+            "title": "콜롬비아 — 사법 절차 목록",
+            "description": "문서 또는 당사자 이름과 개인/법인 유형으로 콜롬비아 사법 절차를 조회합니다. 법원, 진행 여부, 페이지 필터는 두 검색 모두에 적용됩니다."
         },
         "colombia_api_judicial_records": {
             "title": "콜롬비아 — 사법 기록(재판부 사건)",
@@ -453,8 +453,8 @@
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "콜롬비아 — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "콜롬비아 — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "콜롬비아 — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - Agreements",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - Agreements",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry comprehensive data by document service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry comprehensive data by plate service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry traffic violation resolutions service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - Resolutions",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - Fines",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: the official traffic infraction registry traffic citations and fines service"
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - Fines",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "콜롬비아 — Colombia - Traffic infraction registry Subpoena Details",
             "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "콜롬비아 — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "콜롬비아 — Colombia - Traffic infraction registry - License suspensions",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — 운송 검증",
@@ -625,8 +625,8 @@
             "description": "CC 또는 NIT로 콜롬비아 공직·계약자 SIGEP 정보를 조회합니다."
         },
         "colombia_sisben_api_lookup": {
-            "title": "콜롬비아 — Colombia — the official social benefit classification registry score",
-            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "콜롬비아 — Colombia — Social benefit registry score",
+            "description": "콜롬비아를 위한 공식 검증 및 데이터 조회 서비스: Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "콜롬비아 - 개인 시민 정보",
@@ -1935,6 +1935,62 @@
         "peru_api_vehicle_sat_captura": {
             "title": "차량 압류 명령 (SAT 리마)",
             "description": "GET /v2/pe/vehiculo/captura-lima로 리마 SAT 차량 압류 명령 여부를 번호판으로 조회합니다. 공식 메시지, 보고일, 각 채무의 항목·금액·기간·문서번호를 반환합니다."
+        },
+        "colombia_api_judicial_radicado": {
+            "title": "콜롬비아 — radicado로 사법 절차 조회",
+            "description": "20-25자리 radicado에 등록된 모든 콜롬비아 사법 절차를 사건 ID, 법원, 당사자, 최근 진행일, 비공개 여부와 함께 조회합니다."
+        },
+        "court_monitoring_case_month": {
+            "title": "사법 모니터링 — 포트폴리오 생성",
+            "description": "사법 사건 모니터링 포트폴리오를 만듭니다. 이후 추가된 활성 사건은 월 단위로 과금되며, 이 호출 자체는 건당 과금되지 않습니다."
+        },
+        "court_monitoring_portfolios_list": {
+            "title": "사법 모니터링 — 포트폴리오 목록",
+            "description": "인증된 고객의 사법 사건 모니터링 포트폴리오를 나열합니다."
+        },
+        "court_monitoring_portfolio_show": {
+            "title": "사법 모니터링 — 포트폴리오 조회",
+            "description": "모니터링 포트폴리오와 감시 중인 사건을 조회합니다."
+        },
+        "court_monitoring_portfolio_items": {
+            "title": "사법 모니터링 — 사건 추가",
+            "description": "radicado 또는 대상자 문서로 포트폴리오에 감시 사건을 추가합니다. 활성 사건마다 현재 UTC 월 요금이 청구됩니다."
+        },
+        "court_monitoring_portfolio_changes": {
+            "title": "사법 모니터링 — 변경 목록",
+            "description": "모니터링 포트폴리오에서 감지된 변경을 나열합니다. 시각 이후만 볼 수도 있습니다."
+        },
+        "court_monitoring_portfolio_sweep": {
+            "title": "사법 모니터링 — 포트폴리오 스윕",
+            "description": "포트폴리오에서 이미 과금된 사건 최대 25건을 확인하고 새 진행, 새 사건, 출처 실패를 기록합니다. 스윕 자체는 호출당 과금되지 않습니다."
+        },
+        "colombia_api_samai_corporaciones": {
+            "title": "콜롬비아 — 행정 법원 기관 목록",
+            "description": "radicado로 공개 행정 사건을 검색할 때 사용하는 행정 법원 기관 목록을 반환합니다."
+        },
+        "colombia_api_samai_procesos": {
+            "title": "콜롬비아 — 행정 사건 검색",
+            "description": "23자리 radicado와 기관 코드로 공개 행정 사건을 검색합니다. 법원, 당사자, 사건 유형, 비공개 여부를 반환합니다."
+        },
+        "colombia_api_judicial_publicaciones": {
+            "title": "콜롬비아 — 사법 공시",
+            "description": "날짜 범위와 함께 법원 코드, radicado, 분류, 또는 도와 시 중 하나로 콜롬비아 사법 공시를 검색합니다."
+        },
+        "colombia_api_judicial_audiencias": {
+            "title": "콜롬비아 — 사법 심리",
+            "description": "23자리 radicado의 예정된 심리를 상태, 날짜, 법원과 함께 나열합니다."
+        },
+        "colombia_api_judicial_audiencias_agenda": {
+            "title": "콜롬비아 — 사법 심리 일정",
+            "description": "두 날짜 사이의 법원 심리 일정을 나열합니다."
+        },
+        "colombia_api_fiscalia_caso": {
+            "title": "콜롬비아 — 형사 사건 조회",
+            "description": "21자리 또는 23자리 등록 번호로 공개 형사 사건을 조회합니다. 상태, 단계, 법률, 관서, 죄명, 진행 내역을 반환합니다."
+        },
+        "colombia_api_tyba_procesos": {
+            "title": "콜롬비아 — 문서로 사법 절차 검색",
+            "description": "문서 유형과 번호로 콜롬비아 사법 절차를 검색합니다. 현재 페이지의 radicado를 열어 당사자와 진행 내역을 포함할 수 있습니다."
         }
     },
     "human-id-liveness-one-time": {
