@@ -401,12 +401,12 @@
             "description": "Service officiel de vérification et de validation pour Colombie : Query disciplinary sanctions registered against accountants and audit firms in the official Junta Central de Contadores registry."
         },
         "colombia_api_judicial_process_details": {
-            "title": "Détail d’un procès judiciaire",
-            "description": "Obtenez le détail d’un dossier en Colombie à partir du numéro de procédure (Rama Judicial)."
+            "title": "Colombie - Détail d’une procédure judiciaire",
+            "description": "Obtenez le détail, les parties et les actes d’une procédure colombienne avec un identifiant de 7-10 chiffres ou un radicado de 20-25 chiffres."
         },
         "colombia_api_judicial_processes": {
-            "title": "Procès judiciaires",
-            "description": "Listez les procès judiciaires en Colombie par CC ou NIT (Rama Judicial)."
+            "title": "Colombie — Procédures judiciaires",
+            "description": "Liste les procédures judiciaires colombiennes par document, ou par nom de partie et type de personne. Les filtres facultatifs de juridiction, d’activité et de page s’appliquent aux deux recherches."
         },
         "colombia_api_judicial_records": {
             "title": "Casier judiciaire (expedientes)",
@@ -1935,6 +1935,62 @@
         "peru_api_vehicle_sat_captura": {
             "title": "Ordre de capture de véhicule (SAT Lima)",
             "description": "Vérifiez si un véhicule a un ordre de capture du SAT de Lima par plaque via GET /v2/pe/vehiculo/captura-lima. Retourne le message officiel, la date du rapport et chaque dette avec concept, montant, période et document."
+        },
+        "colombia_api_judicial_radicado": {
+            "title": "Colombie — Procédure judiciaire par radicado",
+            "description": "Recherchez toutes les procédures judiciaires colombiennes enregistrées sous un radicado de 20-25 chiffres, avec identifiant, juridiction, parties, date du dernier acte et indicateur privé."
+        },
+        "court_monitoring_case_month": {
+            "title": "Suivi judiciaire — créer un portefeuille",
+            "description": "Créez un portefeuille de suivi de dossiers judiciaires. Les dossiers actifs ajoutés ensuite sont facturés au mois ; cet appel n’est pas facturé à la requête."
+        },
+        "court_monitoring_portfolios_list": {
+            "title": "Suivi judiciaire — lister les portefeuilles",
+            "description": "Liste les portefeuilles de suivi judiciaire du client authentifié."
+        },
+        "court_monitoring_portfolio_show": {
+            "title": "Suivi judiciaire — obtenir un portefeuille",
+            "description": "Récupère un portefeuille de suivi et les dossiers surveillés."
+        },
+        "court_monitoring_portfolio_items": {
+            "title": "Suivi judiciaire — ajouter des dossiers",
+            "description": "Ajoutez des dossiers suivis à un portefeuille par radicado, ou par document du sujet. Chaque dossier actif est facturé pour le mois UTC en cours."
+        },
+        "court_monitoring_portfolio_changes": {
+            "title": "Suivi judiciaire — lister les changements",
+            "description": "Liste les changements détectés d’un portefeuille de suivi, éventuellement depuis une date."
+        },
+        "court_monitoring_portfolio_sweep": {
+            "title": "Suivi judiciaire — balayer un portefeuille",
+            "description": "Vérifie jusqu’à 25 dossiers déjà facturés d’un portefeuille et enregistre les nouveaux actes, dossiers ou échecs de source. Le balayage n’est pas facturé à l’appel."
+        },
+        "colombia_api_samai_corporaciones": {
+            "title": "Colombie — Juridictions administratives",
+            "description": "Liste les juridictions administratives utilisées pour rechercher des dossiers administratifs publics par radicado."
+        },
+        "colombia_api_samai_procesos": {
+            "title": "Colombie — Recherche de dossiers administratifs",
+            "description": "Recherche des dossiers administratifs publics par radicado de 23 chiffres et code de juridiction. Renvoie juridiction, parties, classe et indicateur privé."
+        },
+        "colombia_api_judicial_publicaciones": {
+            "title": "Colombie — Publications judiciaires",
+            "description": "Recherchez des publications judiciaires colombiennes par plage de dates, avec l’un de ces filtres : code de juridiction, radicado, catégorie, ou département et ville."
+        },
+        "colombia_api_judicial_audiencias": {
+            "title": "Colombie — Audiences judiciaires",
+            "description": "Liste les audiences programmées d’un radicado de 23 chiffres, avec statut, date et juridiction."
+        },
+        "colombia_api_judicial_audiencias_agenda": {
+            "title": "Colombie — Agenda des audiences judiciaires",
+            "description": "Liste l’agenda des audiences d’une juridiction entre deux dates."
+        },
+        "colombia_api_fiscalia_caso": {
+            "title": "Colombie — Consultation d’un dossier pénal",
+            "description": "Consultez un dossier pénal public avec un numéro d’enregistrement de 21 ou 23 chiffres. Renvoie statut, étape, loi, bureau, infractions et actes."
+        },
+        "colombia_api_tyba_procesos": {
+            "title": "Colombie — Recherche de procédures judiciaires par document",
+            "description": "Recherchez des procédures judiciaires colombiennes par type et numéro de document. Vous pouvez ouvrir un radicado de la page courante pour inclure parties et actes."
         }
     },
     "human-id-liveness-one-time": {
