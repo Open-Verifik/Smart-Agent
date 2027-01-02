@@ -4,12 +4,16 @@
             "title": "How your sign-in page looks",
             "subtitle": "It uses your logo and colors. You can change it at any time.",
             "classic": "Classic",
-            "classic_detail": "A form with every option on one screen.",
+            "classic_detail": "Artwork beside a form with every option on one screen.",
             "new": "New",
             "door": "The door",
             "door_detail": "One question at a time. The door opens when the person gets in.",
             "colors": "Button color and background",
             "colors_hint": "Your button color paints the whole page. The text colors are worked out from it, so they can always be read."
+        },
+        "looks": {
+            "title": "Look of the sign-in page",
+            "subtitle": "Each look has its own artwork, letters and colors. The artwork stands beside the form, or above it on a phone."
         },
         "greeting": {
             "title": "Greet people who come back",

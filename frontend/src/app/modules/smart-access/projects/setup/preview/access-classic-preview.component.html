@@ -1,17 +1,40 @@
-<div *transloco="let t" class="page" data-testid="classic-preview" [attr.data-look]="styleId" [class.is-phone]="device === 'mobile'" [style]="vars">
+<div
+    *transloco="let t"
+    class="page"
+    data-testid="classic-preview"
+    [attr.data-look]="styleId"
+    [class.has-stage]="hasStage"
+    [class.is-phone]="device === 'mobile'"
+    [class.is-wide]="device === 'desktop'"
+    [style]="vars"
+>
+    @if (hasStage) {
+        <verify-scene
+            class="stage"
+            [class.is-above]="device !== 'desktop'"
+            [look]="styleId"
+            [background]="stageBackground"
+            [hero]="stageHero"
+            [button]="branding.buttonColor || null"
+            [buttonText]="branding.buttonTextColor || null"
+            [picture]="picture"
+            [pictureColor]="branding.imageBackgroundColor || ''"
+            [codeBy]="tab"
+            [hasCode]="hasContact"
+            [hasFace]="methods.face || methods.humanId"
+            [hasKey]="methods.passkey"
+        >
+            @if (branding.logo) {
+                <div class="stage-logo"><ng-container *ngTemplateOutlet="logo"></ng-container></div>
+            }
+        </verify-scene>
+    }
+
     <div class="panel">
         <div class="card">
             <div class="header">
-                @if (branding.logo) {
-                    <div class="logo">
-                        <img
-                            alt=""
-                            [src]="branding.logo"
-                            [style.height.px]="logoSize.heightPx"
-                            [style.max-width.px]="logoSize.maxWidthPx"
-                            (load)="onLogoLoad($event)"
-                        />
-                    </div>
+                @if (!hasStage && branding.logo) {
+                    <div class="logo"><ng-container *ngTemplateOutlet="logo"></ng-container></div>
                 }
                 <span class="language" aria-hidden="true"> <mat-icon>language</mat-icon>{{ language }}<mat-icon>expand_more</mat-icon> </span>
             </div>
@@ -27,11 +50,13 @@
                 </div>
             } @else {
                 <div class="heading">
-                    <p class="greeting">{{ t('smartAccessProjects.signIn.title_1') }}</p>
-                    <p class="title">{{ t('smartAccessProjects.signIn.title_2') }}</p>
+                    @if (step === 'first') {
+                        <p class="greeting">{{ t('smartAccessProjects.signIn.title_1') }}</p>
+                    }
+                    <p class="title">{{ t(headline) }}</p>
                 </div>
 
-                @if (showSignUp) {
+                @if (showSignUp && step === 'first') {
                     <p class="sign-up" data-testid="classic-sign-up">
                         {{ t('smartAccessProjects.signIn.no_account') }}
                         <span>{{ t('smartAccessProjects.signIn.register_here') }}</span>
@@ -42,7 +67,7 @@
                     <p class="empty">{{ t('smartAccessProjects.signIn.no_methods') }}</p>
                 }
 
-                @if (hasEmail && methods.phone) {
+                @if (hasEmail && methods.phone && step === 'first') {
                     <div class="tabs">
                         <button type="button" [attr.aria-pressed]="tab === 'email'" [class.active]="tab === 'email'" (click)="contactChange.emit('email')">
                             <mat-icon>mail_outline</mat-icon>{{ t('smartAccessProjects.signIn.email_label') }}
@@ -54,7 +79,6 @@
                 }
 
                 @if (step === 'code') {
-                    <p class="step-title">{{ t('smartAccessSignIn.preview.form.code_title') }}</p>
                     <div class="input sent-to">
                         <mat-icon>{{ tab === 'email' ? 'mail_outline' : 'smartphone' }}</mat-icon>
                         <span>{{ maskedContact }}</span>
@@ -68,23 +92,14 @@
                         }
                     </div>
                     <p class="hint"><mat-icon>schedule</mat-icon>{{ t('smartAccessSignIn.preview.form.resend_in', { time: '1:56' }) }}</p>
+                    @if (hasOtherWays) {
+                        <button type="button" class="change way-back" (click)="restart.emit()">{{ t('smartAccessSignIn.preview.door.other') }}</button>
+                    }
                 } @else if (step === 'sent') {
-                    <div class="sent">
-                        <mat-icon>mark_email_unread</mat-icon>
-                        <p class="step-title">
-                            {{ t('smartAccessSignIn.preview.form.link_title') }}
-                        </p>
-                        <p>
-                            {{
-                                t('smartAccessSignIn.preview.form.link_sub', {
-                                    target: maskedContact,
-                                })
-                            }}
-                        </p>
-                        <button type="button" class="change" (click)="restart.emit()">
-                            {{ t(methods.email ? 'smartAccessSignIn.preview.form.link_other' : 'smartAccessSignIn.preview.form.change') }}
-                        </button>
-                    </div>
+                    <p class="sent">{{ t('smartAccessSignIn.preview.form.link_sub', { target: maskedContact }) }}</p>
+                    <button type="button" class="change way-back" (click)="restart.emit()">
+                        {{ t(methods.email ? 'smartAccessSignIn.preview.form.link_other' : 'smartAccessSignIn.preview.form.change') }}
+                    </button>
                 } @else if (hasContact) {
                     @if (tab === 'email') {
                         <p class="label">{{ t('smartAccessProjects.signIn.email_label') }}</p>
@@ -148,10 +163,8 @@
             <p class="trust"><mat-icon>lock</mat-icon>{{ t('smartAccessProjects.signIn.secured_by') }}</p>
         </div>
     </div>
-
-    @if (device === 'desktop' && branding.image) {
-        <div class="banner" [style.background-color]="branding.imageBackgroundColor || null">
-            <img alt="" [src]="branding.image" />
-        </div>
-    }
 </div>
+
+<ng-template #logo>
+    <img alt="" [src]="branding.logo" [style.height.px]="logoSize.heightPx" [style.max-width.px]="logoSize.maxWidthPx" (load)="onLogoLoad($event)" />
+</ng-template>

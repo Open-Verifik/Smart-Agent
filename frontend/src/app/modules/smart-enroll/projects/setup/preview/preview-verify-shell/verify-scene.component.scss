@@ -252,6 +252,92 @@
     }
 }
 
+.box--access {
+    .thing--face {
+        top: 0;
+        left: 12%;
+        width: 76%;
+        animation: bob 8s -3s ease-in-out infinite;
+    }
+
+    .thing--code {
+        bottom: 7%;
+        left: -2%;
+        display: flex;
+        align-items: center;
+        gap: calc(3.8 * var(--u));
+        padding: calc(5 * var(--u)) calc(7 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u));
+        border-radius: calc(6 * var(--u));
+        background: #fff;
+        color: #14161a;
+        rotate: -4deg;
+        animation: bob 6s -1.5s ease-in-out infinite;
+
+        .tile {
+            width: calc(14 * var(--u));
+        }
+
+        .code i {
+            width: calc(4.2 * var(--u));
+        }
+    }
+
+    .thing--key {
+        top: 10%;
+        right: -2%;
+        display: grid;
+        place-items: center;
+        width: calc(25 * var(--u));
+        aspect-ratio: 1;
+        border-radius: calc(7 * var(--u));
+        background: var(--sc-hot);
+        color: var(--sc-on-hot);
+        rotate: 8deg;
+        animation: bob 7s -4s ease-in-out infinite;
+
+        svg {
+            width: 62%;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.8;
+        }
+    }
+}
+
+/* Without the face, what is left is bigger and fills its place. */
+.box--access.is-faceless {
+    height: calc(64 * var(--u));
+
+    .thing--code {
+        bottom: 4%;
+        left: 0;
+        scale: 1.2;
+        transform-origin: 0 100%;
+    }
+
+    .thing--key {
+        top: 0;
+        right: 6%;
+        width: calc(34 * var(--u));
+    }
+}
+
+.box--access.is-single {
+    display: grid;
+    place-items: center;
+
+    .thing {
+        position: static;
+    }
+
+    .thing--key {
+        width: calc(54 * var(--u));
+        border-radius: calc(14 * var(--u));
+    }
+}
+
 .tile {
     display: grid;
     place-items: center;
@@ -611,5 +697,29 @@
 
     .scan {
         top: 50%;
+    }
+}
+
+/* Above the page instead of beside it. The live page does this on a narrow window. */
+:host(.is-above) {
+    .hero {
+        --u: min(0.6cqw, 0.86cqh);
+
+        margin-top: 10px;
+    }
+
+    &[data-hero="access"] .hero {
+        --u: min(0.5cqw, 0.64cqh);
+
+        margin-top: -4px;
+    }
+
+    .handset {
+        width: calc(50 * var(--u));
+    }
+
+    .logo {
+        top: 14px;
+        left: 14px;
     }
 }
