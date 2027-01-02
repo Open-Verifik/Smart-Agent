@@ -4,12 +4,16 @@
             "title": "Cómo se ve tu página de entrada",
             "subtitle": "Usa tu logo y tus colores. Puedes cambiarlo cuando quieras.",
             "classic": "Clásico",
-            "classic_detail": "Un formulario con todas las opciones en una pantalla.",
+            "classic_detail": "Arte al lado de un formulario con todas las opciones en una pantalla.",
             "new": "Nuevo",
             "door": "La puerta",
             "door_detail": "Una pregunta a la vez. La puerta se abre cuando la persona entra.",
             "colors": "Color del botón y fondo",
             "colors_hint": "El color de tu botón pinta toda la página. Los colores del texto se calculan a partir de él para que siempre se pueda leer."
+        },
+        "looks": {
+            "title": "Estilo de la página de entrada",
+            "subtitle": "Cada estilo tiene su propio arte, letras y colores. El arte va al lado del formulario, o arriba en un teléfono."
         },
         "greeting": {
             "title": "Saludar a quien vuelve",

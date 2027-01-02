@@ -5,11 +5,13 @@ import {
 
 export interface ClassicPreviewBranding {
     backgroundColor?: string | null;
+    backgroundStyle?: string | null;
     buttonColor?: string | null;
     buttonTextColor?: string | null;
     image?: string | null;
     imageBackgroundColor?: string | null;
     logo?: string | null;
+    rightImage?: string | null;
     textColor?: string | null;
     titleColor?: string | null;
 }
