@@ -4,12 +4,16 @@
             "title": "L’apparence de votre page de connexion",
             "subtitle": "Elle utilise votre logo et vos couleurs. Vous pouvez en changer à tout moment.",
             "classic": "Classique",
-            "classic_detail": "Un formulaire avec toutes les options sur un seul écran.",
+            "classic_detail": "Une illustration à côté d’un formulaire avec toutes les options sur un seul écran.",
             "new": "Nouveau",
             "door": "La porte",
             "door_detail": "Une question à la fois. La porte s’ouvre quand la personne entre.",
             "colors": "Couleur du bouton et arrière-plan",
             "colors_hint": "La couleur de votre bouton habille toute la page. Les couleurs du texte en sont déduites pour rester toujours lisibles."
+        },
+        "looks": {
+            "title": "Style de la page de connexion",
+            "subtitle": "Chaque style a son illustration, ses lettres et ses couleurs. L’illustration se place à côté du formulaire, ou au-dessus sur un téléphone."
         },
         "greeting": {
             "title": "Accueillir les personnes qui reviennent",

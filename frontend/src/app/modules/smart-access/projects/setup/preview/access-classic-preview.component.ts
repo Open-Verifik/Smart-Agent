@@ -1,7 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { V4ArtComponent } from 'app/modules/smart-enroll/projects/setup/preview/preview-v4/v4-art.component';
+import { type VerifyBackground, type VerifyHero, verifyBackgroundOf } from 'app/modules/smart-enroll/projects/setup/preview/preview-verify-shell/verify-scene';
+import { VerifySceneComponent } from 'app/modules/smart-enroll/projects/setup/preview/preview-verify-shell/verify-scene.component';
 import {
     DEFAULT_VERIFY_LOGO_METRICS,
     type VerifyStyleId,
@@ -21,13 +24,14 @@ export interface ClassicPreviewMethods {
 }
 
 /**
- * The hosted sign-in page in the looks A to F. Follows the page's own layout: logo and language on one
- * row, one filled button, and every other way in as the same outlined button.
+ * The hosted sign-in page in the looks A to F. Follows the page's own layout: the look's artwork left of the
+ * form, or above it on a phone or tablet, one filled button, and every other way in as the same outlined button.
+ * While a code or a link is on its way, the page is only about that.
  */
 @Component({
     selector: 'access-classic-preview',
     standalone: true,
-    imports: [MatIconModule, TranslocoModule, V4ArtComponent],
+    imports: [MatIconModule, NgTemplateOutlet, TranslocoModule, V4ArtComponent, VerifySceneComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './access-classic-preview.component.scss',
     templateUrl: './access-classic-preview.component.html',
@@ -87,6 +91,36 @@ export class AccessClassicPreviewComponent {
 
     get hasOtherWay(): boolean {
         return this.methods.humanId || this.methods.face || this.methods.passkey;
+    }
+
+    /** The code screen offers a way back only when there is another way in. */
+    get hasOtherWays(): boolean {
+        return [this.hasEmail, this.methods.phone, this.methods.humanId || this.methods.face, this.methods.passkey].filter(Boolean).length > 1;
+    }
+
+    /** The live page checks the face on a page of its own, which has no artwork. */
+    get hasStage(): boolean {
+        return this.step !== 'face';
+    }
+
+    get headline(): string {
+        if (this.step === 'code') return 'smartAccessSignIn.preview.form.code_title';
+
+        return this.step === 'sent' ? 'smartAccessSignIn.preview.form.link_title' : 'smartAccessProjects.signIn.title_2';
+    }
+
+    get picture(): string {
+        return (this.branding.image || this.branding.rightImage || '').trim();
+    }
+
+    get stageBackground(): VerifyBackground {
+        return verifyBackgroundOf(this.branding.backgroundStyle, !!this.picture);
+    }
+
+    get stageHero(): VerifyHero {
+        if (this.step === 'code') return this.tab === 'email' ? 'mail' : 'message';
+
+        return this.step === 'sent' ? 'link' : 'access';
     }
 
     onLogoLoad(event: Event): void {
