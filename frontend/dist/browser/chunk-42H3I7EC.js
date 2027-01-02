@@ -1,0 +1,1 @@
+import{ga as e}from"./chunk-H3RCZOL4.js";import{a as r}from"./chunk-5CIPMHF5.js";var c=(()=>{class t{constructor(){this.available=r.newScreensAvailable}static{this.\u0275fac=function(o){return new(o||t)}}static{this.\u0275prov=e({token:t,factory:t.\u0275fac,providedIn:"root"})}}return t})();export{c as a};

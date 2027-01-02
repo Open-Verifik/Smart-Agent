@@ -114,6 +114,27 @@ export const COLOMBIA_PACO_SANCTIONS_ENDPOINT_CODE = 'colombia_api_paco_sanction
 export const COLOMBIA_RAMA_JEPMS_ENDPOINT_CODE = 'colombia_api_rama_jepms';
 export const COLOMBIA_ADVERSE_MEDIA_ENDPOINT_CODE = 'colombia_api_adverse_media';
 
+export const COLOMBIA_JUDICIAL_RADICADO_ENDPOINT_CODE = 'colombia_api_judicial_radicado';
+export const COLOMBIA_SAMAI_CORPORACIONES_ENDPOINT_CODE = 'colombia_api_samai_corporaciones';
+export const COLOMBIA_SAMAI_PROCESOS_ENDPOINT_CODE = 'colombia_api_samai_procesos';
+export const COLOMBIA_JUDICIAL_PUBLICACIONES_ENDPOINT_CODE = 'colombia_api_judicial_publicaciones';
+export const COLOMBIA_JUDICIAL_AUDIENCIAS_ENDPOINT_CODE = 'colombia_api_judicial_audiencias';
+export const COLOMBIA_JUDICIAL_AUDIENCIAS_AGENDA_ENDPOINT_CODE = 'colombia_api_judicial_audiencias_agenda';
+export const COLOMBIA_FISCALIA_CASO_ENDPOINT_CODE = 'colombia_api_fiscalia_caso';
+export const COLOMBIA_TYBA_PROCESOS_ENDPOINT_CODE = 'colombia_api_tyba_procesos';
+export const COURT_MONITORING_CREATE_ENDPOINT_CODE = 'court_monitoring_case_month';
+export const COURT_MONITORING_LIST_ENDPOINT_CODE = 'court_monitoring_portfolios_list';
+export const COURT_MONITORING_SHOW_ENDPOINT_CODE = 'court_monitoring_portfolio_show';
+export const COURT_MONITORING_ITEMS_ENDPOINT_CODE = 'court_monitoring_portfolio_items';
+export const COURT_MONITORING_CHANGES_ENDPOINT_CODE = 'court_monitoring_portfolio_changes';
+export const COURT_MONITORING_SWEEP_ENDPOINT_CODE = 'court_monitoring_portfolio_sweep';
+
+const COLOMBIA_COURT_SAMPLE_RADICADO = '10000001000000000000001';
+const COLOMBIA_COURT_SAMPLE_COURT_CODE = '100000010001';
+const COLOMBIA_COURT_SAMPLE_CORPORACION = '1000001';
+const COLOMBIA_COURT_SAMPLE_REGISTRATION = '100000010000000000001';
+const COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID = '65a000000000000000000001';
+
 const COLOMBIA_AFFILIATIONS_DEFAULT_DATE = '15/03/1990';
 const COLOMBIA_CEDULA_EXTRA_DEFAULT_DATE = '15/03/2020';
 const COLOMBIA_POLICE_RNMC_DEFAULT_DATE = '22/07/2005';
@@ -501,6 +522,12 @@ const COLOMBIA_JUDICIAL_PROCESS_DETAILS_SANDBOX_PROFILES: PostmanSandboxProfile[
     { processNumber: '10000008', documentNumber: '10000008', fullName: 'RICARDO JOSE MORALES SUAREZ — Demandado' },
     { processNumber: '10000009', documentNumber: '10000009', fullName: 'PATRICIA CAROLINA DIAZ REYES — Tercero' },
     { processNumber: '10000010', documentNumber: '10000010', fullName: 'FERNANDO MIGUEL ROJAS DELGADO — Demandante' },
+    {
+        profileKey: 'radicado-10000001000000000000001',
+        processNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+        documentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+        fullName: 'Radicado sandbox — 23 dígitos',
+    },
 ];
 
 const COLOMBIA_JUDICIAL_PROCESSES_SANDBOX_PROFILES: PostmanSandboxProfile[] = [
@@ -729,12 +756,28 @@ export const COLOMBIA_POSTMAN_SANDBOX_BY_CODE: Record<string, PostmanSandboxEndp
         showProfileMeta: false,
     },
     [COLOMBIA_JUDICIAL_PROCESSES_ENDPOINT_CODE]: {
-        profiles: appendSandboxResponseProfiles(COLOMBIA_JUDICIAL_PROCESSES_SANDBOX_PROFILES, {
-            conflictProfiles: [
-                SANDBOX_CONFLICT_MISSING_DOCUMENT_NUMBER,
-                SANDBOX_CONFLICT_INVALID_DOCUMENT_TYPE,
+        profiles: appendSandboxResponseProfiles(
+            [
+                ...COLOMBIA_JUDICIAL_PROCESSES_SANDBOX_PROFILES,
+                {
+                    profileKey: 'name-maria-elena-lopez-garcia',
+                    documentNumber: 'name-maria-elena-lopez-garcia',
+                    fullName: 'MARIA ELENA LOPEZ GARCIA — búsqueda por nombre',
+                    paramOverrides: {
+                        documentType: '',
+                        documentNumber: '',
+                        name: 'MARIA ELENA LOPEZ GARCIA',
+                        personType: 'nat',
+                    },
+                },
             ],
-        }),
+            {
+                conflictProfiles: [
+                    SANDBOX_CONFLICT_MISSING_DOCUMENT_NUMBER,
+                    SANDBOX_CONFLICT_INVALID_DOCUMENT_TYPE,
+                ],
+            }
+        ),
         defaultDocumentNumber: '10000001',
         documentTypeByCode: {
             [COLOMBIA_JUDICIAL_PROCESSES_ENDPOINT_CODE]: 'CC',
@@ -1572,6 +1615,338 @@ export const COLOMBIA_POSTMAN_SANDBOX_BY_CODE: Record<string, PostmanSandboxEndp
         documentTypeByCode: {
             [COLOMBIA_ADVERSE_MEDIA_ENDPOINT_CODE]: 'CC',
         },
+        showProfileMeta: false,
+    },
+    [COLOMBIA_JUDICIAL_RADICADO_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+                    fullName: 'Radicado sandbox — proceso encontrado',
+                    paramOverrides: { radicado: COLOMBIA_COURT_SAMPLE_RADICADO },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    {
+                        profileKey: '409-missing-radicado',
+                        documentNumber: '90040911',
+                        fullName: '409 — Missing radicado',
+                        responseType: 'error',
+                        expectedStatus: 409,
+                        paramOverrides: { radicado: '' },
+                    },
+                ],
+            }
+        ),
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+        showProfileMeta: false,
+    },
+    [COLOMBIA_SAMAI_CORPORACIONES_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                documentNumber: COLOMBIA_SAMAI_CORPORACIONES_ENDPOINT_CODE,
+                fullName: 'Lista de corporaciones administrativas',
+                responseType: 'success',
+                expectedStatus: 200,
+            },
+        ],
+        defaultDocumentNumber: COLOMBIA_SAMAI_CORPORACIONES_ENDPOINT_CODE,
+        showProfileMeta: false,
+    },
+    [COLOMBIA_SAMAI_PROCESOS_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+                    fullName: 'Caso administrativo sandbox',
+                    paramOverrides: {
+                        radicado: COLOMBIA_COURT_SAMPLE_RADICADO,
+                        corporacion: COLOMBIA_COURT_SAMPLE_CORPORACION,
+                    },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    {
+                        profileKey: '409-missing-corporacion',
+                        documentNumber: '90040912',
+                        fullName: '409 — Missing corporacion',
+                        responseType: 'error',
+                        expectedStatus: 409,
+                        paramOverrides: {
+                            radicado: COLOMBIA_COURT_SAMPLE_RADICADO,
+                            corporacion: '',
+                        },
+                    },
+                ],
+            }
+        ),
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+        showProfileMeta: false,
+    },
+    [COLOMBIA_JUDICIAL_PUBLICACIONES_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    profileKey: 'publicaciones-court',
+                    documentNumber: 'publicaciones-court',
+                    fullName: 'Publicaciones por despacho y fechas',
+                    paramOverrides: {
+                        fromDate: '2026-12-01',
+                        toDate: '2026-12-05',
+                        courtCode: COLOMBIA_COURT_SAMPLE_COURT_CODE,
+                        radicado: '',
+                        category: '',
+                        department: '',
+                        city: '',
+                    },
+                },
+                {
+                    profileKey: 'publicaciones-radicado',
+                    documentNumber: 'publicaciones-radicado',
+                    fullName: 'Publicaciones por radicado y fechas',
+                    paramOverrides: {
+                        fromDate: '2026-12-01',
+                        toDate: '2026-12-05',
+                        courtCode: '',
+                        radicado: COLOMBIA_COURT_SAMPLE_RADICADO,
+                        category: '',
+                        department: '',
+                        city: '',
+                    },
+                },
+                {
+                    profileKey: 'publicaciones-category',
+                    documentNumber: 'publicaciones-category',
+                    fullName: 'Publicaciones por categoría y fechas',
+                    paramOverrides: {
+                        fromDate: '2026-12-01',
+                        toDate: '2026-12-05',
+                        courtCode: '',
+                        radicado: '',
+                        category: 'Edictos',
+                        department: '',
+                        city: '',
+                    },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    {
+                        profileKey: '409-missing-fromDate',
+                        documentNumber: '90040913',
+                        fullName: '409 — Missing fromDate',
+                        responseType: 'error',
+                        expectedStatus: 409,
+                        paramOverrides: { fromDate: '', toDate: '2026-12-05' },
+                    },
+                ],
+            }
+        ),
+        defaultDocumentNumber: 'publicaciones-court',
+        showProfileMeta: false,
+    },
+    [COLOMBIA_JUDICIAL_AUDIENCIAS_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+                    fullName: 'Audiencias sandbox',
+                    paramOverrides: { radicado: COLOMBIA_COURT_SAMPLE_RADICADO },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    {
+                        profileKey: '409-missing-radicado-audiencias',
+                        documentNumber: '90040914',
+                        fullName: '409 — Missing radicado',
+                        responseType: 'error',
+                        expectedStatus: 409,
+                        paramOverrides: { radicado: '' },
+                    },
+                ],
+            }
+        ),
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_RADICADO,
+        showProfileMeta: false,
+    },
+    [COLOMBIA_JUDICIAL_AUDIENCIAS_AGENDA_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: COLOMBIA_COURT_SAMPLE_COURT_CODE,
+                    fullName: 'Agenda de audiencias sandbox',
+                    paramOverrides: {
+                        fromDate: '2026-12-01',
+                        toDate: '2026-12-05',
+                        courtCode: COLOMBIA_COURT_SAMPLE_COURT_CODE,
+                    },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    {
+                        profileKey: '409-missing-courtCode',
+                        documentNumber: '90040915',
+                        fullName: '409 — Missing courtCode',
+                        responseType: 'error',
+                        expectedStatus: 409,
+                        paramOverrides: {
+                            fromDate: '2026-12-01',
+                            toDate: '2026-12-05',
+                            courtCode: '',
+                        },
+                    },
+                ],
+            }
+        ),
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_COURT_CODE,
+        showProfileMeta: false,
+    },
+    [COLOMBIA_FISCALIA_CASO_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: COLOMBIA_COURT_SAMPLE_REGISTRATION,
+                    fullName: 'Caso penal sandbox',
+                    paramOverrides: { registrationNumber: COLOMBIA_COURT_SAMPLE_REGISTRATION },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    {
+                        profileKey: '409-missing-registrationNumber',
+                        documentNumber: '90040916',
+                        fullName: '409 — Missing registrationNumber',
+                        responseType: 'error',
+                        expectedStatus: 409,
+                        paramOverrides: { registrationNumber: '' },
+                    },
+                ],
+            }
+        ),
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_REGISTRATION,
+        showProfileMeta: false,
+    },
+    [COLOMBIA_TYBA_PROCESOS_ENDPOINT_CODE]: {
+        profiles: appendSandboxResponseProfiles(
+            [
+                {
+                    documentNumber: '10000001',
+                    fullName: 'MARIA ELENA LOPEZ GARCIA — procesos por documento',
+                    paramOverrides: { documentType: 'CC', documentNumber: '10000001' },
+                },
+                {
+                    profileKey: 'tyba-detail',
+                    documentNumber: '10000001-detail',
+                    fullName: 'MARIA ELENA LOPEZ GARCIA — detalle del radicado',
+                    paramOverrides: {
+                        documentType: 'CC',
+                        documentNumber: '10000001',
+                        includeDetail: 'true',
+                        radicado: COLOMBIA_COURT_SAMPLE_RADICADO,
+                    },
+                },
+            ],
+            {
+                conflictProfiles: [
+                    SANDBOX_CONFLICT_MISSING_DOCUMENT_NUMBER,
+                    SANDBOX_CONFLICT_INVALID_DOCUMENT_TYPE,
+                ],
+            }
+        ),
+        defaultDocumentNumber: '10000001',
+        documentTypeByCode: {
+            [COLOMBIA_TYBA_PROCESOS_ENDPOINT_CODE]: 'CC',
+        },
+        showProfileMeta: false,
+    },
+    [COURT_MONITORING_CREATE_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                documentNumber: COURT_MONITORING_CREATE_ENDPOINT_CODE,
+                fullName: 'Crear portafolio sandbox',
+                paramOverrides: { name: 'Sandbox court portfolio', scheduleHours: '24', active: 'true' },
+            },
+        ],
+        defaultDocumentNumber: COURT_MONITORING_CREATE_ENDPOINT_CODE,
+        showProfileMeta: false,
+    },
+    [COURT_MONITORING_LIST_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                documentNumber: COURT_MONITORING_LIST_ENDPOINT_CODE,
+                fullName: 'Listar portafolios sandbox',
+            },
+        ],
+        defaultDocumentNumber: COURT_MONITORING_LIST_ENDPOINT_CODE,
+        showProfileMeta: false,
+    },
+    [COURT_MONITORING_SHOW_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                documentNumber: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+                fullName: 'Obtener portafolio sandbox',
+                paramOverrides: { id: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID },
+            },
+        ],
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+        showProfileMeta: false,
+    },
+    [COURT_MONITORING_ITEMS_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                profileKey: 'monitor-radicado',
+                documentNumber: 'monitor-radicado',
+                fullName: 'Agregar caso por radicado',
+                paramOverrides: {
+                    id: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+                    type: 'radicado',
+                    radicado: COLOMBIA_COURT_SAMPLE_RADICADO,
+                    documentType: '',
+                    documentNumber: '',
+                    alias: 'Sandbox case',
+                },
+            },
+            {
+                profileKey: 'monitor-subject',
+                documentNumber: 'monitor-subject',
+                fullName: 'Agregar caso por documento',
+                paramOverrides: {
+                    id: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+                    type: 'subject',
+                    radicado: '',
+                    documentType: 'CC',
+                    documentNumber: '10000001',
+                    alias: 'Sandbox subject',
+                },
+            },
+        ],
+        defaultDocumentNumber: 'monitor-radicado',
+        showProfileMeta: false,
+    },
+    [COURT_MONITORING_CHANGES_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                documentNumber: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+                fullName: 'Listar cambios sandbox',
+                paramOverrides: { id: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID },
+            },
+        ],
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+        showProfileMeta: false,
+    },
+    [COURT_MONITORING_SWEEP_ENDPOINT_CODE]: {
+        profiles: [
+            {
+                documentNumber: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
+                fullName: 'Barrer portafolio sandbox',
+                paramOverrides: { id: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID },
+            },
+        ],
+        defaultDocumentNumber: COLOMBIA_COURT_SAMPLE_PORTFOLIO_ID,
         showProfileMeta: false,
     },
 };
