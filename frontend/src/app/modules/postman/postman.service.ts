@@ -79,6 +79,26 @@ import { applyPostmanSandboxParamDefaults } from './sandbox';
 /** Stored folder name for pinned endpoints. The sidebar never shows this label. */
 export const PINNED_FOLDER_NAME = '__pinned';
 
+/** Court snapshot rows that must appear even when the live slim catalog has not listed them yet. */
+const COURT_POSTMAN_SNAPSHOT_CODES = new Set([
+    'colombia_api_judicial_process_details',
+    'colombia_api_judicial_processes',
+    'colombia_api_judicial_radicado',
+    'court_monitoring_case_month',
+    'court_monitoring_portfolios_list',
+    'court_monitoring_portfolio_show',
+    'court_monitoring_portfolio_items',
+    'court_monitoring_portfolio_changes',
+    'court_monitoring_portfolio_sweep',
+    'colombia_api_samai_corporaciones',
+    'colombia_api_samai_procesos',
+    'colombia_api_judicial_publicaciones',
+    'colombia_api_judicial_audiencias',
+    'colombia_api_judicial_audiencias_agenda',
+    'colombia_api_fiscalia_caso',
+    'colombia_api_tyba_procesos',
+]);
+
 import { TranslocoService } from '@jsverse/transloco';
 import { isBiometricsEndpoint } from 'app/modules/smart-enroll/biometrics/biometrics.constants';
 import { environment } from 'environments/environment';
@@ -477,6 +497,17 @@ export class PostmanService {
         const dynamicEndpoints = catalogFeatures.map((feature: any) =>
             this._createEndpointFromFeature(feature, apiUrl)
         );
+        const liveCodes = new Set(
+            dynamicEndpoints.map((endpoint) => endpoint.code).filter((code): code is string => !!code)
+        );
+        for (const staticEntry of postmanEndpointsIo().endpoints as Array<{ code?: string }>) {
+            const code = typeof staticEntry?.code === 'string' ? staticEntry.code : '';
+            if (!code || liveCodes.has(code) || !COURT_POSTMAN_SNAPSHOT_CODES.has(code)) {
+                continue;
+            }
+            dynamicEndpoints.push(this._createEndpointFromFeature(staticEntry, apiUrl));
+            liveCodes.add(code);
+        }
         const mergedCatalog = attachColombiaCedulaPremiumPricing(
             this._mergeEndpoints(API_ENDPOINTS, dynamicEndpoints),
             allFeatures

@@ -831,7 +831,9 @@
 						"description": "Vehicle license plate, 5 to 8 letters or digits, for example V0R660."
 					}
 				},
-				"required": ["plate"]
+				"required": [
+					"plate"
+				]
 			}
 		},
 		{
@@ -852,7 +854,9 @@
 						"description": "Vehicle license plate, 5 to 8 letters or digits, for example V0R660."
 					}
 				},
-				"required": ["plate"]
+				"required": [
+					"plate"
+				]
 			}
 		},
 		{
@@ -1314,10 +1318,10 @@
 			"id": "colombia_api_judicial_process_details",
 			"name": "Colombia - Retrieve Details of a Legal Process by Number",
 			"category": "Colombia - Retrieve Details of a Legal Process by Number",
-			"url": "https://ai.verifik.co/api/co/rama/proceso",
-			"verifikPath": "/v2/co/rama/proceso",
-			"method": "POST",
-			"description": "Get comprehensive information about a specific legal process in Colombia using its process number (Rama Judicial).",
+			"url": "https://ai.verifik.co/api/co/rama/proceso/{processNumber}",
+			"verifikPath": "/v2/co/rama/proceso/{processNumber}",
+			"method": "GET",
+			"description": "Get details, parties, and docket actions for a Colombian judicial process using a 7-10 digit process id or a 20-25 digit radicado.",
 			"country": "Colombia",
 			"priceUsd": 0.3,
 			"parameters": {
@@ -1325,13 +1329,14 @@
 				"properties": {
 					"processNumber": {
 						"type": "string",
-						"description": "Parameter: processNumber"
+						"description": "Path parameter: 7-10 digit process id, or 20-25 digit radicado. Digits only."
 					}
 				},
 				"required": [
 					"processNumber"
 				]
-			}
+			},
+			"openApiPath": "/v2/co/rama/proceso/{processNumber}"
 		},
 		{
 			"id": "colombia_api_simit_resolutions",
@@ -1652,8 +1657,8 @@
 			"category": "Colombia — Judicial processes",
 			"url": "https://ai.verifik.co/api/co/rama/procesos",
 			"verifikPath": "/v2/co/rama/procesos",
-			"method": "POST",
-			"description": "List judicial processes linked to a Colombian person or company (CC or NIT) via Rama Judicial.",
+			"method": "GET",
+			"description": "List Colombian judicial processes by document, or by party name and person type. Optional court, activity, and page filters apply to either search.",
 			"country": "Colombia",
 			"priceUsd": 0.3,
 			"parameters": {
@@ -1661,7 +1666,7 @@
 				"properties": {
 					"documentType": {
 						"type": "string",
-						"description": "Parameter: documentType",
+						"description": "Required with documentNumber. CC or NIT.",
 						"enum": [
 							"CC",
 							"NIT"
@@ -1669,13 +1674,42 @@
 					},
 					"documentNumber": {
 						"type": "string",
-						"description": "Parameter: documentNumber"
+						"description": "Required with documentType."
+					},
+					"name": {
+						"type": "string",
+						"description": "Required with personType. Party name, minimum 3 characters."
+					},
+					"personType": {
+						"type": "string",
+						"description": "Required with name. `nat` for a person, `jur` for a company.",
+						"enum": [
+							"nat",
+							"jur"
+						]
+					},
+					"courtCode": {
+						"type": "string",
+						"description": "Optional court code filter."
+					},
+					"onlyActive": {
+						"type": "string",
+						"description": "Optional. `true` returns only active processes.",
+						"enum": [
+							"true",
+							"false"
+						]
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					},
+					"activeWithinDays": {
+						"type": "string",
+						"description": "Optional. Keep processes with activity in the last N days."
 					}
 				},
-				"required": [
-					"documentType",
-					"documentNumber"
-				]
+				"required": []
 			}
 		},
 		{
@@ -6465,6 +6499,453 @@
 				},
 				"required": [
 					"projectId"
+				]
+			}
+		},
+		{
+			"id": "colombia_api_judicial_radicado",
+			"name": "Colombia — Judicial process by radicado",
+			"category": "Colombia — Judicial process by radicado",
+			"url": "https://ai.verifik.co/api/co/rama/radicado",
+			"verifikPath": "/v2/co/rama/radicado",
+			"method": "GET",
+			"description": "Look up every Colombian judicial process registered under a 20-25 digit radicado, including process id, court, parties, last action date, and private flag.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"radicado": {
+						"type": "string",
+						"description": "20-25 digit radicado. Digits only."
+					},
+					"onlyActive": {
+						"type": "string",
+						"description": "Optional. `true` returns only active processes.",
+						"enum": [
+							"true",
+							"false"
+						]
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					}
+				},
+				"required": [
+					"radicado"
+				]
+			}
+		},
+		{
+			"id": "court_monitoring_case_month",
+			"name": "Court monitoring — create portfolio",
+			"category": "Court monitoring — create portfolio",
+			"url": "https://ai.verifik.co/api/court-monitoring/portfolios",
+			"verifikPath": "/v2/court-monitoring/portfolios",
+			"method": "POST",
+			"description": "Create a court-case monitoring portfolio. Active cases added later are billed monthly; this call itself is not charged per request.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Portfolio name."
+					},
+					"scheduleHours": {
+						"type": "number",
+						"description": "Optional sweep interval in hours. Default 24."
+					},
+					"active": {
+						"type": "boolean",
+						"description": "Optional. Defaults to true."
+					}
+				},
+				"required": [
+					"name"
+				]
+			}
+		},
+		{
+			"id": "court_monitoring_portfolios_list",
+			"name": "Court monitoring — list portfolios",
+			"category": "Court monitoring — list portfolios",
+			"url": "https://ai.verifik.co/api/court-monitoring/portfolios",
+			"verifikPath": "/v2/court-monitoring/portfolios",
+			"method": "GET",
+			"description": "List court-case monitoring portfolios owned by the authenticated client.",
+			"country": "Colombia",
+			"priceUsd": 0,
+			"parameters": {
+				"type": "object",
+				"properties": {},
+				"required": []
+			}
+		},
+		{
+			"id": "court_monitoring_portfolio_show",
+			"name": "Court monitoring — get portfolio",
+			"category": "Court monitoring — get portfolio",
+			"url": "https://ai.verifik.co/api/court-monitoring/portfolios/{id}",
+			"verifikPath": "/v2/court-monitoring/portfolios/{id}",
+			"method": "GET",
+			"description": "Get one monitoring portfolio and its watched cases.",
+			"country": "Colombia",
+			"priceUsd": 0,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Portfolio id."
+					}
+				},
+				"required": [
+					"id"
+				]
+			},
+			"openApiPath": "/v2/court-monitoring/portfolios/{id}"
+		},
+		{
+			"id": "court_monitoring_portfolio_items",
+			"name": "Court monitoring — add cases",
+			"category": "Court monitoring — add cases",
+			"url": "https://ai.verifik.co/api/court-monitoring/portfolios/{id}/items",
+			"verifikPath": "/v2/court-monitoring/portfolios/{id}/items",
+			"method": "POST",
+			"description": "Add watched cases to a portfolio by radicado, or by subject document. Each active case is billed for the current UTC month.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Portfolio id."
+					},
+					"type": {
+						"type": "string",
+						"description": "Item type: `radicado` or `subject`.",
+						"enum": [
+							"radicado",
+							"subject"
+						]
+					},
+					"radicado": {
+						"type": "string",
+						"description": "Required when type is radicado. 20-25 digits."
+					},
+					"documentType": {
+						"type": "string",
+						"description": "Required when type is subject."
+					},
+					"documentNumber": {
+						"type": "string",
+						"description": "Required when type is subject."
+					},
+					"alias": {
+						"type": "string",
+						"description": "Optional label for the watched case."
+					}
+				},
+				"required": [
+					"id"
+				]
+			},
+			"openApiPath": "/v2/court-monitoring/portfolios/{id}/items"
+		},
+		{
+			"id": "court_monitoring_portfolio_changes",
+			"name": "Court monitoring — list changes",
+			"category": "Court monitoring — list changes",
+			"url": "https://ai.verifik.co/api/court-monitoring/portfolios/{id}/changes",
+			"verifikPath": "/v2/court-monitoring/portfolios/{id}/changes",
+			"method": "GET",
+			"description": "List detected changes for a monitoring portfolio, optionally since a timestamp.",
+			"country": "Colombia",
+			"priceUsd": 0,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Portfolio id."
+					},
+					"since": {
+						"type": "string",
+						"description": "Optional ISO timestamp. Only changes detected at or after this time are returned."
+					}
+				},
+				"required": [
+					"id"
+				]
+			},
+			"openApiPath": "/v2/court-monitoring/portfolios/{id}/changes"
+		},
+		{
+			"id": "court_monitoring_portfolio_sweep",
+			"name": "Court monitoring — sweep portfolio",
+			"category": "Court monitoring — sweep portfolio",
+			"url": "https://ai.verifik.co/api/court-monitoring/portfolios/{id}/sweep",
+			"verifikPath": "/v2/court-monitoring/portfolios/{id}/sweep",
+			"method": "POST",
+			"description": "Check up to 25 billed cases in a portfolio and record new actions, new cases, or source failures. The sweep itself is not charged per call.",
+			"country": "Colombia",
+			"priceUsd": 0,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Portfolio id."
+					}
+				},
+				"required": [
+					"id"
+				]
+			},
+			"openApiPath": "/v2/court-monitoring/portfolios/{id}/sweep"
+		},
+		{
+			"id": "colombia_api_samai_corporaciones",
+			"name": "Colombia — Administrative court corporations",
+			"category": "Colombia — Administrative court corporations",
+			"url": "https://ai.verifik.co/api/co/samai/corporaciones",
+			"verifikPath": "/v2/co/samai/corporaciones",
+			"method": "GET",
+			"description": "List administrative court corporations used to search public administrative cases by radicado.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {},
+				"required": []
+			}
+		},
+		{
+			"id": "colombia_api_samai_procesos",
+			"name": "Colombia — Administrative case search",
+			"category": "Colombia — Administrative case search",
+			"url": "https://ai.verifik.co/api/co/samai/procesos",
+			"verifikPath": "/v2/co/samai/procesos",
+			"method": "GET",
+			"description": "Search public administrative cases by 23-digit radicado and corporation code. Returns court, parties, class, and private flag.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"radicado": {
+						"type": "string",
+						"description": "23-digit radicado."
+					},
+					"corporacion": {
+						"type": "string",
+						"description": "Corporation code from the administrative corporations list."
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					}
+				},
+				"required": [
+					"radicado",
+					"corporacion"
+				]
+			}
+		},
+		{
+			"id": "colombia_api_judicial_publicaciones",
+			"name": "Colombia — Judicial publications",
+			"category": "Colombia — Judicial publications",
+			"url": "https://ai.verifik.co/api/co/rama/publicaciones",
+			"verifikPath": "/v2/co/rama/publicaciones",
+			"method": "GET",
+			"description": "Search Colombian judicial publications by date range, with one of: court code, radicado, category, or department and city.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"fromDate": {
+						"type": "string",
+						"description": "Start date, YYYY-MM-DD."
+					},
+					"toDate": {
+						"type": "string",
+						"description": "End date, YYYY-MM-DD."
+					},
+					"courtCode": {
+						"type": "string",
+						"description": "12-digit court code."
+					},
+					"radicado": {
+						"type": "string",
+						"description": "23-digit radicado."
+					},
+					"category": {
+						"type": "string",
+						"description": "Publication category, for example Edictos."
+					},
+					"department": {
+						"type": "string",
+						"description": "Department name."
+					},
+					"city": {
+						"type": "string",
+						"description": "City name."
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					}
+				},
+				"required": [
+					"fromDate",
+					"toDate"
+				]
+			}
+		},
+		{
+			"id": "colombia_api_judicial_audiencias",
+			"name": "Colombia — Judicial hearings",
+			"category": "Colombia — Judicial hearings",
+			"url": "https://ai.verifik.co/api/co/rama/audiencias",
+			"verifikPath": "/v2/co/rama/audiencias",
+			"method": "GET",
+			"description": "List scheduled hearings for a 23-digit radicado, including status, date, and court.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"radicado": {
+						"type": "string",
+						"description": "23-digit radicado."
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					}
+				},
+				"required": [
+					"radicado"
+				]
+			}
+		},
+		{
+			"id": "colombia_api_judicial_audiencias_agenda",
+			"name": "Colombia — Judicial hearings agenda",
+			"category": "Colombia — Judicial hearings agenda",
+			"url": "https://ai.verifik.co/api/co/rama/audiencias/agenda",
+			"verifikPath": "/v2/co/rama/audiencias/agenda",
+			"method": "GET",
+			"description": "List a court’s hearing agenda between two dates.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"fromDate": {
+						"type": "string",
+						"description": "Start date, YYYY-MM-DD."
+					},
+					"toDate": {
+						"type": "string",
+						"description": "End date, YYYY-MM-DD."
+					},
+					"courtCode": {
+						"type": "string",
+						"description": "12-digit court code."
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					}
+				},
+				"required": [
+					"fromDate",
+					"toDate",
+					"courtCode"
+				]
+			}
+		},
+		{
+			"id": "colombia_api_fiscalia_caso",
+			"name": "Colombia — Criminal case lookup",
+			"category": "Colombia — Criminal case lookup",
+			"url": "https://ai.verifik.co/api/co/fiscalia/caso",
+			"verifikPath": "/v2/co/fiscalia/caso",
+			"method": "GET",
+			"description": "Look up a public criminal case by a 21-digit or 23-digit registration number. Returns status, stage, law, office, offences, and actions.",
+			"country": "Colombia",
+			"priceUsd": 0.1,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"registrationNumber": {
+						"type": "string",
+						"description": "21-digit or 23-digit registration number. Digits only."
+					}
+				},
+				"required": [
+					"registrationNumber"
+				]
+			}
+		},
+		{
+			"id": "colombia_api_tyba_procesos",
+			"name": "Colombia — Judicial process search by document",
+			"category": "Colombia — Judicial process search by document",
+			"url": "https://ai.verifik.co/api/co/rama/tyba/procesos",
+			"verifikPath": "/v2/co/rama/tyba/procesos",
+			"method": "GET",
+			"description": "Search Colombian judicial processes by document type and number. Optionally open one radicado on the current page to include parties and docket actions.",
+			"country": "Colombia",
+			"priceUsd": 0.15,
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"documentType": {
+						"type": "string",
+						"description": "CC, NIT, CE, TI, PA, RC, PEP, or PPT.",
+						"enum": [
+							"CC",
+							"NIT",
+							"CE",
+							"TI",
+							"PA",
+							"RC",
+							"PEP",
+							"PPT"
+						]
+					},
+					"documentNumber": {
+						"type": "string",
+						"description": "Document number, up to 15 characters."
+					},
+					"page": {
+						"type": "string",
+						"description": "Optional page number. Default 1."
+					},
+					"includeDetail": {
+						"type": "string",
+						"description": "Optional. `true` opens detail for `radicado` on the current page.",
+						"enum": [
+							"true",
+							"false"
+						]
+					},
+					"radicado": {
+						"type": "string",
+						"description": "Required with includeDetail=true. Must be a radicado on the current page."
+					}
+				},
+				"required": [
+					"documentType",
+					"documentNumber"
 				]
 			}
 		}

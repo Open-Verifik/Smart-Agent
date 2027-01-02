@@ -402,11 +402,11 @@
         },
         "colombia_api_judicial_process_details": {
             "title": "Colombia - Retrieve Details of a Legal Process by Number",
-            "description": "Get comprehensive information about a specific legal process in Colombia using its process number (Rama Judicial)."
+            "description": "Get details, parties, and docket actions for a Colombian judicial process using a 7-10 digit process id or a 20-25 digit radicado."
         },
         "colombia_api_judicial_processes": {
             "title": "Colombia — Judicial processes",
-            "description": "List judicial processes linked to a Colombian person or company (CC or NIT) via Rama Judicial."
+            "description": "List Colombian judicial processes by document, or by party name and person type. Optional court, activity, and page filters apply to either search."
         },
         "colombia_api_judicial_records": {
             "title": "Colombia — Judicial records (court files / expedientes)",
@@ -1939,6 +1939,62 @@
         "peru_api_vehicle_sat_captura": {
             "title": "Vehicle Capture Order (SAT Lima)",
             "description": "Look up a SAT Lima vehicle capture order by plate via GET /v2/pe/vehiculo/captura-lima. Returns the official message, the report date, and each debt row with concept, amount, period, and document number."
+        },
+        "colombia_api_judicial_radicado": {
+            "title": "Colombia — Judicial process by radicado",
+            "description": "Look up every Colombian judicial process registered under a 20-25 digit radicado, including process id, court, parties, last action date, and private flag."
+        },
+        "court_monitoring_case_month": {
+            "title": "Court monitoring — create portfolio",
+            "description": "Create a court-case monitoring portfolio. Active cases added later are billed monthly; this call itself is not charged per request."
+        },
+        "court_monitoring_portfolios_list": {
+            "title": "Court monitoring — list portfolios",
+            "description": "List court-case monitoring portfolios owned by the authenticated client."
+        },
+        "court_monitoring_portfolio_show": {
+            "title": "Court monitoring — get portfolio",
+            "description": "Get one monitoring portfolio and its watched cases."
+        },
+        "court_monitoring_portfolio_items": {
+            "title": "Court monitoring — add cases",
+            "description": "Add watched cases to a portfolio by radicado, or by subject document. Each active case is billed for the current UTC month."
+        },
+        "court_monitoring_portfolio_changes": {
+            "title": "Court monitoring — list changes",
+            "description": "List detected changes for a monitoring portfolio, optionally since a timestamp."
+        },
+        "court_monitoring_portfolio_sweep": {
+            "title": "Court monitoring — sweep portfolio",
+            "description": "Check up to 25 billed cases in a portfolio and record new actions, new cases, or source failures. The sweep itself is not charged per call."
+        },
+        "colombia_api_samai_corporaciones": {
+            "title": "Colombia — Administrative court corporations",
+            "description": "List administrative court corporations used to search public administrative cases by radicado."
+        },
+        "colombia_api_samai_procesos": {
+            "title": "Colombia — Administrative case search",
+            "description": "Search public administrative cases by 23-digit radicado and corporation code. Returns court, parties, class, and private flag."
+        },
+        "colombia_api_judicial_publicaciones": {
+            "title": "Colombia — Judicial publications",
+            "description": "Search Colombian judicial publications by date range, with one of: court code, radicado, category, or department and city."
+        },
+        "colombia_api_judicial_audiencias": {
+            "title": "Colombia — Judicial hearings",
+            "description": "List scheduled hearings for a 23-digit radicado, including status, date, and court."
+        },
+        "colombia_api_judicial_audiencias_agenda": {
+            "title": "Colombia — Judicial hearings agenda",
+            "description": "List a court’s hearing agenda between two dates."
+        },
+        "colombia_api_fiscalia_caso": {
+            "title": "Colombia — Criminal case lookup",
+            "description": "Look up a public criminal case by a 21-digit or 23-digit registration number. Returns status, stage, law, office, offences, and actions."
+        },
+        "colombia_api_tyba_procesos": {
+            "title": "Colombia — Judicial process search by document",
+            "description": "Search Colombian judicial processes by document type and number. Optionally open one radicado on the current page to include parties and docket actions."
         }
     },
     "human-id-liveness-one-time": {

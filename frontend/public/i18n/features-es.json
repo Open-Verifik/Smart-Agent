@@ -402,11 +402,11 @@
         },
         "colombia_api_judicial_process_details": {
             "title": "Colombia - Recuperar Detalles de un Proceso Legal por Número",
-            "description": "Obtener información integral sobre un proceso legal específico en Colombia usando su número de proceso (Rama Judicial)."
+            "description": "Obtén detalle, partes y actuaciones de un proceso judicial colombiano con un id de proceso de 7-10 dígitos o un radicado de 20-25 dígitos."
         },
         "colombia_api_judicial_processes": {
             "title": "Colombia — Procesos judiciales",
-            "description": "Lista procesos judiciales en Colombia por CC o NIT (Rama Judicial)."
+            "description": "Lista procesos judiciales colombianos por documento, o por nombre de la parte y tipo de persona. Los filtros opcionales de despacho, actividad y página aplican a ambas búsquedas."
         },
         "colombia_api_judicial_records": {
             "title": "Colombia — Antecedentes judiciales (expedientes)",
@@ -1939,6 +1939,62 @@
         "peru_api_vehicle_sat_captura": {
             "title": "Orden de Captura Vehicular (SAT Lima)",
             "description": "Consulta si un vehículo tiene orden de captura del SAT de Lima por placa mediante GET /v2/pe/vehiculo/captura-lima. Devuelve el mensaje oficial, la fecha del informe y cada deuda con concepto, importe, periodo y documento."
+        },
+        "colombia_api_judicial_radicado": {
+            "title": "Colombia — Proceso judicial por radicado",
+            "description": "Consulta todos los procesos judiciales colombianos registrados bajo un radicado de 20-25 dígitos, con id de proceso, despacho, partes, fecha de la última actuación e indicador de privado."
+        },
+        "court_monitoring_case_month": {
+            "title": "Monitoreo judicial — crear portafolio",
+            "description": "Crea un portafolio de monitoreo de casos judiciales. Los casos activos que se agreguen después se cobran por mes; esta llamada no tiene cobro por solicitud."
+        },
+        "court_monitoring_portfolios_list": {
+            "title": "Monitoreo judicial — listar portafolios",
+            "description": "Lista los portafolios de monitoreo judicial del cliente autenticado."
+        },
+        "court_monitoring_portfolio_show": {
+            "title": "Monitoreo judicial — obtener portafolio",
+            "description": "Obtiene un portafolio de monitoreo y los casos vigilados."
+        },
+        "court_monitoring_portfolio_items": {
+            "title": "Monitoreo judicial — agregar casos",
+            "description": "Agrega casos vigilados a un portafolio por radicado, o por documento del sujeto. Cada caso activo se cobra en el mes UTC actual."
+        },
+        "court_monitoring_portfolio_changes": {
+            "title": "Monitoreo judicial — listar cambios",
+            "description": "Lista los cambios detectados de un portafolio de monitoreo, opcionalmente desde una fecha."
+        },
+        "court_monitoring_portfolio_sweep": {
+            "title": "Monitoreo judicial — barrer portafolio",
+            "description": "Revisa hasta 25 casos ya cobrados de un portafolio y registra nuevas actuaciones, casos nuevos o fallos de la fuente. El barrido no se cobra por llamada."
+        },
+        "colombia_api_samai_corporaciones": {
+            "title": "Colombia — Corporaciones de la jurisdicción administrativa",
+            "description": "Lista las corporaciones de la jurisdicción administrativa usadas para buscar casos administrativos públicos por radicado."
+        },
+        "colombia_api_samai_procesos": {
+            "title": "Colombia — Búsqueda de casos administrativos",
+            "description": "Busca casos administrativos públicos por radicado de 23 dígitos y código de corporación. Devuelve despacho, partes, clase e indicador de privado."
+        },
+        "colombia_api_judicial_publicaciones": {
+            "title": "Colombia — Publicaciones judiciales",
+            "description": "Busca publicaciones judiciales colombianas por rango de fechas, con uno de estos filtros: código de despacho, radicado, categoría, o departamento y ciudad."
+        },
+        "colombia_api_judicial_audiencias": {
+            "title": "Colombia — Audiencias judiciales",
+            "description": "Lista las audiencias programadas de un radicado de 23 dígitos, con estado, fecha y despacho."
+        },
+        "colombia_api_judicial_audiencias_agenda": {
+            "title": "Colombia — Agenda de audiencias judiciales",
+            "description": "Lista la agenda de audiencias de un despacho entre dos fechas."
+        },
+        "colombia_api_fiscalia_caso": {
+            "title": "Colombia — Consulta de caso penal",
+            "description": "Consulta un caso penal público por un número de registro de 21 o 23 dígitos. Devuelve estado, etapa, ley, despacho, delitos y actuaciones."
+        },
+        "colombia_api_tyba_procesos": {
+            "title": "Colombia — Búsqueda de procesos judiciales por documento",
+            "description": "Busca procesos judiciales colombianos por tipo y número de documento. Opcionalmente abre un radicado de la página actual para incluir partes y actuaciones."
         }
     },
     "human-id-liveness-one-time": {

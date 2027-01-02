@@ -9,6 +9,18 @@ import { ApiEndpoint } from './postman.types';
 export const POSTMAN_PATH_PARAM_KEYS_BY_CODE: Record<string, string[]> = {
     co_bogota_taxi_plate: ['plate'],
     co_bogota_taxi_driver_card: ['card'],
+    colombia_api_judicial_process_details: ['processNumber'],
+    court_monitoring_portfolio_show: ['id'],
+    court_monitoring_portfolio_items: ['id'],
+    court_monitoring_portfolio_changes: ['id'],
+    court_monitoring_portfolio_sweep: ['id'],
+};
+
+/** Static suffix appended after path params, e.g. `/items` after the portfolio id. */
+export const POSTMAN_PATH_SUFFIX_BY_CODE: Record<string, string> = {
+    court_monitoring_portfolio_items: '/items',
+    court_monitoring_portfolio_changes: '/changes',
+    court_monitoring_portfolio_sweep: '/sweep',
 };
 
 /**
@@ -34,6 +46,10 @@ export function buildPostmanEffectiveUrl(endpoint: ApiEndpoint): string {
 
     if (segments.length === pathKeys.length) {
         url = `${url.replace(/\/+$/, '')}/${segments.join('/')}`;
+        const suffix = endpoint.code ? POSTMAN_PATH_SUFFIX_BY_CODE[endpoint.code] : undefined;
+        if (suffix) {
+            url = `${url.replace(/\/+$/, '')}${suffix.startsWith('/') ? suffix : `/${suffix}`}`;
+        }
     }
 
     return url;
