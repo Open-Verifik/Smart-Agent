@@ -29,6 +29,7 @@
         "save_failed": "We couldn’t save it. Try again.",
         "preview": {
             "app": "Your app",
+            "fixed_look": "This project is how people sign in to Verifik, so the real page always uses Verifik’s name and colors, not the ones set here.",
             "title": "How do you want to get in?",
             "face": "My face",
             "passkey": "Passkey",
