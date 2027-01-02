@@ -909,6 +909,7 @@
                                             [form]="form"
                                             [branding]="brandingPreview()"
                                             [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
+                                            [projectId]="project()?._id"
                                         ></access-sign-in-preview>
                                     </div>
                                 }
@@ -2415,6 +2416,7 @@
                                 [form]="form"
                                 [branding]="brandingPreview()"
                                 [linkedProjects]="flow()?.linkedProjectsMeta ?? []"
+                                [projectId]="project()?._id"
                             ></access-sign-in-preview>
                         </aside>
                     }

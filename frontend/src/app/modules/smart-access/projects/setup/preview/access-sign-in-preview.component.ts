@@ -18,6 +18,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { SmartAccessSetupService } from '../../smart-access-setup.service';
 import { AccessClassicPreviewComponent, type ClassicPreviewMethods } from './access-classic-preview.component';
 import { AccessDoorPreviewComponent } from './access-door-preview.component';
+import { doorLook, isVerifikProject, type DoorLook } from './door-look.util';
 import { DeviceFrameComponent, type PreviewDevice } from './device-frame.component';
 import {
     canSwitchContact,
@@ -60,6 +61,8 @@ const PHONE_GATEWAYS = ['both', 'sms', 'whatsapp'] as const;
 export class AccessSignInPreviewComponent implements OnInit {
     @Input() branding: Branding | null = null;
     @Input() form!: FormGroup;
+    /** Verifik's own projects have a fixed look on the hosted page. */
+    @Input() projectId: string | null | undefined = null;
     /** Used when the form has no linked projects of its own. */
     @Input() linkedProjects: Array<{ allowSignUpRedirect?: boolean }> = [];
 
@@ -103,6 +106,16 @@ export class AccessSignInPreviewComponent implements OnInit {
             ...(this.branding || {}),
             ...formBranding,
         } as Branding;
+    }
+
+    get look(): DoorLook {
+        const { backgroundStyle, buttonColor, logo } = this.effectiveBranding;
+
+        return doorLook(this.projectId, { app: this.appName, backgroundStyle, color: buttonColor, logo: logo || '' });
+    }
+
+    get hasFixedLook(): boolean {
+        return this.isDoor && isVerifikProject(this.projectId);
     }
 
     get hasDeviceChoice(): boolean {
