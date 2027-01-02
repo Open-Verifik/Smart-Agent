@@ -359,7 +359,8 @@
         "reason": {
             "noCredits": "Não consultada: créditos insuficientes",
             "notAsked": "Não consultada: faltam informações",
-            "noRecord": "Respondeu: nenhum registro encontrado"
+            "noRecord": "Respondeu: nenhum registro encontrado",
+            "limit": "Não consultada: limite das contas não verificadas"
         },
         "ask": "Tentar de novo",
         "askOne": "Tentar {{source}} de novo",
@@ -3355,9 +3356,24 @@
             "goLiveCta": "Passar para produção",
             "refused": {
                 "limit": "Já usou as suas consultas reais por agora. Verifique a sua identidade para remover os limites.",
-                "verification_required": "Verifique a sua identidade para fazer consultas reais."
+                "verification_required": "Verifique a sua identidade para fazer consultas reais.",
+                "hourTitle": "Já usou as {{limit}} consultas reais desta hora",
+                "dayTitle": "Já usou as {{limit}} consultas reais de hoje",
+                "text": "As contas que não verificaram a identidade podem fazer {{hour}} por hora e {{day}} por dia. Terá mais às {{time}}. Esta consulta não foi cobrada.",
+                "hourLine": "Já usou as {{limit}} consultas reais desta hora. Terá mais às {{time}}.",
+                "dayLine": "Já usou as {{limit}} consultas reais de hoje. Terá mais às {{time}}.",
+                "cta": "Verificar identidade e remover o limite"
             },
-            "stepsAria": "Passos da conta"
+            "stepsAria": "Passos da conta",
+            "shortage": {
+                "hourTitle": "Este relatório precisa de {{needed}} consultas reais e restam {{left}} nesta hora",
+                "dayTitle": "Este relatório precisa de {{needed}} consultas reais e restam {{left}} hoje",
+                "text": "Cada fonte conta como uma. Verifique a sua identidade para obter o relatório completo agora.",
+                "later": "Cada fonte conta como uma. Terá mais às {{time}}, ou verifique a sua identidade para obter o relatório completo agora.",
+                "listTitle": "Consultas reais insuficientes",
+                "hourList": "Esta lista precisa de {{needed}} consultas reais e restam {{left}} nesta hora. As outras serão recusadas, sem cobrança. Verifique a sua identidade para remover o limite.",
+                "dayList": "Esta lista precisa de {{needed}} consultas reais e restam {{left}} hoje. As outras serão recusadas, sem cobrança. Verifique a sua identidade para remover o limite."
+            }
         }
     },
     "network": {
@@ -9164,7 +9180,8 @@
                 "close": "Fechar",
                 "contactSupport": "Contatar Suporte"
             },
-            "maximum": "Máximo"
+            "maximum": "Máximo",
+            "unverifiedLimit": "Até verificar a sua identidade, pode fazer {{hour}} consultas reais por hora e {{day}} por dia. Pode verificá-la antes ou depois de pagar."
         },
         "bold": {
             "return": {
@@ -16784,6 +16801,7 @@
         "sources": "{{count}} fontes",
         "get": "Obter o relatório por {{price}}",
         "choose": "Escolher as fontes você mesmo",
+        "chooseFewer": "Escolher menos fontes",
         "includes": "O que o relatório inclui",
         "sample": "Ver um exemplo grátis",
         "sampleTitle": "Relatório de exemplo",
@@ -16805,7 +16823,9 @@
             "company": "Nenhuma empresa foi encontrada com essa identificação fiscal, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
             "owner": "Esse documento não é do dono atual, por isso as outras fontes não foram consultadas nem cobradas. Verifique, ou peça o relatório Completo, que só precisa da placa.",
             "source": "O registro oficial não está respondendo, por isso as outras fontes não foram consultadas nem cobradas. Tente de novo em alguns minutos.",
-            "details": "O registro oficial não aceita esses dados como estão escritos, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo."
+            "details": "O registro oficial não aceita esses dados como estão escritos, por isso as outras fontes não foram consultadas nem cobradas. Verifique e tente de novo.",
+            "limit": "Já usou as suas consultas reais por agora, por isso as outras fontes não foram consultadas nem cobradas. Verifique a sua identidade para remover o limite ou tente mais tarde.",
+            "verify": "Verifique a sua identidade para fazer consultas reais."
         },
         "credits": "Faltam {{amount}} em créditos para este relatório.",
         "addCredits": "Adicionar créditos",

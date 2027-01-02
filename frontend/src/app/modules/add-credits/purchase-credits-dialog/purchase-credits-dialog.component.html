@@ -268,6 +268,18 @@
             </section>
         </mat-dialog-content>
 
+        @if (unverifiedLimits(); as limits) {
+            <p
+                data-testid="unverified-limit"
+                class="m-0 flex shrink-0 items-start gap-2.5 border-t border-indigo-200/80 bg-gradient-to-r from-indigo-50/95 via-blue-50/85 to-violet-50/90 px-5 py-3 text-[13px] leading-snug text-indigo-950 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-blue-950/40 dark:to-violet-950/45 dark:text-indigo-100 md:px-6"
+            >
+                <mat-icon class="icon-size-5 shrink-0 !text-blue-600 dark:!text-blue-300">info</mat-icon>
+                <span>{{
+                    'addCredits.purchaseDialog.unverifiedLimit' | transloco: { hour: limits.perHour, day: limits.perDay }
+                }}</span>
+            </p>
+        }
+
         <div
             class="purchase-credits-dialog-footer flex shrink-0 flex-col-reverse gap-2 border-t border-zinc-200/85 bg-zinc-50/70 px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950/60 sm:flex-row sm:justify-end sm:gap-3 md:px-6"
         >

@@ -1,11 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
-import { of } from 'rxjs';
-import { catchError, debounceTime, finalize, take, throttleTime } from 'rxjs/operators';
+import { firstValueFrom, Observable, of } from 'rxjs';
+import { catchError, debounceTime, finalize, map, take, tap, throttleTime } from 'rxjs/operators';
 import {
     ClientKybStatusData,
     ClientKybTier,
@@ -15,7 +15,15 @@ import { HttpWrapperService } from '../services/http-wrapper.service';
 import { SessionService } from '../services/session.service';
 import { UserService } from '../user/user.service';
 import type { User } from '../user/user.types';
-import { AccountAccess, AccountAccessEvents, AccountAccessRefusal } from './account-access';
+import {
+    AccountAccess,
+    AccountAccessEvents,
+    AccountAccessRefusal,
+    readAccountAccessRefusal,
+    RequestShortage,
+    requestShortage,
+    usedUpWindow,
+} from './account-access';
 
 @Injectable({ providedIn: 'root' })
 export class AccountEnvironmentService {
@@ -53,6 +61,8 @@ export class AccountEnvironmentService {
     );
 
     private _kybLoadedForClientId: string | null = null;
+    private _refusalNotice: MatSnackBarRef<TextOnlySnackBar> | null = null;
+    private _resetTimer: ReturnType<typeof setTimeout> | null = null;
 
     /**
      * True after `/v2/auth/session` (or equivalent) has hydrated the account.
@@ -260,27 +270,71 @@ export class AccountEnvironmentService {
 
     /** Verified accounts have no limits, so there is nothing to ask for. */
     loadAccess(): void {
+        this._fetchAccess().subscribe((access) => {
+            if (access) this._openVerificationFromLink();
+        });
+    }
+
+    /** Asks the server again, because requests without an answer also count and nothing reports them here. */
+    async checkRequestsLeft(needed: number): Promise<RequestShortage | null> {
+        return requestShortage(await firstValueFrom(this._fetchAccess()), needed);
+    }
+
+    /** "1:00 AM" in the reader's language. */
+    timeOf(iso: string): string {
+        return new Date(iso).toLocaleTimeString(this._transloco.getActiveLang(), { hour: 'numeric', minute: '2-digit' });
+    }
+
+    /** What happened and when there is more, in one line. */
+    refusalText({ kind, window, limits, resetAt }: AccountAccessRefusal): string {
+        const t = (key: string, params?: Record<string, unknown>) =>
+            this._transloco.translate(`accountEnv.access.refused.${key}`, params);
+
+        if (kind === 'verification_required' || !window || !limits || !resetAt) return t(kind);
+
+        return t(`${window}Line`, {
+            limit: window === 'day' ? limits.perDay : limits.perHour,
+            time: this.timeOf(resetAt),
+        });
+    }
+
+    /** The same line from a failed request, or null when it failed for another reason. */
+    refusalMessage(error: unknown): string | null {
+        const refusal = readAccountAccessRefusal(error);
+
+        return refusal && this.refusalText(refusal);
+    }
+
+    private _fetchAccess(): Observable<AccountAccess | null> {
         if (
             !this._sessionService.hasValidAuthentication() ||
             this.accountSnapshot()?.canRecharge === true
         ) {
             this.access.set(null);
-            return;
+            return of(null);
         }
 
-        this._httpWrapper
-            .sendRequest('get', `${environment.apiUrl}/v2/account-access`)
-            .pipe(
-                take(1),
-                catchError(() => of(null)),
-                finalize(() => this.accessChecked.set(true))
-            )
-            .subscribe((response) => {
-                if (!response?.data?.level) return;
+        return this._httpWrapper.sendRequest('get', `${environment.apiUrl}/v2/account-access`).pipe(
+            take(1),
+            catchError(() => of(null)),
+            map((response): AccountAccess | null => (response?.data?.level ? response.data : null)),
+            tap((access) => {
+                if (!access) return;
+                this.access.set(access);
+                this._reloadAtReset(access);
+            }),
+            finalize(() => this.accessChecked.set(true))
+        );
+    }
 
-                this.access.set(response.data as AccountAccess);
-                this._openVerificationFromLink();
-            });
+    /** The page shows the new requests when they arrive, without a reload. */
+    private _reloadAtReset(access: AccountAccess): void {
+        if (this._resetTimer) clearTimeout(this._resetTimer);
+
+        const next = access.level === 'limited' ? (usedUpWindow(access) ?? access.usage?.hour) : null;
+        const wait = next?.used ? new Date(next.resetAt).getTime() - Date.now() : 0;
+
+        this._resetTimer = wait > 0 ? setTimeout(() => this.loadAccess(), wait + 1000) : null;
     }
 
     /** The API's refusals link to `/home?verify=1`. Opens the KYC step once and cleans the address. */
@@ -297,14 +351,18 @@ export class AccountEnvironmentService {
 
     private _explainRefusal(refusal: AccountAccessRefusal): void {
         this.loadAccess();
-        this._snackBar
-            .open(
-                this._transloco.translate(`accountEnv.access.refused.${refusal}`),
-                this._transloco.translate('accountEnv.access.verifyCta'),
-                { duration: 8000 }
-            )
-            .onAction()
-            .subscribe(() => this.startCompanyVerification());
+        this._refusalNotice = this._snackBar.open(
+            this.refusalText(refusal),
+            this._transloco.translate('accountEnv.access.verifyCta'),
+            { duration: 8000 }
+        );
+        this._refusalNotice.onAction().subscribe(() => this.startCompanyVerification());
+    }
+
+    /** The page itself explains the refusal, so the passing notice would only repeat it. */
+    dismissRefusalNotice(): void {
+        this._refusalNotice?.dismiss();
+        this._refusalNotice = null;
     }
 
     private _mayUseProduction(): boolean {

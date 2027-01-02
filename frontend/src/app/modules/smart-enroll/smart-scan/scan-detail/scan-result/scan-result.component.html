@@ -53,6 +53,8 @@
                     @if (failure === 'credits') {
                         {{ T + 'error.credits' | transloco }}
                         <a class="link link--inline" routerLink="/add-credits">{{ T + 'error.addCredits' | transloco }}</a>
+                    } @else if (failure === 'limit') {
+                        {{ checkError() }}
                     } @else {
                         {{ T + 'error.check' | transloco }}
                     }

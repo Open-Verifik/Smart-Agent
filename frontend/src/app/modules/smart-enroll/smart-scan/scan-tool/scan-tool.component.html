@@ -891,6 +891,10 @@
                         </div>
                     </div>
 
+                    @if (refusedScan) {
+                        <account-limit-card [error]="refusedScan" />
+                    }
+
                     <div class="flex flex-wrap justify-end gap-3 border-t border-zinc-200/80 pt-4 dark:border-zinc-800">
                         <button
                             type="button"

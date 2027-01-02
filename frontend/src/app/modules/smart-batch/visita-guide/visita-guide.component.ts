@@ -15,6 +15,9 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { IdCheckPanelComponent } from '../id-check/id-check-panel.component';
 import { idCheckFields, idCheckFill } from '../id-check/id-check.util';
+import { requestShortage } from 'app/core/account/account-access';
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import { AccountLimitCardComponent } from 'app/core/account/account-limit-card.component';
 import { HasStaffPermissionDirective } from 'app/core/permissions';
 import { AuthRequiredGateService } from 'app/core/services/auth-required-gate.service';
 import {
@@ -519,6 +522,7 @@ const SMART_DEFAULT_VALUE_RULES: ReportValueRule[] = [
         OverlayModule,
         TranslocoModule,
         HasStaffPermissionDirective,
+        AccountLimitCardComponent,
         ReportPreviewComponent,
         ReportThemePanelComponent,
         SystemDossierPreviewFrameComponent,
@@ -704,6 +708,7 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     private _leavingConsult = false;
     private readonly consultLive = signal<Record<number, { ok: boolean; error: string | null }>>({});
     isGenerating = signal(false);
+    private readonly _account = inject(AccountEnvironmentService);
     private readonly _sourceRetry = inject(SourceRetryService);
     retryingSequences = this._sourceRetry.retrying;
     isRetryingAnyResult = computed(() => this.retryingSequences().length > 0);
@@ -1895,6 +1900,10 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     });
 
     /** What this run will charge, one line per endpoint, before any lookup starts. */
+    /** A list is checked when it starts, once its number of records is known. */
+    consultShortage = computed(() =>
+        this.mode() === 'batch' ? null : requestShortage(this._account.access(), this.consultCost().items.length)
+    );
     consultCost = computed(() => {
         this._activeLang();
         const ordered = flattenFlowGraph(this.flowGraph());
@@ -2233,7 +2242,12 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
         const stopped = this._whyItStopped(order, batch);
         if (stopped) {
             this.isWorking.set(false);
-            this._state.consultError.set(this._transloco.translate(`reportsStart.stopped.${stopped}`));
+            // Back on the form, the warning about the limit says it with the numbers.
+            const short =
+                stopped === 'limit' && (await this._account.checkRequestsLeft(this.consultCost().items.length));
+            this._state.consultError.set(
+                short ? null : this._transloco.translate(`reportsStart.stopped.${stopped}`)
+            );
             await this.goBack();
             return;
         }
@@ -12271,6 +12285,13 @@ export class VisitaGuideComponent implements OnInit, OnDestroy {
     /** Start the lookups after the cost screen. */
     async confirmAndRunConsult(): Promise<void> {
         if (this.consultGate() !== 'idle' || this.isWorking() || this.step() !== 'consult') return;
+
+        if (this.mode() !== 'batch') {
+            this.isWorking.set(true);
+            const short = await this._account.checkRequestsLeft(this.consultCost().items.length);
+            this.isWorking.set(false);
+            if (short || !this._alive || this.step() !== 'consult') return;
+        }
 
         this.consultGate.set('running');
         this.isWorking.set(true);
