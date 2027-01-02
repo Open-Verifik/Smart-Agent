@@ -18,6 +18,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { SmartAccessSetupService } from '../../smart-access-setup.service';
 import { AccessClassicPreviewComponent, type ClassicPreviewMethods } from './access-classic-preview.component';
 import { AccessDoorPreviewComponent } from './access-door-preview.component';
+import { DeviceFrameComponent, type PreviewDevice } from './device-frame.component';
 import {
     canSwitchContact,
     contactFor,
@@ -37,7 +38,6 @@ import {
     parseVerifyStyle,
 } from 'app/modules/smart-enroll/projects/setup/preview/preview-verify-shell/verify-style';
 
-type DeviceType = 'desktop' | 'tablet' | 'mobile';
 type Branding = NonNullable<AccessProjectLike['branding']>;
 
 const PHONE_GATEWAYS = ['both', 'sms', 'whatsapp'] as const;
@@ -53,7 +53,7 @@ const PHONE_GATEWAYS = ['both', 'sms', 'whatsapp'] as const;
 @Component({
     selector: 'access-sign-in-preview',
     standalone: true,
-    imports: [AccessClassicPreviewComponent, AccessDoorPreviewComponent, CommonModule, MatButtonModule, MatIconModule, TranslocoModule],
+    imports: [AccessClassicPreviewComponent, AccessDoorPreviewComponent, CommonModule, DeviceFrameComponent, MatButtonModule, MatIconModule, TranslocoModule],
     templateUrl: './access-sign-in-preview.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -70,7 +70,8 @@ export class AccessSignInPreviewComponent implements OnInit {
     private _cdr = inject(ChangeDetectorRef);
     private _destroyRef = inject(DestroyRef);
 
-    deviceType: DeviceType = 'tablet';
+    /** What someone picked. Until then, a column shows the phone and the full screen shows the computer. */
+    private _device: PreviewDevice | null = null;
     isFullscreen = false;
 
     private _at = 0;
@@ -108,8 +109,15 @@ export class AccessSignInPreviewComponent implements OnInit {
         return !this.isCompact || this.isFullscreen;
     }
 
-    get shownDevice(): DeviceType {
-        return this.hasDeviceChoice ? this.deviceType : 'mobile';
+    get shownDevice(): PreviewDevice {
+        if (!this.hasDeviceChoice) return 'mobile';
+
+        return this._device ?? (this.isFullscreen ? 'desktop' : 'mobile');
+    }
+
+    /** A column is about as wide as a phone, so the page takes it all instead of being shrunk. */
+    get fillsRoom(): boolean {
+        return this.shownDevice === 'mobile' && !this.isFullscreen;
     }
 
     /** Live login settings group from the wizard form. */
@@ -233,8 +241,8 @@ export class AccessSignInPreviewComponent implements OnInit {
         this._cdr.markForCheck();
     }
 
-    setDeviceType(device: DeviceType): void {
-        this.deviceType = device;
+    setDevice(device: PreviewDevice): void {
+        this._device = device;
         this._cdr.markForCheck();
     }
 
