@@ -29,6 +29,7 @@
         "save_failed": "Não conseguimos salvar. Tente de novo.",
         "preview": {
             "app": "Seu app",
+            "fixed_look": "Este projeto é usado para entrar na Verifik, por isso a página real sempre usa o nome e as cores da Verifik, não os definidos aqui.",
             "title": "Como você quer entrar?",
             "face": "Meu rosto",
             "passkey": "Chave de acesso",

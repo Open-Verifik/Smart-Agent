@@ -29,6 +29,7 @@
         "save_failed": "L’enregistrement n’a pas marché. Réessayez.",
         "preview": {
             "app": "Votre appli",
+            "fixed_look": "Ce projet sert à se connecter à Verifik : la vraie page utilise toujours le nom et les couleurs de Verifik, pas ceux choisis ici.",
             "title": "Comment voulez-vous entrer ?",
             "face": "Mon visage",
             "passkey": "Clé d’accès",
