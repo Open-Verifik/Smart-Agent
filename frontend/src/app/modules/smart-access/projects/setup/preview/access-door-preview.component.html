@@ -5,12 +5,16 @@
     [attr.data-backdrop]="backdrop() === 'solid' ? null : backdrop()"
     [attr.data-step]="step()"
     [class.is-camera]="!!faceTexts()"
+    [class.is-framed]="isFramed()"
     [class.is-wide]="isWide()"
     [style]="palette()"
 >
     @let app = this.app() || t('smartAccessSignIn.preview.app');
     @if (backdrop() !== 'solid') {
         <page-backdrop [backdrop]="backdrop()" [color]="palette()['--field']" [isDark]="palette()['--on'] === '#ffffff'"></page-backdrop>
+    }
+    @if (isFramed()) {
+        <span class="language" aria-hidden="true">{{ language }}</span>
     }
     <div class="stage">
         <div class="door" aria-hidden="true">
@@ -182,6 +186,12 @@
                     <p>{{ t('smartAccessSignIn.preview.door.' + face.tip) }}</p>
                 }
             }
+        }
+        @if (isFramed() && (isWide() || step() === 'first')) {
+            <p class="foot">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6ZM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+                {{ t('smartAccessProjects.signIn.secured_by') }}
+            </p>
         }
     </div>
 

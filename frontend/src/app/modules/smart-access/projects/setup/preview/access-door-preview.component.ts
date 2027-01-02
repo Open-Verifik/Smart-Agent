@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { V4ArtComponent } from 'app/modules/smart-enroll/projects/setup/preview/preview-v4/v4-art.component';
 import { backdropOf, backdropPalette } from 'app/shared/backdrop/backdrop';
@@ -47,6 +47,8 @@ export class AccessDoorPreviewComponent {
     contact = input<PreviewContact>('email');
     /** SMS and WhatsApp are two buttons. */
     hasTwoGateways = input(false);
+    /** Drawn inside a device, at the sizes of the hosted page. */
+    isFramed = input(false);
     isWide = input(false);
     logo = input('');
     showSignUp = input(false);
@@ -67,6 +69,7 @@ export class AccessDoorPreviewComponent {
 
     readonly backdrop = computed(() => backdropOf(this.backgroundStyle()));
     readonly faceTexts = computed(() => FACE_TEXTS[this.step()]);
+    readonly language = inject(TranslocoService).getActiveLang().slice(0, 2).toUpperCase();
     readonly hasOtherWays = computed(() => this.ways().length > 1);
     readonly isEmail = computed(() => this.contact() === 'email');
     readonly palette = computed(() => {
