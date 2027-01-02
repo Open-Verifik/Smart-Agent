@@ -15,6 +15,7 @@ describe('failed sources of a report', () => {
         ['NotFound', 'Record not found.', 'noRecord'],
         ['MissingFromEarlierSource', 'Not asked', 'notAsked'],
         ['FORBIDDEN', 'You do not have enough credits', 'noCredits'],
+        ['TooManyRequests', 'identity_verification_limit', 'limit'],
     ])('reads %s', (code, message, reason) => {
         expect(failedSourceReason({ code, message })).toBe(reason);
     });
@@ -26,6 +27,10 @@ describe('failed sources of a report', () => {
 
     it('never asks again a source that has no record, because that is charged', () => {
         expect(sourcesToRetry(failed([1, 'NotFound'], [2, 'RequestFailed'])).map(({ sequence }) => sequence)).toEqual([2]);
+    });
+
+    it('asks again a source the limit without identity verification stopped', () => {
+        expect(sourcesToRetry(failed([2, 'TooManyRequests', 'identity_verification_limit']))).toHaveLength(1);
     });
 
     it('asks a source that depends on another only when the other can answer now', () => {

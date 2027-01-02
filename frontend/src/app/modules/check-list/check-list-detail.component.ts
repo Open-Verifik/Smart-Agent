@@ -3,6 +3,7 @@ import { Component, ViewEncapsulation, computed, effect, inject, input, output, 
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { AccountLimitCardComponent } from 'app/core/account/account-limit-card.component';
 import { ApiEndpoint } from '../postman/postman.types';
 import { getAppFeatureCatalogCopy, resolvePostmanEndpointCopy } from '../postman/postman-endpoint-copy.util';
 import { getPostmanRequestValidationIssues } from '../postman/postman-request-validation';
@@ -25,6 +26,7 @@ type ResultView = 'table' | 'json';
         TranslocoPipe,
         AboutEndpointComponent,
         JsonTableComponent,
+        AccountLimitCardComponent,
     ],
     styleUrls: ['./check-list.styles.scss'],
     encapsulation: ViewEncapsulation.None,
@@ -143,6 +145,7 @@ type ResultView = 'table' | 'json';
                                 <p class="text-sm text-[var(--cl-muted)]">{{ 'checkList.waitingResult' | transloco }}</p>
                             </div>
                         } @else if (request.response() || request.error()) {
+                            <account-limit-card class="mb-4" [error]="request.error()" />
                             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-[var(--cl-muted)]">
                                     {{ 'checkList.result' | transloco }}

@@ -359,7 +359,8 @@
         "reason": {
             "noCredits": "Non consultée : crédits insuffisants",
             "notAsked": "Non consultée : informations manquantes",
-            "noRecord": "A répondu : aucun enregistrement"
+            "noRecord": "A répondu : aucun enregistrement",
+            "limit": "Non consultée : limite des comptes non vérifiés"
         },
         "ask": "Réessayer",
         "askOne": "Réessayer {{source}}",
@@ -3355,9 +3356,24 @@
             "goLiveCta": "Passer en production",
             "refused": {
                 "limit": "Vous avez utilisé vos requêtes réelles pour le moment. Vérifiez votre identité pour supprimer les limites.",
-                "verification_required": "Vérifiez votre identité pour effectuer des requêtes réelles."
+                "verification_required": "Vérifiez votre identité pour effectuer des requêtes réelles.",
+                "hourTitle": "Vous avez utilisé les {{limit}} requêtes réelles de cette heure",
+                "dayTitle": "Vous avez utilisé les {{limit}} requêtes réelles d’aujourd’hui",
+                "text": "Les comptes dont l’identité n’est pas vérifiée peuvent en faire {{hour}} par heure et {{day}} par jour. De nouvelles seront disponibles à {{time}}. Cette requête n’a pas été facturée.",
+                "hourLine": "Vous avez utilisé les {{limit}} requêtes réelles de cette heure. De nouvelles à {{time}}.",
+                "dayLine": "Vous avez utilisé les {{limit}} requêtes réelles d’aujourd’hui. De nouvelles à {{time}}.",
+                "cta": "Vérifier l’identité et supprimer la limite"
             },
-            "stepsAria": "Étapes du compte"
+            "stepsAria": "Étapes du compte",
+            "shortage": {
+                "hourTitle": "Ce rapport nécessite {{needed}} requêtes réelles et il vous en reste {{left}} pour cette heure",
+                "dayTitle": "Ce rapport nécessite {{needed}} requêtes réelles et il vous en reste {{left}} aujourd’hui",
+                "text": "Chaque source compte pour une. Vérifiez votre identité pour obtenir le rapport complet maintenant.",
+                "later": "Chaque source compte pour une. De nouvelles à {{time}}, ou vérifiez votre identité pour obtenir le rapport complet maintenant.",
+                "listTitle": "Requêtes réelles insuffisantes",
+                "hourList": "Cette liste nécessite {{needed}} requêtes réelles et il vous en reste {{left}} pour cette heure. Les autres seront refusées, sans frais. Vérifiez votre identité pour supprimer la limite.",
+                "dayList": "Cette liste nécessite {{needed}} requêtes réelles et il vous en reste {{left}} aujourd’hui. Les autres seront refusées, sans frais. Vérifiez votre identité pour supprimer la limite."
+            }
         }
     },
     "network": {
@@ -9161,7 +9177,8 @@
                 "close": "Fermer",
                 "contactSupport": "Contacter le support"
             },
-            "maximum": "Maximum"
+            "maximum": "Maximum",
+            "unverifiedLimit": "Tant que votre identité n’est pas vérifiée, vous pouvez faire {{hour}} requêtes réelles par heure et {{day}} par jour. Vous pouvez la vérifier avant ou après le paiement."
         },
         "bold": {
             "return": {
@@ -16777,6 +16794,7 @@
         "sources": "{{count}} sources",
         "get": "Obtenir le rapport pour {{price}}",
         "choose": "Choisir les sources vous-même",
+        "chooseFewer": "Choisir moins de sources",
         "includes": "Ce que contient le rapport",
         "sample": "Voir un exemple gratuit",
         "sampleTitle": "Exemple de rapport",
@@ -16798,7 +16816,9 @@
             "company": "Aucune entreprise n’a été trouvée avec cet identifiant fiscal : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le et réessayez.",
             "owner": "Ce document n’est pas celui du propriétaire actuel : les autres sources n’ont été ni consultées ni facturées. Vérifiez-le, ou demandez le rapport Complet, qui n’a besoin que de la plaque.",
             "source": "Le registre officiel ne répond pas : les autres sources n’ont été ni consultées ni facturées. Réessayez dans quelques minutes.",
-            "details": "Le registre officiel n’accepte pas ces données telles qu’elles sont écrites : les autres sources n’ont été ni consultées ni facturées. Vérifiez-les et réessayez."
+            "details": "Le registre officiel n’accepte pas ces données telles qu’elles sont écrites : les autres sources n’ont été ni consultées ni facturées. Vérifiez-les et réessayez.",
+            "limit": "Vous avez utilisé vos requêtes réelles pour le moment : les autres sources n’ont été ni consultées ni facturées. Vérifiez votre identité pour supprimer la limite, ou réessayez plus tard.",
+            "verify": "Vérifiez votre identité pour effectuer des requêtes réelles."
         },
         "credits": "Il vous manque {{amount}} de crédits pour ce rapport.",
         "addCredits": "Ajouter des crédits",
