@@ -1,0 +1,103 @@
+{
+    "smartAccessSignIn": {
+        "design": {
+            "title": "Como fica sua página de entrada",
+            "subtitle": "Usa seu logo e suas cores. Você pode mudar quando quiser.",
+            "classic": "Clássico",
+            "classic_detail": "Arte ao lado de um formulário com todas as opções em uma tela.",
+            "new": "Novo",
+            "door": "A porta",
+            "door_detail": "Uma pergunta por vez. A porta se abre quando a pessoa entra.",
+            "colors": "Cor do botão e fundo",
+            "colors_hint": "A cor do seu botão pinta a página toda. As cores do texto são calculadas a partir dela para que sempre dê para ler."
+        },
+        "looks": {
+            "title": "Estilo da página de entrada",
+            "subtitle": "Cada estilo tem sua própria arte, letras e cores. A arte fica ao lado do formulário, ou acima dele no celular."
+        },
+        "greeting": {
+            "title": "Receber quem volta",
+            "detail": "Entram com uma só ação em um navegador que já usaram. Desative em computadores compartilhados."
+        },
+        "neutral": {
+            "title": "Mensagens de entrada neutras",
+            "detail": "A página dá a todos a mesma resposta. Você vê os detalhes nos registros de entrada."
+        },
+        "save": "Salvar página de entrada",
+        "saving": "Salvando",
+        "saved": "Página de entrada salva.",
+        "save_failed": "Não conseguimos salvar. Tente de novo.",
+        "preview": {
+            "app": "Seu app",
+            "title": "Como você quer entrar?",
+            "face": "Meu rosto",
+            "passkey": "Chave de acesso",
+            "code": "Um código",
+            "link": "Um link",
+            "door": {
+                "first_sub": "Você vai entrar em {{app}}.",
+                "way_face_sub": "Uma selfie enviada à Verifik para conferir",
+                "way_passkey_sub": "A digital, o rosto ou o PIN deste aparelho",
+                "way_code_sub": "Enviamos por e-mail ou telefone",
+                "by_email": "Enviamos por e-mail",
+                "by_phone": "Enviamos para o seu telefone",
+                "new_here": "Primeira vez aqui? Crie sua conta",
+                "email_title": "Qual é o seu e-mail?",
+                "phone_title": "Qual é o seu telefone?",
+                "contact_sub": "Para entrar em {{app}}.",
+                "email_label": "E-mail",
+                "phone_label": "Número de telefone",
+                "go": "Continuar",
+                "by_sms": "Enviar por SMS",
+                "by_whatsapp": "Enviar por WhatsApp",
+                "use_phone": "Usar meu telefone",
+                "use_email": "Usar meu e-mail",
+                "other": "Entrar de outra forma",
+                "back": "Voltar",
+                "code_title": "Digite o código de 6 dígitos",
+                "code_label": "Código de 6 dígitos",
+                "code_sub_email": "Se este e-mail pode entrar, o código está a caminho.",
+                "code_sub_phone": "Se este número pode entrar, o código está a caminho.",
+                "resend_in": "Você pode pedir outro em {{time}}",
+                "link_sent_title": "Abra o link que enviamos",
+                "link_sent_sub": "Se este e-mail pode entrar, o link está a caminho. Ele vale uma vez e por pouco tempo.",
+                "passkey_title": "Confirme neste aparelho",
+                "passkey_sub": "Use a digital, o rosto ou o PIN quando o aparelho pedir.",
+                "face_title": "Olhe para a câmera",
+                "face_center": "Coloque o rosto na janela",
+                "turn_left": "Vire a cabeça para a esquerda",
+                "turn_right": "Vire a cabeça para a direita",
+                "turn_tip": "Devagar, até encher esse lado do anel",
+                "open_title": "Você entrou",
+                "open_sub": "Abrindo {{app}}"
+            },
+            "form": {
+                "code_title": "Digite o código de 6 dígitos",
+                "change": "Alterar",
+                "resend_in": "Reenviar código em {{time}}",
+                "link_title": "Verifique seu e-mail",
+                "link_sub": "Enviamos um link de acesso para {{target}}. Clique nele para entrar sem código.",
+                "link_other": "Usar código ou alterar e-mail",
+                "selfie_title": "Tire uma selfie rápida"
+            },
+            "nav": {
+                "label": "Etapas da prévia",
+                "back": "Voltar",
+                "next": "Próximo",
+                "restart": "Começar de novo",
+                "count": "Etapa {{step}} de {{total}}",
+                "hint": "Toque para ver cada etapa. Nada é enviado."
+            }
+        },
+        "refused": {
+            "title": "Entradas recusadas",
+            "detail": "As últimas tentativas que suas regras de acesso recusaram.",
+            "not_in_whitelist": "Não está na sua lista de acesso",
+            "auth_user_blocked": "Pessoa bloqueada",
+            "method_email": "Código por e-mail",
+            "method_phone": "Código por telefone",
+            "method_magicLink": "Link por e-mail",
+            "method_other": "Outro"
+        }
+    }
+}

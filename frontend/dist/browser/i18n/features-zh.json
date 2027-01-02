@@ -401,12 +401,12 @@
             "description": "哥伦比亚官方数据核验与身份验证服务：Query disciplinary sanctions registered against accountants and audit firms in the official Junta Central de Contadores registry."
         },
         "colombia_api_judicial_process_details": {
-            "title": "司法程序详情",
-            "description": "使用程序编号查询哥伦比亚特定案件的详情（当事方、诉讼行为等）(Rama Judicial)。"
+            "title": "哥伦比亚 - 按案件编号查询诉讼详情",
+            "description": "使用 7-10 位案件编号或 20-25 位 radicado 查询哥伦比亚诉讼的详情、当事人和进度。"
         },
         "colombia_api_judicial_processes": {
-            "title": "司法程序",
-            "description": "使用 CC 或 NIT 查询哥伦比亚法院案件列表（Rama Judicial）。"
+            "title": "哥伦比亚 — 司法案件列表",
+            "description": "按证件，或按当事人姓名与主体类型列出哥伦比亚司法案件。法院、是否在办和分页等可选过滤适用于两种查询。"
         },
         "colombia_api_judicial_records": {
             "title": "司法记录（法院案件）",
@@ -453,8 +453,8 @@
             "description": "哥伦比亚官方数据核验与身份验证服务：Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "哥伦比亚 — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "哥伦比亚 — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "哥伦比亚 — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "哥伦比亚官方数据核验与身份验证服务：Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - Agreements",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - Agreements",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry comprehensive data by document service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry comprehensive data by plate service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry traffic violation resolutions service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - Resolutions",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - Fines",
-            "description": "哥伦比亚官方数据核验与身份验证服务：the official traffic infraction registry traffic citations and fines service"
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - Fines",
+            "description": "哥伦比亚官方数据核验与身份验证服务：The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry Subpoena Details",
             "description": "哥伦比亚官方数据核验与身份验证服务：Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "哥伦比亚 — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "哥伦比亚 — Colombia - Traffic infraction registry - License suspensions",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — 培训与备案记录",
@@ -625,8 +625,8 @@
             "description": "使用 CC 或 NIT 查询哥伦比亚 SIGEP 公职人员与承包商目录信息。"
         },
         "colombia_sisben_api_lookup": {
-            "title": "哥伦比亚 — Colombia — the official social benefit classification registry score",
-            "description": "哥伦比亚官方数据核验与身份验证服务：Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "哥伦比亚 — Colombia — Social benefit registry score",
+            "description": "哥伦比亚官方数据核验与身份验证服务：Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "哥伦比亚 - 私人公民信息",
@@ -1935,6 +1935,62 @@
         "peru_api_vehicle_sat_captura": {
             "title": "车辆扣押令（利马 SAT）",
             "description": "通过 GET /v2/pe/vehiculo/captura-lima 按车牌查询利马 SAT 是否对该车辆发出扣押令。返回官方说明、报告日期，以及每笔债务的项目、金额、期间和文书编号。"
+        },
+        "colombia_api_judicial_radicado": {
+            "title": "哥伦比亚 — 按 radicado 查询司法案件",
+            "description": "查询登记在 20-25 位 radicado 下的全部哥伦比亚司法案件，包括案件编号、法院、当事人、最近进度日期和是否不公开。"
+        },
+        "court_monitoring_case_month": {
+            "title": "司法监控 — 创建组合",
+            "description": "创建司法案件监控组合。之后加入的有效案件按月计费；本次调用不按请求收费。"
+        },
+        "court_monitoring_portfolios_list": {
+            "title": "司法监控 — 列出组合",
+            "description": "列出当前认证客户拥有的司法案件监控组合。"
+        },
+        "court_monitoring_portfolio_show": {
+            "title": "司法监控 — 获取组合",
+            "description": "获取一个监控组合及其关注的案件。"
+        },
+        "court_monitoring_portfolio_items": {
+            "title": "司法监控 — 添加案件",
+            "description": "按 radicado 或主体证件向组合添加关注案件。每个有效案件按当前 UTC 月计费。"
+        },
+        "court_monitoring_portfolio_changes": {
+            "title": "司法监控 — 列出变更",
+            "description": "列出监控组合检测到的变更，可按时间起点筛选。"
+        },
+        "court_monitoring_portfolio_sweep": {
+            "title": "司法监控 — 巡检组合",
+            "description": "检查组合中最多 25 个已计费案件，并记录新进度、新案件或来源失败。巡检本身不按次收费。"
+        },
+        "colombia_api_samai_corporaciones": {
+            "title": "哥伦比亚 — 行政法院机构列表",
+            "description": "列出按 radicado 检索公开行政案件时使用的行政法院机构。"
+        },
+        "colombia_api_samai_procesos": {
+            "title": "哥伦比亚 — 行政案件检索",
+            "description": "按 23 位 radicado 和机构代码检索公开行政案件。返回法院、当事人、案件类型和是否不公开。"
+        },
+        "colombia_api_judicial_publicaciones": {
+            "title": "哥伦比亚 — 司法公告",
+            "description": "按日期范围检索哥伦比亚司法公告，并选用法院代码、radicado、类别，或省与城市之一。"
+        },
+        "colombia_api_judicial_audiencias": {
+            "title": "哥伦比亚 — 司法听证",
+            "description": "列出 23 位 radicado 的已排期听证，包括状态、日期和法院。"
+        },
+        "colombia_api_judicial_audiencias_agenda": {
+            "title": "哥伦比亚 — 司法听证日程",
+            "description": "列出某法院在两个日期之间的听证日程。"
+        },
+        "colombia_api_fiscalia_caso": {
+            "title": "哥伦比亚 — 刑事案件查询",
+            "description": "按 21 位或 23 位登记号查询公开刑事案件。返回状态、阶段、法律、办理单位、罪名和进度。"
+        },
+        "colombia_api_tyba_procesos": {
+            "title": "哥伦比亚 — 按证件检索司法案件",
+            "description": "按证件类型和号码检索哥伦比亚司法案件。也可打开当前页的一个 radicado，以包含当事人和进度。"
         }
     },
     "human-id-liveness-one-time": {

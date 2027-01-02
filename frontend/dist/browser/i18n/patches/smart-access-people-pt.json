@@ -1,0 +1,89 @@
+{
+    "smartAccessPeople": {
+        "card": {
+            "title": "Pessoas",
+            "own": "Este projeto tem a sua própria lista de pessoas.",
+            "own_detail": "Partilhe-a com os seus outros projetos e cada pessoa regista-se uma única vez para todos.",
+            "shared": "Lista partilhada: {{name}}",
+            "shared_detail": "As pessoas registam-se uma vez e podem usar todos estes projetos. Bloquear alguém bloqueia-o em todos.",
+            "people": "Pessoas na lista: {{count}}",
+            "projects": "Projetos que a partilham",
+            "this_project": "Este projeto",
+            "hidden": "Projetos que não pode abrir: {{count}}",
+            "see_people": "Ver pessoas",
+            "load_failed": "Não foi possível carregar a lista de pessoas.",
+            "retry": "Tentar novamente"
+        },
+        "share": {
+            "start": "Partilhar pessoas",
+            "which": "Que lista?",
+            "new": "Uma nova lista partilhada",
+            "name": "Nome da lista",
+            "name_hint": "Por exemplo, Clientes. Depois adicione os seus outros projetos na página de cada um.",
+            "checking": "A verificar quem está nas duas listas",
+            "joining": "Pessoas que entram na lista: {{count}}. Mantêm as suas contas e chaves de acesso.",
+            "matches": "Pessoas que já estão nas duas listas: {{count}}. Ainda não é possível partilhar, porque cada uma tem duas contas.",
+            "confirm": "Partilhar pessoas",
+            "saving": "A guardar",
+            "done": "Este projeto já usa a lista partilhada."
+        },
+        "stop": {
+            "start": "Deixar de partilhar",
+            "title": "Voltar a dar a este projeto a sua própria lista?",
+            "returning": "Pessoas que saem com este projeto: {{count}}. Registaram-se primeiro aqui.",
+            "elsewhere": "Destas, pessoas que também usam os outros projetos e terão de se registar lá de novo: {{count}}.",
+            "here": "Pessoas que usam este projeto mas se registaram noutro, e terão de se registar aqui de novo: {{count}}.",
+            "last": "Nenhum outro projeto usa esta lista, por isso é eliminada. As pessoas ficam neste projeto.",
+            "confirm": "Deixar de partilhar",
+            "done": "Este projeto volta a ter a sua própria lista."
+        },
+        "cancel": "Cancelar",
+        "setup": {
+            "title": "Quem pode entrar",
+            "own": "A sua própria lista de pessoas",
+            "own_detail": "Começa vazia. Não inclui ninguém dos seus outros projetos.",
+            "shared_detail": "Partilhada com {{projects}}. Quem se registou lá já pode entrar aqui.",
+            "unused": "Nenhum projeto a usa ainda.",
+            "not_added": "O projeto foi criado com a sua própria lista. Pode partilhar uma lista na página dele."
+        },
+        "users": {
+            "shared": "Esta lista, {{name}}, é partilhada por {{count}} projetos. Bloquear ou apagar alguém aqui aplica-se a todos.",
+            "used_here": "Só quem usou este projeto",
+            "confirm_block": "Bloquear em todos os projetos",
+            "confirm_erase": "Apagar de todos os projetos"
+        },
+        "errors": {
+            "directory_has_matching_people": "Alguém já está nas duas listas, por isso este projeto ainda não pode entrar.",
+            "test_mode_mismatch": "Um projeto em modo de teste não pode partilhar pessoas com um que não está.",
+            "project_has_too_many_people": "Este projeto tem demasiadas pessoas para entrar numa lista aqui. Contacte o suporte.",
+            "project_without_sign_in": "Primeiro termine de configurar o início de sessão deste projeto.",
+            "directory_busy": "Está em curso outra alteração a esta lista. Tente novamente daqui a pouco.",
+            "directory_name_in_use": "Já tem uma lista com este nome.",
+            "other": "Não foi possível guardar. Tente novamente."
+        },
+        "list": {
+            "selected": "Pessoa selecionada",
+            "view": "Como mostrar a lista",
+            "actions_for": "Ações para {{name}}",
+            "copy_id": "Copiar ID",
+            "copied": "Copiado",
+            "last_method": "Último acesso com",
+            "sign_ins": "Acessos",
+            "first_seen": "Primeiro acesso",
+            "external_id": "ID externo",
+            "none_match": "Ninguém corresponde a estes filtros.",
+            "clear": "Limpar filtros",
+            "methods": {
+                "email": "E-mail",
+                "phone": "Telefone",
+                "face": "Rosto",
+                "magic_link": "Link por e-mail"
+            },
+            "block_title": "Bloquear {{name}}?",
+            "block_body": "As sessões abertas são encerradas e a pessoa não poderá entrar até ser desbloqueada.",
+            "erase_title": "Excluir {{name}}?",
+            "erase_body": "A conta, as sessões e as passkeys são apagadas para sempre. Não é possível desfazer.",
+            "all_projects": "Isto vale para os {{count}} projetos que compartilham esta lista."
+        }
+    }
+}
