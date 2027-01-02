@@ -1,0 +1,121 @@
+@if (error(); as key) {
+    <p class="error" role="alert">{{ key | transloco }}</p>
+}
+
+@if (list(); as open) {
+    <button type="button" class="text" (click)="this.open(null)">
+        ‹ {{ 'postman.lists.all' | transloco }}
+    </button>
+
+    <div class="title">
+        <h3>{{ open.name }}</h3>
+        <button
+            type="button"
+            class="status"
+            [class.is-active]="open.status === 'active'"
+            [disabled]="saving()"
+            [attr.aria-label]="
+                (open.status === 'active' ? 'checkList.markDraft' : 'checkList.markActive')
+                    | transloco
+            "
+            (click)="switchStatus(open)"
+        >
+            {{ 'checkList.status.' + open.status | transloco }}
+        </button>
+    </div>
+    <p class="soft">{{ countriesOf(open) || ('checkList.noCountries' | transloco) }}</p>
+
+    <button
+        type="button"
+        class="main"
+        [disabled]="!open.featureCodes.length || !open.countries.length"
+        (click)="sendBatch(open)"
+    >
+        {{ 'postman.lists.sendBatch' | transloco }}
+    </button>
+    @if (choosingCountry()) {
+        <div class="choose" role="group" [attr.aria-label]="'checkList.chooseBatchCountry' | transloco">
+            <p class="soft">{{ 'checkList.chooseBatchCountry' | transloco }}</p>
+            @for (country of open.countries; track country) {
+                <button type="button" class="plain" (click)="batchIn(open, country)">
+                    {{ countryLabel(country) }}
+                </button>
+            }
+        </div>
+    }
+
+    @if (addable(); as next) {
+        <button type="button" class="plain plain--wide" [disabled]="saving()" (click)="add()">
+            {{ 'postman.lists.add' | transloco: { name: next.name } }}
+        </button>
+    }
+
+    <ul>
+        @for (service of services(); track service.code) {
+            <li class="row" [class.is-open]="service.code === openCode()">
+                <button type="button" class="row__main" (click)="tryService(service)">
+                    <b>{{ service.name }}</b>
+                    <span>{{ service.country || ('home.usageGlobe.global' | transloco) }}</span>
+                </button>
+                <button
+                    type="button"
+                    class="row__remove"
+                    [disabled]="saving()"
+                    [attr.aria-label]="'postman.lists.remove' | transloco: { name: service.name }"
+                    (click)="remove(open, service.code)"
+                >
+                    ×
+                </button>
+            </li>
+        } @empty {
+            <li class="empty">
+                {{
+                    (open.featureCodes.length ? 'checkList.searchEmpty' : 'postman.lists.noServices')
+                        | transloco
+                }}
+            </li>
+        }
+    </ul>
+
+    <div class="foot">
+        <button type="button" class="text" (click)="rename(open)">
+            {{ 'postman.lists.rename' | transloco }}
+        </button>
+        <button type="button" class="text text--bad" (click)="askDelete(open)">
+            {{ 'postman.lists.delete' | transloco }}
+        </button>
+    </div>
+} @else if (!loaded()) {
+    <p class="empty" role="status">{{ 'home.stats.loading' | transloco }}</p>
+} @else {
+    <ul>
+        @for (item of lists(); track item._id) {
+            <li class="row">
+                <button type="button" class="row__main" (click)="this.open(item._id)">
+                    <b>{{ item.name }}</b>
+                    <span>
+                        {{ item.featureCodes.length }} {{ 'checkList.services' | transloco }}
+                        @if (item.countries.length) {
+                            · {{ countriesOf(item) }}
+                        }
+                    </span>
+                </button>
+                @if (item.status === 'active') {
+                    <span class="status is-active">{{ 'checkList.status.active' | transloco }}</span>
+                }
+            </li>
+        } @empty {
+            <li class="empty">
+                @if (search()) {
+                    {{ 'postman.lists.noMatch' | transloco }}
+                } @else {
+                    <b>{{ 'postman.lists.emptyTitle' | transloco }}</b>
+                    {{ 'postman.lists.emptyBody' | transloco }}
+                }
+            </li>
+        }
+    </ul>
+    <button type="button" class="plain plain--wide" [disabled]="saving()" (click)="create()">
+        {{ 'postman.lists.new' | transloco }}
+    </button>
+}

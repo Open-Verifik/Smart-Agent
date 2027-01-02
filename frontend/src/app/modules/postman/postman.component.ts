@@ -622,6 +622,9 @@ export class PostmanComponent {
             .subscribe(({ matchingAliases }) => {
                 const mobile = !matchingAliases.includes('md');
                 this.isMobile.set(mobile);
+                if (mobile && this._route.snapshot.queryParamMap.has('list')) {
+                    this.mobileSidebarOpen.set(true);
+                }
                 if (!mobile) {
                     this.mobileSidebarOpen.set(false);
                 }
@@ -778,6 +781,7 @@ export class PostmanComponent {
             }
 
             const changed = code !== this._lastSelectedCodeForMobile;
+            const first = !this._lastSelectedCodeForMobile;
             this._lastSelectedCodeForMobile = code;
 
             if (!code) {
@@ -785,7 +789,10 @@ export class PostmanComponent {
                 return;
             }
 
-            if (changed) {
+            // The first one opens by itself: it must not close the lists the person came for.
+            const cameForLists =
+                first && this._route.snapshot.queryParamMap.has('list');
+            if (changed && !cameForLists) {
                 this.mobileSidebarOpen.set(false);
                 this.mobilePanel.set('request');
             }

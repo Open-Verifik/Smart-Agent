@@ -220,7 +220,9 @@
         "smart_enroll_section_documents": "文档与 OCR",
         "smart_enroll_section_developers": "演示与开发者",
         "smart_enroll_section_biometrics": "生物识别目录",
-        "pricing": "定价与方案对比"
+        "pricing": "定价与方案对比",
+        "smart_check_analytics": "分析",
+        "smart_check_analytics_subtitle": "您的用量、服务状态和提醒"
     },
     "smartBatchLanding": {
         "authRequiredTitle": "需要登录",
@@ -2288,7 +2290,7 @@
             "emptyCta": "试用一个 API",
             "sourceCredits": "来自账单",
             "sourceCreditsHint": "此期间没有请求日志，因此合计来自已计费的积分。",
-            "openReport": "打开用量报告",
+            "openReport": "用量与费用",
             "globeLabel": "按国家显示请求量的地球",
             "countries": "主要国家",
             "topServices": "主要服务",
@@ -2681,7 +2683,75 @@
                 "more": "查看更多"
             },
             "open": "打开",
-            "hide": "隐藏"
+            "hide": "隐藏",
+            "account": {
+                "title": "您的账户",
+                "analytics": "SmartCheck 分析"
+            }
+        },
+        "stage": {
+            "label": "试用您的应用",
+            "open": "打开 {{app}}",
+            "fullTour": "打开完整导览",
+            "tourOf": "{{app}} 导览",
+            "loading": "正在打开导览…",
+            "back": "返回",
+            "next": "下一步",
+            "play": "播放导览",
+            "pause": "暂停导览",
+            "stepOf": "{{step}} / {{total}}",
+            "color": "颜色",
+            "screen": "屏幕",
+            "phone": "手机",
+            "computer": "电脑",
+            "colors": {
+                "blue": "蓝色",
+                "green": "绿色",
+                "amber": "琥珀色",
+                "black": "黑色"
+            },
+            "apps": {
+                "check": {
+                    "line": "官方来源",
+                    "about": "向官方来源查询个人、车辆或公司。"
+                },
+                "reports": {
+                    "line": "汇总为一个 PDF",
+                    "about": "把多个来源整理成一份易读的 PDF。"
+                },
+                "fleet": {
+                    "line": "司机与车辆",
+                    "about": "了解今天哪些司机和车辆可以出行。"
+                },
+                "enroll": {
+                    "line": "登记人员",
+                    "about": "用证件和人脸登记人员。"
+                },
+                "scan": {
+                    "line": "从照片到数据",
+                    "about": "从照片中读取证件数据。"
+                },
+                "business": {
+                    "line": "公司与所有者",
+                    "about": "核验公司及其背后的人员。"
+                },
+                "access": {
+                    "line": "无密码登录",
+                    "about": "让用户无需密码即可登录。"
+                },
+                "link": {
+                    "line": "一个链接，一次核验",
+                    "about": "用一个链接向任何人发起核验。"
+                },
+                "monitor": {
+                    "line": "运行状态",
+                    "about": "查看哪些服务正常，并第一时间得到通知。"
+                },
+                "tools": {
+                    "line": "实用小工具",
+                    "about": "小工具，例如减小照片大小。"
+                }
+            }
         }
     },
     "humanAuthnProjects": {
@@ -7503,7 +7573,7 @@
             "timedOut": "超时",
             "cost": "费用（美元）",
             "empty": "此期间没有请求。",
-            "footnote": "费用只计算成功的请求。日期为 UTC。",
+            "footnote": "费用是从您的额度中扣除的金额。日期为 UTC。",
             "docs": "用量 API 文档",
             "signInHint": "使用邮箱或手机登录以查看用量报告。"
         },
@@ -7544,7 +7614,9 @@
             "cost_centers": "成本中心",
             "cost_centers_desc": "按团队或国家标记请求，以拆分用量和账单",
             "data_retention": "隐私与数据保留",
-            "data_retention_desc": "配置数据生命周期、临时存储和零保留策略"
+            "data_retention_desc": "配置数据生命周期、临时存储和零保留策略",
+            "usage": "用量与费用",
+            "usage_desc": "按时间段、产品或扣费查看用量和费用"
         },
         "profile": {
             "title": "个人资料设置",
@@ -8206,6 +8278,16 @@
             "granularCustomized": "Custom overrides active",
             "granularSynced": "All data types synced",
             "ocrExtractionNoneNote": "Extracted document fields set to None mask document numbers immediately upon capture (e.g. ****5413), and raw OCR text is never retained in database records."
+        },
+        "usage": {
+            "about": "您使用了什么，以及从额度中扣除了多少。",
+            "history": "在历史中查看每个请求",
+            "tabs": {
+                "period": "按时间段",
+                "product": "按产品",
+                "charges": "每笔扣费",
+                "centers": "按成本中心"
+            }
         }
     },
     "userMenu": {
@@ -8631,6 +8713,21 @@
             "step3Title": "查看与导出报告",
             "step3Body": "查看表格报告、打印 PDF 或分享给开发。",
             "popularInCountry": "{{country}} 常用核验"
+        },
+        "lists": {
+            "tab": "我的列表",
+            "all": "所有列表",
+            "new": "新建列表",
+            "rename": "重命名列表",
+            "delete": "删除列表",
+            "deleteTitle": "删除此列表？",
+            "sendBatch": "发送批次",
+            "add": "添加 {{name}}",
+            "remove": "从列表中移除 {{name}}",
+            "noServices": "这里还没有内容。打开一个服务并添加。",
+            "noMatch": "没有该名称的列表。",
+            "emptyTitle": "还没有列表",
+            "emptyBody": "保存您经常一起使用的服务，在这里试用，或全部作为批次发送。"
         }
     },
     "proofCard": {
@@ -17480,5 +17577,120 @@
         "range": "{{shown}} / {{total}}",
         "serviceFails": "此服务在该时间段内 {{requests}} 次请求中失败了 {{failed}} 次。",
         "fullAsked": "完整请求"
+    },
+    "smartCheckAnalytics": {
+        "title": "分析",
+        "about": "您查询了什么、哪些服务有响应、花费多少。",
+        "period": "时间段",
+        "days": "{{days}} 天",
+        "failed": "无法加载",
+        "retry": "重试",
+        "loading": "加载中…",
+        "notSaved": "无法保存。请重试。",
+        "only": "仅显示",
+        "showAll": "显示所有服务",
+        "figures": {
+            "requests": "请求",
+            "answered": "有响应",
+            "failed": "失败",
+            "cost": "费用",
+            "ofAll": "占您请求的 {{percent}}",
+            "free": "大多数失败不收费"
+        },
+        "change": {
+            "more": "比前 {{days}} 天多 {{percent}}%",
+            "less": "比前 {{days}} 天少 {{percent}}%",
+            "same": "与前 {{days}} 天相同",
+            "new": "前 {{days}} 天没有请求"
+        },
+        "chart": {
+            "title": "每日",
+            "what": "图表显示的内容",
+            "keys": "每日请求。使用左右方向键逐日收听。",
+            "hint": "指向或点按柱形即可查看数字",
+            "day": "{{day}}：{{answered}} 个有响应，{{failed}} 个失败，{{cost}}"
+        },
+        "needs": {
+            "title": "需要您处理的事项",
+            "down": "{{name}} 没有响应",
+            "downText": "此时间段内您的 {{requests}} 个请求中有 {{failed}} 个失败。",
+            "tellMe": "用邮件通知我",
+            "credits": "您的额度大约可用 {{days}} 天",
+            "creditsDay": "您的额度大约可用一天",
+            "noCredits": "您的额度今天用完",
+            "fewCredits": "您的额度所剩不多",
+            "left": "剩余 {{credits}}。",
+            "leftADay": "剩余 {{credits}}。您每天大约花费 {{aDay}}。",
+            "add": "添加额度",
+            "alone": "自动充值",
+            "calm": "目前没有需要处理的事项",
+            "calmText": "您的服务、额度和套餐都没有发现问题。",
+            "failing": "对 {{name}} 的大多数请求失败",
+            "failingText": "此时间段内 {{requests}} 个请求中有 {{failed}} 个失败。",
+            "why": "在历史中查看原因"
+        },
+        "plans": {
+            "title": "换一个套餐会更便宜",
+            "text": "您最近 30 天按各套餐价格计算：",
+            "none": "无套餐",
+            "yours": "您的套餐",
+            "see": "查看套餐，每月节省 {{saving}}"
+        },
+        "services": {
+            "title": "您的服务",
+            "text": "点按一个服务，本页只显示它的数字",
+            "service": "服务",
+            "now": "当前",
+            "takes": "用时",
+            "alert": "提醒",
+            "answered": "有响应",
+            "all": "显示全部 {{count}} 个服务",
+            "fewer": "收起"
+        },
+        "lane": {
+            "up": "正常",
+            "degraded": "比平时慢",
+            "down": "没有响应",
+            "unmeasured": "未测量"
+        },
+        "alert": {
+            "all": "为这 {{count}} 个设置提醒",
+            "one": "为它设置提醒",
+            "allOn": "已全部开启提醒",
+            "for": "{{name}} 停止响应时用邮件通知我",
+            "goTo": "发送至 {{emails}}",
+            "who": "谁会收到提醒",
+            "set": "如果持续超过 12 小时以及恢复时，我们会发邮件给您。",
+            "full": "已有五人接收此提醒。请移除一人再添加您的邮箱。"
+        },
+        "latest": {
+            "title": "最近的请求",
+            "all": "在历史中查看全部",
+            "none": "还没有请求"
+        },
+        "mail": {
+            "title": "何时给我发邮件",
+            "more": "所有邮件",
+            "down": "服务停止响应",
+            "downText": "用“您的服务”中的开关选择。我们会在 12 小时后以及恢复时发邮件。",
+            "lowBalance": "我的额度不足",
+            "lowBalanceText": "避免中途停止",
+            "creditsExpiring": "我的额度即将过期",
+            "creditsExpiringText": "还有时间使用",
+            "webhookErrors": "我的 webhook 失败",
+            "webhookErrorsText": "当您的服务器没有接收我们的消息时",
+            "paused": "您的所有邮件已暂停。可在“所有邮件”中开启。"
+        },
+        "more": {
+            "show": "显示更多图表",
+            "hide": "隐藏图表",
+            "costs": "按月份、成本中心查看以及下载文件："
+        },
+        "empty": {
+            "title": "从您的第一个请求开始统计",
+            "text": "查询一个人、一辆车或一家公司，然后回来查看结果。",
+            "postman": "在 Postman 中试用服务",
+            "chat": "在聊天中提问"
+        }
     }
 }

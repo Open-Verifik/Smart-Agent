@@ -15,7 +15,6 @@ import {
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -78,7 +77,6 @@ interface DetailedRow {
         FormsModule,
         ReactiveFormsModule,
         MatButtonModule,
-        MatButtonToggleModule,
         MatDatepickerModule,
         MatFormFieldModule,
         MatIconModule,
@@ -101,6 +99,8 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
     @ViewChild(MatSort) sort?: MatSort;
 
     @Input() user: unknown;
+    /** The products with their totals, or every charge. */
+    @Input() only: ViewMode = 'simplified';
 
     private readonly _service = inject(UsageHistoryService);
     private readonly _transloco = inject(TranslocoService);
@@ -198,9 +198,10 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['user'] && this.userClientId) {
-            this._fetch();
-        }
+        // The first time, the dates aren't there yet: `ngOnInit` asks.
+        if (changes['only']?.firstChange || changes['user']?.firstChange) this._useView(this.only);
+        else if (changes['only']) this.onViewChange(this.only);
+        else if (changes['user'] && this.userClientId) this._fetch();
     }
 
     get userClientId(): string | undefined {
@@ -214,15 +215,19 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
 
     onViewChange(view: ViewMode): void {
         if (view === this.view()) return;
-        this.view.set(view);
-        this.pageIndex = 0;
-        this.sortActive.set(view === 'simplified' ? 'total' : 'createdAt');
-        this.sortDirection.set('desc');
+        this._useView(view);
         this.simplifiedRows.set([]);
         this.detailedRows.set([]);
         this.allServicesCost.set(0);
         this.appFeatures.set({});
         this._fetch();
+    }
+
+    private _useView(view: ViewMode): void {
+        this.view.set(view);
+        this.pageIndex = 0;
+        this.sortActive.set(view === 'simplified' ? 'total' : 'createdAt');
+        this.sortDirection.set('desc');
     }
 
     onQuickRangeSelect(id: UsageQuickRangeId): void {
@@ -689,7 +694,7 @@ export class UsageHistoryComponent implements OnInit, OnChanges, OnDestroy {
      * Defaults to Today so the first load stays fast.
      */
     private _setDefaultDateRange(): void {
-        const { start, end } = this._boundsForQuickRange('today');
+        const { start, end } = this._boundsForQuickRange('this_month');
         this.rangeStart.setValue(start);
         this.rangeEnd.setValue(end);
     }

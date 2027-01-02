@@ -30,26 +30,28 @@
                     {{ t('home.usageGlobe.sourceCredits') }}
                 </span>
             }
-            <a class="usage-globe-link" routerLink="/settings/usage-report">
+            <a class="usage-globe-link" routerLink="/settings/usage">
                 {{ t('home.usageGlobe.openReport') }}
                 <mat-icon class="!h-4 !w-4 !text-base">arrow_forward</mat-icon>
             </a>
         </div>
     </header>
 
-    <div class="usage-globe-ranges" role="group" [attr.aria-label]="t('home.usageGlobe.rangeLabel')">
-        @for (item of ranges; track item) {
-            <button
-                type="button"
-                class="usage-globe-range"
-                [class.usage-globe-range--active]="range() === item"
-                [attr.aria-pressed]="range() === item"
-                (click)="selectRange(item)"
-            >
-                {{ t('home.usageGlobe.ranges.' + item) }}
-            </button>
-        }
-    </div>
+    @if (!window()) {
+        <div class="usage-globe-ranges" role="group" [attr.aria-label]="t('home.usageGlobe.rangeLabel')">
+            @for (item of ranges; track item) {
+                <button
+                    type="button"
+                    class="usage-globe-range"
+                    [class.usage-globe-range--active]="range() === item"
+                    [attr.aria-pressed]="range() === item"
+                    (click)="selectRange(item)"
+                >
+                    {{ t('home.usageGlobe.ranges.' + item) }}
+                </button>
+            }
+        </div>
+    }
 
     <div class="usage-globe-body">
         <div

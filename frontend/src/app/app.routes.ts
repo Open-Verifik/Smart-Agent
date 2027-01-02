@@ -126,6 +126,20 @@ export const appRoutes: Route[] = [
                     import('app/modules/postman/postman.routes').then((m) => m.default),
             },
             {
+                path: 'smart-check',
+                pathMatch: 'full',
+                redirectTo: 'smart-check/analytics',
+            },
+            {
+                path: 'smart-check/analytics',
+                canActivate: [staffPermissionGuard],
+                data: { permission: { resource: 'smartCheckHistory' } },
+                loadChildren: () =>
+                    import('app/modules/smart-check/analytics/analytics.routes').then(
+                        (m) => m.default
+                    ),
+            },
+            {
                 path: 'check-list',
                 canActivate: [staffPermissionGuard],
                 data: { permission: { resource: 'smartCheckLists' } },

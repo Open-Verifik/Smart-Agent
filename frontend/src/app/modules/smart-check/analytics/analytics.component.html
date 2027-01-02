@@ -1,0 +1,588 @@
+@let all = totals();
+
+<page-head
+    [name]="'smartCheckAnalytics.title' | transloco"
+    [about]="'smartCheckAnalytics.about' | transloco"
+    [steps]="[{ name: 'nav.smart_check' | transloco }]"
+>
+    <div class="seg" role="group" [attr.aria-label]="'smartCheckAnalytics.period' | transloco">
+        @for (days of spans; track days) {
+            <button
+                type="button"
+                [class.on]="span() === days"
+                [attr.aria-pressed]="span() === days"
+                (click)="choose(days)"
+            >
+                {{ 'smartCheckAnalytics.days' | transloco: { days } }}
+            </button>
+        }
+    </div>
+</page-head>
+
+<div class="body">
+    @if (failed()) {
+        <div class="card say">
+            <h2>{{ 'smartCheckAnalytics.failed' | transloco }}</h2>
+            <button class="button" type="button" (click)="retry()">
+                {{ 'smartCheckAnalytics.retry' | transloco }}
+            </button>
+        </div>
+    } @else {
+        @if (picked()) {
+            <p class="only" role="status">
+                <span>
+                    {{ 'smartCheckAnalytics.only' | transloco }}
+                    <b>{{ pickedService()?.name || picked() }}</b>
+                </span>
+                <button class="link" type="button" (click)="pick('')">
+                    {{ 'smartCheckAnalytics.showAll' | transloco }}
+                </button>
+                @if (pickedService(); as service) {
+                    <button class="link" type="button" (click)="changeEmails(service)">
+                        {{ 'smartCheckAnalytics.alert.who' | transloco }}
+                    </button>
+                }
+            </p>
+        }
+
+        <div class="figures" [attr.aria-busy]="!all">
+            <div class="card">
+                <h2>{{ 'smartCheckAnalytics.figures.requests' | transloco }}</h2>
+                <b>{{ all ? number(requestsOf(all)) : '–' }}</b>
+                <p>{{ change('requests') }}</p>
+            </div>
+            <div class="card">
+                <h2>{{ 'smartCheckAnalytics.figures.answered' | transloco }}</h2>
+                <b>{{ all ? number(all.answered) : '–' }}</b>
+                <p>
+                    @if (all && requestsOf(all)) {
+                        {{
+                            'smartCheckAnalytics.figures.ofAll'
+                                | transloco: { percent: percent(all.answered, requestsOf(all)) }
+                        }}
+                    }
+                </p>
+            </div>
+            <div class="card">
+                <h2>{{ 'smartCheckAnalytics.figures.failed' | transloco }}</h2>
+                <b>{{ all ? number(all.failed) : '–' }}</b>
+                <p>
+                    @if (all?.failed) {
+                        {{ 'smartCheckAnalytics.figures.free' | transloco }}
+                    }
+                </p>
+            </div>
+            <div class="card">
+                <h2>{{ 'smartCheckAnalytics.figures.cost' | transloco }}</h2>
+                <b>{{ all ? sumText(all.cost) : '–' }}</b>
+                <p>{{ change('cost') }}</p>
+            </div>
+        </div>
+
+        @if (nothingYet()) {
+            <div class="card say">
+                <h2>{{ 'smartCheckAnalytics.empty.title' | transloco }}</h2>
+                <p>{{ 'smartCheckAnalytics.empty.text' | transloco }}</p>
+                <div class="acts">
+                    <a class="button button--main" routerLink="/postman">{{
+                        'smartCheckAnalytics.empty.postman' | transloco
+                    }}</a>
+                    <a class="button" routerLink="/chat">{{
+                        'smartCheckAnalytics.empty.chat' | transloco
+                    }}</a>
+                </div>
+            </div>
+        }
+
+        <div class="two">
+            @if (!nothingYet()) {
+                <section class="card days">
+                    <div class="head">
+                        <h2>{{ 'smartCheckAnalytics.chart.title' | transloco }}</h2>
+                        @if (mode() === 'requests') {
+                            <span class="key">
+                                <i></i>{{ 'smartCheckAnalytics.figures.answered' | transloco }}
+                                <i class="bad"></i
+                                >{{ 'smartCheckAnalytics.figures.failed' | transloco }}
+                            </span>
+                        }
+                        <div
+                            class="seg"
+                            role="group"
+                            [attr.aria-label]="'smartCheckAnalytics.chart.what' | transloco"
+                        >
+                            @for (kind of modes; track kind) {
+                                <button
+                                    type="button"
+                                    [class.on]="mode() === kind"
+                                    [attr.aria-pressed]="mode() === kind"
+                                    (click)="mode.set(kind)"
+                                >
+                                    {{ 'smartCheckAnalytics.figures.' + kind | transloco }}
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    @if (bars(); as chart) {
+                        <div class="chart">
+                            <div class="ticks" aria-hidden="true">
+                                @for (tick of chart.ticks; track $index) {
+                                    <span>{{ tick }}</span>
+                                }
+                            </div>
+                            <div
+                                class="bars"
+                                tabindex="0"
+                                role="group"
+                                [attr.aria-label]="'smartCheckAnalytics.chart.keys' | transloco"
+                                (keydown)="onKey($event)"
+                                (pointerleave)="pointed.set(null)"
+                            >
+                                @for (bar of chart.items; track $index) {
+                                    <div
+                                        class="bar"
+                                        [class.bar--on]="pointed() === $index"
+                                        [class.bar--dim]="
+                                            pointed() !== null && pointed() !== $index
+                                        "
+                                        (pointerenter)="pointed.set($index)"
+                                        (click)="pointed.set($index)"
+                                    >
+                                        <span class="bar__all">
+                                            <i class="bad" [style.height.%]="bar.failed"></i>
+                                            <i [style.height.%]="bar.main"></i>
+                                        </span>
+                                        <small [class.spare]="bar.spare">{{ bar.name }}</small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <p class="readout" aria-live="polite">
+                            {{ readout() || ('smartCheckAnalytics.chart.hint' | transloco) }}
+                        </p>
+                    } @else {
+                        <div class="wait" role="status">
+                            <span class="spinner"></span>
+                            <span class="unseen">{{
+                                'smartCheckAnalytics.loading' | transloco
+                            }}</span>
+                        </div>
+                    }
+                </section>
+            }
+
+            <section class="card needs" [class.needs--wide]="nothingYet()">
+                <div class="head">
+                    <h2>{{ 'smartCheckAnalytics.needs.title' | transloco }}</h2>
+                </div>
+                @for (row of downServices(); track row.code) {
+                    <div class="need">
+                        <svg class="is-bad" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 4l9 16H3zM12 10v4.500M12 17.300v.01" />
+                        </svg>
+                        <div>
+                            <h3>
+                                {{
+                                    'smartCheckAnalytics.needs.down' | transloco: { name: row.name }
+                                }}
+                            </h3>
+                            @if (row.failed) {
+                                <p>
+                                    {{
+                                        'smartCheckAnalytics.needs.downText'
+                                            | transloco
+                                                : {
+                                                      failed: number(row.failed),
+                                                      requests: number(row.requests),
+                                                  }
+                                    }}
+                                </p>
+                            }
+                            @if (isAlerted(row.code)) {
+                                <p>{{ 'smartCheckAnalytics.alert.set' | transloco }}</p>
+                            } @else if (alertsReady() && email()) {
+                                <button
+                                    class="link"
+                                    type="button"
+                                    [disabled]="busy().has(row.code)"
+                                    (click)="toggleAlert(row.code)"
+                                >
+                                    {{ 'smartCheckAnalytics.needs.tellMe' | transloco }}
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+                @for (row of failingServices(); track row.code) {
+                    <div class="need">
+                        <svg class="is-bad" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 4l9 16H3zM12 10v4.500M12 17.300v.01" />
+                        </svg>
+                        <div>
+                            <h3>
+                                {{
+                                    'smartCheckAnalytics.needs.failing'
+                                        | transloco: { name: row.name }
+                                }}
+                            </h3>
+                            <p>
+                                {{
+                                    'smartCheckAnalytics.needs.failingText'
+                                        | transloco
+                                            : {
+                                                  failed: number(row.failed),
+                                                  requests: number(row.requests),
+                                              }
+                                }}
+                            </p>
+                            <a
+                                class="link"
+                                routerLink="/history"
+                                [queryParams]="{ service: row.code }"
+                                >{{ 'smartCheckAnalytics.needs.why' | transloco }}</a
+                            >
+                        </div>
+                    </div>
+                }
+                @if (credits(); as left) {
+                    <div class="need">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 10h18"
+                            />
+                        </svg>
+                        <div>
+                            <h3>
+                                @if (left.days === null) {
+                                    {{ 'smartCheckAnalytics.needs.fewCredits' | transloco }}
+                                } @else if (left.days < 1) {
+                                    {{ 'smartCheckAnalytics.needs.noCredits' | transloco }}
+                                } @else {
+                                    {{
+                                        (left.days === 1
+                                            ? 'smartCheckAnalytics.needs.creditsDay'
+                                            : 'smartCheckAnalytics.needs.credits'
+                                        ) | transloco: { days: left.days }
+                                    }}
+                                }
+                            </h3>
+                            <p>
+                                {{
+                                    (left.days === null
+                                        ? 'smartCheckAnalytics.needs.left'
+                                        : 'smartCheckAnalytics.needs.leftADay'
+                                    )
+                                        | transloco
+                                            : {
+                                                  credits: sumText(left.credits),
+                                                  aDay: sumText(left.aDay),
+                                              }
+                                }}
+                            </p>
+                            <div class="acts">
+                                <a class="link" routerLink="/add-credits">{{
+                                    'smartCheckAnalytics.needs.add' | transloco
+                                }}</a>
+                                <a class="link" routerLink="/add-credits">{{
+                                    'smartCheckAnalytics.needs.alone' | transloco
+                                }}</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (plans(); as found) {
+                    <div class="need">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6" />
+                        </svg>
+                        <div>
+                            <h3>{{ 'smartCheckAnalytics.plans.title' | transloco }}</h3>
+                            <p>{{ 'smartCheckAnalytics.plans.text' | transloco }}</p>
+                            <dl class="plans">
+                                @for (row of found.rows; track $index) {
+                                    <div [class.is-best]="row.best">
+                                        <dt>
+                                            {{ planName(row.plan) }}
+                                            @if (row.current && row.plan) {
+                                                <small>{{
+                                                    'smartCheckAnalytics.plans.yours' | transloco
+                                                }}</small>
+                                            }
+                                        </dt>
+                                        <dd class="plans__bar" aria-hidden="true">
+                                            <i [style.width.%]="(row.cost / mostPlan()) * 100"></i>
+                                        </dd>
+                                        <dd>{{ sumText(row.cost) }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                            <a class="link" routerLink="/subscription-plans">{{
+                                'smartCheckAnalytics.plans.see'
+                                    | transloco: { saving: sumText(found.saving) }
+                            }}</a>
+                        </div>
+                    </div>
+                }
+                @if (calm()) {
+                    <div class="need">
+                        <svg class="is-good" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12.500l4.500 4.500L19 7.500" />
+                        </svg>
+                        <div>
+                            <h3>{{ 'smartCheckAnalytics.needs.calm' | transloco }}</h3>
+                            <p>{{ 'smartCheckAnalytics.needs.calmText' | transloco }}</p>
+                        </div>
+                    </div>
+                }
+            </section>
+        </div>
+
+        @if (services().length) {
+            <section class="card services">
+                <div class="head">
+                    <div>
+                        <h2>{{ 'smartCheckAnalytics.services.title' | transloco }}</h2>
+                        <p>{{ 'smartCheckAnalytics.services.text' | transloco }}</p>
+                    </div>
+                    @if (alertsReady() && email()) {
+                        <button
+                            class="button all"
+                            type="button"
+                            [disabled]="allAlerted() || busy().size > 0"
+                            (click)="alertAll()"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"
+                                />
+                            </svg>
+                            {{
+                                (allAlerted()
+                                    ? 'smartCheckAnalytics.alert.allOn'
+                                    : rows().length === 1
+                                      ? 'smartCheckAnalytics.alert.one'
+                                      : 'smartCheckAnalytics.alert.all'
+                                ) | transloco: { count: rows().length }
+                            }}
+                        </button>
+                    }
+                </div>
+                <div class="names service" aria-hidden="true">
+                    <span>{{ 'smartCheckAnalytics.services.service' | transloco }}</span>
+                    <span>{{ 'smartCheckAnalytics.services.now' | transloco }}</span>
+                    <span>{{ 'smartCheckAnalytics.figures.requests' | transloco }}</span>
+                    <span class="end">{{ 'smartCheckAnalytics.figures.answered' | transloco }}</span>
+                    <span class="end">{{ 'smartCheckAnalytics.services.takes' | transloco }}</span>
+                    <span class="end">{{ 'smartCheckAnalytics.figures.cost' | transloco }}</span>
+                    <span class="end">{{ 'smartCheckAnalytics.services.alert' | transloco }}</span>
+                </div>
+                <ul>
+                    @for (row of rows(); track row.code) {
+                        <li class="service" [class.service--on]="picked() === row.code">
+                            <button
+                                class="service__name"
+                                type="button"
+                                [attr.aria-pressed]="picked() === row.code"
+                                (click)="pick(row.code)"
+                            >
+                                <b>{{ row.name }}</b>
+                                <small>{{ row.country }}</small>
+                            </button>
+                            <span class="service__now">
+                                <ng-container
+                                    [ngTemplateOutlet]="lane"
+                                    [ngTemplateOutletContext]="{ $implicit: laneOf(row.code) }"
+                                />
+                            </span>
+                            <span class="service__asked">
+                                <span class="share" aria-hidden="true">
+                                    <i [style.width.%]="((row.requests - row.failed) / most()) * 100"></i>
+                                    <i
+                                        class="bad"
+                                        [style.width.%]="(row.failed / most()) * 100"
+                                    ></i>
+                                </span>
+                                <span>
+                                    {{ number(row.requests) }}
+                                    <span class="unseen">{{
+                                        'smartCheckAnalytics.figures.requests' | transloco
+                                    }}</span>
+                                </span>
+                            </span>
+                            <span class="end service__rate">
+                                {{ row.rate === null ? '–' : percent(row.rate, 1) }}
+                                <span class="word">{{
+                                    'smartCheckAnalytics.services.answered' | transloco
+                                }}</span>
+                            </span>
+                            <span class="end service__time">{{ row.time }}</span>
+                            <span class="end service__cost">{{ sumText(row.cost) }}</span>
+                            <span class="end service__alert">
+                                @if (alertsReady() && email()) {
+                                    <button
+                                        class="switch"
+                                        type="button"
+                                        role="switch"
+                                        [attr.aria-checked]="isAlerted(row.code)"
+                                        [attr.aria-label]="
+                                            'smartCheckAnalytics.alert.for'
+                                                | transloco: { name: row.name }
+                                        "
+                                        [title]="alertTip(row)"
+                                        [disabled]="busy().has(row.code)"
+                                        (click)="toggleAlert(row.code)"
+                                    ></button>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ul>
+                @if (services().length > rows().length || showAll()) {
+                    <button class="link more" type="button" (click)="showAll.set(!showAll())">
+                        {{
+                            (showAll()
+                                ? 'smartCheckAnalytics.services.fewer'
+                                : 'smartCheckAnalytics.services.all'
+                            ) | transloco: { count: services().length }
+                        }}
+                    </button>
+                }
+            </section>
+        }
+
+        <div class="two">
+            <section class="card latest">
+                <div class="head">
+                    <h2>{{ 'smartCheckAnalytics.latest.title' | transloco }}</h2>
+                    <a
+                        class="link"
+                        routerLink="/history"
+                        [queryParams]="picked() ? { service: picked() } : {}"
+                        >{{ 'smartCheckAnalytics.latest.all' | transloco }}</a
+                    >
+                </div>
+                @for (row of latest(); track row.id) {
+                    <a class="request" routerLink="/history" [queryParams]="{ request: row.id }">
+                        <span [class]="'pill pill--' + row.status">{{ row.statusName }}</span>
+                        <span class="request__name">
+                            <b>{{ row.name }}</b>
+                            <small [class.is-bad]="row.status === 'failed'">{{ row.about }}</small>
+                        </span>
+                        <span class="request__subject">{{ row.subject }}</span>
+                        <time class="end">{{ row.when }}</time>
+                        <span class="end">{{ row.price }}</span>
+                    </a>
+                } @empty {
+                    <p class="none" role="status">
+                        {{
+                            (latestState() === 'loading'
+                                ? 'smartCheckAnalytics.loading'
+                                : latestState() === 'failed'
+                                  ? 'smartCheckAnalytics.failed'
+                                  : 'smartCheckAnalytics.latest.none'
+                            ) | transloco
+                        }}
+                    </p>
+                }
+            </section>
+
+            <section class="card mails">
+                <div class="head">
+                    <h2>{{ 'smartCheckAnalytics.mail.title' | transloco }}</h2>
+                    <a class="link" routerLink="/settings/notifications">{{
+                        'smartCheckAnalytics.mail.more' | transloco
+                    }}</a>
+                </div>
+                <div class="mail">
+                    <div>
+                        <h3>{{ 'smartCheckAnalytics.mail.down' | transloco }}</h3>
+                        <p>{{ 'smartCheckAnalytics.mail.downText' | transloco }}</p>
+                    </div>
+                </div>
+                @if (mailsReady()) {
+                    @for (kind of mailKinds; track kind) {
+                        <div class="mail">
+                            <div>
+                                <h3 [id]="'mail-' + kind">
+                                    {{ 'smartCheckAnalytics.mail.' + kind | transloco }}
+                                </h3>
+                                <p>{{ 'smartCheckAnalytics.mail.' + kind + 'Text' | transloco }}</p>
+                            </div>
+                            <button
+                                class="switch"
+                                type="button"
+                                role="switch"
+                                [attr.aria-checked]="isMailed(kind)"
+                                [attr.aria-labelledby]="'mail-' + kind"
+                                [disabled]="busy().has(kind) || mailsPaused()"
+                                (click)="toggleMail(kind)"
+                            ></button>
+                        </div>
+                    }
+                    @if (mailsPaused()) {
+                        <p class="none">{{ 'smartCheckAnalytics.mail.paused' | transloco }}</p>
+                    }
+                }
+            </section>
+        </div>
+
+        @defer (on viewport) {
+            <div class="where">
+                <app-usage-globe
+                    [services]="picked() ? [] : globeServices()"
+                    [window]="globeWindow()"
+                    [code]="picked()"
+                />
+            </div>
+        } @placeholder {
+            <div class="card where where--wait"></div>
+        }
+
+        <div class="foot">
+            <button
+                class="link"
+                type="button"
+                [attr.aria-expanded]="moreCharts()"
+                (click)="moreCharts.set(!moreCharts())"
+            >
+                {{
+                    (moreCharts()
+                        ? 'smartCheckAnalytics.more.hide'
+                        : 'smartCheckAnalytics.more.show'
+                    ) | transloco
+                }}
+            </button>
+            <p>
+                {{ 'smartCheckAnalytics.more.costs' | transloco }}
+                <a class="link" routerLink="/settings/usage">{{
+                    'settings.panels.usage' | transloco
+                }}</a>
+            </p>
+        </div>
+        @if (moreCharts()) {
+            <usage-charts />
+        }
+    }
+</div>
+
+<ng-template #lane let-now>
+    @switch (now) {
+        @case ('loading') {
+            <span class="lane" aria-hidden="true">…</span>
+        }
+        @case ('up') {
+            <span class="pill pill--success">{{ 'smartCheckAnalytics.lane.up' | transloco }}</span>
+        }
+        @case ('degraded') {
+            <span class="pill pill--slow">{{
+                'smartCheckAnalytics.lane.degraded' | transloco
+            }}</span>
+        }
+        @case ('down') {
+            <span class="pill pill--failed">{{ 'smartCheckAnalytics.lane.down' | transloco }}</span>
+        }
+        @default {
+            <span class="pill">{{ 'smartCheckAnalytics.lane.unmeasured' | transloco }}</span>
+        }
+    }
+</ng-template>

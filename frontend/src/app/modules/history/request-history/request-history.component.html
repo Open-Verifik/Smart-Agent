@@ -586,47 +586,6 @@
                 </div>
             }
         </div>
-
-        @if (services().length) {
-            <section class="card services">
-                <h2>
-                    {{ 'requestHistory.services' | transloco }}
-                    <span class="key" aria-hidden="true">
-                        <i></i>{{ 'requestHistory.figures.success' | transloco }}
-                        <i class="failed"></i>{{ 'requestHistory.figures.failed' | transloco }}
-                    </span>
-                </h2>
-                <div class="names service" aria-hidden="true">
-                    <span>{{ 'history.table.service' | transloco }}</span>
-                    <span class="share"></span>
-                    <span>{{ 'requestHistory.requests' | transloco }}</span>
-                    <span class="service__failed">{{
-                        'requestHistory.figures.failed' | transloco
-                    }}</span>
-                    <span>{{ 'history.table.cost' | transloco }}</span>
-                </div>
-                <ul>
-                    @for (row of services(); track row._id) {
-                        <li>
-                            <button class="service" type="button" (click)="chooseService(row._id)">
-                                <b>{{ row.name }}</b>
-                                <span class="share" aria-hidden="true">
-                                    <i [style.flex-grow]="row.total - failedIn(row)"></i>
-                                    <i class="failed" [style.flex-grow]="failedIn(row)"></i>
-                                    <i
-                                        class="rest"
-                                        [style.flex-grow]="mostRequests() - row.total"
-                                    ></i>
-                                </span>
-                                <span>{{ number(row.total) }}</span>
-                                <span class="service__failed">{{ number(failedIn(row)) }}</span>
-                                <span>{{ sumText(row.history?.costUSD ?? row.costUSD) }}</span>
-                            </button>
-                        </li>
-                    }
-                </ul>
-            </section>
-        }
     </div>
 </div>
 

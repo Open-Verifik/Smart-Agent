@@ -1,5 +1,9 @@
-<div class="fleet-shell flex min-h-screen min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950">
+<div
+    class="fleet-shell flex min-w-0 flex-auto flex-col bg-[#FAFAFA] dark:bg-zinc-950"
+    [class.min-h-screen]="!embedded()"
+>
     <!-- SmartFleet top navigation strip -->
+    @if (!embedded()) {
     <header
         class="fleet-shell__header border-b border-zinc-200/85 bg-white px-4 py-1.5 dark:border-zinc-800 dark:bg-zinc-950 sm:px-5 md:px-6"
     >
@@ -7,6 +11,7 @@
             <fleet-nav />
         </div>
     </header>
+    }
 
     <!-- Main studio stage container -->
     <main class="fleet-live-demo-page flex min-w-0 flex-auto flex-col px-3 pt-2 pb-16 sm:px-4 md:px-5">

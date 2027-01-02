@@ -1,72 +1,5 @@
 <ng-container *transloco="let t">
     <div class="usage-history flex flex-col gap-6">
-        <!-- Hero -->
-        <header class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div class="flex items-start gap-3">
-                <div
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-gray-800 dark:bg-gray-950 dark:text-stone-200"
-                >
-                    <mat-icon>insights</mat-icon>
-                </div>
-                <div class="min-w-0">
-                    <h1
-                        class="text-2xl font-semibold tracking-tight text-stone-950 dark:text-white"
-                    >
-                        {{ t('settings.usageHistory.title') }}
-                    </h1>
-                    <p
-                        class="mt-1.5 max-w-2xl text-sm leading-6 text-stone-500 dark:text-stone-400"
-                    >
-                        {{ t('settings.usageHistory.subtitle') }}
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex shrink-0 flex-nowrap items-center gap-2">
-                <mat-button-toggle-group
-                    [value]="view()"
-                    (change)="onViewChange($event.value)"
-                    [disabled]="disableActions"
-                    [attr.aria-label]="t('settings.usageHistory.view_toggle')"
-                    class="usage-history__toggle"
-                >
-                    <mat-button-toggle
-                        value="simplified"
-                        [matTooltip]="t('settings.usageHistory.simplified_view')"
-                    >
-                        <mat-icon class="!h-4 !w-4 !text-base">list</mat-icon>
-                        <span class="hidden sm:ml-1 sm:inline-block">{{
-                            t('settings.usageHistory.simplified_view')
-                        }}</span>
-                    </mat-button-toggle>
-                    <mat-button-toggle
-                        value="detailed"
-                        [matTooltip]="t('settings.usageHistory.detailed_view')"
-                    >
-                        <mat-icon class="!h-4 !w-4 !text-base">manage_search</mat-icon>
-                        <span class="hidden sm:ml-1 sm:inline-block">{{
-                            t('settings.usageHistory.detailed_view')
-                        }}</span>
-                    </mat-button-toggle>
-                </mat-button-toggle-group>
-
-                <button
-                    type="button"
-                    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
-                    (click)="download()"
-                    [disabled]="disableActions"
-                >
-                    <mat-spinner
-                        *ngIf="exporting()"
-                        diameter="16"
-                        class="usage-history__spinner"
-                    ></mat-spinner>
-                    <mat-icon *ngIf="!exporting()" class="!h-4 !w-4 !text-base">download</mat-icon>
-                    <span>{{ t('settings.usageHistory.download') }}</span>
-                </button>
-            </div>
-        </header>
-
         <app-settings-business-account-empty-state
             *ngIf="!userClientId"
             hintKey="settings.usageHistory.sign_in_hint"
@@ -105,6 +38,20 @@
                         <span class="whitespace-nowrap">{{
                             t('settings.usageHistory.clear_filters')
                         }}</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 text-sm font-medium text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200"
+                        (click)="download()"
+                        [disabled]="disableActions"
+                    >
+                        <mat-spinner
+                            *ngIf="exporting()"
+                            diameter="16"
+                            class="usage-history__spinner"
+                        ></mat-spinner>
+                        <mat-icon *ngIf="!exporting()" class="!h-4 !w-4 !text-base">download</mat-icon>
+                        <span>{{ t('settings.usageHistory.download') }}</span>
                     </button>
                 </div>
 

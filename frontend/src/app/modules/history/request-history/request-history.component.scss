@@ -19,7 +19,6 @@
 .page--one .top,
 .page--one .figures,
 .page--one .list,
-.page--one .services,
 .page:not(.page--one) .about {
     display: none;
 }
@@ -61,8 +60,7 @@
     margin-top: 14px;
 }
 
-.list,
-.services {
+.list {
     overflow: hidden;
 }
 
@@ -349,112 +347,6 @@ pre {
     }
 }
 
-.services {
-    margin-top: 14px;
-
-    h2 {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 4px 16px;
-        padding: 13px 14px;
-        border-bottom: 1px solid var(--line);
-        font-weight: 600;
-    }
-}
-
-.key {
-    display: none;
-    align-items: center;
-    gap: 6px;
-    color: var(--soft);
-    font-size: 12px;
-    font-weight: 400;
-
-    i {
-        width: 8px;
-        height: 8px;
-        border-radius: 2px;
-        background: var(--bar);
-    }
-
-    .failed {
-        margin-left: 10px;
-        background: var(--bar-failed);
-    }
-}
-
-.service {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 80px 60px;
-    gap: 0 10px;
-    align-items: center;
-    width: 100%;
-    padding: 0 14px;
-
-    > :nth-child(n + 3) {
-        color: var(--ink-2);
-        font-size: 13px;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-    }
-}
-
-.names.service > * {
-    color: inherit;
-    font-size: inherit;
-}
-
-button.service {
-    min-height: 46px;
-    padding-top: 6px;
-    padding-bottom: 6px;
-    text-align: left;
-
-    &:hover {
-        background: var(--hover);
-    }
-
-    &:focus-visible {
-        outline-offset: -2px;
-    }
-
-    b {
-        font-weight: 500;
-        overflow-wrap: anywhere;
-    }
-}
-
-/* The bar and the number of failures need more room than a phone has. */
-.service__failed {
-    display: none;
-}
-
-li + li .service {
-    border-top: 1px solid var(--line);
-}
-
-.share {
-    display: none;
-    gap: 1px;
-    height: 8px;
-    border-radius: 3px;
-    overflow: hidden;
-
-    i {
-        flex: 0 1 0;
-        background: var(--bar);
-    }
-
-    .failed {
-        background: var(--bar-failed);
-    }
-
-    .rest {
-        background: transparent;
-    }
-}
-
 @container (min-width: 640px) {
     .figures {
         grid-template-columns: repeat(4, 1fr);
@@ -568,33 +460,12 @@ li + li .service {
     .request__name .is-searched {
         display: none;
     }
-
-    .key,
-    .share {
-        display: flex;
-    }
-
-    .service__failed {
-        display: block;
-    }
-
-    .services h2 {
-        padding: 13px 16px;
-    }
-
-    .service {
-        grid-template-columns: minmax(0, 1fr) 34% 88px 80px 76px;
-        gap: 0 16px;
-        padding-right: 16px;
-        padding-left: 16px;
-    }
 }
 
 /* Wide enough for both. */
 @container (min-width: 940px) {
     .page--one .figures,
-    .page--one .list,
-    .page--one .services {
+    .page--one .list {
         display: block;
     }
 
@@ -610,10 +481,6 @@ li + li .service {
         grid-template-columns: minmax(0, 1fr) 360px;
         gap: 20px;
         align-items: start;
-        margin-top: 20px;
-    }
-
-    .services {
         margin-top: 20px;
     }
 

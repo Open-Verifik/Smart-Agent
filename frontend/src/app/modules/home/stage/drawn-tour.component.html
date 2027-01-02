@@ -1,0 +1,309 @@
+@let words = this.words();
+@let now = screen();
+@let done = now.done;
+
+<div class="side">
+    <b class="side__company">{{ words.company }}</b>
+
+    <div class="object" aria-hidden="true">
+        @switch (tour()) {
+            @case ('check') {
+                <div class="paper">
+                    <div class="picture">
+                        <svg viewBox="0 0 220 96" class="car">
+                            <ellipse cx="110" cy="84" rx="96" ry="6" fill="#0c0a09" opacity=".1" />
+                            <path
+                                class="car__body"
+                                d="M14 66c0-12 6-17 20-20l22-5c12-14 24-22 46-22h16c20 0 32 9 44 23l26 5c14 3 18 9 18 19v6c0 4-3 6-7 6H21c-4 0-7-3-7-7z"
+                            />
+                            <path
+                                d="M68 41c8-9 17-13 32-13h3v15H66zM111 28h7c14 0 23 5 31 14l-38 1z"
+                                fill="#eef1fb"
+                            />
+                            <path
+                                d="M14 62h10c3 0 5 3 5 6h-15zM206 62h-9c-4 0-5 3-5 6h14z"
+                                fill="#ffd23f"
+                            />
+                            <circle cx="56" cy="76" r="14" fill="#16141a" />
+                            <circle cx="56" cy="76" r="6" fill="#d6dbe8" />
+                            <circle cx="164" cy="76" r="14" fill="#16141a" />
+                            <circle cx="164" cy="76" r="6" fill="#d6dbe8" />
+                        </svg>
+                    </div>
+                    <div class="paper__line">
+                        <b>{{ done ? 'Renault Logan' : words.yourVehicle }}</b>
+                        <span class="plate">{{ plate() }}</span>
+                    </div>
+                    <small>{{ done ? words.carDetail : words.waitingRegistry }}</small>
+                    <ng-container [ngTemplateOutlet]="sealRow" />
+                </div>
+            }
+            @case ('reports') {
+                <div class="stack">
+                    <div class="paper">
+                        <div class="paper__line">
+                            <svg viewBox="0 0 113 102" class="mark"><path [attr.d]="mark" /></svg>
+                            <small>{{
+                                done === 4 ? words.pages : done ? words.writing : words.empty
+                            }}</small>
+                        </div>
+                        <b class="paper__title">{{ done ? words.vehicle : words.yourReport }}</b>
+                        @if (done) {
+                            <div class="label">
+                                {{ done === 4 ? words.negotiate : words.readingSources }}
+                            </div>
+                        } @else {
+                            <i class="bone" style="width: 190px"></i>
+                            <i class="bone" style="width: 150px"></i>
+                        }
+                        <i class="bone" style="width: 200px"></i>
+                        <i class="bone" style="width: 170px"></i>
+                        <ng-container [ngTemplateOutlet]="sealRow" />
+                    </div>
+                </div>
+            }
+            @case ('scan') {
+                <div class="paper">
+                    <img class="card-photo" src="/images/app-tours/id-card.webp" alt="" />
+                    <div class="data">
+                        @for (
+                            row of [
+                                { name: words.name, value: 'Maria Montes Ruiz' },
+                                { name: words.number, value: 'SAMPLE-00000' },
+                                { name: words.born, value: '1991-03-14' },
+                            ];
+                            track row.value
+                        ) {
+                            <div>
+                                <small>{{ row.name }}</small>
+                                @if (done) {
+                                    <b>{{ row.value }}</b>
+                                } @else {
+                                    <i class="bone" style="width: 96px"></i>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            @case ('link') {
+                <div class="paper">
+                    <div class="person">
+                        <img src="/images/app-tours/maria.webp" alt="" />
+                        <span>
+                            <b>Maria Montes</b>
+                            <small>{{ words.linkStates[done] }}</small>
+                        </span>
+                    </div>
+                    <div class="bubble">
+                        @if (done) {
+                            {{ words.linkMessage }}
+                            <u>verifik.co/l/8fk2</u>
+                        } @else {
+                            <i class="bone" style="width: 150px"></i>
+                            <i class="bone" style="width: 110px"></i>
+                        }
+                    </div>
+                    <ng-container [ngTemplateOutlet]="sealRow" />
+                </div>
+            }
+            @case ('monitor') {
+                <div class="paper">
+                    <div class="paper__line">
+                        <b>{{ words.services }}</b>
+                        <small>{{ words.now }}</small>
+                    </div>
+                    <div class="tiles">
+                        @for (tile of tiles; track tile) {
+                            <i [class.is-down]="done === 1 && tile === 22"></i>
+                        }
+                    </div>
+                    <div class="label label--last" [class.is-good]="done !== 1" [class.is-bad]="done === 1">
+                        {{ words.monitorStates[done] }}
+                    </div>
+                </div>
+            }
+            @case ('tools') {
+                <div class="paper">
+                    <img class="photo" src="/images/app-tours/maria.webp" alt="" />
+                    <div class="paper__line">
+                        <b class="paper__file">maria.jpg</b>
+                        <span class="weight">{{ done ? photoSizes[size()] : '4.2 MB' }}</span>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="side__words">
+        <b>{{ now.side.title }}</b>
+        <span>{{ now.side.text }}</span>
+    </div>
+</div>
+
+<div class="screen">
+    <p class="screen__step">{{ stepLine() }}</p>
+    <div class="screen__middle">
+        <h3>{{ title() }}</h3>
+        <p class="screen__text">{{ now.text }}</p>
+
+        @for (block of now.blocks; track $index) {
+            @switch (block.kind) {
+                @case ('field') {
+                    <label class="field">
+                        {{ block.label }}
+                        <input
+                            [class.is-plate]="block.field === 'plate'"
+                            [value]="block.field === 'plate' ? plate() : email()"
+                            [attr.maxlength]="block.field === 'plate' ? 7 : 60"
+                            autocomplete="off"
+                            spellcheck="false"
+                            (input)="write(block.field, $event)"
+                            (keydown.enter)="next.emit()"
+                        />
+                    </label>
+                }
+                @case ('note') {
+                    <div class="option">
+                        <i><ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: block.icon }" /></i>
+                        <span>
+                            <b>{{ block.title }}</b>
+                            <span>{{ block.text }}</span>
+                        </span>
+                    </div>
+                }
+                @case ('options') {
+                    @for (option of block.options; track option.title) {
+                        <button type="button" class="option" (click)="next.emit()">
+                            <i><ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: option.icon }" /></i>
+                            <span>
+                                <b>{{ option.title }}</b>
+                                <span>{{ option.text }}</span>
+                            </span>
+                            <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'right' }" />
+                        </button>
+                    }
+                }
+                @case ('waits') {
+                    @for (wait of block.waits; track wait.title) {
+                        <div class="wait">
+                            <i class="seal" [class.is-done]="wait.state === 'done'" [class.is-now]="wait.state === 'now'">
+                                @if (wait.state === 'done') {
+                                    <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'ok' }" />
+                                }
+                            </i>
+                            <span>
+                                <b>{{ wait.title }}</b>
+                                <span>{{ wait.text }}</span>
+                            </span>
+                        </div>
+                    }
+                }
+                @case ('facts') {
+                    <dl>
+                        @for (fact of block.facts; track fact.name) {
+                            <div>
+                                <dt>{{ fact.name }}</dt>
+                                <dd [class.is-good]="fact.tone === 'good'" [class.is-bad]="fact.tone === 'bad'">
+                                    {{ fact.value }}
+                                </dd>
+                            </div>
+                        }
+                    </dl>
+                }
+                @case ('ticks') {
+                    <ul class="ticks">
+                        @for (tick of block.ticks; track tick) {
+                            <li>
+                                <i class="seal is-done"><ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'ok' }" /></i>
+                                {{ tick }}
+                            </li>
+                        }
+                    </ul>
+                }
+                @case ('progress') {
+                    <div class="progress" aria-hidden="true"><i></i></div>
+                }
+                @case ('photo') {
+                    <div class="reading">
+                        <img src="/images/app-tours/id-card.webp" [alt]="block.alt" />
+                        <i aria-hidden="true"></i>
+                    </div>
+                }
+                @case ('face') {
+                    <button type="button" class="face" (click)="next.emit()">
+                        <span class="face__ring"><img src="/images/app-tours/maria.webp" alt="" /></span>
+                        <b>{{ block.text }}</b>
+                    </button>
+                }
+                @case ('switch') {
+                    <button
+                        type="button"
+                        class="option"
+                        role="switch"
+                        [attr.aria-checked]="emailMe()"
+                        (click)="switchEmail()"
+                    >
+                        <i><ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: 'mail' }" /></i>
+                        <span>
+                            <b>{{ block.title }}</b>
+                            <span>{{ block.text }}</span>
+                        </span>
+                        <span class="switch" [class.is-on]="emailMe()"></span>
+                    </button>
+                }
+                @case ('email') {
+                    <div class="email">
+                        <div>
+                            <svg viewBox="0 0 113 102" class="mark" aria-hidden="true"><path [attr.d]="mark" /></svg>
+                            <span>
+                                <b>Verifik</b>
+                                <span>{{ block.to }}</span>
+                            </span>
+                        </div>
+                        <b class="email__title">{{ block.title }}</b>
+                        <p>{{ block.text }}</p>
+                    </div>
+                }
+                @case ('sizes') {
+                    <div class="sizes">
+                        @for (name of block.sizes; track name; let index = $index) {
+                            <button
+                                type="button"
+                                [class.is-on]="size() === index"
+                                [attr.aria-pressed]="size() === index"
+                                (click)="pickSize(index)"
+                            >
+                                <b>{{ name }}</b>
+                                <span>{{ photoSizes[index] }}</span>
+                            </button>
+                        }
+                    </div>
+                }
+                @case ('next') {
+                    <button type="button" class="next" (click)="next.emit()">{{ block.label }}</button>
+                }
+            }
+        }
+    </div>
+</div>
+
+<ng-template #sealRow>
+    <div class="seals">
+        @for (seal of seals(); track seal.text; let index = $index) {
+            <span>
+                <i class="seal" [class.is-done]="index < done">
+                    <ng-container
+                        [ngTemplateOutlet]="icon"
+                        [ngTemplateOutletContext]="{ $implicit: index < done ? 'ok' : seal.icon }"
+                    />
+                </i>
+                {{ seal.text }}
+            </span>
+        }
+    </div>
+</ng-template>
+
+<ng-template #icon let-name>
+    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path [attr.d]="$any(icons)[name]" /></svg>
+</ng-template>

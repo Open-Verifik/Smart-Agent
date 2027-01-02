@@ -1,0 +1,198 @@
+/* Same sizes and grays as the rest of Postman's side panel. */
+:host {
+    --ink: #0f172a;
+    --soft: #64748b;
+    --line: #e2e8f0;
+    --card: #fff;
+    --hover: rgb(226 232 240 / 60%);
+    --blue: #2563eb;
+    --bad: #b91c1c;
+
+    display: block;
+    padding: 2px;
+    color: var(--ink);
+    font-size: 12px;
+}
+
+:host-context(.dark) {
+    --ink: #f1f5f9;
+    --soft: #94a3b8;
+    --line: #1e293b;
+    --card: #0f172a;
+    --hover: rgb(30 41 59 / 70%);
+    --blue: #60a5fa;
+    --bad: #fca5a5;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+h3 {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.soft,
+.empty {
+    color: var(--soft);
+    line-height: 1.5;
+}
+
+.empty {
+    padding: 12px 6px;
+
+    b {
+        display: block;
+        color: var(--ink);
+        font-weight: 600;
+    }
+}
+
+.error {
+    margin-bottom: 8px;
+    color: var(--bad);
+}
+
+.text {
+    min-height: 32px;
+    color: var(--blue);
+    font-weight: 500;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+.text--bad {
+    color: var(--bad);
+}
+
+.main,
+.plain {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    font-weight: 600;
+    line-height: 1.3;
+
+    &:hover:not(:disabled) {
+        background: var(--hover);
+    }
+
+    &:disabled {
+        opacity: 0.55;
+    }
+}
+
+/* White on blue in both schemes. */
+.main {
+    width: 100%;
+    margin: 10px 0 8px;
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+}
+
+.plain--wide {
+    width: 100%;
+    margin: 0 0 8px;
+}
+
+.choose {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+
+    p {
+        width: 100%;
+    }
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 8px;
+
+    &:hover {
+        background: var(--hover);
+    }
+
+    &.is-open {
+        background: rgb(37 99 235 / 10%);
+    }
+}
+
+.row__main {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    text-align: left;
+
+    b {
+        display: block;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        color: var(--soft);
+    }
+}
+
+.row__remove {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--soft);
+    font-size: 18px;
+    line-height: 1;
+
+    &:hover {
+        color: var(--bad);
+    }
+}
+
+.status {
+    flex: none;
+    margin-right: 6px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--hover);
+    color: var(--soft);
+    font-size: 11px;
+    font-weight: 600;
+
+    &.is-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+}
+
+.foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+}
+
+ul {
+    margin-bottom: 8px;
+}

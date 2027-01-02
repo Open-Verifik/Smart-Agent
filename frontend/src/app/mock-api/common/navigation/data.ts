@@ -32,6 +32,15 @@ export const defaultNavigation: FuseNavigationItem[] = [
                 classes: { wrapper: 'nav-product nav-product--check' },
                 children: [
                     {
+                        id: 'smart-check-analytics',
+                        title: 'nav.smart_check_analytics',
+                        subtitle: 'nav.smart_check_analytics_subtitle',
+                        type: 'basic',
+                        icon: 'heroicons_outline:chart-bar',
+                        link: '/smart-check/analytics',
+                        meta: { resource: 'smartCheckHistory' },
+                    },
+                    {
                         id: 'chat',
                         title: 'nav.chat',
                         subtitle: 'nav.ai_validation',
@@ -48,15 +57,6 @@ export const defaultNavigation: FuseNavigationItem[] = [
                         icon: 'heroicons_outline:command-line',
                         link: '/postman',
                         meta: { resource: 'smartCheckPlayground' },
-                    },
-                    {
-                        id: 'check-list',
-                        title: 'nav.check_list',
-                        subtitle: 'nav.check_list_subtitle',
-                        type: 'basic',
-                        icon: 'heroicons_outline:clipboard-document-check',
-                        link: '/check-list',
-                        meta: { resource: 'smartCheckLists' },
                     },
                     {
                         id: 'history',

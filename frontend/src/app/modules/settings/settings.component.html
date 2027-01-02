@@ -137,15 +137,10 @@
                     [user]="settingsUser"
                 ></app-payment-history>
 
-                <app-usage-history
-                    *ngIf="selectedPanel === 'usage_history'"
+                <settings-usage
+                    *ngIf="selectedPanel === 'usage'"
                     [user]="settingsUser"
-                ></app-usage-history>
-
-                <app-usage-report
-                    *ngIf="selectedPanel === 'usage_report'"
-                    [user]="settingsUser"
-                ></app-usage-report>
+                ></settings-usage>
 
                 <app-cost-centers
                     *ngIf="selectedPanel === 'cost_centers'"
