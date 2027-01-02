@@ -15,6 +15,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { requestShortage } from 'app/core/account/account-access';
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import { AccountLimitCardComponent } from 'app/core/account/account-limit-card.component';
 import { PageHeadComponent } from 'app/core/screen-design/page-head.component';
 import { UserService } from 'app/core/user/user.service';
 import { catchError, firstValueFrom, from, map, mergeMap, of, Subscription, toArray } from 'rxjs';
@@ -85,7 +88,7 @@ interface FormBox {
 @Component({
     selector: 'reports-start',
     standalone: true,
-    imports: [NgTemplateOutlet, PageHeadComponent, RouterLink, SystemDossierPreviewFrameComponent, TranslocoPipe],
+    imports: [AccountLimitCardComponent, NgTemplateOutlet, PageHeadComponent, RouterLink, SystemDossierPreviewFrameComponent, TranslocoPipe],
     templateUrl: './reports-start.component.html',
     styleUrls: ['../../../core/screen-design/admin-look.scss', './reports-start.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +97,7 @@ export class ReportsStartComponent implements OnInit {
     private readonly _transloco = inject(TranslocoService);
     private readonly _batch = inject(SmartBatchService);
     private readonly _reports = inject(SmartReportService);
+    private readonly _account = inject(AccountEnvironmentService);
     private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly _destroyRef = inject(DestroyRef);
     private readonly _user = toSignal(inject(UserService).user$, { initialValue: null });
@@ -174,6 +178,9 @@ export class ReportsStartComponent implements OnInit {
         return boxes.sort((left, right) => first(left) - first(right));
     });
 
+    /** Without identity verification, more sources than the live requests left would stop the report halfway. */
+    readonly shortage = computed(() => requestShortage(this._account.access(), this.level()?.features.length ?? 0));
+
     readonly checked = signal(false);
     readonly busy = signal(false);
     readonly notice = signal<Notice>(null);
@@ -193,6 +200,7 @@ export class ReportsStartComponent implements OnInit {
     private _sampleLoad: Subscription | null = null;
 
     ngOnInit(): void {
+        this._account.loadAccess();
         this._loadLatest();
         this._batch
             .getConfigurations({ page: 1, perPage: 1 })
@@ -311,7 +319,8 @@ export class ReportsStartComponent implements OnInit {
         this.busy.set(true);
         const offered = this.notice();
         this.notice.set(null);
-        const [quote, order] = await Promise.all([
+        const [short, quote, order] = await Promise.all([
+            this._account.checkRequestsLeft(level.features.length),
             firstValueFrom(
                 this._batch.quoteReport(level.features.map((feature) => feature.code)).pipe(catchError(() => of(null)))
             ),
@@ -319,6 +328,7 @@ export class ReportsStartComponent implements OnInit {
         ]);
         this.busy.set(false);
 
+        if (short) return;
         if (quote) {
             const shown = offered?.kind === 'price' ? offered.price : level.price;
             if (Math.abs(quote.totalCredits - shown) > SAME_PRICE) {

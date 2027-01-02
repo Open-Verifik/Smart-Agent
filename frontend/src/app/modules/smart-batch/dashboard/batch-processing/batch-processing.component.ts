@@ -19,6 +19,8 @@ import { fuseAnimations } from '@fuse/animations';
 import { FuseConfirmationService } from '@fuse/services/confirmation';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { appFeatureLabel } from '../../app-feature-label.util';
+import { refusalKind } from 'app/core/account/refusal-kind';
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { isSafePdfDataUrl } from 'app/core/security/safe-url.util';
 import { firstValueFrom, Subject } from 'rxjs';
 import * as XLSX from 'xlsx';
@@ -126,6 +128,7 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _router = inject(Router);
     private _smartBatchService = inject(SmartBatchService);
+    private _accountEnv = inject(AccountEnvironmentService);
     private _sanitizer = inject(DomSanitizer);
     private _transloco = inject(TranslocoService);
     private _snack = inject(MatSnackBar);
@@ -695,6 +698,19 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
 
         this.isStarting.set(true);
         try {
+            const needed = (estimate?.pendingRows ?? 0) * (estimate?.breakdown.length ?? 0);
+            const short = await this._accountEnv.checkRequestsLeft(needed);
+            if (
+                short &&
+                !(await this._askConfirmation({
+                    titleKey: 'accountEnv.access.shortage.listTitle',
+                    messageKey: `accountEnv.access.shortage.${short.window}List`,
+                    messageParams: { needed: short.needed, left: short.left },
+                    confirmKey: 'batchProcessing.startAnyway',
+                }))
+            ) {
+                return;
+            }
             const res = await firstValueFrom(this._smartBatchService.startSmartBatch(batchId));
             this.batch.set(res.data);
             this._warnRunMode();
@@ -1005,6 +1021,8 @@ export class BatchProcessingComponent implements OnInit, OnDestroy {
         if (codes || error.code === 'endpoints_not_in_account') {
             return this._transloco.translate('batchProcessing.endpointsNotInAccount', { codes: codes || '' });
         }
+        const refused = refusalKind(error.message);
+        if (refused) return this._transloco.translate(`accountEnv.access.refused.${refused}`);
         return this.resultValue(error.message || '');
     }
 

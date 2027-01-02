@@ -95,7 +95,7 @@ interface AboutLine {
     value: string;
 }
 
-export type CheckFailure = 'credits' | 'other';
+export type CheckFailure = 'credits' | 'limit' | 'other';
 
 export interface ScanPhotoOpened {
     src: string;

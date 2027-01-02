@@ -676,7 +676,8 @@
         "reason": {
             "noCredits": "Not asked: not enough credits",
             "notAsked": "Not asked: some information is missing",
-            "noRecord": "Answered: no record found"
+            "noRecord": "Answered: no record found",
+            "limit": "Not asked: limit for unverified accounts"
         },
         "ask": "Try again",
         "askOne": "Try {{source}} again",
@@ -3658,9 +3659,24 @@
             "goLiveCta": "Switch to Production",
             "refused": {
                 "limit": "You've used your live requests for now. Verify your identity to remove the limits.",
-                "verification_required": "Verify your identity to make live requests."
+                "verification_required": "Verify your identity to make live requests.",
+                "hourTitle": "You've used this hour's {{limit}} live requests",
+                "dayTitle": "You've used today's {{limit}} live requests",
+                "text": "Accounts that haven't verified their identity can make {{hour}} an hour and {{day}} a day. You get more at {{time}}. This request wasn't charged.",
+                "hourLine": "You've used this hour's {{limit}} live requests. You get more at {{time}}.",
+                "dayLine": "You've used today's {{limit}} live requests. You get more at {{time}}.",
+                "cta": "Verify identity and remove the limit"
             },
-            "stepsAria": "Account steps"
+            "stepsAria": "Account steps",
+            "shortage": {
+                "hourTitle": "This report needs {{needed}} live requests and you have {{left}} left this hour",
+                "dayTitle": "This report needs {{needed}} live requests and you have {{left}} left today",
+                "text": "Each source counts as one. Verify your identity to get the whole report now.",
+                "later": "Each source counts as one. You get more at {{time}}, or verify your identity to get the whole report now.",
+                "listTitle": "Not enough live requests",
+                "hourList": "This list needs {{needed}} live requests and you have {{left}} left this hour. The rest will be refused, without charge. Verify your identity to remove the limit.",
+                "dayList": "This list needs {{needed}} live requests and you have {{left}} left today. The rest will be refused, without charge. Verify your identity to remove the limit."
+            }
         }
     },
     "network": {
@@ -9492,7 +9508,8 @@
                 "close": "Close",
                 "contactSupport": "Contact Support"
             },
-            "maximum": "Maximum"
+            "maximum": "Maximum",
+            "unverifiedLimit": "Until you verify your identity, you can make {{hour}} live requests an hour and {{day}} a day. You can verify before or after you pay."
         },
         "hero": {
             "title": "Credits for every Verifik workflow",
@@ -16757,6 +16774,7 @@
         "sources": "{{count}} sources",
         "get": "Get the report for {{price}}",
         "choose": "Choose the sources yourself",
+        "chooseFewer": "Choose fewer sources",
         "includes": "What the report includes",
         "sample": "See a sample, free",
         "sampleTitle": "Sample report",
@@ -16778,7 +16796,9 @@
             "company": "No company was found with that tax ID, so the other sources weren’t asked or charged. Check it and try again.",
             "owner": "That document isn’t the current owner’s, so the other sources weren’t asked or charged. Check it, or get the Full report, which only needs the plate.",
             "source": "The official registry isn’t answering, so the other sources weren’t asked or charged. Try again in a few minutes.",
-            "details": "The official registry doesn’t accept those details as they are written, so the other sources weren’t asked or charged. Check them and try again."
+            "details": "The official registry doesn’t accept those details as they are written, so the other sources weren’t asked or charged. Check them and try again.",
+            "limit": "You've used your live requests for now, so the other sources weren’t asked or charged. Verify your identity to remove the limit, or try again later.",
+            "verify": "Verify your identity to make live requests."
         },
         "credits": "You need {{amount}} more in credits for this report.",
         "addCredits": "Add credits",

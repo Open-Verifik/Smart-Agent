@@ -5,6 +5,7 @@ import {
     AccountAccess,
     isPaidResponse,
     readAccountAccessRefusal,
+    requestShortage,
     usedUpWindow,
 } from './account-access';
 
@@ -27,12 +28,37 @@ const access = (hour: number, day: number): AccountAccess => ({
 
 describe('account access', () => {
     it('recognizes only the two refusals about identity verification', () => {
-        expect(readAccountAccessRefusal(error(429, 'identity_verification_limit'))).toBe('limit');
-        expect(readAccountAccessRefusal(error(403, 'identity_verification_required'))).toBe(
+        expect(readAccountAccessRefusal(error(429, 'identity_verification_limit'))?.kind).toBe('limit');
+        expect(readAccountAccessRefusal(error(403, 'identity_verification_required'))?.kind).toBe(
             'verification_required'
         );
         expect(readAccountAccessRefusal(error(429, 'rate_limited'))).toBeNull();
         expect(readAccountAccessRefusal(new Error('identity_verification_limit'))).toBeNull();
+    });
+
+    it('keeps the limit and the reset time of a refusal', () => {
+        const limits = { perHour: 5, perDay: 25 };
+        const resetAt = '2027-01-05T13:00:00.000Z';
+        const refused = new HttpErrorResponse({
+            status: 429,
+            error: { message: 'identity_verification_limit', window: 'hour', limits, resetAt },
+        });
+
+        expect(readAccountAccessRefusal(refused)).toEqual({ kind: 'limit', window: 'hour', limits, resetAt });
+    });
+
+    it('tells when a report needs more requests than are left', () => {
+        expect(requestShortage(access(0, 0), 5)).toBeNull();
+        expect(requestShortage(access(0, 0), 7)).toMatchObject({ left: 5, window: 'hour', fitsLater: false });
+        expect(requestShortage(access(3, 3), 4)).toMatchObject({ left: 2, window: 'hour', fitsLater: true });
+        expect(requestShortage(access(0, 24), 4)).toMatchObject({
+            left: 1,
+            window: 'day',
+            resetAt: '2027-01-06T00:00:00.000Z',
+        });
+        expect(requestShortage({ ...access(5, 5), level: 'test' }, 7)).toBeNull();
+        expect(requestShortage({ ...access(5, 5), level: 'full', usage: null }, 7)).toBeNull();
+        expect(requestShortage(null, 7)).toBeNull();
     });
 
     it('takes a signed answer as a used request', () => {

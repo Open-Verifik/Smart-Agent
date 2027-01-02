@@ -1677,6 +1677,9 @@
                                         }
                                     </div>
                                 }
+                                @if (consultGate() === 'idle') {
+                                    <account-limit-card class="mt-4" [shortage]="consultShortage()" />
+                                }
                                 <div class="mt-4 flex flex-wrap items-center gap-2">
                                     <button
                                         type="button"
@@ -1690,7 +1693,7 @@
                                         <button
                                             type="button"
                                             class="inline-flex h-10 items-center rounded-full bg-stone-950 px-4 text-sm font-semibold text-white transition hover:bg-stone-800 active:bg-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-950 dark:hover:bg-stone-200 dark:active:bg-stone-300 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
-                                            [disabled]="!consultCost().items.length"
+                                            [disabled]="!consultCost().items.length || !!consultShortage()"
                                             (click)="confirmAndRunConsult()"
                                         >
                                             {{ t('visitaGuide.executeQuery') }}

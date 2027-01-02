@@ -41,6 +41,7 @@ import {
 } from '../document-liveness/document-liveness-forensics.util';
 import { ScanDeleteConfirmDialogComponent } from '../scan-delete-confirm-dialog.component';
 import { ScanToolSmartCheckResultComponent } from '../scan-tool/scan-tool-smart-check-result.component';
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
 import { SmartScanService } from '../smart-scan.service';
 import {
     resolveEnrollmentRecordLink,
@@ -93,6 +94,7 @@ export class ScanDetailComponent implements OnInit {
     private _snackBar = inject(MatSnackBar);
     private _retention = inject(DataRetentionService);
     private _transloco = inject(TranslocoService);
+    private _accountEnv = inject(AccountEnvironmentService);
     private _highlightService = inject(FuseHighlightService);
     private _domSanitizer = inject(DomSanitizer);
 
@@ -258,12 +260,16 @@ export class ScanDetailComponent implements OnInit {
                 this._cdr.markForCheck();
             },
             error: (err) => {
+                const refused = this._accountEnv.refusalMessage(err);
                 const rawMsg =
+                    refused ||
                     err?.error?.message ||
                     err?.message ||
                     this._transloco.translate('smartScan.liveness.failedToast');
                 this.livenessError.set(String(rawMsg).replace(/^\d{3}:\s*/, ''));
-                this.checkFailure.set(err?.status === 403 && /credits/i.test(String(rawMsg)) ? 'credits' : 'other');
+                this.checkFailure.set(
+                    refused ? 'limit' : err?.status === 403 && /credits/i.test(String(rawMsg)) ? 'credits' : 'other'
+                );
                 this.livenessLoading.set(false);
                 this._cdr.markForCheck();
             },
