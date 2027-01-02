@@ -7,7 +7,7 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { formatPrice } from '../reports-start/reports-start.util';
 import { SmartBatchService } from '../smart-batch.service';
-import { FailedSource, sourcesToRetry } from './failed-sources.util';
+import { canAnswerLater, FailedSource, sourcesToRetry } from './failed-sources.util';
 import { SourceRetryService } from './source-retry.service';
 
 /**
@@ -95,9 +95,7 @@ export class FailedSourcesAlertComponent {
         return this._prices().get(code ?? '') ?? null;
     }
 
-    canRetry(source: FailedSource): boolean {
-        return source.reason === 'noAnswer' || source.reason === 'noCredits';
-    }
+    readonly canRetry = canAnswerLater;
 
     ask(sources: FailedSource[]): void {
         if (!this.isRetrying()) this.retry.emit(sources.map(({ sequence }) => sequence));

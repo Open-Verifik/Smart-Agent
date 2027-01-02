@@ -208,12 +208,18 @@
                     }
                 </div>
 
-                <div class="go">
-                    <button type="submit" class="button button--main" [disabled]="busy()">
-                        {{ T + 'get' | transloco: { price: price(problem?.kind === 'price' ? $any(problem).price : picked.price) } }}
-                    </button>
-                    <button type="button" class="link" (click)="openSources()">{{ T + 'choose' | transloco }}</button>
-                </div>
+                @if (shortage(); as short) {
+                    <account-limit-card class="limit" [shortage]="short">
+                        <button type="button" class="link" (click)="openSources()">{{ T + 'chooseFewer' | transloco }}</button>
+                    </account-limit-card>
+                } @else {
+                    <div class="go">
+                        <button type="submit" class="button button--main" [disabled]="busy()">
+                            {{ T + 'get' | transloco: { price: price(problem?.kind === 'price' ? $any(problem).price : picked.price) } }}
+                        </button>
+                        <button type="button" class="link" (click)="openSources()">{{ T + 'choose' | transloco }}</button>
+                    </div>
+                }
             } @else {
                 <div class="gap">
                     <p>{{ T + 'noLevels' | transloco: { country: countryName() } }}</p>
