@@ -73,6 +73,8 @@ export class SetupUserInterfaceComponent implements OnInit, OnChanges, OnDestroy
     @Input() loading = false;
     @Input() saving = false;
     @Input() showFlowOrder?: boolean;
+    /** The project signs people in instead of enrolling them. */
+    @Input() isSignIn = false;
     /** The door's colors, on the SmartAccess projects that use it. It has no looks, no banner and one color. */
     @Input() doorColors: Record<string, string> | null = null;
 

@@ -37,16 +37,22 @@
             </div>
         </div>
 
-        <svg *ngSwitchCase="'mail'" class="alone mail" viewBox="0 0 400 330">
-            <path d="M20 130 200 8 380 130V318H20Z" fill="#cdd3da" />
-            <g class="bob">
-                <rect x="52" y="34" width="296" height="220" rx="12" fill="#fff" />
-                <path d="M130 74h140" stroke="#4a4f57" stroke-linecap="round" stroke-width="8" opacity=".55" />
-                <circle *ngFor="let x of dots" [attr.cx]="x" cy="116" r="11" fill="#14161a" />
-            </g>
-            <path d="M20 130 200 250 380 130V312A10 10 0 0 1 370 322H30A10 10 0 0 1 20 312Z" fill="#eef1f4" />
-            <path d="M24 319 170 232M376 319 230 232" stroke="#cdd3da" stroke-width="3" fill="none" />
-        </svg>
+        <!-- Signing in: one thing for each way in that the project has on -->
+        <div *ngSwitchCase="'access'" class="box box--access" [class.is-faceless]="!hasFace" [class.is-single]="ways === 1">
+            <div class="thing thing--face" *ngIf="hasFace"><v4-art kind="face"></v4-art></div>
+            <div class="thing thing--code" *ngIf="hasCode">
+                <span class="tile"><svg viewBox="0 0 24 24"><path [attr.d]="codeBy === 'email' ? 'M3.5 6h17v12h-17zM4 7l8 6 8-6' : 'M7.5 3h9v18h-9zM11 17.6h2'" /></svg></span>
+                <span class="code"><i></i><i></i><i></i><b></b><i></i><i></i><i></i></span>
+            </div>
+            <div class="thing thing--key" *ngIf="hasKey"><ng-container *ngTemplateOutlet="key"></ng-container></div>
+        </div>
+
+        <div *ngSwitchCase="'key'" class="box box--access is-faceless is-single">
+            <div class="thing thing--key"><ng-container *ngTemplateOutlet="key"></ng-container></div>
+        </div>
+
+        <svg *ngSwitchCase="'mail'" class="alone mail" viewBox="0 0 400 330"><ng-container *ngTemplateOutlet="letter; context: { $implicit: true }"></ng-container></svg>
+        <svg *ngSwitchCase="'link'" class="alone mail" viewBox="0 0 400 330"><ng-container *ngTemplateOutlet="letter; context: { $implicit: false }"></ng-container></svg>
 
         <svg *ngSwitchCase="'message'" class="alone handset" viewBox="0 0 230 330"><ng-container *ngTemplateOutlet="handset; context: { $implicit: true }"></ng-container></svg>
         <svg *ngSwitchCase="'phone'" class="alone handset" viewBox="0 0 230 330"><ng-container *ngTemplateOutlet="handset; context: { $implicit: false }"></ng-container></svg>
@@ -134,4 +140,23 @@
         <svg:circle cx="115" cy="262" r="25" fill="none" stroke="#14161a" stroke-width="6" />
         <svg:circle cx="115" cy="262" r="15" fill="#14161a" />
     </svg:g>
+</ng-template>
+
+<ng-template #key>
+    <svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5" /><path d="M21 2l-9.9 9.9M15.5 7.5l3.2 3.2L22 7.4l-3.2-3.2" /></svg>
+</ng-template>
+
+<ng-template #letter let-hasDigits>
+    <svg:path d="M20 130 200 8 380 130V318H20Z" fill="#cdd3da" />
+    <svg:g class="bob">
+        <svg:rect x="52" y="34" width="296" height="220" rx="12" fill="#fff" />
+        <svg:path d="M130 74h140" stroke="#4a4f57" stroke-linecap="round" stroke-width="8" opacity=".55" />
+        <ng-container *ngIf="hasDigits; else button"><svg:circle *ngFor="let x of dots" [attr.cx]="x" cy="116" r="11" fill="#14161a" /></ng-container>
+        <ng-template #button>
+            <svg:rect x="112" y="98" width="176" height="46" rx="23" fill="#14161a" />
+            <svg:path d="M164 121h66M216 108l14 13-14 13" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" />
+        </ng-template>
+    </svg:g>
+    <svg:path d="M20 130 200 250 380 130V312A10 10 0 0 1 370 322H30A10 10 0 0 1 20 312Z" fill="#eef1f4" />
+    <svg:path d="M24 319 170 232M376 319 230 232" stroke="#cdd3da" stroke-width="3" fill="none" />
 </ng-template>

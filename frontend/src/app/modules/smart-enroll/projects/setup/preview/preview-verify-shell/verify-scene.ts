@@ -8,7 +8,7 @@ import { VERIFY_STYLE_COLOR_DEFAULTS, VerifyStyleId } from './verify-style';
 export type VerifyBackground = 'scene' | 'plain' | 'picture' | Exclude<Backdrop, 'solid'>;
 
 /** What is drawn on the background at each step. */
-export type VerifyHero = 'welcome' | 'mail' | 'message' | 'consent' | 'phone' | 'ids' | 'card' | 'flip' | 'reading' | 'read' | 'face' | 'blurred' | 'done' | 'seal';
+export type VerifyHero = 'access' | 'key' | 'link' | 'welcome' | 'mail' | 'message' | 'consent' | 'phone' | 'ids' | 'card' | 'flip' | 'reading' | 'read' | 'face' | 'blurred' | 'done' | 'seal';
 
 /**
  * Every project saved before this has 'solid', which nobody chose for these pages. So that means nothing is chosen: the

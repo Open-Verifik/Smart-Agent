@@ -1,10 +1,10 @@
 <ng-container *transloco="let t">
     <section class="picker">
         <header>
-            <h2>{{ t('smartEnrollProjects.setup.integrations.verifyStyle.title') }}</h2>
-            <p>{{ t('smartEnrollProjects.setup.integrations.verifyStyle.subtitle') }}</p>
+            <h2>{{ t(texts + '.title') }}</h2>
+            <p>{{ t(texts + '.subtitle') }}</p>
         </header>
-        <div class="grid" role="radiogroup" [attr.aria-label]="t('smartEnrollProjects.setup.integrations.verifyStyle.title')">
+        <div class="grid" role="radiogroup" [attr.aria-label]="t(texts + '.title')">
             <button
                 *ngIf="offersV4"
                 type="button"
@@ -46,7 +46,7 @@
                 (click)="choose(style.id)"
             >
                 <span class="swatch" [style.background]="style.card">
-                    <verify-scene class="scene" hero="welcome" aria-hidden="true" [look]="style.id"></verify-scene>
+                    <verify-scene class="scene" [hero]="isSignIn ? 'access' : 'welcome'" aria-hidden="true" [look]="style.id"></verify-scene>
                     <span class="mini" [style.borderLeft]="style.id === 'f' ? '2px solid #000' : '0'">
                         <span
                             class="sample-title"

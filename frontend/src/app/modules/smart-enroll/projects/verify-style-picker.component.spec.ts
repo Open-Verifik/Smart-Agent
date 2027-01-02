@@ -185,6 +185,14 @@ describe('VerifyStylePickerComponent', () => {
             expect(radiogroup?.getAttribute('aria-label')).toBe('Verification look');
         });
 
+        it('draws the ways in and uses its own words for a sign-in page', () => {
+            component.isSignIn = true;
+            fixture.detectChanges();
+            const el = fixture.nativeElement as HTMLElement;
+            expect(el.querySelector('h2')?.textContent).toContain('smartAccessSignIn.looks.title');
+            expect(el.querySelectorAll('verify-scene[data-hero="access"]').length).toBe(6);
+        });
+
         it('renders exactly 6 radio buttons with role="radio"', () => {
             fixture.detectChanges();
             const el = fixture.nativeElement as HTMLElement;
