@@ -1,0 +1,103 @@
+{
+    "smartAccessSignIn": {
+        "design": {
+            "title": "How your sign-in page looks",
+            "subtitle": "It uses your logo and colors. You can change it at any time.",
+            "classic": "Classic",
+            "classic_detail": "Artwork beside a form with every option on one screen.",
+            "new": "New",
+            "door": "The door",
+            "door_detail": "One question at a time. The door opens when the person gets in.",
+            "colors": "Button color and background",
+            "colors_hint": "Your button color paints the whole page. The text colors are worked out from it, so they can always be read."
+        },
+        "looks": {
+            "title": "Look of the sign-in page",
+            "subtitle": "Each look has its own artwork, letters and colors. The artwork stands beside the form, or above it on a phone."
+        },
+        "greeting": {
+            "title": "Greet people who come back",
+            "detail": "They get in with one action on a browser they used before. Turn it off for shared computers."
+        },
+        "neutral": {
+            "title": "Neutral sign-in messages",
+            "detail": "The page gives everyone the same answer. You see the details in the sign-in records."
+        },
+        "save": "Save sign-in page",
+        "saving": "Saving",
+        "saved": "Sign-in page saved.",
+        "save_failed": "We couldn’t save it. Try again.",
+        "preview": {
+            "app": "Your app",
+            "title": "How do you want to get in?",
+            "face": "My face",
+            "passkey": "Passkey",
+            "code": "A code",
+            "link": "A link",
+            "door": {
+                "first_sub": "You are signing in to {{app}}.",
+                "way_face_sub": "A selfie, sent to Verifik to check",
+                "way_passkey_sub": "The fingerprint, face or PIN of this device",
+                "way_code_sub": "We send it by email or phone",
+                "by_email": "We send it by email",
+                "by_phone": "We send it to your phone",
+                "new_here": "New here? Create your account",
+                "email_title": "What is your email?",
+                "phone_title": "What is your phone number?",
+                "contact_sub": "To sign in to {{app}}.",
+                "email_label": "Email",
+                "phone_label": "Phone number",
+                "go": "Continue",
+                "by_sms": "Send it by SMS",
+                "by_whatsapp": "Send it by WhatsApp",
+                "use_phone": "Use my phone instead",
+                "use_email": "Use my email instead",
+                "other": "Use another way",
+                "back": "Back",
+                "code_title": "Type the 6‑digit code",
+                "code_label": "6-digit code",
+                "code_sub_email": "If this email can sign in, a code is on its way.",
+                "code_sub_phone": "If this number can sign in, a code is on its way.",
+                "resend_in": "You can ask for another one in {{time}}",
+                "link_sent_title": "Open the link we sent",
+                "link_sent_sub": "If this email can sign in, a link is on its way. It works once, for a short time.",
+                "passkey_title": "Confirm on this device",
+                "passkey_sub": "Use your fingerprint, your face or your PIN when the device asks.",
+                "face_title": "Look at the camera",
+                "face_center": "Put your face in the window",
+                "turn_left": "Turn your head left",
+                "turn_right": "Turn your head right",
+                "turn_tip": "Slowly, until that side of the ring fills in",
+                "open_title": "You’re in",
+                "open_sub": "Opening {{app}}"
+            },
+            "form": {
+                "code_title": "Enter the 6-digit code",
+                "change": "Change",
+                "resend_in": "Resend code in {{time}}",
+                "link_title": "Check your inbox",
+                "link_sub": "We sent a one-click sign-in link to {{target}}. Click it to sign in — no code required.",
+                "link_other": "Use verification code or change email",
+                "selfie_title": "Take a quick selfie"
+            },
+            "nav": {
+                "label": "Steps of the preview",
+                "back": "Back",
+                "next": "Next",
+                "restart": "Start again",
+                "count": "Step {{step}} of {{total}}",
+                "hint": "Tap it to go step by step. Nothing is sent."
+            }
+        },
+        "refused": {
+            "title": "Refused sign-ins",
+            "detail": "The latest attempts your access rules refused.",
+            "not_in_whitelist": "Not on your access list",
+            "auth_user_blocked": "Blocked person",
+            "method_email": "Email code",
+            "method_phone": "Phone code",
+            "method_magicLink": "Emailed link",
+            "method_other": "Other"
+        }
+    }
+}

@@ -401,12 +401,12 @@
             "description": "コロンビア向けの公式検証および身元確認サービス：Query disciplinary sanctions registered against accountants and audit firms in the official Junta Central de Contadores registry."
         },
         "colombia_api_judicial_process_details": {
-            "title": "コロンビア — 司法手続きの詳細",
-            "description": "手続き番号でコロンビアの特定事件の詳細（当事者・行為）を取得します（Rama Judicial）。"
+            "title": "コロンビア - 事件番号による訴訟詳細",
+            "description": "7〜10桁の事件ID、または20〜25桁のradicadoで、コロンビアの訴訟詳細・当事者・進行記録を取得します。"
         },
         "colombia_api_judicial_processes": {
-            "title": "コロンビア — 司法手続き",
-            "description": "CC または NIT でコロンビアの裁判手続き一覧を照会します（Rama Judicial）。"
+            "title": "コロンビア — 司法手続き一覧",
+            "description": "文書、または当事者名と個人/法人区分でコロンビアの司法手続きを一覧します。裁判所・進行状況・ページの任意フィルタはどちらの検索にも使えます。"
         },
         "colombia_api_judicial_records": {
             "title": "コロンビア — 司法記録（裁判所事件）",
@@ -453,8 +453,8 @@
             "description": "コロンビア向けの公式検証および身元確認サービス：Consult execution of penalties and security measures (JEPMS) records and criminal sentence adjudications across 25 Colombian judicial districts."
         },
         "colombia_api_registraduria_certificate": {
-            "title": "コロンビア — Colombia — the official national civil registry ID validity certificate (CC)",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Obtain the official the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date via GET /v2/co/the official national civil registry/certificado."
+            "title": "コロンビア — Colombia — National civil registry ID validity certificate (CC)",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Obtain the official national civil registry certificate of validity for a Colombian cédula (CC) using document number and issue date."
         },
         "colombia_api_registraduria_matrimonio": {
             "title": "コロンビア — Colombia - Marriage Civil Registry (SCCRC)",
@@ -513,32 +513,32 @@
             "description": "コロンビア向けの公式検証および身元確認サービス：Verify personal insolvency proceedings (Ley de Insolvencia Persona Natural No Comerciante) by document number in the official registry."
         },
         "colombia_api_simit_agreements": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - Agreements",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry payment agreements for traffic violations service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - Agreements",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry payment agreements for traffic violations service"
         },
         "colombia_api_simit_complete": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - General query by identification document",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry comprehensive data by document service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - General query by identification document",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry comprehensive data by document service"
         },
         "colombia_api_simit_plate": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - General query by plate number",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry comprehensive data by plate service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - General query by plate number",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry comprehensive data by plate service"
         },
         "colombia_api_simit_resolutions": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - Resolutions",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry traffic violation resolutions service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - Resolutions",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry traffic violation resolutions service"
         },
         "colombia_api_simit_subpoenas": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - Fines",
-            "description": "コロンビア向けの公式検証および身元確認サービス：the official traffic infraction registry traffic citations and fines service"
+            "title": "コロンビア — Colombia - Traffic infraction registry - Fines",
+            "description": "コロンビア向けの公式検証および身元確認サービス：The official traffic infraction registry traffic citations and fines service"
         },
         "colombia_api_simit_subpoenas_details": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry Subpoena Details",
+            "title": "コロンビア — Colombia - Traffic infraction registry Subpoena Details",
             "description": "コロンビア向けの公式検証および身元確認サービス：Get detailed information regarding a specific transit subpoena, including infraction type and cost."
         },
         "colombia_api_simit_suspensions": {
-            "title": "コロンビア — Colombia - the official traffic infraction registry - License suspensions",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Query driver license suspension or cancellation records in Colombia’s the official traffic infraction registry system by holder identification."
+            "title": "コロンビア — Colombia - Traffic infraction registry - License suspensions",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Query driver license suspension or cancellation records in Colombia’s official traffic infraction registry system by holder identification."
         },
         "colombia_api_sisconmp": {
             "title": "SISCONMP — 研修・受講記録",
@@ -625,8 +625,8 @@
             "description": "CC または NIT でコロンビアの公務員・契約者情報を SIGEP から照会します。"
         },
         "colombia_sisben_api_lookup": {
-            "title": "コロンビア — Colombia — the official social benefit classification registry score",
-            "description": "コロンビア向けの公式検証および身元確認サービス：Verify the official social benefit classification registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
+            "title": "コロンビア — Colombia — Social benefit registry score",
+            "description": "コロンビア向けの公式検証および身元確認サービス：Verify the official social benefit registry (Sistema de Identificación de Potenciales Beneficiarios de Programas Sociales) score and group classification for Colombian residents."
         },
         "colombia_special_api_identity_lookup": {
             "title": "コロンビア - 個人市民情報",
@@ -1935,6 +1935,62 @@
         "peru_api_vehicle_sat_captura": {
             "title": "車両差押命令（SATリマ）",
             "description": "GET /v2/pe/vehiculo/captura-lima でリマの SAT による車両差押命令をナンバープレートから照会します。公式メッセージ、報告日、各債務の項目・金額・期間・文書番号を返します。"
+        },
+        "colombia_api_judicial_radicado": {
+            "title": "コロンビア — radicadoによる司法手続き",
+            "description": "20〜25桁の radicado に登録されたコロンビアの司法手続きを、事件ID、裁判所、当事者、最終進行日、非公開フラグとともに照会します。"
+        },
+        "court_monitoring_case_month": {
+            "title": "司法モニタリング — ポートフォリオ作成",
+            "description": "司法事件モニタリングのポートフォリオを作成します。後から追加した有効事件は月額課金され、この呼び出し自体は従量課金されません。"
+        },
+        "court_monitoring_portfolios_list": {
+            "title": "司法モニタリング — ポートフォリオ一覧",
+            "description": "認証済みクライアントの司法事件モニタリング用ポートフォリオを一覧します。"
+        },
+        "court_monitoring_portfolio_show": {
+            "title": "司法モニタリング — ポートフォリオ取得",
+            "description": "モニタリング用ポートフォリオと監視中の事件を取得します。"
+        },
+        "court_monitoring_portfolio_items": {
+            "title": "司法モニタリング — 事件を追加",
+            "description": "radicado、または対象者の文書で監視事件をポートフォリオに追加します。有効な事件ごとに当月（UTC）分が課金されます。"
+        },
+        "court_monitoring_portfolio_changes": {
+            "title": "司法モニタリング — 変更一覧",
+            "description": "モニタリング用ポートフォリオで検出された変更を一覧します。日時以降に絞ることもできます。"
+        },
+        "court_monitoring_portfolio_sweep": {
+            "title": "司法モニタリング — ポートフォリオをスイープ",
+            "description": "ポートフォリオ内の課金済み事件を最大25件確認し、新しい進行、新規事件、ソース障害を記録します。スイープ自体は呼び出し課金されません。"
+        },
+        "colombia_api_samai_corporaciones": {
+            "title": "コロンビア — 行政裁判所の機関一覧",
+            "description": "radicado で公開行政事件を検索するときに使う行政裁判所の機関一覧を返します。"
+        },
+        "colombia_api_samai_procesos": {
+            "title": "コロンビア — 行政事件検索",
+            "description": "23桁の radicado と機関コードで公開行政事件を検索します。裁判所、当事者、事件種別、非公開フラグを返します。"
+        },
+        "colombia_api_judicial_publicaciones": {
+            "title": "コロンビア — 司法公告",
+            "description": "日付範囲に加え、裁判所コード、radicado、分類、または県と市のいずれかでコロンビアの司法公告を検索します。"
+        },
+        "colombia_api_judicial_audiencias": {
+            "title": "コロンビア — 司法審問",
+            "description": "23桁の radicado に予定された審問を、状態、日付、裁判所とともに一覧します。"
+        },
+        "colombia_api_judicial_audiencias_agenda": {
+            "title": "コロンビア — 司法審問の日程",
+            "description": "2つの日付の間の裁判所の審問日程を一覧します。"
+        },
+        "colombia_api_fiscalia_caso": {
+            "title": "コロンビア — 刑事事件の照会",
+            "description": "21桁または23桁の登録番号で公開の刑事事件を照会します。状態、段階、法令、担当部署、罪名、進行を返します。"
+        },
+        "colombia_api_tyba_procesos": {
+            "title": "コロンビア — 文書による司法手続き検索",
+            "description": "文書の種類と番号でコロンビアの司法手続きを検索します。現在のページの radicado を開いて当事者と進行を含めることもできます。"
         }
     },
     "human-id-liveness-one-time": {

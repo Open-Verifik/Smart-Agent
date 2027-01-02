@@ -1,0 +1,1 @@
+var n={passed:"smartEnrollProjects.recordDetail.livenessPassed",failed:"smartEnrollProjects.recordDetail.livenessFailed"},s=e=>e>1?e/100:e,l=(e,t=.65)=>{if(!e)return null;if(e.status==="failed")return"failed";let r=e.livenessScore;return r==null||r===""||!Number.isFinite(Number(r))||Number(r)===0&&e.status?null:s(Number(r))>s(t)?"passed":"failed"};export{n as a,l as b};

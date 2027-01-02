@@ -90,5 +90,15 @@
         "key_note": "Al guardar, los nuevos HumanID de ese proyecto solo se podrán abrir mediante el inicio de sesión de Verifik. Si abres los HumanID de ese proyecto por tu cuenta mediante la API, no lo vincules aquí.",
         "option_demo_mode": "modo demo",
         "demo_mode": "{{name}} está en modo demo, donde se acepta un código de prueba fijo en lugar de uno real, así que no sirve para decidir quién inicia sesión. Desactiva el modo demo en ese proyecto y luego actualiza la lista."
+    },
+    "smartAccessCombinedSignIn": {
+        "title": "Passkey y rostro en vivo juntos",
+        "subtitle": "Cada ingreso pide la passkey de la persona y después una selfie en vivo con su HumanID. Las dos deben pasar.",
+        "needs_both": "Activa las passkeys y el ingreso con HumanID para usar esta opción.",
+        "only_way": "Mientras esté activa, es la única forma de ingresar.",
+        "others_hidden": "Mientras esté activa, es la única forma de ingresar. Los otros métodos que activaste no se ofrecen.",
+        "first_passkey_title": "Permitir guardar aquí la primera passkey",
+        "first_passkey_on": "Quien aún no tiene passkey ingresa con su HumanID y una selfie en vivo, y guarda una antes de que se abra la app.",
+        "first_passkey_off": "Quien aún no tiene passkey no puede ingresar a este proyecto."
     }
 }

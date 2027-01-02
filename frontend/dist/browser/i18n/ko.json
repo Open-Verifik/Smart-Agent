@@ -1,4 +1,28 @@
 {
+    "backgroundStyle": {
+        "stageTitle": "단계 옆 배경",
+        "stageSubtitle": "컴퓨터에서는 왼쪽에, 휴대폰에서는 위쪽에 표시됩니다.",
+        "scene": "디자인 전용 그림",
+        "scene_detail": "선택한 디자인에 맞춘 그림",
+        "picture": "내 이미지",
+        "picture_detail": "직접 올린 사진이나 이미지",
+        "plain": "단색",
+        "plain_detail": "버튼 색상만",
+        "title": "페이지 배경",
+        "subtitle": "모두 버튼 색상에서 만들어집니다. 배경 위의 글자는 항상 읽기 쉽습니다.",
+        "solid": "단색",
+        "solid_detail": "버튼 색상 그대로",
+        "frost": "서리 유리",
+        "frost_detail": "밝고 부드러운 유리",
+        "night": "밤 유리",
+        "night_detail": "어둡고 빛나는 유리",
+        "crystal": "크리스털",
+        "crystal_detail": "골이 진 유리 뒤의 브랜드 색상",
+        "aurora": "오로라",
+        "aurora_detail": "흰 바탕에 옅은 빛의 커튼",
+        "silk": "실크",
+        "silk_detail": "붓으로 쓸어 낸 듯한 색 띠"
+    },
     "appFooter": {
         "apiDocumentation": "API 문서",
         "privacyPolicy": "개인정보 처리방침",
@@ -324,6 +348,33 @@
         "updatedLabel": "업데이트",
         "presetsSectionTitle": "바로 사용 가능한 템플릿",
         "presetsSectionDesc": "한 번의 클릭으로 미리 보고 복제할 수 있는 사전 구성 흐름."
+    },
+    "failedSources": {
+        "titleOne": "출처 1개가 응답하지 않았습니다",
+        "title": "출처 {{count}}개가 응답하지 않았습니다",
+        "body": "해당 정보가 보고서에 빠져 있습니다. 자동으로 다시 조회되지 않으니 원할 때 다시 시도하세요.",
+        "missingTitleOne": "보고서에 출처 1개가 빠져 있습니다",
+        "missingTitle": "보고서에 출처 {{count}}개가 빠져 있습니다",
+        "missingBody": "같은 데이터로 다시 조회해도 결과는 같습니다.",
+        "reason": {
+            "noCredits": "조회 안 함: 크레딧 부족",
+            "notAsked": "조회 안 함: 정보 부족",
+            "noRecord": "응답함: 기록 없음",
+            "limit": "조회 안 함: 미인증 계정 한도"
+        },
+        "ask": "다시 시도",
+        "askOne": "{{source}} 다시 시도",
+        "askAll": "{{count}}개 모두 다시 시도",
+        "asking": "다시 조회 중…",
+        "cost": "응답한 출처만 요금이 청구됩니다.",
+        "sandbox": "샌드박스 모드: 요금이 청구되지 않습니다.",
+        "last": {
+            "done": "{{time}}에 다시 시도했습니다. 이 목록의 출처에는 아직 정보가 없습니다.",
+            "stillRunning": "평소보다 오래 걸리고 있습니다. 백그라운드에서 계속되니 몇 분 후에 다시 확인하세요.",
+            "error": "{{time}}에 다시 조회하지 못했습니다. 다시 시도해 주세요."
+        },
+        "fixedTitle": "모든 출처가 응답했습니다",
+        "fixedBody": "빠졌던 정보가 이제 보고서에 있습니다."
     },
     "visitaGuide": {
         "progress": "{{current}} / {{total}}단계",
@@ -1377,6 +1428,7 @@
         "runModeSync": "Sync",
         "runModeAsyncHint": "백그라운드에서 실행됩니다. 이 탭을 닫아도 배치는 계속됩니다.",
         "runModeSyncHint": "이 탭에서 각 엔드포인트를 호출합니다. 탭을 닫으면 배치가 멈춥니다.",
+        "runModeOnlyThisTab": "이 조회는 번호판으로 소유자의 문서를 찾으므로 이 탭이 열려 있을 때만 작동합니다.",
         "saving": "저장 중...",
         "next": "다음",
         "selectEndpoints": "엔드포인트 선택",
@@ -2261,7 +2313,7 @@
         },
         "onboarding": {
             "title": "살펴보고 크레딧 받기",
-            "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $23.00 USD). 리워드는 계정 잔액으로 지급됩니다.",
+            "subtitle": "이러한 작업을 완료하여 연동을 확인하고, API를 테스트하고, 리워드를 받으세요. 완료된 작업당 $1.00 USD가 적립됩니다 (최대 $23.00 USD). 리워드는 크레딧이나 유료 플랜을 구매하면 계정 잔액에 추가됩니다.",
             "progressBar": "체크리스트 진행률: {{completed}} / {{total}} 작업 완료",
             "verify": "인증하기",
             "verifying": "확인 중...",
@@ -2340,14 +2392,15 @@
             "quests": {
                 "nextUp": "다음 퀘스트",
                 "activeQuest": "진행 중인 퀘스트",
-                "questsRemaining": "보상을 받으려면 {{count}}개의 퀘스트가 남았습니다",
+                "questsRemaining": "남은 퀘스트: {{count}}개. 하나를 완료할 때마다 $1.00 USD를 받습니다.",
                 "moreQuests": "이후 {{count}}개의 퀘스트가 더 있습니다",
                 "completedCount": "완료 ({{count}})",
                 "milestoneReached": "{{value}}% 마일스톤",
                 "allDoneTitle": "모든 퀘스트 완료",
-                "allDoneBody": "체크리스트를 모두 완료했습니다. 보상이 곧 지급됩니다.",
+                "rewardLocked": "크레딧이나 유료 플랜을 구매하면 잔액에 추가됩니다",
                 "rewardPending": "승인 대기 중",
                 "rewardActive": "잔액에 반영됨",
+                "rewardExpiry": "사용하지 않은 보상은 잔액에 추가되고 15일 후에 만료됩니다",
                 "showFewer": "퀘스트 간단히 보기",
                 "needsStorage": "저장된 얼굴을 사용하는 데모이므로 얼굴 저장 기능(GB당 월 $10)이 필요합니다.",
                 "turnOnStorage": "켜기"
@@ -3222,9 +3275,9 @@
             "reason2_title": "보안 기록 보관",
             "reason2_desc": "향후 감사 및 참조를 위해 생체 인식(Liveness) 및 신분증 기록을 안전하게 시스템에 저장합니다.",
             "reason3_title": "운영 환경 액세스",
-            "reason3_desc": "운영 모드를 잠금 해제하여 실제 라이브 API 인증 요청을 시작합니다.",
+            "reason3_desc": "실제 요청의 시간당 및 일일 제한이 없어집니다.",
             "reason4_title": "크레딧 충전 및 결제",
-            "reason4_desc": "첫 크레딧 충전 또는 유료 플랜 구독 시 무료 크레딧이 잠금 해제됩니다. 신원 인증과는 별개입니다.",
+            "reason4_desc": "첫 구매 또는 신원 인증으로 환영 크레딧을 사용할 수 있습니다.",
             "reason5_title": "부정 사용 방지",
             "reason5_desc": "안전한 플랫폼 환경을 보장하고 무단 사용 및 사기 행위를 방지합니다.",
             "cta": "신원 인증하기",
@@ -3234,16 +3287,93 @@
             "text": "현재 샌드박스 모드입니다. 실제 검증은 비활성화되어 있으며 결과는 시뮬레이션됩니다.",
             "readMore": "자세히 보기"
         },
+        "mode": {
+            "title": "모드 선택",
+            "scope": "API 요청을 포함한 계정 전체에 적용됩니다.",
+            "productionText": "실제 출처에서 확인합니다. 요청 시 크레딧이 사용됩니다.",
+            "sandboxText": "테스트용 시뮬레이션 결과입니다. 일부 문서 스캔에는 크레딧이 사용됩니다.",
+            "productionCta": "프로덕션으로 전환",
+            "sandboxCta": "샌드박스로 전환",
+            "cancel": "취소",
+            "close": "닫기",
+            "locked": "모드를 변경하려면 API 키 관리 권한이 필요합니다."
+        },
         "toggle": {
             "sandboxLabel": "샌드박스",
             "productionLabel": "프로덕션",
             "tooltipDisabled": "프로덕션 모드를 사용하려면 회사 인증을 완료하세요",
-            "aria": "샌드박스와 프로덕션 모드 전환"
+            "aria": "계정 모드"
         },
         "verifyUnlocked": "본인 인증이 완료되었습니다. 프로덕션 모드와 크레딧을 사용할 수 있습니다.",
         "errors": {
             "updateFailed": "환경 모드를 업데이트할 수 없습니다. 다시 시도하세요.",
             "verifyFailed": "인증을 열 수 없습니다. 다시 시도하거나 크레딧 추가를 이용하세요."
+        },
+        "access": {
+            "test": {
+                "title": "샌드박스 모드입니다",
+                "text": "결과는 시뮬레이션이며 무료입니다. 프로덕션으로 전환하면 실제 결과를 받습니다."
+            },
+            "noCredits": {
+                "title": "크레딧을 추가하고 시작하세요",
+                "text": "프로덕션은 실제 크레딧을 사용하며 현재 잔액이 없습니다."
+            },
+            "verifyToBuyCta": "신원 인증 후 구매하기",
+            "pendingRequired": {
+                "title": "신원 인증을 검토하고 있습니다",
+                "text": "완료되면 이메일로 알려드립니다. 그때까지 결제와 실제 요청은 보류됩니다."
+            },
+            "limited": {
+                "title": "프로덕션을 사용 중입니다",
+                "text": "모든 서비스를 사용할 수 있습니다. 신원 인증을 하면 제한이 없어집니다."
+            },
+            "hourUsed": {
+                "title": "이번 시간의 요청을 모두 사용했습니다",
+                "text": "{{time}}에 다시 사용할 수 있습니다. 신원 인증을 하면 바로 계속할 수 있습니다."
+            },
+            "dayUsed": {
+                "title": "오늘의 요청을 모두 사용했습니다",
+                "text": "{{time}}에 다시 사용할 수 있습니다. 신원 인증을 하면 바로 계속할 수 있습니다."
+            },
+            "required": {
+                "title": "계속하려면 신원 인증이 필요합니다",
+                "text": "결제와 실제 요청이 보류되었습니다. 보안 확인을 위해 계정 소유자를 확인해야 합니다."
+            },
+            "pending": {
+                "title": "신원 인증을 검토하고 있습니다",
+                "text": "완료되면 이메일로 알려드립니다. 그때까지 제한은 그대로입니다."
+            },
+            "steps": {
+                "test": "샌드박스",
+                "testText": "시뮬레이션 결과",
+                "live": "프로덕션",
+                "liveText": "시간당 {{hourLimit}}건, 하루 {{dayLimit}}건",
+                "full": "제한 없음",
+                "fullText": "신원 인증 후"
+            },
+            "usage": "이번 시간 {{hourUsed}}/{{hourLimit}} · 오늘 {{dayUsed}}/{{dayLimit}}",
+            "verifyCta": "신원 인증",
+            "goLiveCta": "프로덕션 전환",
+            "refused": {
+                "limit": "지금 사용할 수 있는 실제 요청을 모두 사용했습니다. 신원 인증을 하면 제한이 없어집니다.",
+                "verification_required": "실제 요청을 하려면 신원 인증이 필요합니다.",
+                "hourTitle": "이번 시간의 실제 요청 {{limit}}건을 모두 사용했습니다",
+                "dayTitle": "오늘의 실제 요청 {{limit}}건을 모두 사용했습니다",
+                "text": "신원 인증을 하지 않은 계정은 시간당 {{hour}}건, 하루 {{day}}건까지 요청할 수 있습니다. {{time}}에 다시 사용할 수 있습니다. 이 요청은 요금이 청구되지 않았습니다.",
+                "hourLine": "이번 시간의 실제 요청 {{limit}}건을 모두 사용했습니다. {{time}}에 다시 사용할 수 있습니다.",
+                "dayLine": "오늘의 실제 요청 {{limit}}건을 모두 사용했습니다. {{time}}에 다시 사용할 수 있습니다.",
+                "cta": "신원 인증하고 제한 없애기"
+            },
+            "stepsAria": "계정 단계",
+            "shortage": {
+                "hourTitle": "이 보고서에는 실제 요청 {{needed}}건이 필요하지만 이번 시간에 {{left}}건 남았습니다",
+                "dayTitle": "이 보고서에는 실제 요청 {{needed}}건이 필요하지만 오늘 {{left}}건 남았습니다",
+                "text": "출처마다 1건으로 계산됩니다. 신원 인증을 하면 지금 전체 보고서를 받을 수 있습니다.",
+                "later": "출처마다 1건으로 계산됩니다. {{time}}에 다시 사용할 수 있으며, 신원 인증을 하면 지금 전체 보고서를 받을 수 있습니다.",
+                "listTitle": "실제 요청이 부족합니다",
+                "hourList": "이 목록에는 실제 요청 {{needed}}건이 필요하지만 이번 시간에 {{left}}건 남았습니다. 나머지는 요금 없이 거부됩니다. 신원 인증을 하면 제한이 없어집니다.",
+                "dayList": "이 목록에는 실제 요청 {{needed}}건이 필요하지만 오늘 {{left}}건 남았습니다. 나머지는 요금 없이 거부됩니다. 신원 인증을 하면 제한이 없어집니다."
+            }
         }
     },
     "network": {
@@ -3437,7 +3567,9 @@
             "test_success_message": "성공",
             "test_failed_message": "실패",
             "description1": "설명",
-            "description_required": "설명은 필수입니다"
+            "description_required": "설명은 필수입니다",
+            "description_optional": "설명 (선택)",
+            "description_too_long": "설명이 너무 깁니다"
         },
         "details": {
             "all": "전체",
@@ -3782,8 +3914,8 @@
                 "sectionHelp": "각 의존성을 필드 맵 키에 연결하거나, 이 단계를 스캔만으로 두세요.",
                 "explainTitle": "스캔할 때",
                 "explainHelp": "SmartCheck는 텍스트를 추출한 뒤에 실행됩니다.",
-                "noteOptional": "엔드포인트 없이 마칠 수 있습니다. 스캔은 그래도 필드를 추출합니다.",
-                "noteMap": "필수 의존성마다 필드의 맵 키가 필요합니다.",
+                "noteOptional": "확인 없이 마칠 수 있습니다. 스캔은 그래도 필드를 읽습니다.",
+                "noteMap": "확인에는 조회할 데이터가 필요합니다. 문서의 어떤 필드를 쓸지 선택하세요.",
                 "noteSkip": "스캔 시 필수 값이 없으면 SmartCheck는 건너뛰고 스캔은 성공합니다."
             },
             "steps": {
@@ -4122,7 +4254,12 @@
         "collectionBadgeDemo": "데모",
         "collectionBadgeSmartEnroll": "SmartEnroll",
         "collectionBadgeOther": "기타",
-        "imageSearchDisabledHint": "이미지 검색은 SmartEnroll(온보딩) 보기에서만 사용할 수 있습니다."
+        "imageSearchDisabledHint": "이미지 검색은 SmartEnroll(온보딩) 보기에서만 사용할 수 있습니다.",
+        "zeroFace": {
+            "title": "얼굴 미저장 모드 사용 중 (HumanID)",
+            "text": "기본적으로 얼굴 템플릿은 저장되지 않습니다. SmartEnroll은 HumanID와 데이터를 남기지 않는 1:1 비교를 사용하며 저장 비용이 없습니다. 1:N 얼굴 검색이나 저장된 프로필이 필요하면 데이터 보존 설정에서 언제든지 켤 수 있습니다($10/GB/월).",
+            "link": "데이터 보존 설정"
+        }
     },
     "smartEnrollPeople": {
         "deprecationBannerTitle": "기존 인물 관리 지원 종료",
@@ -4254,11 +4391,6 @@
         "totalRequests": "{{count}}개 요청",
         "noRequests": "아직 생체 인증 API 요청이 없습니다"
     },
-    "designSwitch": {
-        "label": "이 페이지의 디자인",
-        "today": "현재",
-        "new": "새 디자인"
-    },
     "smartEnrollProjects": {
         "title": "프로젝트",
         "subtitle": "Smart Enroll 프로젝트를 보고 등록 기록을 엽니다.",
@@ -4314,7 +4446,8 @@
             "form": "양식",
             "end": "절차 완료",
             "skipKYC": "KYC 건너뜀",
-            "stepNumber": "단계 {{number}}"
+            "stepNumber": "단계 {{number}}",
+            "adminOverride": "팀에서 결정"
         },
         "status": {
             "all": "모든 상태",
@@ -4736,6 +4869,34 @@
             "backScan": "뒷면",
             "documentFace": "문서 사진",
             "documentLiveness": "문서 라이브니스",
+            "mrz": {
+                "title": "앞면과 뒷면 비교",
+                "verdict": {
+                    "confirmed": "일치",
+                    "mismatch": "불일치",
+                    "unreadable": "뒷면을 읽지 못함"
+                },
+                "says": {
+                    "confirmed": "뒷면의 기계 판독 영역(MRZ)에 있는 이름과 생년월일이 앞면과 같습니다.",
+                    "mismatch": "뒷면의 기계 판독 영역(MRZ)에 있는 이름이나 생년월일이 다릅니다. 서로 다른 문서이거나 앞면이 변조되었습니다.",
+                    "unreadable": "뒷면의 기계 판독 영역(MRZ)을 완전히 읽지 못해 앞면과 비교할 수 없습니다. 뒷면을 더 선명하게 다시 찍어 보세요."
+                },
+                "front": "앞면",
+                "back": "뒷면",
+                "same": "같음",
+                "different": "다름",
+                "onlyOnBack": "뒷면 판독 영역의 다른 정보",
+                "male": "남성",
+                "female": "여성",
+                "field": {
+                    "fullName": "이름",
+                    "dateOfBirth": "생년월일",
+                    "sex": "성별",
+                    "dateOfExpiry": "만료일",
+                    "documentNumber": "문서 번호",
+                    "nationality": "국적"
+                }
+            },
             "barcode": {
                 "title": "뒷면 바코드",
                 "attempts": "읽기 시도 {{count}}회",
@@ -4759,8 +4920,7 @@
             "livenessPassed": "통과",
             "livenessFailed": "실패",
             "ocr": "추출 데이터",
-            "livenessScore": "라이브니스 점수",
-            "livenessMinimum": "라이브니스 최소 점수",
+            "livenessScore": "라이브니스",
             "livenessSelfie": "등록 셀카",
             "compareScore": "유사도 점수",
             "compareMinimum": "최소 기준",
@@ -4820,10 +4980,6 @@
                 "reverify_document_mismatch": "재확인을 위해 보낸 문서가 등록된 문서와 일치하지 않습니다.",
                 "document_type_mismatch": "사진에 선택한 것과 다른 문서가 있습니다."
             },
-            "livenessBand": {
-                "nearMiss": "기준을 살짝 밑돌았습니다. 실제 사람이지만 촬영 상태가 조금 나빴을 가능성이 높아 재촬영할 만합니다.",
-                "farMiss": "기준을 크게 밑돌았습니다. 인쇄된 사진이나 화면을 촬영했을 때 나오는 점수입니다."
-            },
             "livenessAttemptsUsed": "{{limit}}회 중 {{used}}회 사용",
             "livenessAttemptsRemaining": "이 기록을 마지막으로 처리한 시점에 {{remaining}}회가 남아 있었습니다.",
             "livenessAttemptsExhausted": "설정된 시도 횟수를 모두 사용했습니다.",
@@ -4837,12 +4993,12 @@
             "biometricFailedHint": "이 생체 인증은 통과하지 못했습니다.",
             "captureRequirements": {
                 "title": "캡처가 실패하는 이유",
-                "subtitle": "라이브니스 엔진은 아래 규칙 중 하나라도 위반한 프레임을 점수 산정 전에 거부합니다. 그래서 점수 없이 실패하는 경우가 발생합니다.",
+                "subtitle": "라이브니스 엔진은 아래 규칙 중 하나라도 위반한 프레임을 판정 전에 거부합니다. 그래서 실제 사람인지 판정하지 않은 채 실패하는 경우가 발생합니다.",
                 "tooltip": "실패한 이유",
                 "explainLink": "실패한 이유",
                 "diagnosisTitle": "이 시도에서 보고된 내용",
-                "scoreLine": "요구 최소값 {{threshold}}%에 대해 점수는 {{score}}%였습니다. 프레임 자체는 사용 가능했으므로 캡처 문제가 아니라 실제 거부입니다.",
-                "qualityNote": "프레임이 점수 산정 전에 거부되어 라이브니스 점수가 생성되지 않았습니다. 사용자는 다시 촬영하여 해결할 수 있습니다.",
+                "livenessFailedNote": "프레임은 사용 가능했지만 라이브니스를 통과하지 못했습니다. 캡처 문제가 아니라 실제 거부입니다.",
+                "qualityNote": "프레임이 검사 전에 거부되어 실제 사람인지 판단하지 않았습니다. 사용자는 다시 촬영하여 해결할 수 있습니다.",
                 "requirementsTitle": "캡처 요건",
                 "requirement": {
                     "singleFace": "얼굴은 정확히 하나만, 프레임 안에 완전히 보여야 합니다. 배경의 작은 얼굴은 무시됩니다.",
@@ -4936,7 +5092,7 @@
                 "face_too_close": "얼굴이 카메라에 너무 가까웠습니다",
                 "face_too_far": "얼굴이 카메라에서 너무 멀었습니다",
                 "liveness_error": "라이브니스 검사를 완료할 수 없습니다",
-                "liveness_failed": "라이브니스 점수가 요구 최소값 미달입니다",
+                "liveness_failed": "라이브니스를 통과하지 못했습니다",
                 "multiple_faces_detected": "화면에 두 명 이상의 얼굴이 있습니다",
                 "no_face_detected": "촬영 이미지에서 얼굴을 찾지 못했습니다",
                 "poor_lighting": "조명 상태가 좋지 않습니다"
@@ -4978,6 +5134,7 @@
             "printTitle": "등록 기록",
             "resendDialogTitle": "등록 링크 재전송",
             "resendDialogDescription": "사용자에게 이메일로 등록 링크를 보내거나 복사하여 수동으로 공유하세요.",
+            "resendDialogReopens": "이 사용자는 KYC를 건너뛰었습니다. 새 링크를 만들면 등록이 다시 열리며, 이번에는 건너뛸 수 없습니다. 완료할 때까지 로그인할 수 없습니다.",
             "resendDialogIntegratorNote": "새 호스팅 URL을 발급합니다. 만료된 생성 토큰을 재사용하거나 같은 이메일로 POST /app-registrations를 다시 호출하지 마세요.",
             "resumeHelp": {
                 "title": "미완료 enrollment 이어가기",
@@ -5021,7 +5178,7 @@
                 "faceCompareFailed": "얼굴 비교가 임계값 미만입니다({{score}}%, 필요 {{threshold}}%).",
                 "compareNoDocumentFace": "얼굴 비교가 실행되지 않았습니다. 신분증 스캔에서 얼굴 사진을 읽을 수 없었습니다.",
                 "compareNotRun": "신분증과 셀피가 모두 있음에도 얼굴 비교가 실행되지 않았습니다.",
-                "livenessFailed": "라이브니스가 임계값 미만입니다({{score}}%, 필요 {{threshold}}%).",
+                "livenessFailed": "라이브니스를 통과하지 못했습니다.",
                 "namesMismatch": "이름 일치율이 낮습니다({{score}}%).",
                 "documentUnverified": "문서 상태: {{status}}.",
                 "documentCategoryUnknown": "문서 범주를 확인할 수 없습니다.",
@@ -5193,7 +5350,8 @@
                 "names": "이름",
                 "namesMismatch": "불일치",
                 "faceMatchScore": "얼굴 일치 {{score}}%",
-                "livenessScore": "라이브니스 {{score}}%",
+                "livenessPassed": "라이브니스 통과",
+                "livenessFailed": "라이브니스 미통과",
                 "humanIdFaceMismatch": "발급됨, 얼굴 불일치",
                 "background": "신원 조회",
                 "humanIdNotIssued": "발급 안 됨"
@@ -6102,6 +6260,34 @@
                 "fullKycDesc": "신분증 촬영 + 생체 라이브니스 인증 및 선택적 영지식 HumanID 발급.",
                 "biometricOnlyTitle": "HumanID 생체인증 전용 (신분증 없음)",
                 "biometricOnlyDesc": "신분증 촬영 없이 생체인증만으로 무저장 HumanID를 발급하는 개인정보 보호 플로우."
+            },
+            "cost": {
+                "title": "등록 건당 비용",
+                "titleFinal": "출시 준비가 끝났습니다. 등록 건당 비용은 다음과 같습니다",
+                "intro": "{{plan}} 기준으로 완료된 등록 1건이 통합 크레딧에서 사용하는 금액입니다. 절차를 설정하면 바로 반영됩니다.",
+                "perEnrollment": "등록 건당",
+                "sandbox": "샌드박스 모드에서는 $0.00",
+                "minimum": "선택 단계를 건너뛰면 {{price}}부터",
+                "optional": "선택",
+                "carrierRate": "통신사 요금",
+                "carrierHint": "수신 국가의 통신사 요금으로 청구되므로 합계에 포함되지 않습니다.",
+                "empty": "아직 과금되는 단계가 없습니다. 문서 스캔이나 라이브니스 단계를 추가하면 비용이 표시됩니다.",
+                "zeroStorage": "HumanID는 얼굴 이미지나 템플릿을 저장하지 않습니다",
+                "asLowAs": "요금제 이용 시 {{price}}부터",
+                "plans": "요금제 및 가격",
+                "item": {
+                    "emailOtp": "이메일 인증 코드",
+                    "phoneOtp": "SMS / WhatsApp 인증 코드",
+                    "documentScan": "신분증 스캔",
+                    "documentLiveness": "문서 진위 확인",
+                    "liveness": "HumanID 라이브니스",
+                    "faceMatch": "얼굴 비교 (셀피와 신분증)",
+                    "identityLookup": "공식 신원 조회",
+                    "backgroundCheck": "신원 배경 조회",
+                    "humanId": "HumanID 발급",
+                    "humanIdSession": "HumanID 세션 (셀피 포함)",
+                    "humanIdActiveUser": "HumanID 활성 사용자 (월간)"
+                }
             }
         },
         "retentionPurgedTooltip": "데이터 보존 정책에 따라 이미지가 삭제되었습니다",
@@ -6233,8 +6419,9 @@
             "reviewDeclinedToast": "거절되어 감사 로그에 저장되었습니다",
             "signal": {
                 "faceMismatch": "얼굴 불일치",
-                "lowLiveness": "라이브니스 낮음",
+                "lowLiveness": "라이브니스 미통과",
                 "docIssue": "신분증 이상",
+                "nameMismatch": "이름 불일치",
                 "backgroundHit": "신원조회 감지",
                 "manualReview": "수동 검토",
                 "redFlags": "플래그 {{count}}건"
@@ -6249,7 +6436,7 @@
             "approvedHere": "이 가입을 승인했습니다",
             "declinedHere": "이 가입을 거절했습니다",
             "sent": "{{when}} 제출",
-            "sealsCount": "{{total}}개 중 {{done}}개의 확인 도장이 찍혔습니다.",
+            "sealsCount": "검사 {{total}}개 중 {{done}}개 통과",
             "faceMatches": "얼굴이 신분증 사진과 일치합니다({{score}}%).",
             "seeBackground": "각 출처의 응답 보기",
             "onlyOne": "이 부분만 확인하면 됩니다. 나머지는 모두 통과했습니다.",
@@ -6321,7 +6508,7 @@
             "reason": {
                 "listHit": "국제 명단에 같은 이름이 있을 가능성",
                 "backgroundRecordsFound": "이력 확인에서 기록 발견",
-                "livenessFailed": "실제 사람 확인 {{score}}%, 필요 {{threshold}}%",
+                "livenessFailed": "실제 사람 확인을 통과하지 못했습니다",
                 "faceCompareFailed": "얼굴 일치도 {{score}}%, 필요 {{threshold}}%",
                 "typedNameMismatch": "양식의 이름이 다른 사람의 것입니다",
                 "nameDiffers": "양식의 이름이 신분증과 다름",
@@ -6468,17 +6655,20 @@
             "title_1": "환영합니다",
             "title_2": "로그인",
             "no_account": "아직 계정이 없으신가요?",
-            "register_here": "여기에서 가입",
+            "register_here": "계정 만들기",
             "email_label": "이메일",
             "phone_label": "전화",
             "country_code": "국가 번호",
             "send_email": "이메일 보내기",
             "sms": "SMS",
             "whatsapp": "WhatsApp",
-            "or_continue": "또는 다음으로 계속",
-            "use_biometrics": "안면 인증",
+            "or_continue": "또는 다음으로 계속하기",
+            "use_biometrics": "얼굴 생체 인식으로 계속",
             "use_passkey": "패스키로 로그인",
             "no_methods": "로그인 미리 보기를 보려면 로그인 방법을 하나 이상 켜세요.",
+            "use_human_id": "HumanID로 계속",
+            "passkey_helper": "Face ID / Touch ID 사용 — 입력할 코드 없음",
+            "secured_by": "Verifik 보안 적용",
             "send_magic_link": "매직 링크 보내기"
         },
         "staff": {
@@ -7920,7 +8110,29 @@
                 "special_case": "특별 케이스"
             },
             "products": {
-                "allRecords": "모든 기록"
+                "allRecords": "모든 기록",
+                "smartlink_session": "SmartLink 생성",
+                "smartlink_face_check": "SmartLink 얼굴 확인",
+                "smartlink_dispatch_email": "이메일로 SmartLink 발송",
+                "smartlink_dispatch_sms": "SMS로 SmartLink 발송",
+                "smartlink_dispatch_whatsapp": "WhatsApp로 SmartLink 발송",
+                "co_person_basic": "개인 보고서 · 베이직 (콜롬비아)",
+                "co_person_standard": "개인 보고서 · 스탠다드 (콜롬비아)",
+                "co_person_full": "개인 보고서 · 전체 (콜롬비아)",
+                "co_vehicle_basic": "차량 보고서 · 베이직 (콜롬비아)",
+                "co_vehicle_standard": "차량 보고서 · 스탠다드 (콜롬비아)",
+                "co_vehicle_full": "차량 보고서 · 전체 (콜롬비아)",
+                "co_company_basic": "기업 보고서 · 베이직 (콜롬비아)",
+                "co_company_standard": "기업 보고서 · 스탠다드 (콜롬비아)",
+                "co_company_full": "기업 보고서 · 전체 (콜롬비아)",
+                "pe_person_basic": "개인 보고서 · 베이직 (페루)",
+                "pe_person_standard": "개인 보고서 · 스탠다드 (페루)",
+                "pe_person_full": "개인 보고서 · 전체 (페루)",
+                "pe_vehicle_basic": "차량 보고서 · 베이직 (페루)",
+                "pe_vehicle_standard": "차량 보고서 · 스탠다드 (페루)",
+                "pe_vehicle_full": "차량 보고서 · 전체 (페루)",
+                "co_vehicle_moto_express": "오토바이 간편 보고서 (콜롬비아)",
+                "global_person_watchlists": "전 세계 명단 조회"
             }
         },
         "dataRetention": {
@@ -7997,6 +8209,7 @@
         }
     },
     "userMenu": {
+        "language": "언어",
         "welcome": "환영합니다:",
         "role": "역할:",
         "signOut": "로그아웃",
@@ -8818,8 +9031,8 @@
         "subtitle": "크레딧 및 결제 수단 관리",
         "availableCredits": "사용 가능한 크레딧",
         "pendingWelcome": {
-            "title": "{{amount}} 환영 크레딧이 잠겨 있음",
-            "body": "크레딧을 구매하거나(카드 추가 후 충전) 유료 플랜을 구독하면 잠금이 해제됩니다."
+            "title": "{{amount}} 무료 크레딧이 잠겨 있음",
+            "body": "크레딧이나 유료 플랜을 구매하면 모두 사용할 수 있습니다. 신원 인증으로는 환영 크레딧만 사용할 수 있으며, 퀘스트 보상은 포함되지 않습니다. 이 무료 크레딧은 잔액에 추가되고 15일 후에 만료됩니다."
         },
         "purchaseCredits": "크레딧 구매",
         "addCard": "카드 추가",
@@ -8953,7 +9166,8 @@
                 "boldUnavailable": "지금은 Bold 결제를 사용할 수 없습니다. 다시 시도하거나 저장된 카드로 결제하세요.",
                 "boldWholeAmount": "Bold는 달러 단위 금액만 허용합니다. 센트를 제거하고 다시 시도하세요.",
                 "boldFxUnavailable": "오늘의 USD/COP 환율을 가져올 수 없어 페소 결제를 사용할 수 없습니다. 카드로 달러 결제는 계속 가능합니다.",
-                "firstPurchaseRequiresPse": "첫 결제는 PSE 계좌 이체로만 진행됩니다. 승인이 완료되면 카드로 결제할 수 있습니다."
+                "firstPurchaseRequiresPse": "첫 결제는 PSE 계좌 이체로만 진행됩니다. 승인이 완료되면 카드로 결제할 수 있습니다.",
+                "firstPurchaseOverLimit": "첫 구매는 최대 $50입니다. 더 적은 금액을 선택하거나 신원 인증을 하세요."
             },
             "kyc": {
                 "title": "KYC 필수",
@@ -8963,7 +9177,8 @@
                 "close": "닫기",
                 "contactSupport": "지원팀 문의"
             },
-            "maximum": "최대"
+            "maximum": "최대",
+            "unverifiedLimit": "신원 인증을 하기 전에는 실제 요청을 시간당 {{hour}}건, 하루 {{day}}건까지 할 수 있습니다. 인증은 결제 전이나 후에 할 수 있습니다."
         },
         "bold": {
             "return": {
@@ -8981,7 +9196,7 @@
             "subtitle": "SmartCheck, SmartEnroll, API 요청 및 신원 확인 플로우에서 크레딧을 사용할 수 있습니다."
         },
         "breadcrumbBilling": "결제",
-        "validityBadge": "12개월간 유효"
+        "validityBadge": "구매한 크레딧은 12개월간 유효"
     },
     "paymentReturn": {
         "title": "결제 상태",
@@ -9154,7 +9369,8 @@
                 "documents": "신분증",
                 "humanId": "HumanID",
                 "vehicles": "차량",
-                "smartAccess": "SmartAccess"
+                "smartAccess": "SmartAccess",
+                "all": "모든 확인"
             },
             "product": "제품",
             "noPlan": "플랜 없음",
@@ -9169,7 +9385,14 @@
             "access": {
                 "body": "모든 플랜에서 매달 {{people}}명까지 무료로 로그인해요.",
                 "link": "초과분 가격"
-            }
+            },
+            "budget": "또는 한 달에 쓰려는 금액",
+            "budgetPlan": "{{amount}}이면 {{plan}}으로 최대 {{checks}}건을 확인할 수 있습니다.",
+            "budgetNoPlan": "{{amount}}이면 플랜 없이 {{checks}}건을 확인할 수 있습니다.",
+            "useMine": "내 월 {{checks}}건 사용",
+            "each": "건당 {{price}}",
+            "payNow": "현재 요금",
+            "clear": "지우기"
         },
         "badge": "구독 플랜",
         "title": "플랜 선택",
@@ -9311,6 +9534,24 @@
             "title": "청구 정보 필요",
             "message": "청구서 발행 및 결제 관련 이메일 발송을 위해 청구 정보가 필요합니다. 구독 전에 청구 정보를 입력해 주세요.",
             "cta": "청구 정보로 이동"
+        },
+        "wallet": {
+            "badge": "크레딧",
+            "title": "크레딧 사용 방식",
+            "balance": "사용 가능한 잔액:",
+            "manage": "자동 충전 및 충전 관리",
+            "topUp": "충전하거나 자동 충전 켜기",
+            "planTitle": "플랜 크레딧",
+            "planBody": "플랜 요금은 모두 크레딧으로 돌아옵니다. 먼저 사용되며 결제 주기마다 새로 채워집니다.",
+            "extraTitle": "추가 크레딧(12개월)",
+            "extraBody": "추가 크레딧은 12개월 동안 유효하며 SmartCheck, SmartEnroll, SmartAccess, HumanID, SmartBusiness에서 사용할 수 있습니다.",
+            "autoTitle": "자동 충전",
+            "autoBody": "잔액이 줄어도 확인과 API 호출이 계속됩니다.",
+            "autoLink": "지갑에서 설정",
+            "sandboxTitle": "샌드박스 모드",
+            "sandboxBody": "샌드박스 모드는 항상 $0.00입니다. 크레딧을 쓰기 전에 모든 API, 가입, 생체 확인을 시험해 보세요.",
+            "on": "켜짐",
+            "off": "꺼짐"
         }
     },
     "smartenroll": {
@@ -9571,7 +9812,7 @@
             "assets": "차량 및 운전자",
             "watchRules": "규칙",
             "alerts": "알림",
-            "overview": "Overview",
+            "overview": "개요",
             "liveDemo": "라이브 데모",
             "openAlertsCount": "미해결 알림 {{count}}건"
         },
@@ -9672,15 +9913,15 @@
             "snapshotTitle": "배차 준비 상태",
             "snapshotHint": "모니터링 중인 차량, 운전자 및 배차 게이트의 실시간 준수 현황.",
             "managePlan": "요금제 및 가격",
-            "expandPlan": "Add slots",
+            "expandPlan": "한도 늘리기",
             "weekTitle": "우선 위험 분류",
             "weekHint": "즉각적인 배차 조치 또는 갱신이 필요한 항목.",
-            "weekDue": "Expiring within 7 days or already expired",
-            "weekExpired": "{{count}} already expired",
-            "weekNoRules": "Active vehicles with no rule",
+            "weekDue": "7일 이내 만료 예정 또는 이미 만료됨",
+            "weekExpired": "{{count}}건 이미 만료됨",
+            "weekNoRules": "규칙이 없는 활성 차량",
             "weekCreditsOk": "OK",
-            "weekCreditsShort": "Credits missing for next month ({{credits}} estimated)",
-            "weekCreditsEnough": "Your balance covers next month ({{credits}} credits estimated)",
+            "weekCreditsShort": "다음 달에 부족한 크레딧(예상 {{credits}})",
+            "weekCreditsEnough": "잔액으로 다음 달까지 충분합니다(예상 {{credits}} 크레딧)",
             "readinessTitle": "배차 준비 점수",
             "readinessSubtitle": "배차 가능으로 확인된 활성 차량 및 운전자 비율",
             "readinessScore": "{{percent}}% 준비됨",
@@ -9777,125 +10018,125 @@
             "notes": "메모",
             "updated": "차량이 업데이트되었습니다",
             "checkCompleted": "방금 확인했습니다(조회 유형 {{count}}개). 보고서를 업데이트했습니다.",
-            "formIntro": "Identify the vehicle. At the bottom you'll see whether SOAT, the mechanical inspection, and the rest are ready to run.",
-            "nextStep": "Step 2. Choose what to watch on these vehicles: SOAT, mechanical inspection, or another alert.",
-            "nextStepAction": "Create rule",
-            "editRules": "Edit rules",
-            "generateReport": "Generate report",
-            "reportPickTemplate": "Choose the template you want to use to generate the PDF",
-            "reportTemplatesSystem": "System reports",
-            "reportTemplatesMine": "My reports",
-            "reportPreview": "Preview",
-            "reportEditTemplate": "Edit template",
-            "bulkReports": "Bulk reports",
-            "bulkPick": "Choose the template. Only vehicles that template can look up are included. You can uncheck the ones you do not want.",
-            "bulkApplies": "This template applies to:",
-            "bulkNeedPlate": "plate",
-            "bulkNeedDocument": "plate and document",
+            "formIntro": "차량을 식별하세요. 하단에서 SOAT, 정기 검사 등을 조회할 준비가 되었는지 확인할 수 있습니다.",
+            "nextStep": "2단계. 이 차량에서 모니터링할 항목을 선택하세요: SOAT, 정기 검사 또는 다른 알림.",
+            "nextStepAction": "규칙 만들기",
+            "editRules": "규칙 편집",
+            "generateReport": "보고서 생성",
+            "reportPickTemplate": "PDF 생성에 사용할 템플릿을 선택하세요",
+            "reportTemplatesSystem": "시스템 보고서",
+            "reportTemplatesMine": "내 보고서",
+            "reportPreview": "미리보기",
+            "reportEditTemplate": "템플릿 편집",
+            "bulkReports": "일괄 보고서",
+            "bulkPick": "템플릿을 선택하세요. 해당 템플릿으로 조회할 수 있는 차량만 포함됩니다. 원하지 않는 차량은 선택을 해제할 수 있습니다.",
+            "bulkApplies": "이 템플릿의 적용 대상:",
+            "bulkNeedPlate": "번호판",
+            "bulkNeedDocument": "번호판과 문서",
             "bulkNeedVin": "VIN",
-            "bulkSelectAll": "Select compatible",
-            "bulkClear": "Clear selection",
-            "bulkSkipped": "{{count}} vehicles do not apply and stay out",
-            "bulkAlreadyReported": "{{count}} vehicles already have a report: they are not generated or charged again. View them with the PDF icon.",
-            "bulkEmpty": "No vehicle is compatible with this template.",
-            "bulkGenerate": "Generate reports",
-            "bulkPrepared": "The reports are ready. Download them from the list.",
-            "bulkStage_prepare": "Preparing the batch…",
-            "bulkStage_consult": "Looking up vehicles…",
-            "bulkStage_pdf": "Building the PDFs…",
-            "bulkStage_save": "Saving to each vehicle…",
-            "bulkProgressCount": "{{done}} of {{total}}",
-            "bulkLockedHint": "The list stays locked until it finishes.",
-            "coverage": "Coverage",
-            "coverageUnknown": "Not checked",
-            "coverageExpired": "expired",
-            "coverageDays": "{{days}} days",
-            "filterAllGroups": "All groups",
-            "filterAllIdentifiers": "Any identifier",
-            "filterAllCoverage": "Any coverage",
-            "filterCoverageExpired": "Expired",
-            "filterCoverageDue": "Expiring (30 days)",
-            "filterCoverageValid": "Valid",
-            "filterCoverageUnknown": "Not checked",
-            "filterAllStatus": "Active and paused",
-            "filterWithAlerts": "With alerts",
-            "filterClear": "Clear filters",
-            "filterEmpty": "No vehicle matches these filters.",
-            "reportTemplateEmpty": "There are no templates for this report yet.",
-            "createTemplate": "Create a template from scratch",
-            "reportWorking": "Generating the report…",
-            "reportEstimateTitle": "Report cost",
-            "reportEstimateLoading": "Calculating lookup cost…",
-            "reportEstimateConsultOnly": "Only data lookup endpoints are billed. Building and saving the PDF costs nothing extra. Each lookup credit equals 1 USD of list price.",
-            "reportEstimateCreditsLabel": "credits",
-            "reportEstimateOneVehicle": "1 vehicle · {{credits}} credits ({{usd}} USD) in lookups",
-            "reportEstimateBulk": "{{count}} vehicles · {{perVehicle}} credits each ({{perVehicleUsd}}) · {{total}} credits ({{totalUsd}} USD) total",
-            "reportEstimateAvailable": "You have {{credits}} credits available ({{usd}} USD)",
-            "reportEstimateShortfall": "You need {{credits}} more credits ({{usd}} USD) for this run",
-            "reportEstimateConfirm": "Generate report",
-            "reportEstimateBreakdownHint": "Breakdown by endpoint (total lookup cost for the batch)",
-            "reportProgressTitle": "Generating report",
-            "reportProgressBulkTitle": "{{count}} vehicles",
-            "reportProgressLoadTemplate": "Loading the report template…",
-            "reportProgressLoadBatch": "Loading the batch configuration…",
-            "reportProgressCreateBatch": "Creating the lookup batch…",
-            "reportProgressCheckCredits": "Checking available credits…",
-            "reportProgressStartConsult": "Starting lookups…",
-            "reportProgressRunSync": "Sync mode: lookups run in this browser tab.",
-            "reportProgressRunAsync": "Async mode: the batch is processed on the server.",
-            "reportProgressSyncInTab": "This tab is calling each endpoint…",
-            "reportProgressAsyncQueue": "Queuing the batch on the server…",
-            "reportProgressAsyncRows": "Processing in the background ({{done}}/{{total}} vehicles){{detail}}…",
-            "reportProgressAsyncConsulting": "querying {{endpoint}}",
-            "reportProgressAsyncEndpoint": "Server querying {{endpoint}}…",
-            "reportProgressAsyncEndpointRow": "Server · vehicle {{vehicle}}: querying {{endpoint}}…",
-            "reportProgressConsultEndpoint": "Querying {{endpoint}}…",
-            "reportProgressConsultEndpointRow": "Vehicle {{vehicle}}: querying {{endpoint}}…",
-            "reportProgressBuildReport": "Building the report from the retrieved data…",
-            "reportProgressSaveFleet": "Saving the report to Smart Fleet…",
-            "reportProgressSaveVehicle": "Saving report to vehicle {{label}} ({{current}}/{{total}})…",
-            "reportProgressDone": "All done.",
-            "reportProgressClose": "Close",
-            "reportReady": "Report downloaded",
-            "reportPrepared": "The report is ready. Download it from the list.",
-            "reportDownload": "Download PDF",
-            "reportOpenNewTab": "Open in new tab",
-            "reportZoomIn": "Zoom in",
-            "reportZoomOut": "Zoom out",
-            "reportZoomFit": "Fit to width",
-            "reportRegenerate": "Regenerate PDF",
-            "reportResetReady": "The saved report was cleared. Pick a template to generate it again.",
-            "reportActions": "PDF report",
-            "reportView": "View report",
-            "reportPreviewFailed": "The saved report could not be opened",
-            "reportFailed": "The report could not be generated",
-            "reportNeedsBatch": "This template is not linked to a Smart Batch.",
-            "reportNeedsCredits": "There are not enough credits for this lookup.",
-            "reportNoData": "The lookup did not return data for the report.",
-            "reportStillRunning": "The lookup is still running. Check the batch later.",
-            "addToGroup": "Add to group",
-            "removeFromGroup": "Remove from group",
-            "noGroupsYet": "There are no groups yet",
-            "groupAssigned": "Vehicle added to the group",
-            "noGroup": "No group",
-            "groupFromList": "Pick a group from the list below. That group's alert applies to this vehicle.",
-            "groupEmpty": "There are no groups yet. Create one in the list below, then choose it here.",
-            "modePlateDocsHint": "Plate plus ID or another document",
-            "modePlateOnly": "Plate only",
-            "modePlateOnlyHint": "The plate number is enough",
-            "modeVinHint": "The chassis code",
+            "bulkSelectAll": "호환 차량 선택",
+            "bulkClear": "선택 해제",
+            "bulkSkipped": "{{count}}대는 해당되지 않아 제외됩니다",
+            "bulkAlreadyReported": "{{count}}대는 이미 보고서가 있어 다시 생성되거나 청구되지 않습니다. PDF 아이콘으로 확인하세요.",
+            "bulkEmpty": "이 템플릿과 호환되는 차량이 없습니다.",
+            "bulkGenerate": "보고서 생성",
+            "bulkPrepared": "보고서가 준비되었습니다. 목록에서 다운로드하세요.",
+            "bulkStage_prepare": "배치 준비 중…",
+            "bulkStage_consult": "차량 조회 중…",
+            "bulkStage_pdf": "PDF 만드는 중…",
+            "bulkStage_save": "각 차량에 저장 중…",
+            "bulkProgressCount": "{{done}} / {{total}}",
+            "bulkLockedHint": "완료될 때까지 목록이 잠깁니다.",
+            "coverage": "유효 상태",
+            "coverageUnknown": "미확인",
+            "coverageExpired": "만료됨",
+            "coverageDays": "{{days}}일",
+            "filterAllGroups": "모든 그룹",
+            "filterAllIdentifiers": "모든 식별 정보",
+            "filterAllCoverage": "모든 유효 상태",
+            "filterCoverageExpired": "만료됨",
+            "filterCoverageDue": "만료 임박(30일)",
+            "filterCoverageValid": "유효",
+            "filterCoverageUnknown": "미확인",
+            "filterAllStatus": "활성 및 일시중지",
+            "filterWithAlerts": "알림 있음",
+            "filterClear": "필터 지우기",
+            "filterEmpty": "필터와 일치하는 차량이 없습니다.",
+            "reportTemplateEmpty": "이 보고서의 템플릿이 아직 없습니다.",
+            "createTemplate": "처음부터 템플릿 만들기",
+            "reportWorking": "보고서 생성 중…",
+            "reportEstimateTitle": "보고서 비용",
+            "reportEstimateLoading": "조회 비용 계산 중…",
+            "reportEstimateConsultOnly": "데이터 조회 엔드포인트만 청구됩니다. PDF 생성과 저장에는 추가 비용이 없습니다. 조회 1크레딧은 정가 1 USD에 해당합니다.",
+            "reportEstimateCreditsLabel": "크레딧",
+            "reportEstimateOneVehicle": "차량 1대 · 조회 {{credits}} 크레딧({{usd}} USD)",
+            "reportEstimateBulk": "차량 {{count}}대 · 대당 {{perVehicle}} 크레딧({{perVehicleUsd}}) · 총 {{total}} 크레딧({{totalUsd}} USD)",
+            "reportEstimateAvailable": "사용 가능한 크레딧: {{credits}}({{usd}} USD)",
+            "reportEstimateShortfall": "이번 실행에 {{credits}} 크레딧({{usd}} USD)이 더 필요합니다",
+            "reportEstimateConfirm": "보고서 생성",
+            "reportEstimateBreakdownHint": "엔드포인트별 내역(배치 전체 조회 비용)",
+            "reportProgressTitle": "보고서 생성 중",
+            "reportProgressBulkTitle": "차량 {{count}}대",
+            "reportProgressLoadTemplate": "보고서 템플릿 불러오는 중…",
+            "reportProgressLoadBatch": "배치 설정 불러오는 중…",
+            "reportProgressCreateBatch": "조회 배치 만드는 중…",
+            "reportProgressCheckCredits": "사용 가능한 크레딧 확인 중…",
+            "reportProgressStartConsult": "조회 시작 중…",
+            "reportProgressRunSync": "동기 모드: 조회가 이 브라우저 탭에서 실행됩니다.",
+            "reportProgressRunAsync": "비동기 모드: 배치가 서버에서 처리됩니다.",
+            "reportProgressSyncInTab": "이 탭에서 각 엔드포인트를 호출하는 중…",
+            "reportProgressAsyncQueue": "서버 대기열에 배치 추가 중…",
+            "reportProgressAsyncRows": "백그라운드에서 처리 중(차량 {{done}}/{{total}}대){{detail}}…",
+            "reportProgressAsyncConsulting": "{{endpoint}} 조회 중",
+            "reportProgressAsyncEndpoint": "서버에서 {{endpoint}} 조회 중…",
+            "reportProgressAsyncEndpointRow": "서버 · 차량 {{vehicle}}: {{endpoint}} 조회 중…",
+            "reportProgressConsultEndpoint": "{{endpoint}} 조회 중…",
+            "reportProgressConsultEndpointRow": "차량 {{vehicle}}: {{endpoint}} 조회 중…",
+            "reportProgressBuildReport": "조회한 데이터로 보고서 만드는 중…",
+            "reportProgressSaveFleet": "Smart Fleet에 보고서 저장 중…",
+            "reportProgressSaveVehicle": "차량 {{label}} 보고서 저장 중({{current}}/{{total}})…",
+            "reportProgressDone": "모두 완료되었습니다.",
+            "reportProgressClose": "닫기",
+            "reportReady": "보고서를 다운로드했습니다",
+            "reportPrepared": "보고서가 준비되었습니다. 목록에서 다운로드하세요.",
+            "reportDownload": "PDF 다운로드",
+            "reportOpenNewTab": "새 탭에서 열기",
+            "reportZoomIn": "확대",
+            "reportZoomOut": "축소",
+            "reportZoomFit": "너비에 맞추기",
+            "reportRegenerate": "PDF 다시 생성",
+            "reportResetReady": "저장된 보고서를 지웠습니다. 템플릿을 선택해 다시 생성하세요.",
+            "reportActions": "PDF 보고서",
+            "reportView": "보고서 보기",
+            "reportPreviewFailed": "저장된 보고서를 열 수 없습니다",
+            "reportFailed": "보고서를 생성할 수 없습니다",
+            "reportNeedsBatch": "이 템플릿은 Smart Batch에 연결되어 있지 않습니다.",
+            "reportNeedsCredits": "이 조회에 필요한 크레딧이 부족합니다.",
+            "reportNoData": "조회에서 보고서에 필요한 데이터가 반환되지 않았습니다.",
+            "reportStillRunning": "조회가 아직 진행 중입니다. 나중에 배치를 확인하세요.",
+            "addToGroup": "그룹에 추가",
+            "removeFromGroup": "그룹에서 제거",
+            "noGroupsYet": "아직 그룹이 없습니다",
+            "groupAssigned": "차량을 그룹에 추가했습니다",
+            "noGroup": "그룹 없음",
+            "groupFromList": "아래 목록에서 그룹을 선택하세요. 해당 그룹의 알림이 이 차량에 적용됩니다.",
+            "groupEmpty": "아직 그룹이 없습니다. 아래 목록에서 만든 다음 여기에서 선택하세요.",
+            "modePlateDocsHint": "번호판과 신분증 또는 기타 문서",
+            "modePlateOnly": "번호판만",
+            "modePlateOnlyHint": "번호판 번호만 있으면 됩니다",
+            "modeVinHint": "차대번호",
             "docType": {
-                "CC": "CC · Citizenship ID",
-                "NIT": "NIT · Tax ID",
-                "CE": "CE · Foreigner ID",
-                "TI": "TI · Identity card",
-                "PA": "PA · Passport",
-                "RC": "RC · Civil registry"
+                "CC": "CC · 시민 신분증",
+                "NIT": "NIT · 납세자 번호",
+                "CE": "CE · 외국인 신분증",
+                "TI": "TI · 미성년자 신분증",
+                "PA": "PA · 여권",
+                "RC": "RC · 출생 등록"
             },
-            "reportCredits": "{{credits}} credits used by the template's endpoints",
-            "limitReached": "You've reached your plan's vehicle limit",
+            "reportCredits": "템플릿 엔드포인트에서 {{credits}} 크레딧 사용",
+            "limitReached": "요금제의 차량 한도에 도달했습니다",
             "limitReachedAction": "요금제 보기",
-            "viewPlans": "View plans",
+            "viewPlans": "요금제 보기",
             "filterDriverDoc": "운전자 문서",
             "finesChip": "과태료 {{count}}건",
             "finesClearChip": "과태료 없음",
@@ -9939,10 +10180,10 @@
             "inspectSubtitle": "원시 스냅샷, fingerprint, lastKnownState, featureCode",
             "copyInspect": "JSON 복사",
             "inspectCopied": "검사 페이로드가 복사되었습니다",
-            "pdfsTitle": "Generated PDFs",
-            "pdfsSubtitle": "The latest reports for this vehicle, single or bulk.",
-            "pdfsEmpty": "No PDFs yet. Generate them from the vehicle list.",
-            "pdfsNoTemplate": "Report",
+            "pdfsTitle": "생성된 PDF",
+            "pdfsSubtitle": "이 차량의 최신 보고서(개별 또는 일괄).",
+            "pdfsEmpty": "아직 PDF가 없습니다. 차량 목록에서 생성하세요.",
+            "pdfsNoTemplate": "보고서",
             "assignedDrivers": "배정된 운전자"
         },
         "rules": {
@@ -9970,6 +10211,7 @@
             "apiRequestParams": "쿼리 파라미터",
             "apiRequestParamsFromAsset": "(각 차량에서)",
             "apiRequestShared": "{{checks}}와 동일한 API - 한 번의 요청으로 모두 처리됩니다.",
+            "requiresApproval": "이 확인을 사용하려면 유료 요금제와 Verifik의 승인이 필요합니다. 규칙은 저장할 수 있지만 계정에 권한이 부여될 때까지 결과가 나오지 않습니다.",
             "conditionTitle": "모니터링 대상",
             "conditionWatches": "감시",
             "conditionOkStatus": "정상 상태",
@@ -10022,74 +10264,75 @@
             "updated": "규칙이 업데이트되었습니다",
             "webhookHint": "계정의 활성 웹훅과 일치해야 합니다.",
             "webhookDocs": "웹훅 문서",
-            "pickTitle": "Who is this rule for?",
-            "pickHint": "First choose who it applies to. Then add the check, how often, and how to notify.",
-            "pickAssetHint": "Just that plate or VIN",
-            "pickGroupHint": "Every vehicle in the group",
-            "pickFleetHint": "Every vehicle ({{count}})",
-            "pickLibraryCard": "Unassigned",
-            "pickLibraryCardHint": "Save it and assign it later",
-            "pickGroupEmpty": "Create a group under Vehicles",
-            "pickAssetEmpty": "Add a vehicle first",
-            "changeTarget": "Choose who",
-            "pickLibraryTitle": "Create a rule with no vehicle",
-            "pickLibraryHint": "It is saved on its own. Assign it later to a vehicle that has the data that check needs. A plate alone cannot run checks that require a document.",
-            "createUnassigned": "Create rule",
-            "scopeUnassigned": "Unassigned",
-            "assignVehicle": "Assign to a vehicle",
-            "assignVehicleHint": "Only vehicles that can run this check are listed. You can leave it unassigned.",
-            "assignNone": "Leave unassigned",
-            "assignEmpty": "No vehicle has the data this check needs. Document-and-plate checks cannot be assigned to plate-only vehicles.",
-            "assigned": "Rule assigned to the vehicle",
-            "assignFailed": "Could not assign the rule",
-            "boardLibraryTitle": "Unassigned rules",
-            "boardLibrarySubtitle": "Save them now. On each one you can pick a compatible vehicle, or leave it to assign later.",
-            "notReadyPlateOnly": "This check needs document type, document number, and plate. A plate-only vehicle cannot use it.",
-            "stepWho": "1. Who it applies to",
-            "stepWhat": "2. What to watch",
-            "stepWhen": "3. How often, and who gets told",
-            "boardTitle": "Rules for {{plate}}",
-            "boardGroupTitle": "Rules for group {{group}}",
-            "boardFleetTitle": "Rules for the whole fleet",
-            "boardGroupSubtitle": "The same alert applies to every vehicle in this group, including ones you add later.",
-            "coversTitle": "Covers {{count}} vehicles",
-            "coversEmpty": "This group has no vehicles yet. As soon as you add one, this alert applies to it too.",
-            "inheritedTitle": "Alerts from group {{group}} already apply",
-            "inheritedHint": "You do not need to repeat them on this vehicle. They come from the group rules.",
-            "boardFleetSubtitle": "These endpoints run on every vehicle.",
-            "scopeGroupNamed": "Group {{name}}",
-            "boardSubtitle": "Add the checks. On each one, set how often and how to notify.",
-            "availableTitle": "What do you want to watch?",
-            "monitoredTitle": "This is the alert",
-            "dragHint": "Tap Add. You can add more than one.",
-            "dropHint": "On each check, choose the cycle and the channel.",
-            "addCheck": "Add",
-            "allAdded": "You already added every check.",
-            "emptyMonitored": "No checks yet. Add one from the list above.",
-            "notReady": "This vehicle needs a plate plus owner document, or a VIN, for this endpoint",
-            "period": "Cycle",
-            "notifyVia": "Notify via",
-            "removeEndpoint": "Remove",
-            "saveBoard": "Save rules",
-            "test": "Test",
-            "testHint": "Saves this rule and queries one vehicle now",
-            "testOn": "Test on",
-            "testNeedVehicle": "Add a vehicle before testing this rule.",
-            "testOk": "The endpoint responded for {{plate}}.",
-            "testRecent": "Not queried again. The latest result for {{plate}} is still in effect.",
-            "testFailed": "The endpoint did not respond.",
-            "boardSaved": "Monitoring rules saved",
-            "boardFailed": "The rules could not be saved",
-            "boardLoading": "Loading endpoints",
-            "smsRecipients": "SMS numbers",
-            "smsHint": "Include the country code, separated by commas. Example: +573001112233. If empty, the account phone is used.",
-            "whatsappRecipients": "WhatsApp numbers",
-            "whatsappHint": "Include the country code, separated by commas. Example: +573001112233.",
+            "pickTitle": "이 규칙을 어디에 적용할까요?",
+            "pickHint": "먼저 적용 대상을 선택하세요. 그다음 조회 항목, 주기, 알림 방법을 추가하세요.",
+            "pickAssetHint": "해당 번호판 또는 VIN만",
+            "pickGroupHint": "그룹의 모든 차량",
+            "pickFleetHint": "모든 차량({{count}})",
+            "pickLibraryCard": "미지정",
+            "pickLibraryCardHint": "저장하고 나중에 지정",
+            "pickGroupEmpty": "차량에서 그룹을 만드세요",
+            "pickAssetEmpty": "먼저 차량을 추가하세요",
+            "changeTarget": "대상 선택",
+            "pickLibraryTitle": "차량 없이 규칙 만들기",
+            "pickLibraryHint": "규칙만 따로 저장됩니다. 나중에 조회에 필요한 데이터가 있는 차량에 지정하세요. 번호판만으로는 문서가 필요한 조회를 실행할 수 없습니다.",
+            "createUnassigned": "규칙 만들기",
+            "scopeUnassigned": "미지정",
+            "assignVehicle": "차량에 지정",
+            "assignVehicleHint": "이 조회를 실행할 수 있는 차량만 표시됩니다. 미지정 상태로 둘 수 있습니다.",
+            "assignNone": "미지정으로 두기",
+            "assignEmpty": "이 조회에 필요한 데이터가 있는 차량이 없습니다. 문서와 번호판이 필요한 조회는 번호판만 있는 차량에 지정할 수 없습니다.",
+            "assigned": "규칙을 차량에 지정했습니다",
+            "assignFailed": "규칙을 지정할 수 없습니다",
+            "boardLibraryTitle": "미지정 규칙",
+            "boardLibrarySubtitle": "지금 저장하세요. 규칙마다 호환되는 차량을 선택하거나 나중에 지정할 수 있습니다.",
+            "notReadyPlateOnly": "이 조회에는 문서 유형, 문서 번호, 번호판이 필요합니다. 번호판만 있는 차량은 사용할 수 없습니다.",
+            "stepWho": "1. 적용 대상",
+            "stepWhat": "2. 모니터링할 항목",
+            "stepWhen": "3. 주기와 알림 받을 사람",
+            "boardTitle": "{{plate}} 규칙",
+            "boardGroupTitle": "{{group}} 그룹 규칙",
+            "boardFleetTitle": "전체 차량 규칙",
+            "boardGroupSubtitle": "나중에 추가하는 차량을 포함해 이 그룹의 모든 차량에 같은 알림이 적용됩니다.",
+            "coversTitle": "차량 {{count}}대에 적용",
+            "coversEmpty": "이 그룹에는 아직 차량이 없습니다. 차량을 추가하면 이 알림이 바로 적용됩니다.",
+            "inheritedTitle": "{{group}} 그룹의 알림이 이미 적용되어 있습니다",
+            "inheritedHint": "이 차량에 다시 설정할 필요가 없습니다. 그룹 규칙에서 적용됩니다.",
+            "boardFleetSubtitle": "이 엔드포인트는 모든 차량에 대해 조회됩니다.",
+            "scopeGroupNamed": "{{name}} 그룹",
+            "boardSubtitle": "조회 항목을 추가하고 각각 주기와 알림 방법을 설정하세요.",
+            "availableTitle": "무엇을 모니터링할까요?",
+            "monitoredTitle": "알림 내용",
+            "dragHint": "추가를 누르세요. 여러 개를 추가할 수 있습니다.",
+            "dropHint": "조회 항목마다 주기와 채널을 선택하세요.",
+            "addCheck": "추가",
+            "allAdded": "모든 조회 항목을 이미 추가했습니다.",
+            "emptyMonitored": "아직 조회 항목이 없습니다. 위 목록에서 추가하세요.",
+            "notReady": "이 엔드포인트에는 번호판과 소유자 문서, 또는 VIN이 필요합니다",
+            "period": "주기",
+            "notifyVia": "알림 방법",
+            "removeEndpoint": "제거",
+            "saveBoard": "규칙 저장",
+            "test": "테스트",
+            "testHint": "이 규칙을 저장하고 지금 차량 1대를 조회합니다",
+            "testOn": "테스트 대상",
+            "testNeedVehicle": "이 규칙을 테스트하려면 먼저 차량을 추가하세요.",
+            "testOk": "{{plate}}에 대해 엔드포인트가 응답했습니다.",
+            "testRecent": "다시 조회하지 않았습니다. {{plate}}의 최신 결과가 아직 유효합니다.",
+            "testFailed": "엔드포인트가 응답하지 않았습니다.",
+            "boardSaved": "모니터링 규칙을 저장했습니다",
+            "boardFailed": "규칙을 저장할 수 없습니다",
+            "boardLoading": "엔드포인트 불러오는 중",
+            "smsRecipients": "SMS 번호",
+            "smsHint": "국가 번호를 포함하고 쉼표로 구분하세요. 예: +573001112233. 비워 두면 계정 전화번호를 사용합니다.",
+            "whatsappRecipients": "WhatsApp 번호",
+            "whatsappHint": "국가 번호를 포함하고 쉼표로 구분하세요. 예: +573001112233.",
             "blueprintsTitle": "규정 준수 정책 블루프린트",
             "blueprintsSubtitle": "검증된 모니터링 프리셋을 원클릭으로 전체 플릿에 적용하세요.",
             "blueprintsApply": "블루프린트 적용",
             "blueprintsApplied": "정책이 적용되었습니다",
             "blueprintsActive": "활성",
+            "blueprintsCustom": "이미 모니터링 중인 확인 항목은 기존 주기와 사전 알림 일수를 유지합니다.",
             "blueprintsRideHailingTitle": "승차 공유 및 여객 플릿",
             "blueprintsRideHailingBody": "매주 의무보험(SOAT), 정기검사(RTM), 운전면허 만료 추적(30일 전 알림).",
             "blueprintsLastMileTitle": "라스트 마일 및 도심 배송",
@@ -10127,12 +10370,12 @@
             "empty": "알림이 없습니다",
             "loadFailed": "알림을 불러올 수 없습니다",
             "paginationRange": "알림 {{total}}건 중 {{start}}-{{end}}건",
-            "checkFailed": "The check failed",
+            "checkFailed": "조회에 실패했습니다",
             "delivery": {
-                "sent": "Sent",
-                "failed": "Failed",
-                "pending": "Pending",
-                "skipped": "Skipped"
+                "sent": "전송됨",
+                "failed": "실패",
+                "pending": "대기 중",
+                "skipped": "건너뜀"
             },
             "kpisOpenTotal": "미해결 알림",
             "kpisCritical": "심각 / 배차 보류",
@@ -10159,84 +10402,87 @@
             "type_license_expired": "운전면허 만료됨",
             "type_new_driver_fine": "새 운전자 과태료",
             "type_driver_fine_amount_changed": "운전자 과태료 금액 변동",
+            "type_check_failed": "모니터링 조회 실패",
+            "type_custom": "모니터링 항목 변경",
             "filterSeverity": "심각도",
             "emptyHint": "감시 규칙이 만료 예정 서류, 신규 범칙금 또는 컴플라이언스 변경을 감지하면 여기에 알림이 자동으로 표시됩니다.",
             "emptyConfigureRules": "감시 규칙 설정",
             "emptyAddAsset": "차량 또는 운전자 추가"
         },
         "flow": {
-            "caption": "Three steps: add vehicles, choose what to watch, then review alerts.",
-            "step1Title": "Add the vehicles",
-            "step1Body": "One plate or a whole fleet. Use a group to watch several at once.",
-            "step2Title": "Choose what to watch",
-            "step2Body": "SOAT, mechanical inspection, or any other alert, for one vehicle, a group, or the whole fleet.",
-            "step3Title": "Review the alerts",
-            "step3Body": "Expirations and changes arrive on the schedule of each rule."
+            "caption": "세 단계: 차량을 추가하고, 모니터링할 항목을 선택한 다음, 알림을 확인하세요.",
+            "step1Title": "차량 추가",
+            "step1Body": "번호판 하나든 전체 차량이든 추가할 수 있습니다. 그룹을 사용하면 여러 대를 한꺼번에 모니터링할 수 있습니다.",
+            "step2Title": "모니터링할 항목 선택",
+            "step2Body": "SOAT, 정기 검사 또는 기타 알림을 차량 1대, 그룹 또는 전체 차량에 설정할 수 있습니다.",
+            "step3Title": "알림 확인",
+            "step3Body": "만료와 변경 사항은 각 규칙의 주기에 따라 전달됩니다."
         },
         "groups": {
-            "title": "Groups",
-            "subtitle": "A group gathers vehicles so the same alert applies to all of them.",
-            "create": "Create group",
-            "promptTitle": "Create group",
-            "promptLabel": "Enter the group name",
-            "pickColor": "Group color",
-            "pickIcon": "Vehicle type",
-            "viewList": "List view",
-            "viewIcons": "Icon view",
+            "title": "그룹",
+            "subtitle": "그룹으로 차량을 묶으면 모든 차량에 같은 알림이 적용됩니다.",
+            "create": "그룹 만들기",
+            "promptTitle": "그룹 만들기",
+            "promptLabel": "그룹 이름을 입력하세요",
+            "pickColor": "그룹 색상",
+            "pickIcon": "차량 유형",
+            "viewList": "목록 보기",
+            "viewIcons": "아이콘 보기",
             "icon": {
-                "car": "Car",
-                "pickup": "Pickup",
-                "minivan": "Minivan",
-                "van": "Van",
-                "bus": "Bus",
-                "truck": "Truck",
-                "tractocamion": "Semi-truck",
-                "tractomula": "Tractor-trailer",
-                "tractor": "Tractor",
-                "motorcycle": "Motorcycle",
-                "motocarro": "Cargo trike"
+                "car": "승용차",
+                "pickup": "픽업트럭",
+                "minivan": "미니밴",
+                "van": "밴",
+                "bus": "버스",
+                "truck": "트럭",
+                "tractocamion": "트랙터 트럭",
+                "tractomula": "트레일러 트럭",
+                "tractor": "농기계 트랙터",
+                "motorcycle": "오토바이",
+                "motocarro": "화물 삼륜차"
             },
-            "namePlaceholder": "Group name",
-            "emptyList": "There are no groups yet. Create the first one.",
-            "back": "Back to groups",
-            "membersTitle": "Vehicles in the group",
-            "addVehiclesTitle": "Add vehicles",
-            "addSeveral": "Add several at once",
-            "addSeveralHint": "Tap a type to add every vehicle checked that way. Only vehicles that are not in a group yet are included.",
-            "pickOne": "Or pick one",
-            "searchVehicles": "Search by plate, VIN, or nickname",
-            "availableCount": "{{count}} available",
-            "noSearchMatch": "No vehicle matches that search.",
-            "addByKindHint": "Add every vehicle checked the same way. Only vehicles that are not in a group yet are included.",
+            "namePlaceholder": "그룹 이름",
+            "emptyList": "아직 그룹이 없습니다. 첫 그룹을 만들어 보세요.",
+            "back": "그룹으로 돌아가기",
+            "membersTitle": "그룹 내 차량",
+            "addVehiclesTitle": "차량 추가",
+            "addSeveral": "여러 대 한꺼번에 추가",
+            "addSeveralHint": "유형을 누르면 해당 방식으로 조회하는 차량이 모두 추가됩니다. 아직 그룹이 없는 차량만 포함됩니다.",
+            "pickOne": "또는 한 대 선택",
+            "searchVehicles": "번호판, VIN 또는 별칭으로 검색",
+            "availableCount": "{{count}}대 추가 가능",
+            "noSearchMatch": "검색과 일치하는 차량이 없습니다.",
+            "addByKindHint": "같은 방식으로 조회하는 차량을 모두 추가합니다. 아직 그룹이 없는 차량만 포함됩니다.",
             "addAll": {
-                "plateOnly": "Add all by plate ({{count}})",
-                "plate": "Add all by ID and document ({{count}})",
-                "vin": "Add all by VIN ({{count}})"
+                "plateOnly": "번호판만 있는 차량 모두 추가({{count}})",
+                "plate": "번호판과 문서가 있는 차량 모두 추가({{count}})",
+                "vin": "VIN 차량 모두 추가({{count}})"
             },
             "kind": {
-                "plateOnly": "Plate only",
-                "plate": "Plate and document",
+                "plateOnly": "번호판만",
+                "plate": "번호판과 문서",
                 "vin": "VIN"
             },
-            "addVehicle": "Add",
-            "removeVehicle": "Remove",
-            "noMembers": "This group has no vehicles yet.",
-            "noUngrouped": "There are no ungrouped vehicles to add.",
-            "ungrouped": "No group",
-            "empty": "Drop vehicles here",
-            "rules": "Group rules",
-            "vehicleRules": "Rules",
-            "viewVehicles": "See every vehicle in this group",
-            "editName": "Edit name",
-            "editNameTitle": "Edit group name",
-            "editNameLabel": "Group name",
-            "save": "Save",
-            "delete": "Delete group",
-            "deleteTitle": "Delete group",
-            "deleteConfirmation": "Delete the group {{name}}? Vehicles stay, just without a group. Rules for that group are kept.",
-            "fleetRules": "Rule for the whole fleet",
-            "moveFailed": "The vehicle could not be moved",
-            "duplicate": "A group with that name already exists"
+            "addVehicle": "추가",
+            "removeVehicle": "제거",
+            "noMembers": "이 그룹에는 아직 차량이 없습니다.",
+            "noUngrouped": "추가할 수 있는 그룹 없는 차량이 없습니다.",
+            "ungrouped": "그룹 없음",
+            "empty": "차량을 여기로 끌어오세요",
+            "rules": "그룹 규칙",
+            "vehicleRules": "규칙",
+            "viewVehicles": "이 그룹의 모든 차량 보기",
+            "editName": "이름 편집",
+            "editNameTitle": "그룹 이름 편집",
+            "editNameLabel": "그룹 이름",
+            "save": "저장",
+            "delete": "그룹 삭제",
+            "deleteTitle": "그룹 삭제",
+            "deleteConfirmation": "{{name}} 그룹을 삭제할까요? 차량과 운전자는 그룹 없이 유지됩니다. 이 그룹의 규칙은 중지되고 미지정 규칙으로 이동합니다.",
+            "deleteRulesCount": "지금 중지되는 규칙: {{count}}개.",
+            "fleetRules": "전체 차량 규칙",
+            "moveFailed": "차량을 옮길 수 없습니다",
+            "duplicate": "같은 이름의 그룹이 이미 있습니다"
         },
         "sandbox": {
             "labTitle": "샌드박스 모빌리티 랩",
@@ -10418,6 +10664,12 @@
             }
         },
         "verify": {
+            "rail": {
+                "contact": "연락처",
+                "document": "신분증",
+                "selfie": "얼굴",
+                "done": "완료"
+            },
             "acceptedBody": "We accept these photo IDs for this project.",
             "acceptedTitle": "Accepted IDs",
             "agreementsTitle": "Review and agree",
@@ -11861,9 +12113,8 @@
             "msgBelowSkip": "얼굴 유사도가 Compare_min_score 미만이므로 활성도가 실행되지 않았습니다.",
             "msgBelowMatch": "얼굴 유사성이 비교 임계값보다 낮습니다.",
             "msgLivenessSkipped": "활성 단계를 건너뛰었습니다.",
-            "msgLivenessLow": "프로브 활성 점수가 구성된 최소값보다 낮습니다.",
+            "msgLivenessLow": "프로브 이미지가 라이브니스를 통과하지 못했습니다.",
             "similarityMin": "유사성(최소 {{score}})",
-            "livenessMin": "활동성(최소 {{score}})",
             "pass": "PASS",
             "fail": "FAIL",
             "skipped": "SKIPPED",
@@ -11981,7 +12232,6 @@
             "errorResultTitle": "라이브니스 검사 실패",
             "defaultPass": "대상이 Verifik 생체 검증을 통과했습니다.",
             "defaultFail": "이미지가 스푸핑 방지 검사를 통과하지 못했습니다.",
-            "confidence": "신뢰",
             "verdict": "평결",
             "cost": "비용",
             "pass": "PASS",
@@ -12710,7 +12960,6 @@
             "status": "상태",
             "passed": "합격",
             "failed": "실패한",
-            "livenessScore": "활동성 점수",
             "minScore": "최소 점수",
             "searchMode": "검색 모드",
             "os": "OS",
@@ -12755,7 +13004,6 @@
             "os": "OS",
             "created": "생성됨",
             "updated": "업데이트됨",
-            "score": "점수",
             "passedField": "합격"
         },
         "demoStage": {
@@ -13059,8 +13307,8 @@
         "retryStep": "재시도",
         "retrying": "재시도 중...",
         "retryAllFailed": "실패 전체 재시도 ({{count}})",
-        "retryAllFailedTooltip": "실패한 각 행의 결과를 지우고 대기로 되돌린 뒤, 해당 행에 대해 배치를 첫 단계부터 다시 실행합니다.",
-        "retryThisFailedRow": "이 행을 첫 단계부터 다시 시도",
+        "retryAllFailedTooltip": "실패한 출처만 다시 조회합니다. 이미 응답한 결과는 유지됩니다.",
+        "retryThisFailedRow": "이 행에서 실패한 출처만 다시 조회",
         "retryFailedBlocked": "재시도하기 전에 현재 실행이 끝날 때까지 기다리세요.",
         "retryAllFailedError": "재시도를 시작할 수 없습니다. 다시 시도하세요.",
         "retryRowFailedError": "이 행을 재시도할 수 없습니다. 다시 시도하세요.",
@@ -14461,6 +14709,14 @@
                     "title": "회사가 보낸 서류가 없습니다",
                     "text": "입력한 내용과 비교할 자료가 없습니다."
                 },
+                "otherPaper": {
+                    "title": "{{paper}}: 다른 종류의 서류로 보입니다",
+                    "text": "열어서 요청한 서류가 맞는지 확인하세요."
+                },
+                "oldPaper": {
+                    "title": "{{paper}}: 오래된 것으로 보입니다 ({{date}})",
+                    "text": "서류에서 읽은 날짜이며, 제출 당시 90일이 지난 상태였습니다. 서류에서 날짜를 확인하세요."
+                },
                 "paperAnother": {
                     "title": "{{paper}}: 다른 회사의 서류입니다"
                 },
@@ -14652,6 +14908,117 @@
                     "height": "키"
                 },
                 "yes": "예"
+            }
+        },
+        "companyPages": {
+            "name": "회사 파일",
+            "intro": {
+                "title": "페이지 모양",
+                "subtitle": "디자인, 배경, 색상을 고르세요. 미리보기에는 회사가 보는 그대로의 페이지가 나옵니다."
+            },
+            "design": {
+                "title": "디자인",
+                "subtitle": "회사와 소유자에게 보이는 화면입니다.",
+                "file_detail": "질문은 한 번에 하나씩. 파일이 채워지고 확인할 때마다 도장이 찍힙니다.",
+                "new": "새로움",
+                "looks": "이전 페이지",
+                "looks_detail": "단계별 양식이며, 여섯 가지 스타일 중에서 고릅니다."
+            },
+            "street": "거리",
+            "street_detail": "도장이 찍힐 때마다 창문에 불이 켜집니다",
+            "pictureSubtitle": "JPG 또는 PNG, 최대 2MB. 글자를 읽을 수 있도록 조금 어둡게 합니다.",
+            "color": {
+                "title": "내 색상",
+                "subtitle": "배경과 이메일 버튼에 쓰입니다. 그 위의 글자는 항상 읽을 수 있습니다."
+            },
+            "logoSubtitle": "이메일에 들어갑니다. 페이지에는 프로젝트 이름이 나옵니다. PNG 또는 JPG, 최대 512KB.",
+            "screens": {
+                "start": "시작",
+                "company": "회사",
+                "papers": "서류",
+                "owners": "소유자",
+                "done": "승인됨"
+            },
+            "page": {
+                "address": "주소",
+                "country": "국가",
+                "name": "법인명",
+                "registered": "등록일",
+                "representedBy": "대표자",
+                "secured": "Verifik이 보호합니다",
+                "step": "{{total}}단계 중 {{step}}단계",
+                "taxNumber": "세금 번호",
+                "aside": {
+                    "start": "회사 파일을 열어 보세요",
+                    "startSub": "확인이 끝날 때마다 채워집니다.",
+                    "which": "어떤 회사인지 알려 주세요",
+                    "whichSub": "나머지는 등록 기관 정보로 채워집니다.",
+                    "open": "파일이 열렸습니다",
+                    "openSub": "확인할 때마다 도장이 하나씩 찍힙니다."
+                },
+                "file": {
+                    "label": "회사 파일. 도장 4개 중 {{count}}개 완료.",
+                    "for": "{{project}} 제출용",
+                    "record": "등록 정보",
+                    "papers": "서류",
+                    "owners": "소유자"
+                },
+                "seal": {
+                    "company": "회사",
+                    "papers": "서류",
+                    "owners": "소유자",
+                    "you": "본인"
+                },
+                "start": {
+                    "title": "회사를 확인해 볼까요",
+                    "sub": "{{project}}에서 계정을 열기 전에 요청하는 절차입니다.",
+                    "number": "회사의 세금 번호",
+                    "numberSub": "나머지는 등록 기관 정보로 채워집니다",
+                    "papers": "회사 서류",
+                    "papersSub": "서류마다 PDF 또는 사진",
+                    "owners": "회사 소유자",
+                    "ownersSub": "이메일 또는 전화번호",
+                    "you": "신분증과 얼굴",
+                    "youSub": "사진 한 장과 짧은 카메라 확인",
+                    "go": "시작"
+                },
+                "found": {
+                    "title": "이 회사가 맞나요?",
+                    "sub": "공식 등록 기관의 정보입니다.",
+                    "yes": "네, 맞습니다",
+                    "wrong": "잘못된 정보가 있어요"
+                },
+                "papers": {
+                    "title": "회사 서류를 추가하세요",
+                    "sub": "PDF나 사진 모두 괜찮아요.",
+                    "sent": "받았어요",
+                    "next": "다음 서류 추가",
+                    "why": {
+                        "deed": "회사가 존재한다는 것과 서명 권한자를 보여 줍니다.",
+                        "tax": "회사의 납세자 번호를 보여 줍니다.",
+                        "address": "회사가 현재 일하는 곳을 보여 줍니다.",
+                        "bank": "계좌가 회사 명의임을 보여 줍니다.",
+                        "other": "{{project}}에서 요청한 서류입니다."
+                    }
+                },
+                "owners": {
+                    "aside": "거의 완성됐어요",
+                    "asideSub": "모두 인증하면 소유자 도장이 찍힙니다.",
+                    "again": "다시 보내기",
+                    "me": "지금 본인 인증하기",
+                    "sub": "이 페이지는 자동으로 업데이트됩니다.",
+                    "title": "{{total}}명 중 {{count}}명 인증 완료",
+                    "done": "인증 완료",
+                    "invited": "링크 보냄",
+                    "you": "본인"
+                },
+                "approved": {
+                    "aside": "파일이 완성되었습니다",
+                    "asideSub": "{{project}}에서 승인했습니다.",
+                    "title": "{{company}} 승인됨",
+                    "sub": "승인일: {{date}}.",
+                    "leave": "{{project}}(으)로 이동"
+                }
             }
         }
     },
@@ -15538,7 +15905,7 @@
             "confirmationCodeLabel": "확인 코드",
             "jwtProofTitle": "서명된 증명 토큰 (JWT)",
             "pendingIdentity": "사용자가 검증을 완료하면 신원 증명이 표시됩니다.",
-            "livenessScoreLabel": "라이브니스 점수",
+            "livenessScoreLabel": "라이브니스",
             "documentStatusLabel": "문서 상태",
             "noVerificationYet": "아직 연결된 생체인증 또는 문서 검증 기록이 없습니다.",
             "noDispatches": "이 링크에 대해 발송된 이메일, SMS 또는 WhatsApp 내역이 없습니다.",
@@ -15671,7 +16038,7 @@
                 "expiresAt": "만료 시각",
                 "outcomeType": "유형",
                 "confirmationCode": "확인 코드",
-                "livenessScore": "라이브니스 점수",
+                "livenessScore": "라이브니스",
                 "compareScore": "일치 점수",
                 "code": "사유",
                 "changedFields": "변경 항목",
@@ -15795,7 +16162,8 @@
             "directEmail": "지원 직통 이메일",
             "copy": "복사",
             "copied": "복사됨",
-            "openFullCenter": "전체 지원 센터 열기"
+            "openFullCenter": "전체 지원 센터 열기",
+            "guideCount": "가이드 {{count}}개"
         },
         "guideDetail": {
             "readMore": "전체 가이드 읽기",
@@ -15820,6 +16188,8 @@
         }
     },
     "seasonal": {
+        "newYear": "새해 복 많이 받으세요!",
+        "celebrate": "축하하기",
         "holidayBadge": "윈터 릴리스 · 즐거운 연말 보내세요",
         "snowToggle": "눈 내리기",
         "snowOn": "ON",
@@ -15999,7 +16369,7 @@
             "faceCompareFailed": "얼굴 일치 {{score}}%, 필요 {{threshold}}%",
             "compareNoDocumentFace": "문서에 사진 없음",
             "compareNotRun": "얼굴 비교가 실행되지 않음",
-            "livenessFailed": "라이브니스 {{score}}%, 필요 {{threshold}}%",
+            "livenessFailed": "라이브니스 미통과",
             "namesMismatch": "이름 일치 {{score}}%에 그침",
             "documentUnverified": "문서 확인 필요",
             "documentCategoryUnknown": "알 수 없는 문서 종류",
@@ -16418,10 +16788,13 @@
             "PEP": "특별 체류 허가 (PEP)",
             "PPT": "임시 보호 허가 (PPT)"
         },
+        "issueDate": "발급일(선택)",
+        "issueDateHint": "입력하면 경찰 시정 조치(RNMC)도 확인합니다.",
         "oneSource": "출처 1곳",
         "sources": "출처 {{count}}곳",
         "get": "{{price}}에 보고서 받기",
         "choose": "출처 직접 선택",
+        "chooseFewer": "출처 줄이기",
         "includes": "보고서 내용",
         "sample": "무료 예시 보기",
         "sampleTitle": "보고서 예시",
@@ -16430,6 +16803,23 @@
         "sampleFailed": "예시를 불러오지 못했습니다. 닫고 다시 시도하세요.",
         "close": "닫기",
         "missing": "보고서를 받으려면 빈칸을 채우세요.",
+        "wrong": {
+            "plate": "번호판이 올바르지 않습니다. 자동차는 영문 3자와 숫자 3자리, 오토바이는 영문 3자, 숫자 2자리, 영문 1자입니다.",
+            "number": "문서 번호가 올바르지 않습니다. 확인 후 다시 시도하세요.",
+            "dni": "DNI는 8자리 숫자입니다.",
+            "residentCard": "외국인 거주증은 9자입니다.",
+            "date": "날짜가 올바르지 않습니다. 확인 후 다시 시도하세요."
+        },
+        "stopped": {
+            "vehicle": "해당 정보의 차량을 찾지 못했습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "citizen": "해당 문서의 사람을 찾지 못했습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "company": "해당 사업자 번호의 기업을 찾지 못했습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "owner": "현재 소유자의 문서가 아닙니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인하거나 번호판만 필요한 전체 보고서를 이용하세요.",
+            "source": "공식 등록 기관이 응답하지 않습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 몇 분 후 다시 시도하세요.",
+            "details": "공식 등록 기관이 입력한 정보를 받아들이지 않습니다. 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 확인 후 다시 시도하세요.",
+            "limit": "지금 사용할 수 있는 실제 요청을 모두 사용하여 다른 출처는 조회하지 않았고 요금도 청구되지 않았습니다. 신원 인증으로 제한을 없애거나 나중에 다시 시도하세요.",
+            "verify": "실제 요청을 하려면 신원 인증이 필요합니다."
+        },
         "credits": "이 보고서에는 크레딧 {{amount}}이(가) 더 필요합니다.",
         "addCredits": "크레딧 추가",
         "newPrice": "이 보고서의 가격이 {{amount}}(으)로 바뀌었습니다. 동의하면 버튼을 다시 누르세요.",
@@ -16450,31 +16840,13 @@
             "stopped": "중지됨",
             "failed": "실패"
         },
-        "list": {
-            "title": "한 번에 여러 건:",
-            "text": "스프레드시트를 올리면 각 행마다 이 보고서를 받습니다.",
-            "action": "목록 올리기"
-        },
-        "saved": {
-            "title": "저장한 조회:",
-            "one": "다시 실행할 수 있는 출처 모음 1개.",
-            "text": "다시 실행할 수 있는 출처 모음 {{count}}개.",
-            "action": "보기"
-        },
-        "design": {
-            "title": "보고서 디자인:",
-            "ready": "준비된 디자인 {{count}}개. 표시할 내용을 고르세요.",
-            "logo": "로고를 추가할 수 있습니다.",
-            "logoPrice": "로고 추가는 보고서당 {{price}}입니다.",
-            "action": "디자인 보기"
-        },
         "about": {
             "co_citizen_basic": "시민 등록부의 이름과 신분증",
             "co_citizen_standard": "채용·임대용: 경찰, 법원, 채무, 건강보험",
             "co_citizen_full": "컴플라이언스용: 제재 목록, 공직자, 뉴스 추가",
             "co_vehicle_basic": "RUNT 공식 등록 정보",
             "co_vehicle_standard": "벌금, 사고, 보험 청구, 시세",
-            "co_vehicle_full": "표준의 모든 내용과 이전 소유자",
+            "co_vehicle_full": "번호판만으로 표준의 모든 항목과 이전 소유자",
             "co_company_basic": "DIAN의 세무 번호와 법인명",
             "co_company_standard": "신규 공급업체용: 청구 발행과 국가 채무",
             "co_company_full": "컴플라이언스용: 감독 기관 3곳 추가",
@@ -16492,7 +16864,7 @@
             "judicial_disciplinary": "법원 및 징계 기록",
             "financial_risk": "국가 채무자",
             "labor_social": "건강보험",
-            "compliance_local": "수감 기록, 뉴스, 국가 계약",
+            "compliance_local": "수감 기록, 공직, 뉴스, 정부 계약",
             "pep_screening": "공직자와 뉴스",
             "politically_exposed": "공직",
             "global_sanctions_core": "제재 목록: OFAC, UN, EU, 영국, 인터폴",
@@ -16512,10 +16884,51 @@
             "inspection_capture": "정기 검사와 압류 명령",
             "background": "배경 및 공식 기록",
             "watchlists_media": "감시 목록과 뉴스",
-            "other": "기타 출처"
+            "other": "기타 출처",
+            "corrective_measures": "경찰 시정 조치(RNMC)",
+            "disciplinary": "징계 및 재정 책임 기록",
+            "positions_news_contracts": "공직, 뉴스, 정부 계약",
+            "news": "해당 인물 관련 뉴스"
+        },
+        "ways": {
+            "title": "다른 시작 방법",
+            "own": "나만의 보고서 디자인",
+            "ownText": "하나 이상의 국가, 사람과 차량을 함께, 원하는 PDF 디자인으로 만듭니다.",
+            "scratch": "템플릿 처음부터 만들기",
+            "scratchText": "예시 데이터로 PDF를 디자인합니다. 조회도 비용도 없습니다.",
+            "sources": "출처 직접 선택",
+            "sourcesText": "하나 이상의 국가에서 모든 출처 중에 고를 수 있습니다.",
+            "list": "목록 업로드",
+            "listText": "스프레드시트의 각 행마다 이 보고서를 만듭니다.",
+            "saved": "저장된 조회 및 배치",
+            "savedText": "출처 묶음을 다시 실행하고 결과를 보고 편집합니다.",
+            "savedOne": "다시 실행할 수 있는 출처 묶음 1개와 그 결과.",
+            "savedCount": "다시 실행할 수 있는 출처 묶음 {{count}}개와 그 결과.",
+            "designs": "PDF 템플릿",
+            "designsText": "보고서 디자인을 보고, 바꾸고, 만듭니다.",
+            "designsReady": "바로 쓸 수 있는 디자인 {{count}}개. 표시할 내용을 고르세요.",
+            "logo": "로고를 추가할 수 있습니다.",
+            "logoPrice": "로고 추가는 보고서당 {{price}}입니다."
+        },
+        "all": "모두 보기",
+        "facts": {
+            "title": "전체 구성",
+            "lookup": {
+                "name": "조회는 출처 묶음입니다",
+                "text": "출처를 한 번 고르면 순서대로 함께 실행됩니다. 설정으로 저장됩니다."
+            },
+            "template": {
+                "name": "템플릿은 디자인입니다",
+                "text": "답변이 PDF에 어떻게 보일지 브랜드와 함께 정합니다. 어떤 조회에도 쓸 수 있습니다."
+            },
+            "many": {
+                "name": "한 건 또는 수천 건",
+                "text": "사람, 차량, 회사 한 건을 조회하거나 CSV 또는 Excel 파일로 여러 건을 올리세요."
+            }
         }
     },
     "scanResult": {
+        "close": "이 스캔 닫기",
         "failed": {
             "title": "이 스캔을 열 수 없습니다",
             "text": "삭제되었거나 다른 계정의 스캔일 수 있습니다.",
@@ -16539,6 +16952,7 @@
             "face": "얼굴 사진이 바뀐 것으로 보입니다",
             "edited": "편집된 이미지로 보입니다",
             "notReal": "원본이 아닌 것으로 보입니다",
+            "mrzMismatch": "앞면과 뒷면이 일치하지 않습니다",
             "barcodeMismatch": "바코드의 내용이 다릅니다",
             "review": "담당자의 확인이 필요합니다",
             "expired": "만료된 문서입니다",
@@ -16548,7 +16962,8 @@
             "uncheckable": "문서를 읽었습니다",
             "almost": "진짜이지만 남은 확인이 있습니다",
             "passed": "{{total}}가지 확인을 모두 통과했습니다",
-            "passedPaper": "{{total}}가지 확인을 모두 통과했습니다"
+            "passedPaper": "{{total}}가지 확인을 모두 통과했습니다",
+            "checkUnloaded": "검사 결과를 불러오지 못했습니다"
         },
         "text": {
             "notChosen": "“{{document}}”을(를) 선택했지만 사진에 없습니다.",
@@ -16567,16 +16982,20 @@
             "face": "원래 사진 위에 다른 사진을 붙였을 수 있습니다.",
             "edited": "컴퓨터로 글자나 사진을 바꿨을 수 있습니다.",
             "notReal": "실물 문서의 새 사진을 요청하세요.",
+            "mrzMismatch": "뒷면의 이름이나 생년월일이 다릅니다. 서로 다른 문서이거나 앞면이 변조되었습니다.",
             "barcodeMismatch": "앞면과 바코드의 내용은 같아야 합니다. 아래에 표시된 항목을 확인하세요.",
             "review": "확인 결과만으로는 결정할 수 없었습니다.",
             "expired": "유효한 문서를 요청하세요.",
             "notFound": "아래 번호를 사진과 비교하세요. 잘못 읽었을 수 있습니다.",
             "unchecked": "아직 확인하지 않았습니다. 화면 사진, 인쇄 사본, 바뀐 얼굴, 편집된 이미지를 찾아냅니다.",
             "uncheckable": "사진이 저장되어 있지 않아 진짜인지 확인할 수 없습니다.",
+            "almostMrz": "뒷면의 판독 영역을 읽지 못해 앞면과 비교하지 못했습니다.",
             "almostBarcode": "바코드를 읽지 못해 앞면과 비교하지 못했습니다.",
             "almostRegistry": "공식 등록부에서 결과를 받지 못했습니다.",
             "passed": "선택한 문서이며 진짜입니다.",
-            "passedBarcode": "진짜 카드이며 바코드의 내용이 앞면과 같습니다."
+            "passedMrz": "진짜 카드이며 뒷면의 내용이 앞면과 같습니다.",
+            "passedBarcode": "진짜 카드이며 바코드의 내용이 앞면과 같습니다.",
+            "checkUnloaded": "페이지를 새로고침해 다시 시도하세요. 나머지 스캔 정보는 아래에 있습니다."
         },
         "action": {
             "again": "다시 스캔",
@@ -16608,27 +17027,17 @@
             "shine": "빛 반사 없이",
             "shineText": "모두 읽힐 때까지 기울이세요"
         },
-        "looked": {
-            "title": "확인한 내용",
-            "found": "발견됨",
-            "clear": "발견되지 않음",
-            "skipped": "확인하지 않음",
-            "screen": "화면",
-            "copy": "인쇄 사본",
-            "face": "바뀐 얼굴",
-            "edited": "편집된 이미지",
-            "screenText": "픽셀이나 테두리 같은 화면의 흔적이 있습니다.",
-            "copyText": "실물이 아닌 종이나 잉크의 흔적이 있습니다.",
-            "faceText": "얼굴 사진이 문서의 다른 부분과 어울리지 않습니다.",
-            "editedText": "일부 글자나 영역이 이미지의 다른 부분과 맞지 않습니다."
-        },
         "data": {
             "title": "신분증의 내용",
             "titlePaper": "문서의 내용",
             "copy": "모두 복사",
             "copied": "복사됨",
             "barcode": "바코드: {{value}}",
-            "empty": "이 스캔에 저장된 데이터가 없습니다."
+            "empty": "이 스캔에 저장된 데이터가 없습니다.",
+            "unread": "읽지 못함",
+            "front": "앞면",
+            "back": "뒷면",
+            "other": "그 밖에 읽은 내용"
         },
         "field": {
             "name": "이름",
@@ -16651,12 +17060,13 @@
             "real": "진짜 카드",
             "realPaper": "원본",
             "barcode": "바코드",
+            "mrz": "앞면과 뒷면 일치",
             "registry": "공식 등록부",
             "passed": "통과",
             "open": "확인 필요"
         },
         "side": {
-            "count": "{{total}}개 중 {{done}}개의 도장이 찍혔습니다",
+            "count": "검사 {{total}}개 중 {{done}}개 통과",
             "chosen": "선택한 문서입니다.",
             "notThere": "데이터는 문서에서 나왔지만 실물은 없었습니다.",
             "doubt": "실물을 보기 전에는 이 데이터를 믿지 마세요.",
@@ -16664,6 +17074,7 @@
             "nothing": "읽은 내용이 없습니다"
         },
         "photo": {
+            "backNotSaved": "뒷면은 읽었지만 그 사진은 이 스캔에 저장되지 않았습니다.",
             "notSaved": "이 스캔에는 사진이 저장되지 않았습니다.",
             "deleted": "사진이 {{date}}에 삭제되었습니다.",
             "noStorage": "계정 설정에 따라 사진을 저장하지 않습니다.",
@@ -16674,20 +17085,11 @@
         },
         "row": {
             "close": "숨기기",
-            "data": {
-                "action": "데이터 보기"
-            },
             "note": {
                 "title": "판독 메모"
             },
-            "checks": {
-                "title": "모든 확인",
-                "text": "점수, 기준, 경고",
-                "action": "자세히 보기"
-            },
             "registry": {
-                "title": "공식 등록부",
-                "text": "출처의 응답"
+                "title": "공식 등록부"
             },
             "dev": {
                 "title": "개발자용",
@@ -16708,7 +17110,37 @@
                 "action": "삭제",
                 "photos": "사진만 삭제",
                 "all": "스캔 전체 삭제"
+            },
+            "signUp": {
+                "title": "가입",
+                "text": "이 사진은 SmartEnroll 가입에서 온 것입니다.",
+                "action": "가입 보기"
             }
+        },
+        "about": {
+            "title": "이 스캔 정보",
+            "chosen": "선택한 문서",
+            "seen": "사진 속 문서",
+            "seenAs": "{{document}} (확신도 {{percent}}%)",
+            "unknown": "알 수 없는 문서",
+            "notCompared": "선택한 문서와 비교하지 않음",
+            "number": "문서 번호",
+            "status": "상태",
+            "registry": "공식 등록소",
+            "registry_completed": "응답함",
+            "registry_failed": "결과 없음",
+            "registry_skipped": "건너뜀",
+            "registry_none": "확인하지 않음",
+            "photos": "사진",
+            "twoPhotos": "앞면과 뒷면",
+            "onePhoto": "사진 1장",
+            "backNotSaved": "앞면. 뒷면은 읽었지만 사진은 저장되지 않았습니다",
+            "backMissing": "앞면만 있고 뒷면이 없음",
+            "method": "읽은 방식",
+            "template": "항목",
+            "yours": "내 항목",
+            "verifik": "Verifik 항목",
+            "cost": "비용"
         }
     },
     "templateCatalog": {
@@ -16833,10 +17265,7 @@
             "textOwn": "필요 없는 항목을 끄세요. 이 신분증을 쓰는 우리 팀의 스캔과 가입에 적용됩니다.",
             "name": "내 버전의 이름",
             "team": "우리 팀에게만 보입니다",
-            "preview": "미리보기",
             "fields": "읽을 항목",
-            "backUnused": "스캔에서 여전히 뒷면을 요청하지만 읽는 항목이 없습니다.",
-            "onlyFront": "앞면만 요청",
             "addField": "항목 추가",
             "newField": "신분증에 뭐라고 적혀 있나요?",
             "newFieldHelp": "쉽게 찾을 수 있도록 인쇄된 그대로 적어 주세요.",
@@ -16854,11 +17283,7 @@
             "change": "바꾸기",
             "close": "닫기",
             "pictures": {
-                "title": "사진:",
-                "verifik": "Verifik 견본",
-                "yours": "내 사진",
-                "none": "견본이 없습니다.",
-                "askBack": "뒷면도 요청",
+                "heading": "사진",
                 "pick": "사진 고르기",
                 "help": "이 사진은 팀에게 견본으로 보입니다. 실제 인물의 정보가 없는 사진을 쓰세요."
             },
@@ -16870,20 +17295,42 @@
                 "connect": "연결",
                 "change": "저장하고 바꾸기"
             },
-            "developers": {
-                "title": "개발자용:",
-                "text": "코드와 응답에 쓰이는 이름",
-                "open": "보기"
+            "sidesTitle": "촬영할 면",
+            "addFront": "앞면 항목 추가",
+            "addBack": "뒷면 항목 추가",
+            "apiName": "API 이름",
+            "codeHelp": "스캔과 API는 코드로 문서를 찾습니다. Verifik과 같은 코드를 쓰면 팀의 스캔에 이 버전이 사용됩니다.",
+            "codeNeeded": "코드를 입력하세요.",
+            "codeTaken": "팀에 이미 이 코드의 문서가 있습니다.",
+            "fieldIncomplete": "이 항목에는 두 이름이 모두 필요합니다.",
+            "type": {
+                "string": "텍스트",
+                "number": "숫자",
+                "date": "날짜",
+                "boolean": "예/아니요"
+            },
+            "read": {
+                "go": "사진에서 항목 찾기",
+                "reading": "사진을 읽는 중",
+                "help": "새 항목은 기존 항목에 추가됩니다.",
+                "needs": "먼저 각 면의 사진을 선택하세요.",
+                "found": "항목 {{found}}개를 찾았고 {{added}}개가 새 항목입니다.",
+                "none": "항목을 찾지 못했습니다. 더 선명한 사진을 사용해 보세요.",
+                "failed": "사진을 읽지 못했습니다. 잠시 후 다시 시도하세요."
             }
-        }
+        },
+        "view": "문서 표시 방식",
+        "viewList": "목록",
+        "viewCards": "카드",
+        "sideEmpty": "이 면에서는 읽는 항목이 없습니다.",
+        "noPicture": "이 면의 견본이 아직 없습니다",
+        "backNotAsked": "이 문서를 스캔할 때는 뒷면을 요청하지 않습니다."
     },
     "requestHistory": {
-        "title": "요청 기록",
         "sub30": "지난 30일 동안 팀이 요청한 내용과 각 답변의 비용입니다.",
         "sub": "팀이 요청한 내용과 각 답변의 비용입니다.",
         "figures": {
-            "label": "표시",
-            "all": "모든 요청",
+            "all": "요청",
             "success": "답변 받음",
             "failed": "실패",
             "cost": "비용"
@@ -16902,9 +17349,7 @@
         },
         "from": "시작일",
         "to": "종료일",
-        "filters": "필터",
         "filter": {
-            "status": "결과",
             "service": "서비스",
             "country": "국가",
             "costCenter": "비용 센터",
@@ -16913,8 +17358,6 @@
             "pending": "저장된 답변 없음",
             "clear": "필터 지우기"
         },
-        "download": "다운로드",
-        "downloading": "다운로드 중",
         "day": {
             "today": "오늘",
             "yesterday": "어제"
@@ -16976,8 +17419,6 @@
         "someTime": "한동안",
         "asked": "요청한 내용",
         "cameBack": "받은 내용",
-        "cost": "비용",
-        "credits": "크레딧",
         "gone": "답변이 더 이상 저장되어 있지 않습니다.",
         "detailFailed": "답변을 불러오지 못했습니다.",
         "notCharged": "청구 안 됨",
@@ -16987,15 +17428,9 @@
         "tryAgain": "다시 시도",
         "full": "전체 답변 보기",
         "short": "간단히 보기",
-        "onlyFailed": "이 서비스의 실패만 보기",
-        "api": "API:",
+        "onlyFailed": "실패만 보기",
         "copy": "복사",
         "copied": "복사됨",
-        "service": {
-            "title": "이 서비스 ({{period}})",
-            "requests": "요청",
-            "failed": "실패"
-        },
         "records": {
             "none": "없음",
             "one": "1건",
@@ -17005,12 +17440,6 @@
         "no": "아니요",
         "more": "더 보기",
         "services": "가장 많이 쓴 서비스",
-        "failedCount": "{{count}}건 실패",
-        "x402": {
-            "title": "크레딧으로 결제.",
-            "text": "지갑(x402)으로 결제한 요청은 별도 목록에 있습니다.",
-            "link": "보기"
-        },
         "loading": "요청을 불러오는 중",
         "loadFailed": "요청을 불러오지 못했습니다",
         "loadFailedText": "연결을 확인하고 다시 시도하세요.",
@@ -17039,6 +17468,17 @@
             "city": "도시",
             "status": "상태",
             "photo": "사진"
-        }
+        },
+        "status": {
+            "success": "답변 받음",
+            "failed": "실패",
+            "pending": "답변 없음"
+        },
+        "searched": "검색한 값",
+        "time": "시간",
+        "requests": "요청",
+        "range": "{{total}}건 중 {{shown}}건",
+        "serviceFails": "이 서비스는 이 기간에 {{requests}}번 중 {{failed}}번 실패했습니다.",
+        "fullAsked": "전체 요청"
     }
 }
