@@ -70,6 +70,8 @@ const NAME_MODE_TRIGGER_FIELDS = new Set([
     'primerApellido',
     'firstName',
     'lastName',
+    'name',
+    'personType',
 ]);
 const NAME_MODE_REQUIRED_FIELDS = [
     'fullName',
@@ -871,6 +873,8 @@ const DOCUMENT_FIELD_ORDER = [
 ];
 const NAME_FIELD_ORDER = [
     'fullName',
+    'name',
+    'personType',
     'primerNombre',
     'segundoNombre',
     'primerApellido',
