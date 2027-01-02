@@ -16,7 +16,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { readAccountAccessRefusal } from 'app/core/account/account-access';
 import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import { AccountLimitCardComponent } from 'app/core/account/account-limit-card.component';
 import { isSafePdfDataUrl, isSafeRasterImageDataUrl } from 'app/core/security/safe-url.util';
 import { PostmanService } from '../postman.service';
 import { JsonTableComponent } from './json-table.component';
@@ -47,7 +49,7 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
 @Component({
   selector: 'postman-response-viewer',
   standalone: true,
-  imports: [CommonModule, JsonTableComponent, RouterModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslocoPipe, PostmanSubscriptionLockCardComponent],
+  imports: [CommonModule, JsonTableComponent, RouterModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslocoPipe, PostmanSubscriptionLockCardComponent, AccountLimitCardComponent],
   host: { class: 'flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden' },
   template: `
     <div
@@ -398,7 +400,19 @@ function formatPostmanCreditsPrice(value: number, maxDecimals = 6): string {
         </div>
 
         <ng-template #noResponse>
-          <ng-container *ngIf="error()">
+          @if (accountRefusal()) {
+            <account-limit-card [error]="error()" />
+            <details class="mt-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+              <summary class="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-300">
+                {{ 'postman.responseViewer.errorTechnicalDetails' | transloco }}
+                @if (httpError(); as httpErr) {
+                  <span class="ml-1 font-mono">{{ httpErr.status }} {{ httpErr.statusText }}</span>
+                }
+              </summary>
+              <pre class="mt-3 max-h-64 overflow-auto text-xs leading-relaxed text-slate-700 dark:text-slate-200 select-text">{{ errorDetailPayload() | json }}</pre>
+            </details>
+          }
+          <ng-container *ngIf="error() && !accountRefusal()">
             <!-- Insufficient credits (credits mode + 403) -->
             <div
               *ngIf="insufficientCreditsError(); else endpointOutOfServiceOrGeneric"
@@ -1016,6 +1030,9 @@ export class ResponseViewerComponent {
   /**
    * True when Explorer is in credits mode and backend returned FORBIDDEN with a credit-shortage message.
    */
+  /** Stopped by the limit of an account without identity verification. */
+  accountRefusal = computed(() => readAccountAccessRefusal(this.error()));
+
   insufficientCreditsError = computed(() => {
     if (this.paymentMethod() !== 'credits') return false;
 

@@ -25,6 +25,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
+import { readAccountAccessRefusal } from 'app/core/account/account-access';
+import { AccountEnvironmentService } from 'app/core/account/account-environment.service';
+import { AccountLimitCardComponent } from 'app/core/account/account-limit-card.component';
 import {
     BarcodeValidationPanelComponent,
     type CedulaBarcodeValidation,
@@ -102,6 +105,7 @@ const COUNTRY_FLAGS: Record<string, string> = {
         BarcodeValidationPanelComponent,
         MrzValidationPanelComponent,
         DocumentLivenessForensicsPanelComponent,
+        AccountLimitCardComponent,
     ],
     templateUrl: './scan-tool.component.html',
     styleUrls: ['./scan-tool.component.scss'],
@@ -117,6 +121,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     private _route = inject(ActivatedRoute);
     private _location = inject(Location);
     private _transloco = inject(TranslocoService);
+    private _accountEnv = inject(AccountEnvironmentService);
     private _dialog = inject(MatDialog);
     private _destroyRef = inject(DestroyRef);
 
@@ -161,6 +166,8 @@ export class ScanToolComponent implements OnInit, OnDestroy {
     scanResult = this._scanService.scanResult;
     scanLoading = this._scanService.scanLoading;
     errorMessage: string | null = null;
+    /** The scan the account's limit stopped. */
+    refusedScan: unknown = null;
 
     livenessConfig = signal<DocumentLivenessRunConfig>(buildDefaultLivenessConfig(false));
     livenessLoading = signal(false);
@@ -767,6 +774,7 @@ export class ScanToolComponent implements OnInit, OnDestroy {
         if (!docType || !this.frontFile) return;
 
         this.errorMessage = null;
+        this.refusedScan = null;
         this.livenessError.set(null);
         const image = await this.fileToBase64(this.frontFile);
         this.lastFrontImageBase64 = image;
@@ -788,7 +796,8 @@ export class ScanToolComponent implements OnInit, OnDestroy {
                 this._cdr.markForCheck();
             },
             error: (err) => {
-                this.errorMessage = err?.error?.message || err?.message || 'Scan failed';
+                if (readAccountAccessRefusal(err)) this.refusedScan = err;
+                else this.errorMessage = err?.error?.message || err?.message || 'Scan failed';
                 this._cdr.markForCheck();
             },
         });
@@ -865,7 +874,10 @@ export class ScanToolComponent implements OnInit, OnDestroy {
             },
             error: (err) => {
                 const rawMsg =
-                    err?.error?.message || err?.message || 'Document liveness verification failed';
+                    this._accountEnv.refusalMessage(err) ||
+                    err?.error?.message ||
+                    err?.message ||
+                    'Document liveness verification failed';
                 this.livenessError.set(String(rawMsg).replace(/^\d{3}:\s*/, ''));
                 this.livenessLoading.set(false);
                 this._cdr.markForCheck();

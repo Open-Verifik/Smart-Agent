@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -89,6 +89,9 @@ export class PurchaseCreditsDialogComponent implements OnInit {
     private _accountEnv = inject(AccountEnvironmentService);
     private _transloco = inject(TranslocoService);
     data = inject<PurchaseCreditsDialogData>(MAT_DIALOG_DATA);
+
+    /** How many live requests the account can make until it verifies its identity. Null once it has. */
+    readonly unverifiedLimits = computed(() => this._accountEnv.access()?.limits ?? null);
 
     readonly minPurchaseUsd = MIN_CREDIT_PURCHASE_USD;
     /** Top-ups below this earn no bonus credits. */
