@@ -29,6 +29,7 @@
         "save_failed": "保存失败，请重试。",
         "preview": {
             "app": "您的应用",
+            "fixed_look": "此项目用于登录 Verifik，因此实际页面始终使用 Verifik 的名称和颜色，而不是此处设置的内容。",
             "title": "您想怎样登录？",
             "face": "我的面容",
             "passkey": "通行密钥",

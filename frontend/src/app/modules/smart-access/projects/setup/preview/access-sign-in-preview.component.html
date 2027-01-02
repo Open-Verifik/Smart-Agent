@@ -104,6 +104,15 @@
             </nav>
         }
 
+        @if (hasFixedLook) {
+            <p
+                class="m-0 flex-shrink-0 border-t border-stone-200 px-4 py-2.5 text-xs leading-snug text-stone-600 dark:border-gray-700 dark:text-stone-300"
+                data-testid="fixed-look"
+            >
+                {{ t('smartAccessSignIn.preview.fixed_look') }}
+            </p>
+        }
+
         <div class="flex min-h-0 flex-1 border-t border-stone-200 bg-stone-100 dark:border-gray-700 dark:bg-gray-950">
             @if (fillsRoom) {
                 <div class="mx-auto flex min-w-0 max-w-[27rem] flex-1 overflow-auto">
@@ -120,8 +129,8 @@
     <ng-template #page>
         @if (isDoor) {
             <access-door-preview
-                [backgroundStyle]="effectiveBranding.backgroundStyle"
-                [app]="appName"
+                [backgroundStyle]="look.backgroundStyle"
+                [app]="look.app"
                 [canSwitch]="canSwitchContact"
                 [channels]="channels"
                 [contact]="contact"
@@ -133,10 +142,10 @@
                 (next)="goTo(stepNumber + 1)"
                 (pick)="pickWay($event)"
                 (restart)="goTo(0)"
-                [color]="effectiveBranding.buttonColor"
+                [color]="look.color"
                 [isFramed]="!fillsRoom"
                 [isWide]="shownDevice === 'desktop'"
-                [logo]="effectiveBranding.logo || ''"
+                [logo]="look.logo"
                 [ways]="doorWays"
             ></access-door-preview>
         } @else {
