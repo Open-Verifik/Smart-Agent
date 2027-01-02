@@ -121,6 +121,8 @@ export class VerifyStylePickerComponent implements OnInit, OnDestroy {
     @Input() offersV4 = false;
     /** The project's button color, so the drawn pass looks like theirs. */
     @Input() brandColor = '';
+    /** The looks of a sign-in page, which says and draws something else than an enrollment. */
+    @Input() isSignIn = false;
 
     readonly styles = STYLES;
 
@@ -140,6 +142,10 @@ export class VerifyStylePickerComponent implements OnInit, OnDestroy {
 
     get isV4(): boolean {
         return this.offersV4 && this.clientControl?.value === 'v4';
+    }
+
+    get texts(): string {
+        return this.isSignIn ? 'smartAccessSignIn.looks' : 'smartEnrollProjects.setup.integrations.verifyStyle';
     }
 
     get v4Color(): string {
